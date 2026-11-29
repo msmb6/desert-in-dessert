@@ -11,6 +11,7 @@ var cutscene := Cutscene.new()
 
 var input_blocked := false
 var _suck_timer := 0.0
+var _pending_click := false
 var _rate_window: Array = []   # [시간, 양]
 var _clock := 0.0
 
@@ -148,12 +149,18 @@ func _on_block_hit(at: Vector2, broken: bool, color: Color) -> void:
 	fx.spawn_debris(at, color, 6 if broken else 1)
 
 
+# ── 입력 ── 아주 짧은 클릭도 한 번은 흡입되도록
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed and not input_blocked:
+		_pending_click = true
+
+
 # ── 매 프레임 ──────────────────────────────────────────────
 func _process(delta: float) -> void:
 	_clock += delta
 	var lp := field.get_local_mouse_position()
 	var in_field := field.contains_local(lp) and not input_blocked
-	var pressing := in_field and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	var pressing := in_field and (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or _pending_click)
 
 	fx.cursor_visible = in_field
 	fx.cursor_pos = lp
@@ -162,11 +169,12 @@ func _process(delta: float) -> void:
 
 	if pressing:
 		_suck_timer -= delta
-		if _suck_timer <= 0.0:
+		if _suck_timer <= 0.0 or _pending_click:
 			_suck_timer = GameState.suction_interval()
 			field.suck(lp, GameState.suction_radius(), GameState.drill_damage(), GameState.sand_per_cell())
 	else:
 		_suck_timer = 0.0   # 누르는 즉시 한 번 흡입
+	_pending_click = false
 
 	# 최근 5초 평균 초당 획득량
 	while _rate_window.size() > 0 and _clock - float(_rate_window[0][0]) > 5.0:

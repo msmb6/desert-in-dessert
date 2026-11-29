@@ -1,0 +1,211 @@
+class_name Cutscene
+extends CanvasLayer
+## 만화 컷신 플레이어. 화면을 클릭(또는 Space/Enter)하면 다음 컷으로 넘어갑니다.
+
+signal finished(id: String)
+
+const PANEL_SIZE := Vector2(800, 450)
+
+var _id := ""
+var _panels: Array = []
+var _index := 0
+var _busy := false
+var _tween: Tween
+
+var root := Control.new()
+var frame := PanelContainer.new()
+var image := TextureRect.new()
+var placeholder := Label.new()
+var speaker := Label.new()
+var text := Label.new()
+var counter := Label.new()
+var hint := Label.new()
+var skip := Button.new()
+var _t := 0.0
+
+
+func _ready() -> void:
+	layer = 20
+	visible = false
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.gui_input.connect(_on_gui_input)
+	add_child(root)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0.05, 0.03, 0.02, 0.9)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(center)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 14)
+	center.add_child(vbox)
+
+	# 만화 칸 (흰 테두리 + 검은 외곽선)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 1, 1)
+	sb.border_color = Color(0.08, 0.05, 0.04)
+	sb.set_border_width_all(5)
+	sb.set_content_margin_all(8)
+	frame.add_theme_stylebox_override("panel", sb)
+	vbox.add_child(frame)
+
+	var holder := Control.new()
+	holder.custom_minimum_size = PANEL_SIZE
+	frame.add_child(holder)
+
+	image.set_anchors_preset(Control.PRESET_FULL_RECT)
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	image.clip_contents = true
+	holder.add_child(image)
+
+	placeholder.set_anchors_preset(Control.PRESET_FULL_RECT)
+	placeholder.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	placeholder.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	placeholder.add_theme_color_override("font_color", Color(0.5, 0.5, 0.5))
+	placeholder.add_theme_font_size_override("font_size", 22)
+	holder.add_child(placeholder)
+
+	# 대사 상자
+	var box := PanelContainer.new()
+	var sb2 := StyleBoxFlat.new()
+	sb2.bg_color = Color(1, 0.98, 0.92)
+	sb2.border_color = Color(0.08, 0.05, 0.04)
+	sb2.set_border_width_all(4)
+	sb2.set_corner_radius_all(14)
+	sb2.set_content_margin_all(16)
+	box.add_theme_stylebox_override("panel", sb2)
+	box.custom_minimum_size = Vector2(PANEL_SIZE.x + 16, 110)
+	vbox.add_child(box)
+
+	var tv := VBoxContainer.new()
+	box.add_child(tv)
+	speaker.add_theme_color_override("font_color", Color(0.85, 0.42, 0.12))
+	speaker.add_theme_font_size_override("font_size", 20)
+	tv.add_child(speaker)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size = Vector2(PANEL_SIZE.x - 16, 0)
+	text.add_theme_color_override("font_color", Color(0.12, 0.08, 0.06))
+	text.add_theme_font_size_override("font_size", 22)
+	tv.add_child(text)
+
+	var bottom := HBoxContainer.new()
+	vbox.add_child(bottom)
+	counter.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
+	counter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bottom.add_child(counter)
+	hint.text = "클릭하여 계속 ▶"
+	hint.add_theme_color_override("font_color", Color(1, 0.9, 0.6))
+	bottom.add_child(hint)
+
+	skip.text = "건너뛰기 ▶▶"
+	skip.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	skip.offset_left = -190
+	skip.offset_right = -20
+	skip.offset_top = 20
+	skip.offset_bottom = 64
+	skip.focus_mode = Control.FOCUS_NONE
+	skip.pressed.connect(_finish)
+	root.add_child(skip)
+
+	_ignore_mouse(center)
+
+
+func _ignore_mouse(n: Node) -> void:
+	if n is Control:
+		(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for c in n.get_children():
+		_ignore_mouse(c)
+
+
+func play(id: String) -> void:
+	_id = id
+	_panels = Comics.panels(id)
+	_index = 0
+	if _panels.is_empty():
+		finished.emit(id)
+		return
+	visible = true
+	_show_panel(true)
+
+
+func _show_panel(first: bool) -> void:
+	var p: Dictionary = _panels[_index]
+	var path: String = p.get("image", "")
+	if path != "" and ResourceLoader.exists(path):
+		image.texture = load(path)
+		placeholder.text = ""
+	else:
+		image.texture = null
+		placeholder.text = "[ 그림 자리 ]\n%s" % path
+	var who: String = p.get("speaker", "")
+	speaker.text = who
+	speaker.visible = who != ""
+	text.text = p.get("text", "")
+	counter.text = "%d / %d" % [_index + 1, _panels.size()]
+	hint.text = "클릭하여 계속 ▶" if _index < _panels.size() - 1 else "클릭하여 닫기 ▶"
+
+	# 컷 전환 연출: 살짝 아래에서 올라오며 나타남
+	_busy = true
+	frame.modulate.a = 0.0
+	text.visible_ratio = 0.0
+	if _tween:
+		_tween.kill()
+	_tween = create_tween().set_parallel(true)
+	var tw := _tween
+	tw.tween_property(frame, "modulate:a", 1.0, 0.25 if first else 0.18)
+	tw.tween_property(text, "visible_ratio", 1.0, clampf(text.text.length() * 0.02, 0.2, 1.2))
+	tw.chain().tween_callback(func(): _busy = false)
+
+
+func _on_gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		_advance()
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if not visible:
+		return
+	if e is InputEventKey and e.pressed and not e.echo:
+		if e.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_RIGHT]:
+			_advance()
+			get_viewport().set_input_as_handled()
+		elif e.keycode == KEY_ESCAPE:
+			_finish()
+			get_viewport().set_input_as_handled()
+
+
+func _advance() -> void:
+	if _busy:
+		# 글자 출력 중이면 먼저 전부 보여주기
+		if _tween:
+			_tween.kill()
+		text.visible_ratio = 1.0
+		frame.modulate.a = 1.0
+		_busy = false
+		return
+	_index += 1
+	if _index >= _panels.size():
+		_finish()
+	else:
+		_show_panel(false)
+
+
+func _finish() -> void:
+	if not visible:
+		return
+	visible = false
+	finished.emit(_id)
+
+
+func _process(delta: float) -> void:
+	if visible:
+		_t += delta
+		hint.modulate.a = 0.55 + 0.45 * sin(_t * 4.0)

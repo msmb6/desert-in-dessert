@@ -1,5 +1,7 @@
-# main 브랜치에 push하면 웹 버전을 빌드해서 GitHub Pages에 올립니다.
-# 저장소 Settings > Pages > Source 를 "GitHub Actions" 로 바꿔주세요.
+# main 브랜치에 push하면 2D/3D 웹 버전을 빌드해서 GitHub Pages에 올립니다.
+#   https://<아이디>.github.io/<저장소>/      → 선택 화면
+#   https://<아이디>.github.io/<저장소>/2d/   → 2D 버전
+#   https://<아이디>.github.io/<저장소>/3d/   → 3D 버전
 name: Deploy Web
 
 on:
@@ -30,12 +32,18 @@ jobs:
         run: |
           mkdir -v -p ~/.local/share/godot/export_templates/
           mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
-      - name: Import assets
-        run: godot --headless --import || true
-      - name: Export Web
+      - name: Export 2D
         run: |
-          mkdir -v -p build/web
-          godot --headless --verbose --export-release "Web" build/web/index.html
+          mkdir -p "$GITHUB_WORKSPACE/build/web/2d"
+          godot --headless --path 2d --import || true
+          godot --headless --path 2d --export-release "Web" "$GITHUB_WORKSPACE/build/web/2d/index.html"
+      - name: Export 3D
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/build/web/3d"
+          godot --headless --path 3d --import || true
+          godot --headless --path 3d --export-release "Web" "$GITHUB_WORKSPACE/build/web/3d/index.html"
+      - name: Landing page
+        run: cp web/index.html "$GITHUB_WORKSPACE/build/web/index.html"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
