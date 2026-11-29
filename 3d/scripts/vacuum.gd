@@ -48,8 +48,8 @@ func _ready() -> void:
 	hose_mat.roughness = 0.6
 	pipe.material = hose_mat
 	hose.mesh = pipe
-	hose.rotation_degrees = Vector3(35, 0, 0)
-	hose.position = Vector3(0, 0.45, 0) + Vector3(0, 4.0, 0).rotated(Vector3.RIGHT, deg_to_rad(35))
+	hose.rotation_degrees = Vector3(0, 0, -28)   # 오른쪽 위로 기울임
+	hose.position = Vector3(0, 0.45, 0) + Vector3(0, 4.0, 0).rotated(Vector3.BACK, deg_to_rad(-28))
 	add_child(hose)
 
 	var torus := TorusMesh.new()

@@ -2,10 +2,10 @@ extends Node3D
 ## 3D 메인: 카메라·조명·모래밭·청소기·파트너·UI·컷신을 조립하고 게임 흐름을 관리합니다.
 
 # 카메라 위치 (모래밭 중심 기준). 화면 오른쪽 업그레이드 패널을 피하려고 h_offset으로 살짝 밀어둠.
-const CAM_POS := Vector3(0, 15.5, 12.5)
-const CAM_LOOK := Vector3(0, 0, 0.6)
-const CAM_FOV := 52.0
-const CAM_H_OFFSET := 2.4
+const CAM_POS := Vector3(0, 13.0, 10.5)
+const CAM_LOOK := Vector3(0, 0, 0.9)
+const CAM_FOV := 50.0
+const CAM_H_OFFSET := 2.0
 
 var camera := Camera3D.new()
 var field := SandField3D.new()
@@ -48,10 +48,10 @@ func _ready() -> void:
 func _build_world() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.99, 0.82, 0.6)
+	env.background_color = Color(0.95, 0.76, 0.55)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(1.0, 0.9, 0.78)
-	env.ambient_light_energy = 0.55
+	env.ambient_light_energy = 0.35
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -60,7 +60,7 @@ func _build_world() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -35, 0)
 	sun.light_color = Color(1.0, 0.93, 0.8)
-	sun.light_energy = 1.25
+	sun.light_energy = 0.95
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 45.0
 	add_child(sun)
@@ -75,7 +75,7 @@ func _build_world() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(120, 120)
 	var sand_mat := StandardMaterial3D.new()
-	sand_mat.albedo_color = Color(0.9, 0.74, 0.5)
+	sand_mat.albedo_color = Color(0.82, 0.66, 0.43)
 	sand_mat.roughness = 1.0
 	plane.material = sand_mat
 	outer.mesh = plane

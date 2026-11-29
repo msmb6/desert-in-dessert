@@ -10,19 +10,19 @@ signal needle_found(world_pos: Vector3)
 signal pyramid_destroyed
 signal progress_changed(ratio: float)
 
-const COLS := 40
-const ROWS := 40
+const COLS := 32
+const ROWS := 32
 const CELL := 0.5
 const SAND_LAYERS := 3
 const LAYER_H := 0.12
 const BRICK_H := 0.55
 const PYR_LAYER_H := 0.32
-const PYR_MAX_LAYERS := 12
+const PYR_MAX_LAYERS := 10
 
 enum { EMPTY, SAND, BRICK, PYRAMID }
 
-const SAND_LIGHT := Color(0.97, 0.85, 0.6)
-const SAND_DARK := Color(0.86, 0.68, 0.42)
+const SAND_LIGHT := Color(0.92, 0.78, 0.53)
+const SAND_DARK := Color(0.78, 0.6, 0.36)
 const BRICK_COLOR := Color(0.72, 0.32, 0.22)
 const PYR_A := Color(0.88, 0.73, 0.44)
 const PYR_B := Color(0.8, 0.64, 0.36)
@@ -47,7 +47,7 @@ var mmi := MultiMeshInstance3D.new()
 
 func _ready() -> void:
 	var box := BoxMesh.new()
-	box.size = Vector3(CELL * 0.96, 1.0, CELL * 0.96)
+	box.size = Vector3(CELL, 1.0, CELL)
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 0.95
