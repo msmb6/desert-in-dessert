@@ -1,13 +1,20 @@
 extends Node3D
-## 3D 메인: 카메라·조명·모래밭·청소기·파트너·UI·컷신을 조립하고 게임 흐름을 관리합니다.
+## 3D 메인: 카메라·조명·모래밭·청소기·고양이·UI·컷신을 조립하고 게임 흐름을 관리합니다.
+##
+## 조작: 왼쪽 버튼 누르고 있기 = 흡입 / 마우스 휠 = 확대·축소 / 오른쪽 버튼 드래그 = 회전
 
-# 카메라 위치 (모래밭 중심 기준). 화면 오른쪽 업그레이드 패널을 피하려고 h_offset으로 살짝 밀어둠.
-const CAM_POS := Vector3(0, 13.0, 10.5)
-const CAM_LOOK := Vector3(0, 0, 0.9)
+const CAM_PITCH := deg_to_rad(52.0)   # 내려다보는 각도
+const CAM_DIST_MIN := 4.0
+const CAM_DIST_MAX := 28.0
+const CAM_DIST_START := 17.0
 const CAM_FOV := 50.0
-const CAM_H_OFFSET := 2.0
+const CAM_H_OFFSET := 2.0             # 오른쪽 업그레이드 패널을 피하려고 화면을 살짝 밈
 
 var camera := Camera3D.new()
+var cam_dist := CAM_DIST_START
+var cam_yaw := 0.0
+var cam_target := Vector3.ZERO
+
 var field := SandField3D.new()
 var fx = preload("res://scripts/fx_3d.gd").new()
 var vacuum = preload("res://scripts/vacuum.gd").new()
@@ -21,6 +28,7 @@ var _pending_click := false
 var _holding := false
 var _suck_timer := 0.0
 var _text_cd := 0.0
+var _text_acc := 0.0
 var _rate_window: Array = []
 var _clock := 0.0
 
@@ -39,7 +47,7 @@ func _ready() -> void:
 	field.needle_found.connect(_on_needle_found)
 	field.pyramid_destroyed.connect(_on_pyramid_destroyed)
 	field.progress_changed.connect(_on_progress)
-	field.round_cleared.connect(_on_round_cleared)
+	field.brick_reached.connect(_on_brick_reached)
 	cutscene.finished.connect(_on_comic_finished)
 	hud.reset_requested.connect(_on_reset_requested)
 	start_stage()
@@ -51,7 +59,7 @@ func _build_world() -> void:
 	env.background_color = Color(0.95, 0.76, 0.55)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(1.0, 0.9, 0.78)
-	env.ambient_light_energy = 0.35
+	env.ambient_light_energy = 0.4
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -62,43 +70,36 @@ func _build_world() -> void:
 	sun.light_color = Color(1.0, 0.93, 0.8)
 	sun.light_energy = 0.95
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 45.0
+	sun.directional_shadow_max_distance = 50.0
 	add_child(sun)
 
 	camera.fov = CAM_FOV
 	camera.h_offset = CAM_H_OFFSET
 	add_child(camera)
-	camera.look_at_from_position(CAM_POS, CAM_LOOK)   # 방향은 고정, 라운드마다 거리만 바뀜
 
-	# 바깥 사막 바닥
-	var outer := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(120, 120)
+	# 바깥 사막 바닥: 가운데(모래밭 자리)는 뚫어서 파 내려간 구덩이가 보이게 4조각으로
 	var sand_mat := StandardMaterial3D.new()
-	sand_mat.albedo_color = Color(0.82, 0.66, 0.43)
-	sand_mat.roughness = 1.0
-	var grain := SandField3D.make_grain_texture()
-	sand_mat.albedo_texture = grain
+	sand_mat.albedo_color = SandField3D.SAND_LIGHT
+	sand_mat.albedo_texture = SandField3D.make_grain_texture()
 	sand_mat.uv1_triplanar = true
-	sand_mat.uv1_scale = Vector3(2.5, 2.5, 2.5)
-	plane.material = sand_mat
-	outer.mesh = plane
-	outer.position = Vector3(0, -0.02, 0)
-	add_child(outer)
-
-	# 파낸 자리(모래밭 바닥)
-	var pit := MeshInstance3D.new()
-	var pit_mesh := PlaneMesh.new()
-	pit_mesh.size = Vector2(SandField3D.COLS, SandField3D.ROWS) * SandField3D.CELL
-	var pit_mat := StandardMaterial3D.new()
-	pit_mat.albedo_color = Color(0.42, 0.29, 0.19)
-	pit_mat.albedo_texture = grain
-	pit_mat.uv1_triplanar = true
-	pit_mat.uv1_scale = Vector3(2.5, 2.5, 2.5)
-	pit_mesh.material = pit_mat
-	pit.mesh = pit_mesh
-	pit.position = Vector3(0, 0.001, 0)
-	add_child(pit)
+	sand_mat.uv1_scale = Vector3(2.0, 2.0, 2.0)
+	sand_mat.roughness = 1.0
+	var h := SandField3D.N * SandField3D.CELL * 0.5
+	var far := 60.0
+	var pieces := [
+		Rect2(-far, -far, far * 2.0, far - h),
+		Rect2(-far, h, far * 2.0, far - h),
+		Rect2(-far, -h, far - h, h * 2.0),
+		Rect2(h, -h, far - h, h * 2.0),
+	]
+	for r in pieces:
+		var piece := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = r.size
+		pm.material = sand_mat
+		piece.mesh = pm
+		piece.position = Vector3(r.position.x + r.size.x * 0.5, 0.0, r.position.y + r.size.y * 0.5)
+		add_child(piece)
 
 	# 멀리 보이는 모래언덕
 	var rng := RandomNumberGenerator.new()
@@ -110,29 +111,22 @@ func _build_world() -> void:
 		sp.height = 2.0
 		sp.material = sand_mat
 		dune.mesh = sp
-		var ang := rng.randf_range(-PI, 0.2)   # 화면 뒤쪽 위주
-		var dist := rng.randf_range(17.0, 30.0)
-		dune.position = Vector3(cos(ang) * dist, -0.3, sin(ang) * dist)
+		var ang := rng.randf_range(-PI, 0.2)
+		var dist := rng.randf_range(19.0, 34.0)
+		dune.position = Vector3(cos(ang) * dist, -0.4, sin(ang) * dist)
 		dune.scale = Vector3(rng.randf_range(4, 9), rng.randf_range(0.8, 2.2), rng.randf_range(3, 6))
 		add_child(dune)
 
 
-# ── 카메라: 열린 구역 크기에 맞춰 거리 조절 ─────────────────────
-func _camera_k(r: int) -> float:
-	var size: int = SandField3D.ROUND_SIZES[r - 1]
-	return (size + 6.0) / (SandField3D.COLS + 6.0)
-
-
-func _frame_camera(r: int, instant: bool) -> void:
-	var k := _camera_k(r)
-	var pos := CAM_LOOK + (CAM_POS - CAM_LOOK) * k
-	if instant:
-		camera.position = pos
-		camera.h_offset = CAM_H_OFFSET * k
-		return
-	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_property(camera, "position", pos, 1.6)
-	tw.tween_property(camera, "h_offset", CAM_H_OFFSET * k, 1.6)
+# ── 카메라 ────────────────────────────────────────────────
+func _update_camera(delta: float) -> void:
+	# 파 내려간 만큼 카메라 중심도 따라 내려감
+	var goal_y := (field.max_surface() + field.min_surface()) * 0.5
+	cam_target.y = lerpf(cam_target.y, goal_y, clampf(delta * 2.0, 0.0, 1.0))
+	var dir := Vector3(sin(cam_yaw) * cos(CAM_PITCH), sin(CAM_PITCH), cos(cam_yaw) * cos(CAM_PITCH))
+	camera.position = cam_target + dir * cam_dist
+	camera.look_at(cam_target, Vector3.UP)
+	camera.h_offset = CAM_H_OFFSET * cam_dist / CAM_DIST_START
 
 
 # ── 고양이 ────────────────────────────────────────────────
@@ -141,55 +135,40 @@ func _spawn_cats() -> void:
 		c.queue_free()
 	partners.clear()
 	var n := GameState.cat_count()
-	var rr := SandField3D.round_rect(GameState.round_num)
 	for k in n:
 		var cat = PartnerScript.new()
 		cat.index = k
 		cat.field = field
 		add_child(cat)
 		var ang := TAU * k / n
-		var rad := rr.size.x * SandField3D.CELL * 0.3
-		cat.position = Vector3(cos(ang) * rad, 0, sin(ang) * rad)
+		cat.position = Vector3(cos(ang) * 2.5, 0, sin(ang) * 2.5)
 		cat.active = not input_blocked
 		partners.append(cat)
 
 
-# ── 스테이지 / 라운드 흐름 ─────────────────────────────────────
+# ── 스테이지 흐름 ───────────────────────────────────────────
 func start_stage() -> void:
 	fx.clear_needle()
-	field.generate(GameState.stage, GameState.round_num)
-	_frame_camera(GameState.round_num, true)
+	field.generate(GameState.stage)
+	cam_target = Vector3(0, field.max_surface(), 0)
 	_spawn_cats()
 	hud.refresh()
-	if GameState.stage == 1 and GameState.round_num == 1 and _try_comic("intro"):
+	if GameState.stage == 1 and _try_comic("intro"):
 		return
-	if field.is_final and field.is_last_round() and _try_comic("pyramid"):
+	if field.is_final and _try_comic("pyramid"):
 		return
-	hud.show_banner("스테이지 %d  —  라운드 %d" % [GameState.stage, GameState.round_num])
+	hud.show_banner("스테이지 %d" % GameState.stage)
 
 
 func _on_progress(r: float) -> void:
-	if field.is_final and field.is_last_round():
+	if field.is_final:
 		hud.set_progress(r, "피라미드")
-	elif field.is_last_round():
-		hud.set_progress(r, "바늘 찾는 중")
 	else:
-		hud.set_progress(r, "라운드 %d 진행도" % GameState.round_num)
+		hud.set_progress(r, "깊이 %d / %d층" % [field.dug_depth(), field.depth_max])
 
 
-func _on_round_cleared(_r: int) -> void:
-	GameState.round_num += 1
-	GameState.save_game()
-	field.set_round(GameState.round_num)
-	_frame_camera(GameState.round_num, false)
-	hud.refresh()
-	if field.is_final and field.is_last_round():
-		hud.show_banner("마지막 라운드!")
-		_try_comic("pyramid")
-	elif field.is_last_round():
-		hud.show_banner("마지막 라운드 — 바늘이 이 근처에 있다!")
-	else:
-		hud.show_banner("구역 확장!  라운드 %d" % GameState.round_num)
+func _on_brick_reached() -> void:
+	hud.show_banner("벽돌 층에 도달했다!")
 
 
 func _try_comic(id: String) -> bool:
@@ -240,7 +219,6 @@ func _after_needle_popup() -> void:
 func _advance_stage() -> void:
 	var before := GameState.cat_count()
 	GameState.stage = mini(GameState.stage + 1, GameState.MAX_STAGE)
-	GameState.round_num = 1
 	GameState.save_game()
 	_set_blocked(false)
 	start_stage()
@@ -266,14 +244,12 @@ func _show_victory() -> void:
 
 func _new_game_plus() -> void:
 	GameState.stage = 1
-	GameState.round_num = 1
 	GameState.save_game()
 	_set_blocked(false)
 	start_stage()
 
 
 func _replay_final() -> void:
-	GameState.round_num = GameState.ROUNDS
 	_set_blocked(false)
 	start_stage()
 
@@ -300,9 +276,11 @@ func _cancel_reset() -> void:
 func _on_absorbed(amount: float, at: Vector3) -> void:
 	GameState.add_sand(amount)
 	_rate_window.append([_clock, amount])
+	_text_acc += amount
 	if _text_cd <= 0.0:
-		_text_cd = 0.12
-		fx.float_text(at, "+" + GameState.fmt(amount))
+		_text_cd = 0.35   # 숫자가 겹치지 않게 모아서 표시
+		fx.float_text(at, "+" + GameState.fmt(_text_acc))
+		_text_acc = 0.0
 
 
 func _on_sucked_from(points: PackedVector3Array) -> void:
@@ -327,34 +305,53 @@ func _on_block_hit(at: Vector3, broken: bool, color: Color) -> void:
 
 # ── 입력 ──────────────────────────────────────────────────
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-		if e.pressed and not input_blocked:
-			_holding = true
-			_pending_click = true   # 아주 짧은 클릭도 한 번은 흡입되게
-		elif not e.pressed:
-			_holding = false
+	if e is InputEventMouseButton:
+		var mb := e as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed and not input_blocked:
+				_holding = true
+				_pending_click = true   # 아주 짧은 클릭도 한 번은 흡입되게
+			elif not mb.pressed:
+				_holding = false
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			cam_dist = clampf(cam_dist * 0.9, CAM_DIST_MIN, CAM_DIST_MAX)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			cam_dist = clampf(cam_dist * 1.1, CAM_DIST_MIN, CAM_DIST_MAX)
+	elif e is InputEventMouseMotion:
+		var mm := e as InputEventMouseMotion
+		if mm.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+			cam_yaw -= mm.relative.x * 0.006
+	elif e is InputEventMagnifyGesture:
+		cam_dist = clampf(cam_dist / (e as InputEventMagnifyGesture).factor, CAM_DIST_MIN, CAM_DIST_MAX)
 
 
-## 마우스가 가리키는 바닥 지점. 높이(모래 더미, 피라미드)를 감안해 몇 번 다시 맞춤.
+## 마우스가 가리키는 지형 지점 (광선을 조금씩 전진시키며 지형과 만나는 곳 찾기)
 func _mouse_ground() -> Variant:
 	var mp := get_viewport().get_mouse_position()
 	var from := camera.project_ray_origin(mp)
 	var dir := camera.project_ray_normal(mp)
-	var h := 0.25
-	var hit = null
-	for k in 3:
-		hit = Plane(Vector3.UP, h).intersects_ray(from, dir)
-		if hit == null:
-			return null
-		h = maxf(0.25, field.surface_height(hit))
-	return hit
+	if dir.y >= -0.01:
+		return null
+	var top_y := field.max_surface() + 0.3
+	var start = Plane(Vector3.UP, top_y).intersects_ray(from, dir)
+	if start == null:
+		return null
+	var p: Vector3 = start
+	var step := dir * 0.08
+	for k in 400:
+		var ground: float = field.surface_height(p) if field.contains(p) else 0.0
+		if p.y <= ground:
+			return p
+		p += step
+	return null
 
 
 func _process(delta: float) -> void:
 	_clock += delta
 	_text_cd -= delta
+	_update_camera(delta)
 	var hit = _mouse_ground()
-	var in_field := hit != null and field.contains(hit) and not input_blocked
+	var in_field: bool = hit != null and field.contains(hit) and not input_blocked
 	if in_field:
 		vacuum.target = hit
 		vacuum.ground_y = field.surface_height(hit)
@@ -367,7 +364,7 @@ func _process(delta: float) -> void:
 		_suck_timer -= delta
 		if _suck_timer <= 0.0 or _pending_click:
 			_suck_timer = GameState.suction_interval()
-			field.suck(Vector3(hit.x, 0, hit.z), GameState.suction_radius(), GameState.drill_damage(), GameState.sand_per_cell())
+			field.suck(hit, GameState.suction_radius(), GameState.drill_damage(), GameState.sand_per_cell())
 	else:
 		_suck_timer = 0.0
 	_pending_click = false

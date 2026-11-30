@@ -127,7 +127,7 @@ func _build_upgrade_panel() -> void:
 
 	var help := _label(Label.new(), 13, Color(0.8, 0.75, 0.65))
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	help.text = "청소기 노즐이 마우스를 따라와요.\n누르고 있으면 모래를 빨아들여요.\n진한 모래는 경도가 높아 여러 번 빨아야 하지만 그만큼 더 많이 나와요.\n숨은 바늘 조각을 찾으면 다음 스테이지!"
+	help.text = "왼쪽 버튼: 흡입  /  휠: 확대·축소\n오른쪽 버튼 드래그: 회전\n깊이 팔수록 모래가 단단해지지만 더 많이 나와요.\n깊은 곳 어딘가의 바늘 조각을 찾으면 다음 스테이지!"
 	v.add_child(help)
 
 	var reset := Button.new()
@@ -139,7 +139,7 @@ func _build_upgrade_panel() -> void:
 
 
 func refresh() -> void:
-	stage_label.text = "스테이지 %d / %d  ·  라운드 %d / %d" % [GameState.stage, GameState.MAX_STAGE, GameState.round_num, GameState.ROUNDS]
+	stage_label.text = "스테이지 %d / %d" % [GameState.stage, GameState.MAX_STAGE]
 	sand_label.text = "모래 %s" % GameState.fmt(GameState.sand)
 	for key in rows:
 		var r: Dictionary = rows[key]
