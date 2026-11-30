@@ -127,7 +127,7 @@ func _build_upgrade_panel() -> void:
 
 	var help := _label(Label.new(), 13, Color(0.8, 0.75, 0.65))
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	help.text = "청소기 노즐이 마우스를 따라와요.\n누르고 있으면 모래를 빨아들이고,\n벽돌은 계속 누르면 부서져요.\n숨은 바늘 조각을 찾으면 다음 스테이지!"
+	help.text = "청소기 노즐이 마우스를 따라와요.\n누르고 있으면 모래를 빨아들여요.\n진한 모래는 경도가 높아 여러 번 빨아야 하지만 그만큼 더 많이 나와요.\n숨은 바늘 조각을 찾으면 다음 스테이지!"
 	v.add_child(help)
 
 	var reset := Button.new()

@@ -1,7 +1,12 @@
 class_name SandField3D
 extends Node3D
-## 3D 모래밭. 칸마다 기둥(박스) 하나를 MultiMesh로 그립니다.
-## 모래는 층(layer) 단위로 깎이고, 벽돌/피라미드는 체력이 있습니다.
+## 3D 모래밭.
+## 모래 칸은 둥근 모래 더미, 벽돌/피라미드는 박스로 그립니다 (각각 MultiMesh).
+##
+## ▶ 경도(hardness)
+##   모래 더미마다 경도가 있고, 한 번 빨아들일 때마다 3 → 2 → 1 → 0 처럼 1씩 줄어듭니다.
+##   줄어들 때마다 모래를 얻으므로, 경도가 높은 더미일수록 총 얻는 모래가 많습니다.
+##   경도가 높을수록 더미가 높고 색이 진합니다. 스테이지가 오를수록 경도가 높아집니다.
 
 signal absorbed(amount: float, world_pos: Vector3)
 signal sucked_from(points: PackedVector3Array)       # 알갱이 효과용
@@ -13,22 +18,23 @@ signal progress_changed(ratio: float)
 const COLS := 32
 const ROWS := 32
 const CELL := 0.5
-const SAND_LAYERS := 3
-const LAYER_H := 0.12
+const LAYER_H := 0.12          # 경도 1당 더미 높이
+const HARD_MAX := 9            # 색 계산용 최대 경도
 const BRICK_H := 0.55
 const PYR_LAYER_H := 0.32
 const PYR_MAX_LAYERS := 10
 
 enum { EMPTY, SAND, BRICK, PYRAMID }
 
-const SAND_LIGHT := Color(0.92, 0.78, 0.53)
-const SAND_DARK := Color(0.78, 0.6, 0.36)
+const SAND_LIGHT := Color(0.95, 0.83, 0.6)    # 경도 낮음
+const SAND_DARK := Color(0.72, 0.5, 0.28)     # 경도 높음
 const BRICK_COLOR := Color(0.72, 0.32, 0.22)
 const PYR_A := Color(0.88, 0.73, 0.44)
 const PYR_B := Color(0.8, 0.64, 0.36)
 
 var types := PackedByteArray()
-var layers := PackedInt32Array()
+var layers := PackedInt32Array()   # 모래: 현재 경도 / 피라미드: 남은 층
+var hard0 := PackedInt32Array()    # 처음 경도 (색깔용)
 var hp := PackedFloat32Array()
 var max_hp := PackedFloat32Array()
 var shade := PackedFloat32Array()
@@ -41,24 +47,70 @@ var remaining := 0
 var pyr_total := 0
 var pyr_left := 0
 
-var mm := MultiMesh.new()
-var mmi := MultiMeshInstance3D.new()
+var mm_sand := MultiMesh.new()    # 둥근 모래 더미
+var mm_block := MultiMesh.new()   # 벽돌, 피라미드
 
 
 func _ready() -> void:
-	var box := BoxMesh.new()
-	box.size = Vector3(CELL, 1.0, CELL)
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.95
+	mat.albedo_texture = make_grain_texture()
+	mat.uv1_triplanar = true
+	mat.uv1_scale = Vector3(2.5, 2.5, 2.5)
+	mat.roughness = 1.0
+
+	var mound := SphereMesh.new()
+	mound.radius = 0.5
+	mound.height = 1.0
+	mound.radial_segments = 14
+	mound.rings = 7
+	mound.material = mat
+	_make_mm(mm_sand, mound)
+
+	var box := BoxMesh.new()
+	box.size = Vector3(CELL, 1.0, CELL)
 	box.material = mat
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.instance_count = COLS * ROWS
-	mm.mesh = box
-	mmi.multimesh = mm
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	add_child(mmi)
+	_make_mm(mm_block, box)
+
+
+func _make_mm(m: MultiMesh, mesh: Mesh) -> void:
+	m.transform_format = MultiMesh.TRANSFORM_3D
+	m.use_colors = true
+	m.instance_count = COLS * ROWS
+	m.mesh = mesh
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	add_child(mi)
+
+
+## 모래 알갱이 느낌의 얼룩 텍스처 (밝은 바탕 + 어두운/밝은 점)
+static func make_grain_texture() -> ImageTexture:
+	var size := 128
+	var img := Image.create(size, size, false, Image.FORMAT_RGB8)
+	var noise := FastNoiseLite.new()
+	noise.seed = 3
+	noise.frequency = 0.08
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for y in size:
+		for x in size:
+			var v := 0.9 + noise.get_noise_2d(x, y) * 0.06
+			var r := rng.randf()
+			if r < 0.10:
+				v -= rng.randf_range(0.12, 0.25)
+			elif r < 0.16:
+				v += rng.randf_range(0.05, 0.1)
+			v = clampf(v, 0.0, 1.0)
+			img.set_pixel(x, y, Color(v, v * 0.97, v * 0.92))
+	return ImageTexture.create_from_image(img)
+
+
+## 스테이지별 경도 범위
+static func hardness_range(stage: int) -> Vector2i:
+	var lo := 1 + (stage - 1) / 3
+	var hi := 3 + (stage - 1) / 2
+	return Vector2i(lo, mini(hi, HARD_MAX))
 
 
 func half_extent() -> Vector2:
@@ -99,6 +151,7 @@ func generate(stage: int) -> void:
 	var n := COLS * ROWS
 	types.resize(n)
 	layers.resize(n)
+	hard0.resize(n)
 	hp.resize(n)
 	max_hp.resize(n)
 	shade.resize(n)
@@ -113,7 +166,11 @@ func generate(stage: int) -> void:
 	for i in n:
 		types[i] = SAND
 		var nv := noise.get_noise_2d(i % COLS, i / COLS)
-		layers[i] = clampi(SAND_LAYERS + int(round(nv * 1.5)), 1, SAND_LAYERS + 1)
+		var hr := hardness_range(stage)
+		# 노이즈로 단단한 지역/무른 지역이 뭉쳐서 나오도록
+		var t := clampf(nv * 0.5 + 0.5 + rng.randf_range(-0.15, 0.15), 0.0, 1.0)
+		layers[i] = clampi(hr.x + int(round(t * (hr.y - hr.x))), hr.x, hr.y)
+		hard0[i] = layers[i]
 		hp[i] = 0.0
 		max_hp[i] = 0.0
 		shade[i] = nv + rng.randf_range(-0.15, 0.15)
@@ -173,23 +230,32 @@ func progress() -> float:
 func _update_instance(i: int) -> void:
 	var p := cell_pos(i)
 	var t := types[i]
-	if t == EMPTY:
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(1, 0.001, 1)), p + Vector3(0, -0.05, 0)))
+	var hidden := Transform3D(Basis.from_scale(Vector3(0.001, 0.001, 0.001)), p + Vector3(0, -0.1, 0))
+	if t == SAND:
+		var h := cell_height(i)
+		# 구의 위쪽 절반만 바닥 위로 나오게: 높이 h, 이웃과 살짝 겹치게 넓게
+		var w := CELL * 1.5
+		mm_sand.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(w, h * 2.0, w)), p))
+		var hard := clampf(float(hard0[i] - 1) / float(HARD_MAX - 1), 0.0, 1.0)
+		var col := SAND_LIGHT.lerp(SAND_DARK, hard).lightened(clampf(shade[i], -1.0, 1.0) * 0.06)
+		mm_sand.set_instance_color(i, col)
+		mm_block.set_instance_transform(i, hidden)
 		return
-	var h := cell_height(i)
-	var col := Color.WHITE
+	mm_sand.set_instance_transform(i, hidden)
+	if t == EMPTY:
+		mm_block.set_instance_transform(i, hidden)
+		return
+	var h2 := cell_height(i)
+	var col2 := Color.WHITE
 	var sx := 1.0
-	match t:
-		SAND:
-			col = SAND_DARK.lerp(SAND_LIGHT, clampf(shade[i] * 0.5 + 0.5, 0.0, 1.0))
-			col = col.darkened(0.06 * (SAND_LAYERS + 1 - layers[i]))
-		BRICK:
-			col = BRICK_COLOR.darkened(0.35 * (1.0 - hp[i] / maxf(0.001, max_hp[i])))
-			sx = 0.92
-		PYRAMID:
-			col = (PYR_A if layers[i] % 2 == 0 else PYR_B).darkened(0.3 * (1.0 - hp[i] / maxf(0.001, max_hp[i])))
-	mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(sx, h, sx)), p + Vector3(0, h * 0.5, 0)))
-	mm.set_instance_color(i, col)
+	var dmg := 1.0 - hp[i] / maxf(0.001, max_hp[i])
+	if t == BRICK:
+		col2 = BRICK_COLOR.darkened(0.35 * dmg)
+		sx = 0.92
+	else:
+		col2 = (PYR_A if layers[i] % 2 == 0 else PYR_B).darkened(0.3 * dmg)
+	mm_block.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(sx, h2, sx)), p + Vector3(0, h2 * 0.5, 0)))
+	mm_block.set_instance_color(i, col2)
 
 
 # ── 흡입 ──────────────────────────────────────────────────
@@ -234,7 +300,7 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 				if hp[i] <= 0.0:
 					if t == BRICK:
 						types[i] = SAND
-						layers[i] = 2
+						layers[i] = maxi(1, hard0[i])
 					else:
 						layers[i] -= 1
 						pyr_left -= 1
@@ -242,6 +308,7 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 						if layers[i] <= 0:
 							types[i] = SAND
 							layers[i] = 1
+							hard0[i] = 1
 					block_hit.emit(top, true, col)
 				else:
 					block_hit.emit(top, false, col)

@@ -77,6 +77,10 @@ func _build_world() -> void:
 	var sand_mat := StandardMaterial3D.new()
 	sand_mat.albedo_color = Color(0.82, 0.66, 0.43)
 	sand_mat.roughness = 1.0
+	var grain := SandField3D.make_grain_texture()
+	sand_mat.albedo_texture = grain
+	sand_mat.uv1_triplanar = true
+	sand_mat.uv1_scale = Vector3(2.5, 2.5, 2.5)
 	plane.material = sand_mat
 	outer.mesh = plane
 	outer.position = Vector3(0, -0.02, 0)
@@ -87,7 +91,10 @@ func _build_world() -> void:
 	var pit_mesh := PlaneMesh.new()
 	pit_mesh.size = Vector2(SandField3D.COLS, SandField3D.ROWS) * SandField3D.CELL
 	var pit_mat := StandardMaterial3D.new()
-	pit_mat.albedo_color = Color(0.38, 0.26, 0.17)
+	pit_mat.albedo_color = Color(0.42, 0.29, 0.19)
+	pit_mat.albedo_texture = grain
+	pit_mat.uv1_triplanar = true
+	pit_mat.uv1_scale = Vector3(2.5, 2.5, 2.5)
 	pit_mesh.material = pit_mat
 	pit.mesh = pit_mesh
 	pit.position = Vector3(0, 0.001, 0)
