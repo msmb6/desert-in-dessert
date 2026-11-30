@@ -6,9 +6,9 @@ extends Node3D
 const CAM_PITCH := deg_to_rad(52.0)   # 내려다보는 각도
 const CAM_DIST_MIN := 4.0
 const CAM_DIST_MAX := 28.0
-const CAM_DIST_START := 17.0
+const CAM_DIST_START := 21.0
 const CAM_FOV := 50.0
-const CAM_H_OFFSET := 2.0             # 오른쪽 업그레이드 패널을 피하려고 화면을 살짝 밈
+const CAM_CENTER := Vector2(2.2, 2.0)  # 카메라가 보는 중심 (x, z). 구덩이와 작업장이 같이 보이도록 살짝 오른쪽·앞
 
 var camera := Camera3D.new()
 var cam_dist := CAM_DIST_START
@@ -22,6 +22,7 @@ const PartnerScript := preload("res://scripts/partner_3d.gd")
 var partners: Array = []
 var hud = preload("res://scripts/hud.gd").new()
 var economy = preload("res://scripts/economy.gd").new()
+var workshop = preload("res://scripts/workshop.gd").new()
 var cutscene := Cutscene.new()
 
 var input_blocked := false
@@ -40,8 +41,11 @@ func _ready() -> void:
 	add_child(vacuum)
 	add_child(fx)
 	add_child(economy)
+	add_child(workshop)
 	add_child(hud)
 	hud.economy = economy
+	workshop.clicked.connect(hud.open_window)
+	get_viewport().physics_object_picking = true   # 작업장 물건 클릭
 	add_child(cutscene)
 	GameState.sold.connect(_on_sold)
 
@@ -80,7 +84,6 @@ func _build_world() -> void:
 	add_child(sun)
 
 	camera.fov = CAM_FOV
-	camera.h_offset = CAM_H_OFFSET
 	add_child(camera)
 
 	# 바깥 사막 바닥: 가운데(모래밭 자리)는 뚫어서 파 내려간 구덩이가 보이게 4조각으로
@@ -132,7 +135,6 @@ func _update_camera(delta: float) -> void:
 	var dir := Vector3(sin(cam_yaw) * cos(CAM_PITCH), sin(CAM_PITCH), cos(cam_yaw) * cos(CAM_PITCH))
 	camera.position = cam_target + dir * cam_dist
 	camera.look_at(cam_target, Vector3.UP)
-	camera.h_offset = CAM_H_OFFSET * cam_dist / CAM_DIST_START
 
 
 # ── 고양이 ────────────────────────────────────────────────
@@ -156,7 +158,7 @@ func _spawn_cats() -> void:
 func start_stage() -> void:
 	fx.clear_needle()
 	field.generate(GameState.stage)
-	cam_target = Vector3(0, field.max_surface(), 0)
+	cam_target = Vector3(CAM_CENTER.x, field.max_surface(), CAM_CENTER.y)
 	_spawn_cats()
 	hud.refresh()
 	if GameState.stage == 1 and _try_comic("intro"):
@@ -369,8 +371,9 @@ func _process(delta: float) -> void:
 	var hit = _mouse_ground()
 	var in_field: bool = hit != null and field.contains(hit) and not input_blocked and not hud.tree_open()
 	var full: bool = economy.is_full()
-	economy.key_pour = Input.is_key_pressed(KEY_E) and not input_blocked
-	economy.key_bellows = Input.is_key_pressed(KEY_F) and not input_blocked
+	# E = 포대 더미 창에서 통 비우기, F = 가마솥 창에서 풀무질
+	economy.key_pour = Input.is_key_pressed(KEY_E) and not input_blocked and hud.window_kind == "sacks"
+	economy.key_bellows = Input.is_key_pressed(KEY_F) and not input_blocked and hud.window_kind == "kiln"
 	vacuum.weight = economy.fill_ratio()
 	for c in partners:
 		c.active = not input_blocked and not full   # 통이 가득 차면 고양이도 쉼

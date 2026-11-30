@@ -1,21 +1,21 @@
 extends Node
-## 모래 통 · 붓기 · 유리 가마 · 풀무 · 판매 처리
+## 모래 통 → 포대 담기, 가마솥 굽기, 풀무 처리
 ##
-## 흡입한 모래는 collect()로 통에 들어가고, 통을 비우면(pour) 모래가
-##   - 유리 가마가 있으면 → 가마 대기열 → 시간이 지나면 유리로 판매
-##   - 가마가 없거나 대기열이 꽉 차면 → 그 자리에서 모래로 판매
+## - 흡입한 모래는 collect()로 모래 통에 들어감 (통 용량 제한)
+## - [포대 더미] 창에서 "비우기"를 누르고 있으면 통의 모래가 포대에 담김 (무거울수록 천천히)
+##   포대가 가득 차면 포대 더미에 하나씩 쌓임
+## - [가마솥] 에 포대를 넣으면 시간이 지나 유리가 됨 → 유리는 [상인 수레]에서 판매
 
 signal bin_full_changed(full: bool)
 
-var manual_pour := false        # 통을 마우스로 누르는 중
-var key_pour := false           # E키
-var bellows_held := false       # 풀무 버튼을 누르는 중
+var manual_pour := false        # 포대 창의 "비우기" 버튼을 누르고 있는 중
+var key_pour := false           # E키 (포대 창이 열려 있을 때만)
+var bellows_held := false       # 가마솥 창의 풀무 버튼
 var key_bellows := false        # F키
 var pouring := false            # 이번 프레임에 실제로 붓는 중인지 (연출용)
 var auto_pouring := false
-var temp := 0.0                 # 가마 온도 0~1 (풀무 스킬)
+var temp := 0.0                 # 가마솥 온도 0~1 (풀무 스킬, 모든 가마솥 공용)
 var overheat := 0.0             # 과열로 잠깐 멈춘 남은 시간
-var slots: Array = []           # 각 칸: {"sand": 굽는 양, "t": 진행 0~1}
 var _was_full := false
 
 const TEMP_ZONE := Vector2(0.55, 0.82)   # 이 구간이면 굽는 속도 ×2
@@ -29,13 +29,9 @@ func is_full() -> bool:
 	return GameState.bin >= GameState.bin_capacity() - 0.001
 
 
-func space() -> float:
-	return maxf(0.0, GameState.bin_capacity() - GameState.bin)
-
-
 ## 흡입한 모래를 통에 담음. 실제로 담긴 양을 돌려줌 (넘친 만큼은 못 담음)
 func collect(amount: float) -> float:
-	var take := minf(amount, space())
+	var take := minf(amount, maxf(0.0, GameState.bin_capacity() - GameState.bin))
 	GameState.bin += take
 	return take
 
@@ -48,9 +44,25 @@ func temp_in_zone() -> bool:
 	return GameState.has_skill("bellows") and temp >= TEMP_ZONE.x and temp <= TEMP_ZONE.y
 
 
+func kiln_working(pad: int) -> bool:
+	var k: Dictionary = GameState.kilns[pad]
+	return k["owned"] and (k["slots"] as Array).size() > 0
+
+
+## 포대를 가마솥에 넣기 (대기열에 추가)
+func feed_kiln(pad: int, n: int) -> int:
+	var k: Dictionary = GameState.kilns[pad]
+	n = mini(n, GameState.sacks)
+	if not k["owned"] or n <= 0:
+		return 0
+	GameState.sacks -= n
+	k["queue"] = int(k["queue"]) + n
+	return n
+
+
 func _process(delta: float) -> void:
 	_update_pour(delta)
-	_update_kiln(delta)
+	_update_kilns(delta)
 	var full := is_full()
 	if full != _was_full:
 		_was_full = full
@@ -76,19 +88,16 @@ func _update_pour(delta: float) -> void:
 		rate *= 0.5
 	var amount := minf(GameState.bin, rate * delta)
 	GameState.bin -= amount
-
-	var mult: float = 1.3 if (manual and GameState.has_skill("pour_bonus")) else 1.0
-	var to_kiln := 0.0
-	if GameState.has_skill("kiln"):
-		to_kiln = minf(amount, maxf(0.0, GameState.kiln_buffer_cap() - GameState.kiln_buffer))
-		GameState.kiln_buffer += to_kiln
-	var rest := amount - to_kiln
-	if rest > 0.0:
-		GameState.add_sales(rest * GameState.sand_price() * mult, "sand")
+	var packed: float = amount * (1.3 if (manual and GameState.has_skill("press_pack")) else 1.0)
+	GameState.sack_fill += packed
+	var size := GameState.sack_size()
+	while GameState.sack_fill >= size:
+		GameState.sack_fill -= size
+		GameState.sacks += 1
 
 
-func _update_kiln(delta: float) -> void:
-	if not GameState.has_skill("kiln"):
+func _update_kilns(delta: float) -> void:
+	if GameState.kiln_count() == 0:
 		return
 	# 풀무: 누르면 온도↑, 놓으면↓. 너무 뜨거우면 잠깐 멈춤 (벌점 없음)
 	if GameState.has_skill("bellows"):
@@ -102,24 +111,24 @@ func _update_kiln(delta: float) -> void:
 		else:
 			temp = maxf(0.0, temp - 0.3 * delta)
 
-	while slots.size() < GameState.kiln_slots():
-		slots.append({"sand": 0.0, "t": 0.0})
 	var speed := 1.0 / GameState.kiln_time()
 	if temp_in_zone():
 		speed *= 2.0
 	if overheat > 0.0:
 		speed = 0.0
-	for s in slots:
-		if s["sand"] <= 0.0:
-			# 빈 칸이면 대기열에서 한 번 분량을 가져옴
-			var take := minf(GameState.kiln_buffer, GameState.kiln_batch())
-			if take >= minf(GameState.kiln_batch(), 1.0) and take > 0.0:
-				GameState.kiln_buffer -= take
-				s["sand"] = take
-				s["t"] = 0.0
+	for pad in GameState.PADS:
+		var k: Dictionary = GameState.kilns[pad]
+		if not k["owned"]:
 			continue
-		s["t"] = float(s["t"]) + speed * delta
-		if s["t"] >= 1.0:
-			GameState.add_sales(GameState.glass_value(s["sand"]), "glass")
-			s["sand"] = 0.0
-			s["t"] = 0.0
+		var slots: Array = k["slots"]
+		# 자동 투입: 쉬는 가마솥이 포대 더미에서 알아서 가져감
+		if GameState.has_skill("auto_feed") and int(k["queue"]) == 0 and slots.size() < GameState.kiln_slots() and GameState.sacks > 0:
+			feed_kiln(pad, 1)
+		while slots.size() < GameState.kiln_slots() and int(k["queue"]) > 0:
+			k["queue"] = int(k["queue"]) - 1
+			slots.append(0.0)
+		for i in range(slots.size() - 1, -1, -1):
+			slots[i] = float(slots[i]) + speed * delta
+			if slots[i] >= 1.0:
+				slots.remove_at(i)
+				GameState.glass += GameState.glass_per_sack()

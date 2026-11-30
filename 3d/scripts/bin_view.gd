@@ -1,6 +1,9 @@
 extends Control
 ## 화면 왼쪽 아래 모래 통.
-## 흡입하면 위에서 모래 알갱이가 떨어지며 차오르고, 누르고 있으면(또는 E키) 기울여서 비웁니다.
+## 흡입하면 위에서 모래 알갱이가 떨어지며 차오릅니다. 비우는 건 작업장의 포대 더미에서.
+## 통을 누르면 포대 더미 창이 열립니다.
+
+signal clicked
 
 const JAR := Rect2(28, 18, 94, 150)      # 통 안쪽 영역 (이 Control 기준)
 const SAND := Color(0.86, 0.7, 0.47)
@@ -19,7 +22,7 @@ func _ready() -> void:
 	pivot_offset = Vector2(75, 168)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tooltip_text = "누르고 있으면 통을 비워요 (E키)"
+	tooltip_text = "누르면 포대 더미 창이 열려요"
 	_font = get_theme_default_font()
 
 
@@ -33,14 +36,9 @@ func add_grains(n: int) -> void:
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		if economy:
-			economy.manual_pour = (e as InputEventMouseButton).pressed
+		if (e as InputEventMouseButton).pressed:
+			clicked.emit()
 		accept_event()
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_MOUSE_EXIT and economy and not Input.is_key_pressed(KEY_E):
-		economy.manual_pour = false
 
 
 func _process(delta: float) -> void:
@@ -103,7 +101,7 @@ func _draw() -> void:
 	draw_string_outline(_font, Vector2(0, JAR.end.y + 26), txt, HORIZONTAL_ALIGNMENT_CENTER, 150, 15, 5, Color(0, 0, 0, 0.8))
 	draw_string(_font, Vector2(0, JAR.end.y + 26), txt, HORIZONTAL_ALIGNMENT_CENTER, 150, 15, Color(1, 0.95, 0.85))
 	if full:
-		var warn := "가득 참! 누르거나 E키"
+		var warn := "가득 참! 포대에 비우기"
 		draw_string_outline(_font, Vector2(0, JAR.position.y + JAR.size.y * 0.45), warn, HORIZONTAL_ALIGNMENT_CENTER, 150, 14, 5, Color(0, 0, 0, 0.9))
 		draw_string(_font, Vector2(0, JAR.position.y + JAR.size.y * 0.45), warn, HORIZONTAL_ALIGNMENT_CENTER, 150, 14, Color(1, 0.75, 0.5))
 	elif economy and economy.auto_pouring:
