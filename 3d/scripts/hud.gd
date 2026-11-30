@@ -266,6 +266,7 @@ func open_window(kind: String, index: int) -> void:
 	window_index = index
 	_stop_holds()
 	for c in window_body.get_children():
+		window_body.remove_child(c)   # 바로 빼야 창 크기가 새 내용에 맞게 줄어듦
 		c.queue_free()
 	_w = {}
 	_w_rows = {}
@@ -275,8 +276,8 @@ func open_window(kind: String, index: int) -> void:
 		"sacks": _build_sacks()
 		"pad": _build_pad()
 		"kiln": _build_kiln()
-	window.size = Vector2.ZERO   # 내용에 맞게 다시 계산
 	window.visible = true
+	window.reset_size.call_deferred()   # 내용에 맞게 다시 계산
 	_refresh_window()
 
 
