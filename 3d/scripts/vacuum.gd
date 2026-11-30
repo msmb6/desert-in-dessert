@@ -8,6 +8,7 @@ var ring_mat := StandardMaterial3D.new()
 var target := Vector3.ZERO
 var ground_y := 0.0
 var active := false
+var weight := 0.0   # 모래 통이 찰수록 무거워져서 노즐이 굼뜨게 따라옴 (0~1)
 var _t := 0.0
 
 
@@ -74,7 +75,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	var hover: float = 0.35 if active else 0.6
 	var goal := Vector3(target.x, ground_y + hover, target.z)
-	position = position.lerp(goal, clampf(delta * 18.0, 0.0, 1.0))
+	position = position.lerp(goal, clampf(delta * (18.0 - 11.0 * weight), 0.0, 1.0))
 	var r := GameState.suction_radius()
 	ring.scale = Vector3(r, 1.0, r)
 	ring.global_position = Vector3(position.x, ground_y + 0.03, position.z)

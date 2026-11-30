@@ -21,6 +21,7 @@ var vacuum = preload("res://scripts/vacuum.gd").new()
 const PartnerScript := preload("res://scripts/partner_3d.gd")
 var partners: Array = []
 var hud = preload("res://scripts/hud.gd").new()
+var economy = preload("res://scripts/economy.gd").new()
 var cutscene := Cutscene.new()
 
 var input_blocked := false
@@ -38,8 +39,11 @@ func _ready() -> void:
 	add_child(field)
 	add_child(vacuum)
 	add_child(fx)
+	add_child(economy)
 	add_child(hud)
+	hud.economy = economy
 	add_child(cutscene)
+	GameState.sold.connect(_on_sold)
 
 	field.absorbed.connect(_on_absorbed)
 	field.sucked_from.connect(_on_sucked_from)
@@ -206,10 +210,11 @@ func _on_needle_found(at: Vector3) -> void:
 	_set_blocked(true)
 	fx.show_needle(at)
 	var bonus := GameState.needle_bonus()
-	GameState.add_sand(bonus)
+	GameState.add_money(bonus)
+	GameState.give_skill_points(GameState.NEEDLE_SKILL_POINTS)
 	GameState.save_game()
 	hud.show_popup("바늘 조각 발견!",
-		"스테이지 %d 클리어\n보너스 모래 +%s" % [GameState.stage, GameState.fmt(bonus)],
+		"스테이지 %d 클리어\n보너스 돈 +%s\n스킬 포인트 +%d" % [GameState.stage, GameState.fmt(bonus), GameState.NEEDLE_SKILL_POINTS],
 		[["계속 ▶", _after_needle_popup]])
 
 
@@ -276,13 +281,22 @@ func _cancel_reset() -> void:
 
 # ── 흡입 이벤트 ─────────────────────────────────────────────
 func _on_absorbed(amount: float, at: Vector3) -> void:
-	GameState.add_sand(amount)
-	_rate_window.append([_clock, amount])
-	_text_acc += amount
+	# 흡입한 모래는 모래 통으로. 통이 꽉 차서 못 담은 만큼은 다시 뱉어냄
+	var took: float = economy.collect(amount)
+	hud.bin_view.add_grains(int(ceil(took)))
+	if took < amount:
+		fx.spawn_debris(at + Vector3(0, 0.3, 0), SandField3D.SAND_LIGHT, 4)
+	if took <= 0.0:
+		return
+	_text_acc += took
 	if _text_cd <= 0.0:
 		_text_cd = 0.35   # 숫자가 겹치지 않게 모아서 표시
-		fx.float_text(at, "+" + GameState.fmt(_text_acc))
+		fx.float_text(at, "모래 +" + GameState.fmt(_text_acc))
 		_text_acc = 0.0
+
+
+func _on_sold(amount: float, _kind: String) -> void:
+	_rate_window.append([_clock, amount])
 
 
 func _on_sucked_from(points: PackedVector3Array) -> void:
@@ -353,7 +367,13 @@ func _process(delta: float) -> void:
 	_text_cd -= delta
 	_update_camera(delta)
 	var hit = _mouse_ground()
-	var in_field: bool = hit != null and field.contains(hit) and not input_blocked
+	var in_field: bool = hit != null and field.contains(hit) and not input_blocked and not hud.tree_open()
+	var full: bool = economy.is_full()
+	economy.key_pour = Input.is_key_pressed(KEY_E) and not input_blocked
+	economy.key_bellows = Input.is_key_pressed(KEY_F) and not input_blocked
+	vacuum.weight = economy.fill_ratio()
+	for c in partners:
+		c.active = not input_blocked and not full   # 통이 가득 차면 고양이도 쉼
 	if in_field:
 		vacuum.target = hit
 		vacuum.ground_y = field.surface_height(hit)
@@ -366,7 +386,10 @@ func _process(delta: float) -> void:
 		_suck_timer -= delta
 		if _suck_timer <= 0.0 or _pending_click:
 			_suck_timer = GameState.suction_interval()
-			field.suck(hit, GameState.suction_radius(), GameState.drill_damage(), GameState.sand_per_cell())
+			if full:
+				fx.spawn_debris(vacuum.tip(), SandField3D.SAND_LIGHT, 3)   # 통이 가득 차서 헛돌며 뱉음
+			else:
+				field.suck(hit, GameState.suction_radius(), GameState.drill_damage(), 1.0)
 	else:
 		_suck_timer = 0.0
 	_pending_click = false
