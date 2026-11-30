@@ -167,7 +167,7 @@ func top_type(i: int) -> int:
 
 func sand_hardness() -> float:
 	# 많이 치울수록(산 속 모래일수록) 단단해짐 + 스테이지 보정
-	return float(1 + int(progress() * 3.0) + (stage - 1) / 2)
+	return float(1 + int(progress() * 3.0) + 2 * (stage - 1))
 
 
 func layer_max(i: int) -> float:

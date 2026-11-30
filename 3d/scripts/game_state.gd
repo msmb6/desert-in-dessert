@@ -352,10 +352,10 @@ func buy_skill(id: String) -> bool:
 
 # ── 밸런스 (여기만 고치면 난이도 조절) ──────────────────────────
 func suction_radius() -> float:
-	return 0.9 + 0.17 * level("radius")   # 월드 단위(m)
+	return 0.75 + 0.07 * level("radius")   # 월드 단위(m)
 
 func suction_interval() -> float:
-	return 1.0 / (6.0 + 1.5 * level("speed"))
+	return 1.0 / (4.5 + 0.6 * level("speed"))
 
 func stage_value_mult(s: int = stage) -> float:
 	return pow(2.4, s - 1)
