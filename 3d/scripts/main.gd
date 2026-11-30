@@ -45,7 +45,6 @@ func _ready() -> void:
 	add_child(hud)
 	hud.economy = economy
 	workshop.clicked.connect(hud.open_window)
-	get_viewport().physics_object_picking = true   # 작업장 물건 클릭
 	add_child(cutscene)
 	GameState.sold.connect(_on_sold)
 
@@ -326,6 +325,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton:
 		var mb := e as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed and not input_blocked and not hud.tree_open() \
+					and workshop.click(camera.project_ray_origin(mb.position), camera.project_ray_normal(mb.position)):
+				return   # 작업장 물건을 눌렀으면 흡입하지 않음
 			if mb.pressed and not input_blocked:
 				_holding = true
 				_pending_click = true   # 아주 짧은 클릭도 한 번은 흡입되게
@@ -368,6 +370,8 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_text_cd -= delta
 	_update_camera(delta)
+	var mp := get_viewport().get_mouse_position()
+	workshop.set_hover(camera.project_ray_origin(mp), camera.project_ray_normal(mp), not input_blocked)
 	var hit = _mouse_ground()
 	var in_field: bool = hit != null and field.contains(hit) and not input_blocked and not hud.tree_open()
 	var full: bool = economy.is_full()

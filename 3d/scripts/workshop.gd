@@ -13,6 +13,8 @@ const POS_MERCHANT := Vector3(9.8, 0, -1.4)
 const POS_SACKS := Vector3(9.8, 0, 1.8)
 const POS_PADS := [Vector3(-3.6, 0, 9.6), Vector3(0.0, 0, 9.6), Vector3(3.6, 0, 9.6)]
 
+var stations: Array = []  # {kind, index, key, aabb} — 클릭 판정용 상자
+var hovered := ""
 var labels := {}          # "kind:index" -> Label3D
 var roots := {}           # "kind:index" -> Node3D
 var sack_meshes: Array = []
@@ -75,26 +77,49 @@ func _station(kind: String, index: int, pos: Vector3, pick_size: Vector3, label_
 	var root := Node3D.new()
 	root.position = pos
 	add_child(root)
-	var area := Area3D.new()
-	var shape := CollisionShape3D.new()
-	var bs := BoxShape3D.new()
-	bs.size = pick_size
-	shape.shape = bs
-	shape.position = Vector3(0, pick_size.y * 0.5, 0)
-	area.add_child(shape)
-	root.add_child(area)
 	var key := "%s:%d" % [kind, index]
-	area.input_event.connect(_on_area_input.bind(kind, index))
-	area.mouse_entered.connect(_hover.bind(key, true))
-	area.mouse_exited.connect(_hover.bind(key, false))
+	stations.append({"kind": kind, "index": index, "key": key,
+		"aabb": AABB(pos + Vector3(-pick_size.x * 0.5, 0, -pick_size.z * 0.5), pick_size)})
 	labels[key] = _label(root, label_text, label_y)
 	roots[key] = root
 	return root
 
 
-func _on_area_input(_cam: Node, e: InputEvent, _p: Vector3, _n: Vector3, _i: int, kind: String, index: int) -> void:
-	if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		clicked.emit(kind, index)
+## 마우스 광선이 맞는 물건 (가장 가까운 것). 없으면 {}
+func pick(from: Vector3, dir: Vector3) -> Dictionary:
+	var best := {}
+	var best_d := INF
+	for st in stations:
+		var box: AABB = st["aabb"]
+		var hit = box.intersects_ray(from, dir)
+		if hit != null:
+			var d := from.distance_to(hit)
+			if d < best_d:
+				best_d = d
+				best = st
+	return best
+
+
+func click(from: Vector3, dir: Vector3) -> bool:
+	var st := pick(from, dir)
+	if st.is_empty():
+		return false
+	clicked.emit(st["kind"], st["index"])
+	return true
+
+
+## 마우스를 올린 물건 강조
+func set_hover(from: Vector3, dir: Vector3, enabled: bool) -> void:
+	var st: Dictionary = pick(from, dir) if enabled else {}
+	var key: String = st.get("key", "")
+	if key == hovered:
+		return
+	if hovered != "":
+		_hover(hovered, false)
+	hovered = key
+	if hovered != "":
+		_hover(hovered, true)
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if hovered != "" else Input.CURSOR_ARROW)
 
 
 func _hover(key: String, on: bool) -> void:
@@ -102,7 +127,6 @@ func _hover(key: String, on: bool) -> void:
 	l.modulate = Color(1, 0.85, 0.35) if on else Color(1, 0.96, 0.85)
 	var r: Node3D = roots[key]
 	r.scale = Vector3.ONE * (1.06 if on else 1.0)
-	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if on else Input.CURSOR_ARROW)
 
 
 func _ready() -> void:
