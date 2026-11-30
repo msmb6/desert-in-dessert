@@ -37,6 +37,7 @@ func _ready() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0.05, 0.03, 0.02, 0.9)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE   # 배경이 클릭을 가로채지 않도록 (클릭 = 다음 컷)
 	root.add_child(dim)
 
 	var center := CenterContainer.new()

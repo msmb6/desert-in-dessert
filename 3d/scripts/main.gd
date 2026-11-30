@@ -1,14 +1,15 @@
 extends Node3D
 ## 3D 메인: 카메라·조명·모래밭·청소기·고양이·UI·컷신을 조립하고 게임 흐름을 관리합니다.
 ##
-## 조작: 왼쪽 버튼 누르고 있기 = 흡입 / 마우스 휠 = 확대·축소 / 오른쪽 버튼 드래그 = 회전
+## 조작: 왼쪽 버튼 누르고 있기 = 흡입 / 마우스 휠 = 확대·축소 / 오른쪽 버튼 드래그 = 회전 / WASD = 카메라 이동
 
 const CAM_PITCH := deg_to_rad(52.0)   # 내려다보는 각도
-const CAM_DIST_MIN := 4.0
-const CAM_DIST_MAX := 28.0
-const CAM_DIST_START := 21.0
+const CAM_DIST_MIN := 5.0
+const CAM_DIST_MAX := 55.0
+const CAM_DIST_START := 34.0          # 처음엔 멀리서 거대한 모래산 전체가 보이게
 const CAM_FOV := 50.0
-const CAM_CENTER := Vector2(2.2, 2.0)  # 카메라가 보는 중심 (x, z). 구덩이와 작업장이 같이 보이도록 살짝 오른쪽·앞
+const CAM_CENTER := Vector2(3.0, 3.0)  # 카메라가 보는 중심 (x, z). 모래산과 작업장이 같이 보이도록 살짝 오른쪽·앞
+const CAM_PAN_LIMIT := 26.0            # WASD로 움직일 수 있는 범위
 
 var camera := Camera3D.new()
 var cam_dist := CAM_DIST_START
@@ -132,8 +133,21 @@ func _build_world() -> void:
 
 # ── 카메라 ────────────────────────────────────────────────
 func _update_camera(delta: float) -> void:
-	# 파 내려간 만큼 카메라 중심도 따라 내려감
-	var goal_y := (field.max_surface() + field.min_surface()) * 0.5
+	# WASD / 방향키: 보는 방향 기준으로 카메라 이동
+	var move := Vector2.ZERO
+	if not input_blocked and not dessert.visible:
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): move.y -= 1.0
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): move.y += 1.0
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): move.x -= 1.0
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): move.x += 1.0
+	if move != Vector2.ZERO:
+		var fwd := Vector3(-sin(cam_yaw), 0, -cos(cam_yaw))
+		var right := Vector3(cos(cam_yaw), 0, -sin(cam_yaw))
+		var v := (right * move.x - fwd * move.y).normalized() * cam_dist * 0.7 * delta
+		cam_target.x = clampf(cam_target.x + v.x, -CAM_PAN_LIMIT, CAM_PAN_LIMIT)
+		cam_target.z = clampf(cam_target.z + v.z, -CAM_PAN_LIMIT, CAM_PAN_LIMIT)
+	# 모래산이 낮아지는 만큼 카메라 중심도 따라 내려감
+	var goal_y := field.max_surface() * 0.45
 	cam_target.y = lerpf(cam_target.y, goal_y, clampf(delta * 2.0, 0.0, 1.0))
 	var dir := Vector3(sin(cam_yaw) * cos(CAM_PITCH), sin(CAM_PITCH), cos(cam_yaw) * cos(CAM_PITCH))
 	camera.position = cam_target + dir * cam_dist
@@ -152,7 +166,7 @@ func _spawn_cats() -> void:
 		cat.field = field
 		add_child(cat)
 		var ang := TAU * k / n
-		cat.position = Vector3(cos(ang) * 2.5, 0, sin(ang) * 2.5)
+		cat.position = Vector3(cos(ang) * 2.5, field.max_surface(), sin(ang) * 2.5)   # 산꼭대기에서 시작
 		cat.active = not input_blocked
 		partners.append(cat)
 
@@ -161,7 +175,8 @@ func _spawn_cats() -> void:
 func start_stage() -> void:
 	fx.clear_needle()
 	field.generate(GameState.stage)
-	cam_target = Vector3(CAM_CENTER.x, field.max_surface(), CAM_CENTER.y)
+	cam_target = Vector3(CAM_CENTER.x, field.max_surface() * 0.45, CAM_CENTER.y)
+	cam_dist = CAM_DIST_START
 	_spawn_cats()
 	hud.refresh()
 	if GameState.stage == 1 and _try_comic("intro"):
@@ -175,7 +190,7 @@ func _on_progress(r: float) -> void:
 	if field.is_final:
 		hud.set_progress(r, "피라미드")
 	else:
-		hud.set_progress(r, "깊이 %d / %d층" % [field.dug_depth(), field.depth_max])
+		hud.set_progress(r, "모래산 치움")
 
 
 ## 디저트 모드 열기/닫기 (2스테이지부터). 디저트 모드 동안에도 사막의 고양이·가마솥·공방은 계속 돌아감
@@ -377,8 +392,8 @@ func _mouse_ground() -> Variant:
 	if start == null:
 		return null
 	var p: Vector3 = start
-	var step := dir * 0.08
-	for k in 400:
+	var step := dir * 0.1
+	for k in 900:
 		var ground: float = field.surface_height(p) if field.contains(p) else 0.0
 		if p.y <= ground:
 			return p

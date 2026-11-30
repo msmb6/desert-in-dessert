@@ -156,7 +156,7 @@ func _build_bottom() -> void:
 	bin_view.clicked.connect(func(): open_window("sacks", 0))
 	add_child(bin_view)
 	var help := _label(Label.new(), 13, Color(1, 0.95, 0.85))
-	help.text = "왼쪽 버튼: 흡입   휠: 확대·축소   오른쪽 드래그: 회전   작업장 물건을 눌러 보세요   K: 스킬트리"
+	help.text = "왼쪽 버튼: 흡입   WASD: 카메라 이동   휠: 확대·축소   오른쪽 드래그: 회전   작업장 물건을 눌러 보세요   K: 스킬트리"
 	help.add_theme_constant_override("outline_size", 6)
 	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 	help.position = Vector2(190, 692)

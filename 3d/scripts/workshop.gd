@@ -8,12 +8,12 @@ signal clicked(kind: String, index: int)
 
 const FONT := preload("res://assets/fonts/NotoSansKR-Bold-subset.otf")
 
-# 위치: 구덩이(가운데, 한 변 14m) 오른쪽에 가게들, 앞쪽에 설치 공간
-const POS_RESEARCH := Vector3(9.8, 0, -7.6)
-const POS_WORKBENCH := Vector3(9.8, 0, -4.5)
-const POS_MERCHANT := Vector3(9.8, 0, -1.3)
-const POS_SACKS := Vector3(9.8, 0, 1.9)
-const POS_PADS := [Vector3(-5.4, 0, 9.6), Vector3(-1.8, 0, 9.6), Vector3(1.8, 0, 9.6), Vector3(5.4, 0, 9.6)]
+# 위치: 모래산(가운데, 한 변 20m) 오른쪽에 가게들, 앞쪽에 설치 공간
+const POS_RESEARCH := Vector3(13.4, 0, -6.6)
+const POS_WORKBENCH := Vector3(13.4, 0, -3.4)
+const POS_MERCHANT := Vector3(13.4, 0, -0.2)
+const POS_SACKS := Vector3(13.4, 0, 3.0)
+const POS_PADS := [Vector3(-5.4, 0, 13.4), Vector3(-1.8, 0, 13.4), Vector3(1.8, 0, 13.4), Vector3(5.4, 0, 13.4)]
 
 var stations: Array = []  # {kind, index, key, aabb} — 클릭 판정용 상자
 var hovered := ""

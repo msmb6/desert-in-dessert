@@ -1,18 +1,18 @@
 class_name SandField3D
 extends Node3D
-## 3D 모래밭 — 땅속에 묻힌 거대한 "역삼각형(역피라미드) 모래 덩어리"를 위에서부터 빨아들입니다.
+## 3D 모래밭 — 땅 위에 솟은 거대한 모래산을 위에서부터 빨아들입니다.
 ##
 ## ▶ 구조
-##   칸(column)마다 여러 층이 쌓여 있고, 맨 위 층부터 한 층씩 파 내려갑니다.
-##   가운데 칸일수록 깊고(역삼각형), 바닥(암반) 밑으로는 더 못 팝니다.
-##   표면은 칸 높이를 이어 붙인 하나의 매끈한 지형 메시로 그립니다.
+##   칸(column)마다 여러 층이 쌓여 있고, 맨 위 층부터 한 층씩 깎아 내려갑니다.
+##   가운데가 가장 높은 산 모양이라, 위에서부터 깎을수록 깎는 면이 점점 넓어집니다.
+##   땅(높이 0) 밑으로는 못 팝니다. 표면은 칸 높이를 이어 붙인 하나의 매끈한 지형 메시.
 ##
 ## ▶ 층 재질
-##   위쪽 = 모래 (경도: 한 번 빨 때마다 3→2→1→0, 줄 때마다 모래 획득. 깊을수록 경도↑)
-##   아래쪽(후반 깊이) = 벽돌 (지금은 계속 누르면 깨져서 모래가 됨 — 나중에 망치 기능으로 교체 예정)
-##   마지막 스테이지 = 땅 위에 피라미드(돌)가 있고, 맨 위 층만 깎을 수 있음
+##   모래 (경도: 한 번 빨 때마다 3→2→1→0, 줄 때마다 모래 획득. 속으로 들어갈수록 경도↑)
+##   벽돌 (2스테이지부터 산 아래쪽 속에 박혀 있음. 지금은 계속 누르면 깨짐 — 나중에 망치 기능으로 교체)
+##   돌 피라미드 (마지막 스테이지: 모래산 속에 묻혀 있고, 드러나면 맨 위 층만 깎을 수 있음)
 ##
-## ▶ 바늘: 아래쪽 깊은 층 어딘가에 숨어 있음. 그 층을 파내면 발견.
+## ▶ 바늘: 산 아래쪽 깊은 층 어딘가에 숨어 있음. 그 층을 빨아들이면 발견.
 
 signal absorbed(amount: float, world_pos: Vector3)
 signal sucked_from(points: PackedVector3Array)
@@ -22,10 +22,10 @@ signal pyramid_destroyed
 signal progress_changed(ratio: float)
 signal brick_reached
 
-const N := 28                 # 한 변의 칸 수
+const N := 40                 # 한 변의 칸 수 (모래밭 20m × 20m)
 const CELL := 0.5             # 칸 크기 (m)
 const LAYER_H := 0.25         # 한 층 높이 (m)
-const PYR_LAYERS := 8         # 마지막 스테이지 피라미드 높이(층)
+const PYR_LAYERS := 14        # 마지막 스테이지 피라미드 높이(층)
 
 enum { SAND, BRICK, STONE, ROCK }   # 층 재질 (ROCK = 바닥 암반, 못 팜)
 
@@ -34,20 +34,22 @@ const SAND_DARK := Color(0.6, 0.4, 0.22)
 const BRICK_COLOR := Color(0.7, 0.32, 0.22)
 const STONE_A := Color(0.88, 0.74, 0.46)
 const STONE_B := Color(0.8, 0.65, 0.38)
-const ROCK_COLOR := Color(0.32, 0.25, 0.2)
+const ROCK_COLOR := Color(0.62, 0.48, 0.32)   # 다 치운 땅바닥
 
-var top := PackedInt32Array()      # 칸의 현재 꼭대기 높이(층). 땅 표면 = 0, 땅속은 음수
-var bottom := PackedInt32Array()   # 더 못 파는 바닥 높이 (음수)
+var top := PackedInt32Array()      # 칸의 현재 꼭대기 높이(층). 땅 = 0
+var bottom := PackedInt32Array()   # 더 못 파는 바닥 높이 (땅 = 0)
+var orig := PackedInt32Array()     # 처음 꼭대기 높이 (경도·색 계산용)
+var pyr_h := PackedInt32Array()    # 마지막 스테이지: 이 높이 아래는 돌 피라미드
 var cur := PackedFloat32Array()    # 맨 위 층의 남은 경도(모래) / 체력(벽돌·돌)
 var shade := PackedFloat32Array()
 var broken := PackedByteArray()   # 맨 위 벽돌 층이 깨져서 모래가 된 상태
 
 var stage := 1
-var depth_max := 10           # 가운데 칸 깊이(층)
-var brick_depth := 999        # 이 깊이부터 벽돌
+var depth_max := 10           # 산 꼭대기 높이(층)
+var brick_level := -1         # 이 높이(층) 아래는 벽돌 (없으면 -1)
 var is_final := false
 var needle_col := -1
-var needle_level := 0         # 바늘이 들어있는 층 (음수)
+var needle_level := 0         # 바늘이 들어있는 층
 var needle_done := false
 var total_layers := 0
 var removed_layers := 0
@@ -149,30 +151,31 @@ func min_surface() -> float:
 	return m
 
 
-## 지금까지 판 가장 깊은 층 수
-func dug_depth() -> int:
+## 남은 모래산의 가장 높은 층
+func peak_layers() -> int:
 	var m := 0
 	for i in top.size():
-		m = maxi(m, -top[i])
+		m = maxi(m, top[i])
 	return m
 
 
 # ── 층 정보 ────────────────────────────────────────────────
-## level = 층 번호 (그 층은 높이 level ~ level+1 사이). 땅속은 음수.
+## level = 층 번호 (그 층은 높이 level ~ level+1 사이)
 func layer_type(i: int, level: int) -> int:
 	if level < bottom[i]:
 		return ROCK
-	if level >= 0:
+	if is_final and level < pyr_h[i]:
 		return STONE
-	var d := -level
-	return BRICK if d >= brick_depth else SAND
+	if level < brick_level and orig[i] - level > 3:   # 산 속(겉 3층 아래) 아래쪽에 벽돌
+		return BRICK
+	return SAND
 
 
 func layer_max(i: int, level: int) -> float:
 	match layer_type(i, level):
 		SAND:
-			var d := -level
-			return float(1 + (d - 1) / 3 + (stage - 1) / 2)    # 깊을수록, 스테이지가 오를수록 단단
+			var d := orig[i] - level      # 겉에서부터 몇 층 들어왔는지
+			return float(1 + d / 6 + (stage - 1) / 2)    # 속으로 갈수록, 스테이지가 오를수록 단단
 		BRICK:
 			return GameState.brick_hp(stage)
 		STONE:
@@ -202,9 +205,9 @@ func diggable(i: int) -> bool:
 func generate(s: int) -> void:
 	stage = s
 	is_final = s >= GameState.MAX_STAGE
-	depth_max = 8 + 2 * s
-	var brick_frac: float = [1.1, 0.75, 0.6, 0.5, 0.45][clampi(s - 1, 0, 4)]
-	brick_depth = int(ceil(depth_max * brick_frac)) if brick_frac <= 1.0 else 999
+	depth_max = 30 + 5 * s            # 산 꼭대기 높이 (1스테이지 35층 ≈ 8.75m)
+	var brick_frac: float = [0.0, 0.3, 0.4, 0.5, 0.35][clampi(s - 1, 0, 4)]
+	brick_level = int(depth_max * brick_frac) if brick_frac > 0.0 else -1
 	_brick_announced = false
 	needle_done = false
 	_rng.randomize()
@@ -212,31 +215,44 @@ func generate(s: int) -> void:
 	var n := N * N
 	top.resize(n)
 	bottom.resize(n)
+	orig.resize(n)
+	pyr_h.resize(n)
 	cur.resize(n)
 	shade.resize(n)
 	broken.resize(n)
 	broken.fill(0)
 	var noise := FastNoiseLite.new()
 	noise.seed = _rng.randi()
-	noise.frequency = 0.12
+	noise.frequency = 0.09
+	var ridge := FastNoiseLite.new()
+	ridge.seed = _rng.randi()
+	ridge.frequency = 0.04
 	var c := (N - 1) * 0.5
 	total_layers = 0
 	pyr_left = 0
 	for i in n:
 		var x := i % N
 		var z := i / N
-		var cheb := maxf(absf(x - c), absf(z - c)) / (N * 0.5)    # 0(가운데) ~ 1(가장자리)
-		var d := maxi(1, int(round(depth_max * (1.0 - cheb))))
-		bottom[i] = -d
-		top[i] = 0
-		shade[i] = noise.get_noise_2d(x, z)
+		var r := Vector2(x - c, z - c).length() / (N * 0.5)        # 0(가운데) ~ 1(가장자리)
+		r += ridge.get_noise_2d(x, z) * 0.12                       # 산등성이가 울퉁불퉁하게
+		var shape := pow(clampf(1.0 - r, 0.0, 1.0), 1.25)          # 살짝 오목한 산 모양
+		var h := int(round(depth_max * shape + noise.get_noise_2d(x, z) * 2.5))
+		if r < 1.0:
+			h = maxi(h, 1)                                          # 가장자리까지 모래가 얇게 깔림
+		h = maxi(h, 0)
+		bottom[i] = 0
+		pyr_h[i] = 0
 		if is_final:
 			var pd := int(maxf(absf(x - c), absf(z - c)))
 			var ph := PYR_LAYERS - pd
 			if ph > 0:
-				top[i] = ph
+				pyr_h[i] = ph
+				h = maxi(h, ph + 3)                                 # 피라미드는 모래 속에 묻혀 있음
 				pyr_left += ph
-		total_layers += top[i] - bottom[i]
+		top[i] = h
+		orig[i] = h
+		shade[i] = noise.get_noise_2d(x * 2.0, z * 2.0)
+		total_layers += h
 	pyr_total = pyr_left
 	pyr_top = PYR_LAYERS - 1 if is_final else -1
 	for i in n:
@@ -246,11 +262,11 @@ func generate(s: int) -> void:
 	if not is_final:
 		var cands: Array = []
 		for i in n:
-			if -bottom[i] >= depth_max * 0.5:
+			if orig[i] >= depth_max * 0.4:
 				cands.append(i)
 		needle_col = cands[_rng.randi_range(0, cands.size() - 1)]
-		var d := -bottom[needle_col]
-		needle_level = -_rng.randi_range(int(ceil(d * 0.6)), d)
+		var h2 := orig[needle_col]
+		needle_level = _rng.randi_range(0, int(h2 * 0.5))          # 산 아래쪽 절반 어딘가
 
 	removed_layers = 0
 	_dirty = true
@@ -337,10 +353,12 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 
 
 func _recalc_pyr_top() -> void:
+	# 아직 남아 있는 돌 층 중 가장 높은 층 (위에 모래가 덮여 있어도 포함)
 	var t := -1
 	for i in top.size():
-		if top[i] > 0:
-			t = maxi(t, top[i] - 1)
+		var remain := mini(top[i], pyr_h[i])
+		if remain > 0:
+			t = maxi(t, remain - 1)
 	pyr_top = t
 
 
@@ -372,9 +390,9 @@ func _process(_d: float) -> void:
 func _col_color(i: int) -> Color:
 	match top_type(i):
 		SAND:
-			var d := -(top[i] - 1)
-			var k := clampf(float(d) / float(maxi(1, depth_max)), 0.0, 1.0)
-			return SAND_LIGHT.lerp(SAND_DARK, k).lightened(shade[i] * 0.05)
+			var d := orig[i] - (top[i] - 1)      # 겉에서 얼마나 들어왔는지
+			var k := clampf(float(d) / 18.0, 0.0, 1.0)
+			return SAND_LIGHT.lerp(SAND_DARK, k * 0.8).lightened(shade[i] * 0.05)
 		BRICK:
 			return BRICK_COLOR.lerp(Color(0.85, 0.7, 0.5), 0.15)
 		STONE:

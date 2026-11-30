@@ -13,6 +13,11 @@ const PARTNER_HEIGHT := 1.3   # 월드 단위 높이
 var field: SandField3D
 var index := 0   # 몇 번째 고양이인지 (main에서 add_child 전에 설정)
 var sprite := Sprite3D.new()
+var outline := Sprite3D.new()   # 모래에 가려도 보이는 윤곽선 (깊이 무시하고 항상 위에 그림)
+const OUTLINE_COLOR := Color(1.0, 0.92, 0.55, 0.9)
+const OUTLINE_RES := 128        # 윤곽선 계산용 해상도
+const OUTLINE_WIDTH := 3        # 윤곽선 두께(픽셀, OUTLINE_RES 기준)
+static var _outline_cache := {} # 그림 경로 -> 윤곽선 텍스처 (고양이마다 다시 계산하지 않게)
 var active := true
 var target := Vector3.INF
 var _retarget := 0.0
@@ -38,6 +43,67 @@ func _ready() -> void:
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	sprite.position = Vector3(0, PARTNER_HEIGHT * 0.5, 0)
 	add_child(sprite)
+	_make_outline()
+
+
+## 그림의 투명도(알파)를 두껍게 부풀린 뒤 원래 모양을 빼서 테두리만 남김
+func _make_outline() -> void:
+	if sprite.texture == null:
+		return
+	var key := sprite.texture.resource_path
+	if not _outline_cache.has(key):
+		var img := sprite.texture.get_image()
+		if img == null:
+			return
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+		var w := OUTLINE_RES
+		var h := maxi(8, int(round(OUTLINE_RES * float(img.get_height()) / float(img.get_width()))))
+		img.resize(w, h, Image.INTERPOLATE_BILINEAR)
+		var src := img.get_data()
+		var a := PackedByteArray()
+		a.resize(w * h)
+		for i in w * h:
+			a[i] = src[i * 4 + 3]
+		# 가로 → 세로 두 번에 나눠 최댓값 부풀리기 (빠름)
+		var tmp := PackedByteArray()
+		tmp.resize(w * h)
+		for y in h:
+			for x in w:
+				var m := 0
+				for k in range(-OUTLINE_WIDTH, OUTLINE_WIDTH + 1):
+					var xx := x + k
+					if xx >= 0 and xx < w:
+						m = maxi(m, a[y * w + xx])
+				tmp[y * w + x] = m
+		var out := PackedByteArray()
+		out.resize(w * h * 4)
+		for y in h:
+			for x in w:
+				var m := 0
+				for k in range(-OUTLINE_WIDTH, OUTLINE_WIDTH + 1):
+					var yy := y + k
+					if yy >= 0 and yy < h:
+						m = maxi(m, tmp[yy * w + x])
+				var edge := clampi(m - a[y * w + x], 0, 255)   # 부풀린 모양 - 원래 모양 = 테두리
+				var o := (y * w + x) * 4
+				out[o] = 255
+				out[o + 1] = 255
+				out[o + 2] = 255
+				out[o + 3] = edge
+		var oimg := Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, out)
+		_outline_cache[key] = ImageTexture.create_from_image(oimg)
+	outline.texture = _outline_cache[key]
+	outline.pixel_size = sprite.pixel_size * float(sprite.texture.get_width()) / float(OUTLINE_RES)
+	outline.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	outline.shaded = false
+	outline.no_depth_test = true          # 모래 뒤에 있어도 보임
+	outline.modulate = OUTLINE_COLOR
+	outline.flip_h = sprite.flip_h
+	outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	outline.render_priority = 10
+	add_child(outline)
 
 
 func mouth() -> Vector3:
@@ -76,3 +142,6 @@ func _process(delta: float) -> void:
 	var bob: float = absf(sin(_t * 10.0)) * 0.12 if moving else 0.0
 	sprite.position = Vector3(0, PARTNER_HEIGHT * 0.5 + bob, 0)
 	sprite.scale = Vector3(1.0 + _squish * 0.08, 1.0 - _squish * 0.08, 1.0)
+	outline.position = sprite.position
+	outline.scale = sprite.scale
+	outline.flip_h = sprite.flip_h
