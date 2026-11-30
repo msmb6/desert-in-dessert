@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## 화면 UI
 ##   항상 보이는 것: 상단 정보바, 모래 통, 조작 안내
-##   물건을 눌렀을 때 뜨는 창: 작업대 / 상인 수레 / 포대 / 건설 부지(건설하기) / 유리 용해로 / 공방
+##   물건을 눌렀을 때 뜨는 창: 작업대 / 상인 수레 / 포대 / 건설 부지(건설하기) / 용광로 / 공방
 ##   연구 책상을 누르면 스킬트리
 ##   그 밖: 스킬트리(K), 팝업, 안내 문구
 
@@ -392,7 +392,7 @@ func _build_merchant() -> void:
 	window_body.add_child(bc)
 	_w["sellcraft"] = bc
 	var _l3 := _text(13, Color(0.8, 0.75, 0.65))
-	_l3.text = "묶음을 유리 용해로에서 녹여 유리로 만들면 같은 모래라도 더 비싸게 팔 수 있어요. (용해로는 2스테이지부터 건설)"
+	_l3.text = "묶음을 용광로에서 녹여 유리로 만들면 같은 모래라도 더 비싸게 팔 수 있어요. (용광로는 2스테이지부터 건설)"
 	_upgrade_rows("merchant")
 
 
@@ -406,7 +406,7 @@ func _build_sacks() -> void:
 	window_body.add_child(hold)
 	_w["sack_bar"] = _bar()
 	var _l4 := _text(13, Color(0.8, 0.75, 0.65))
-	_l4.text = "모래 통을 비우면 봉투에 담기고, 봉투 5개가 차면 묶음 1개로 묶여요. 묶음은 상인 수레에서 팔거나 유리 용해로에 넣어요. 통이 무거울수록 천천히 쏟아져요."
+	_l4.text = "모래 통을 비우면 봉투에 담기고, 봉투 5개가 차면 묶음 1개로 묶여요. 묶음은 상인 수레에서 팔거나 용광로에 넣어요. 통이 무거울수록 천천히 쏟아져요."
 	_upgrade_rows("sack")
 
 
@@ -475,7 +475,7 @@ func _build_craft() -> void:
 
 
 func _build_kiln() -> void:
-	window_title.text = "유리 용해로"
+	window_title.text = "용광로"
 	_w["info"] = _text(15)
 	_w["bars"] = [_bar(), _bar()]
 	var h := HBoxContainer.new()
@@ -500,7 +500,7 @@ func _build_kiln() -> void:
 		hb.button_up.connect(func(): economy.bellows_held = false)
 		window_body.add_child(hb)
 	var _l6 := _text(13, Color(0.8, 0.75, 0.65))
-	_l6.text = "묶음을 재고로 채워 두면 도가니에서 하나씩 녹아 유리가 돼요. 유리는 상인 수레에서 팔아요."
+	_l6.text = "묶음을 재고로 채워 두면 하나씩 녹아 유리가 돼요. 유리는 상인 수레에서 팔아요."
 	_upgrade_rows("kiln")
 
 

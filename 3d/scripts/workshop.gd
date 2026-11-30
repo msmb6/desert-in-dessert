@@ -1,7 +1,7 @@
 extends Node3D
 ## 구덩이 옆 작업장. 물건을 누르면 그 물건의 창이 열립니다.
 ##   기본 설치: 작업대(업그레이드) / 상인 수레(판매) / 포대(모래 통 비우기 → 봉투 → 묶음)
-##   건설 부지 ×5: 재료를 내고 연구 책상 / 유리 용해로 / 공방을 건설 (스테이지별 해금)
+##   건설 부지 ×5: 재료를 내고 연구 책상 / 용광로 / 공방을 건설 (스테이지별 해금)
 ## 모양은 임시(기본 도형)라서 나중에 모델로 바꾸면 됩니다.
 
 signal clicked(kind: String, index: int)
@@ -21,7 +21,7 @@ var roots := {}           # "kind:index" -> Node3D
 var sack_meshes: Array = []
 var pad_empty: Array = []     # 빈 부지 표시
 var pad_research: Array = []  # 연구 책상 모델
-var pad_kilns: Array = []     # 유리 용해로 모델
+var pad_kilns: Array = []     # 용광로 모델
 var pad_crafts: Array = []    # 공방 모델
 var pad_fires: Array = []
 var pad_fire_mats: Array = []
@@ -177,7 +177,7 @@ func _ready() -> void:
 		s.visible = false
 		sp.add_child(s)
 		sack_meshes.append(s)
-	# 건설 부지: 연구 책상 / 유리 용해로 / 공방 모델을 미리 만들어 두고 지어진 것만 보이게
+	# 건설 부지: 연구 책상 / 용광로 / 공방 모델을 미리 만들어 두고 지어진 것만 보이게
 	var brick := _mat(Color(0.62, 0.36, 0.25), 0.95)
 	for i in POS_PADS.size():
 		var pad := _station("pad", i, POS_PADS[i], Vector3(2.4, 2.4, 2.4), "", 2.6)
@@ -202,7 +202,7 @@ func _ready() -> void:
 		scroll.rotation_degrees = Vector3(0, 0, 90)
 		pad_research.append(rd)
 
-		# 유리 용해로: 벽돌 돔 + 굴뚝 + 불빛 나는 아궁이, 안에 도가니
+		# 용광로: 벽돌 돔 + 굴뚝 + 불빛 나는 아궁이
 		var kiln := Node3D.new()
 		pad.add_child(kiln)
 		var dome := MeshInstance3D.new()
@@ -221,7 +221,6 @@ func _ready() -> void:
 		fire_mat.emission = Color(1, 0.45, 0.1)
 		fire_mat.emission_energy_multiplier = 0.4
 		var mouth := _box(kiln, Vector3(0.55, 0.42, 0.12), Vector3(0, 0.45, 0.8), fire_mat)   # 아궁이
-		_cyl(kiln, 0.12, 0.09, 0.22, Vector3(-0.45, 0.25, 0.75), _mat(Color(0.75, 0.68, 0.6)))  # 도가니
 		pad_kilns.append(kiln)
 		pad_fires.append(mouth)
 		pad_fire_mats.append(fire_mat)
@@ -264,6 +263,6 @@ func _process(delta: float) -> void:
 		var l: Label3D = labels["pad:%d" % i]
 		match type:
 			"research": l.text = "연구 책상\n스킬트리"
-			"kiln": l.text = "유리 용해로%s" % (" (녹이는 중)" if working else "")
+			"kiln": l.text = "용광로%s" % (" (녹이는 중)" if working else "")
 			"craft": l.text = "공방%s" % (" (만드는 중)" if crafting else "")
 			_: l.text = "건설하기"

@@ -1,20 +1,20 @@
 extends Node
-## 모래 통 → 봉투·묶음, 유리 용해로, 풀무 처리
+## 모래 통 → 봉투·묶음, 용광로, 풀무 처리
 ##
 ## - 흡입한 모래는 collect()로 모래 통에 들어감 (통 용량 제한)
 ## - [포대] 창에서 "비우기"를 누르고 있으면 통의 모래가 봉투에 담김 (무거울수록 천천히)
 ##   봉투 5개가 차면 묶음 1개가 됨
-## - [유리 용해로]에 묶음을 재고로 채워 두면, 도가니에서 하나씩 녹아 유리가 됨 → [상인 수레]에서 판매
+## - [용광로]에 묶음을 재고로 채워 두면, 하나씩 녹아 유리가 됨 → [상인 수레]에서 판매
 
 signal bin_full_changed(full: bool)
 
 var manual_pour := false        # 포대 창의 "비우기" 버튼을 누르고 있는 중
 var key_pour := false           # E키 (포대 창이 열려 있을 때만)
-var bellows_held := false       # 용해로 창의 풀무 버튼
+var bellows_held := false       # 용광로 창의 풀무 버튼
 var key_bellows := false        # F키
 var pouring := false            # 이번 프레임에 실제로 붓는 중인지 (연출용)
 var auto_pouring := false
-var temp := 0.0                 # 용해로 온도 0~1 (풀무 스킬, 모든 용해로 공용)
+var temp := 0.0                 # 용광로 온도 0~1 (풀무 스킬, 모든 용광로 공용)
 var overheat := 0.0             # 과열로 잠깐 멈춘 남은 시간
 var _was_full := false
 
@@ -63,13 +63,13 @@ func order_craft(pad: int, id: String) -> bool:
 	return true
 
 
-## 용해로 재고 (대기 중인 묶음 + 지금 녹고 있는 묶음)
+## 용광로 재고 (대기 중인 묶음 + 지금 녹고 있는 묶음)
 func kiln_stock(pad: int) -> int:
 	var k: Dictionary = GameState.pads[pad]
 	return int(k["queue"]) + (k["slots"] as Array).size()
 
 
-## 묶음을 용해로 재고에 채워 넣기 (최대 KILN_STOCK)
+## 묶음을 용광로 재고에 채워 넣기 (최대 KILN_STOCK)
 func feed_kiln(pad: int, n: int) -> int:
 	var k: Dictionary = GameState.pads[pad]
 	n = mini(mini(n, GameState.sacks), GameState.KILN_STOCK - kiln_stock(pad))
