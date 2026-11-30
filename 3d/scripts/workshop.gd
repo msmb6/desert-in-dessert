@@ -1,26 +1,27 @@
 extends Node3D
 ## 구덩이 옆 작업장. 물건을 누르면 그 물건의 창이 열립니다.
-##   연구 책상(스킬트리) / 작업대(업그레이드) / 상인 수레(판매) / 포대 더미(통 비우기)
-##   설치 공간 ×4 (가마솥 또는 공방 설치)
+##   기본 설치: 작업대(업그레이드) / 상인 수레(판매) / 포대(모래 통 비우기 → 봉투 → 묶음)
+##   건설 부지 ×5: 재료를 내고 연구 책상 / 유리 용해로 / 공방을 건설 (스테이지별 해금)
 ## 모양은 임시(기본 도형)라서 나중에 모델로 바꾸면 됩니다.
 
 signal clicked(kind: String, index: int)
 
 const FONT := preload("res://assets/fonts/NotoSansKR-Bold-subset.otf")
 
-# 위치: 모래산(가운데, 밑동 지름 약 29m) 오른쪽에 가게들, 앞쪽에 설치 공간
-const POS_RESEARCH := Vector3(17.8, 0, -6.6)
-const POS_WORKBENCH := Vector3(17.8, 0, -3.4)
-const POS_MERCHANT := Vector3(17.8, 0, -0.2)
-const POS_SACKS := Vector3(17.8, 0, 3.0)
-const POS_PADS := [Vector3(-5.4, 0, 17.8), Vector3(-1.8, 0, 17.8), Vector3(1.8, 0, 17.8), Vector3(5.4, 0, 17.8)]
+# 위치: 모래산(가운데, 밑동 지름 약 29m) 오른쪽에 기본 시설, 앞쪽에 건설 부지
+const POS_WORKBENCH := Vector3(17.8, 0, -4.0)
+const POS_MERCHANT := Vector3(17.8, 0, -0.6)
+const POS_SACKS := Vector3(17.8, 0, 2.8)
+const POS_PADS := [Vector3(-7.6, 0, 17.8), Vector3(-3.8, 0, 17.8), Vector3(0.0, 0, 17.8), Vector3(3.8, 0, 17.8), Vector3(7.6, 0, 17.8)]
 
 var stations: Array = []  # {kind, index, key, aabb} — 클릭 판정용 상자
 var hovered := ""
 var labels := {}          # "kind:index" -> Label3D
 var roots := {}           # "kind:index" -> Node3D
 var sack_meshes: Array = []
-var pad_kilns: Array = []     # 가마솥 모델 (설치되면 보임)
+var pad_empty: Array = []     # 빈 부지 표시
+var pad_research: Array = []  # 연구 책상 모델
+var pad_kilns: Array = []     # 유리 용해로 모델
 var pad_crafts: Array = []    # 공방 모델
 var pad_fires: Array = []
 var pad_fire_mats: Array = []
@@ -135,25 +136,10 @@ func _hover(key: String, on: bool) -> void:
 func _ready() -> void:
 	var wood := _mat(Color(0.55, 0.36, 0.2))
 	var wood_dark := _mat(Color(0.4, 0.25, 0.14))
+	var stone := _mat(Color(0.55, 0.52, 0.48), 0.95)
+	var iron := _mat(Color(0.18, 0.17, 0.17), 0.4, 0.7)
 
-	# 연구 책상
-	var rd := _station("research", 0, POS_RESEARCH, Vector3(2.2, 2.0, 1.6), "연구 책상\n스킬트리", 2.2)
-	_box(rd, Vector3(1.8, 0.12, 0.9), Vector3(0, 0.8, 0), wood_dark)
-	for x in [-0.8, 0.8]:
-		_box(rd, Vector3(0.12, 0.8, 0.8), Vector3(x, 0.4, 0), wood_dark)
-	_box(rd, Vector3(0.5, 0.12, 0.38), Vector3(-0.35, 0.92, 0.05), _mat(Color(0.55, 0.15, 0.2)))      # 책
-	_box(rd, Vector3(0.46, 0.04, 0.34), Vector3(-0.35, 0.99, 0.05), _mat(Color(0.95, 0.9, 0.78)))
-	var scroll := _cyl(rd, 0.07, 0.07, 0.6, Vector3(0.35, 0.93, -0.1), _mat(Color(0.93, 0.85, 0.65)))
-	scroll.rotation_degrees = Vector3(0, 0, 90)
-	var candle := _cyl(rd, 0.05, 0.05, 0.25, Vector3(0.6, 0.98, 0.25), _mat(Color(0.98, 0.95, 0.85)))
-	var flame_mat := StandardMaterial3D.new()
-	flame_mat.albedo_color = Color(1, 0.8, 0.3)
-	flame_mat.emission_enabled = true
-	flame_mat.emission = Color(1, 0.7, 0.2)
-	flame_mat.emission_energy_multiplier = 3.0
-	_box(candle, Vector3(0.05, 0.08, 0.05), Vector3(0, 0.17, 0), flame_mat)
-
-	# 작업대
+	# 작업대 (기본 설치)
 	var wb := _station("workbench", 0, POS_WORKBENCH, Vector3(2.4, 2.0, 1.6), "작업대\n업그레이드", 2.3)
 	_box(wb, Vector3(2.0, 0.15, 1.0), Vector3(0, 0.9, 0), wood)
 	for x in [-0.85, 0.85]:
@@ -162,7 +148,7 @@ func _ready() -> void:
 	_box(wb, Vector3(0.55, 0.28, 0.32), Vector3(-0.4, 1.12, 0), _mat(Color(0.75, 0.2, 0.15), 0.5))
 	_box(wb, Vector3(0.08, 0.5, 0.08), Vector3(0.5, 1.22, 0.1), _mat(Color(0.6, 0.6, 0.65), 0.3, 0.8))
 
-	# 상인 수레
+	# 상인 수레 (기본 설치)
 	var mc := _station("merchant", 0, POS_MERCHANT, Vector3(2.4, 2.4, 1.6), "상인 수레\n판매", 2.7)
 	_box(mc, Vector3(1.8, 0.7, 1.1), Vector3(0, 0.75, 0), wood)
 	for z in [-0.6, 0.6]:
@@ -171,10 +157,10 @@ func _ready() -> void:
 	for x in [-0.85, 0.85]:
 		_box(mc, Vector3(0.08, 1.2, 0.08), Vector3(x, 1.6, 0.5), wood_dark)
 	_box(mc, Vector3(2.0, 0.08, 1.3), Vector3(0, 2.2, 0.15), _mat(Color(0.85, 0.3, 0.25)))
-	_box(mc, Vector3(0.5, 0.35, 0.4), Vector3(0.4, 1.28, -0.1), _mat(Color(0.7, 0.85, 0.95, 1.0), 0.2))   # 유리 상자
+	_box(mc, Vector3(0.5, 0.35, 0.4), Vector3(0.4, 1.28, -0.1), _mat(Color(0.7, 0.85, 0.95, 1.0), 0.2))
 
-	# 포대 더미
-	var sp := _station("sacks", 0, POS_SACKS, Vector3(2.0, 1.8, 1.6), "포대 더미\n통 비우기", 2.1)
+	# 포대 (기본 설치): 모래 통을 비워 봉투에 담고, 묶음이 쌓임
+	var sp := _station("sacks", 0, POS_SACKS, Vector3(2.0, 1.8, 1.6), "포대\n모래 통 비우기", 2.1)
 	_box(sp, Vector3(1.6, 0.12, 1.2), Vector3(0, 0.06, 0), wood_dark)
 	var burlap := _mat(Color(0.72, 0.6, 0.4), 1.0)
 	var spots := [Vector3(-0.4, 0.4, -0.25), Vector3(0.4, 0.4, -0.25), Vector3(-0.4, 0.4, 0.3), Vector3(0.4, 0.4, 0.3),
@@ -191,36 +177,55 @@ func _ready() -> void:
 		s.visible = false
 		sp.add_child(s)
 		sack_meshes.append(s)
-
-	# 설치 공간 + 가마솥
-	var stone := _mat(Color(0.55, 0.52, 0.48), 0.95)
-	var iron := _mat(Color(0.18, 0.17, 0.17), 0.4, 0.7)
+	# 건설 부지: 연구 책상 / 유리 용해로 / 공방 모델을 미리 만들어 두고 지어진 것만 보이게
+	var brick := _mat(Color(0.62, 0.36, 0.25), 0.95)
 	for i in POS_PADS.size():
-		var pad := _station("pad", i, POS_PADS[i], Vector3(2.2, 2.0, 2.2), "", 2.2)
-		_cyl(pad, 0.95, 1.0, 0.12, Vector3(0, 0.06, 0), stone)
+		var pad := _station("pad", i, POS_PADS[i], Vector3(2.4, 2.4, 2.4), "", 2.6)
+		_cyl(pad, 1.05, 1.1, 0.12, Vector3(0, 0.06, 0), stone)
+		# 빈 부지 표시 (말뚝 4개)
+		var empty := Node3D.new()
+		pad.add_child(empty)
+		for a in 4:
+			var ang := TAU * a / 4.0 + PI / 4.0
+			_box(empty, Vector3(0.08, 0.5, 0.08), Vector3(cos(ang) * 0.85, 0.37, sin(ang) * 0.85), wood_dark)
+		pad_empty.append(empty)
+
+		# 연구 책상
+		var rd := Node3D.new()
+		pad.add_child(rd)
+		_box(rd, Vector3(1.8, 0.12, 0.9), Vector3(0, 0.8, 0), wood_dark)
+		for x in [-0.8, 0.8]:
+			_box(rd, Vector3(0.12, 0.8, 0.8), Vector3(x, 0.4, 0), wood_dark)
+		_box(rd, Vector3(0.5, 0.12, 0.38), Vector3(-0.35, 0.92, 0.05), _mat(Color(0.55, 0.15, 0.2)))
+		_box(rd, Vector3(0.46, 0.04, 0.34), Vector3(-0.35, 0.99, 0.05), _mat(Color(0.95, 0.9, 0.78)))
+		var scroll := _cyl(rd, 0.07, 0.07, 0.6, Vector3(0.35, 0.93, -0.1), _mat(Color(0.93, 0.85, 0.65)))
+		scroll.rotation_degrees = Vector3(0, 0, 90)
+		pad_research.append(rd)
+
+		# 유리 용해로: 벽돌 돔 + 굴뚝 + 불빛 나는 아궁이, 안에 도가니
 		var kiln := Node3D.new()
 		pad.add_child(kiln)
-		for a in 3:
-			var ang := TAU * a / 3.0
-			_box(kiln, Vector3(0.1, 0.5, 0.1), Vector3(cos(ang) * 0.5, 0.35, sin(ang) * 0.5), iron)
-		_cyl(kiln, 0.78, 0.55, 0.85, Vector3(0, 0.95, 0), iron)
-		var rim := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = 0.72
-		tm.outer_radius = 0.86
-		tm.material = iron
-		rim.mesh = tm
-		rim.position = Vector3(0, 1.38, 0)
-		kiln.add_child(rim)
+		var dome := MeshInstance3D.new()
+		var sph := SphereMesh.new()
+		sph.radius = 0.85
+		sph.height = 1.7
+		sph.material = brick
+		dome.mesh = sph
+		dome.position = Vector3(0, 0.2, 0)
+		dome.scale = Vector3(1.0, 0.9, 1.0)
+		kiln.add_child(dome)
+		_cyl(kiln, 0.18, 0.22, 0.9, Vector3(0.3, 1.25, -0.25), brick)      # 굴뚝
 		var fire_mat := StandardMaterial3D.new()
 		fire_mat.albedo_color = Color(1, 0.5, 0.15)
 		fire_mat.emission_enabled = true
 		fire_mat.emission = Color(1, 0.45, 0.1)
-		fire_mat.emission_energy_multiplier = 2.0
-		var fire := _box(kiln, Vector3(0.6, 0.2, 0.6), Vector3(0, 0.25, 0), fire_mat)
+		fire_mat.emission_energy_multiplier = 0.4
+		var mouth := _box(kiln, Vector3(0.55, 0.42, 0.12), Vector3(0, 0.45, 0.8), fire_mat)   # 아궁이
+		_cyl(kiln, 0.12, 0.09, 0.22, Vector3(-0.45, 0.25, 0.75), _mat(Color(0.75, 0.68, 0.6)))  # 도가니
 		pad_kilns.append(kiln)
-		pad_fires.append(fire)
+		pad_fires.append(mouth)
 		pad_fire_mats.append(fire_mat)
+
 		# 공방 (작업 탁자 + 유리 공예품)
 		var cb := Node3D.new()
 		pad.add_child(cb)
@@ -235,29 +240,30 @@ func _ready() -> void:
 			gm.emission = glass_cols[g]
 			gm.emission_energy_multiplier = 0.4
 			_cyl(cb, 0.06, 0.13, 0.3, Vector3(-0.45 + g * 0.42, 0.95, 0.05), gm)
-		_box(cb, Vector3(0.35, 0.3, 0.35), Vector3(0.0, 1.08, -0.25), iron)   # 작은 화로
+		_box(cb, Vector3(0.35, 0.3, 0.35), Vector3(0.0, 1.08, -0.25), iron)
 		pad_crafts.append(cb)
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	# 포대 더미: 가득 찬 포대 수만큼 보임
+	# 포대: 완성된 묶음 수만큼 보임
 	for i in sack_meshes.size():
 		(sack_meshes[i] as Node3D).visible = i < GameState.sacks
-	(labels["sacks:0"] as Label3D).text = "포대 더미 (%d)\n통 비우기" % GameState.sacks
-	# 설치 공간 / 가마솥
+	(labels["sacks:0"] as Label3D).text = "포대 (묶음 %d)\n모래 통 비우기" % GameState.sacks
+	# 건설 부지
 	for i in POS_PADS.size():
 		var k: Dictionary = GameState.pads[i]
 		var type: String = k["type"]
 		var working: bool = type == "kiln" and (k["slots"] as Array).size() > 0
 		var crafting: bool = type == "craft" and (k["craft"] as Array).size() > 0
+		(pad_empty[i] as Node3D).visible = type == ""
+		(pad_research[i] as Node3D).visible = type == "research"
 		(pad_kilns[i] as Node3D).visible = type == "kiln"
 		(pad_crafts[i] as Node3D).visible = type == "craft"
-		(pad_fires[i] as Node3D).visible = working
-		if working:
-			(pad_fire_mats[i] as StandardMaterial3D).emission_energy_multiplier = 1.6 + sin(_t * 12.0 + i) * 0.6
+		(pad_fire_mats[i] as StandardMaterial3D).emission_energy_multiplier = (1.8 + sin(_t * 12.0 + i) * 0.6) if working else 0.3
 		var l: Label3D = labels["pad:%d" % i]
 		match type:
-			"kiln": l.text = "가마솥%s" % (" (굽는 중)" if working else "")
+			"research": l.text = "연구 책상\n스킬트리"
+			"kiln": l.text = "유리 용해로%s" % (" (녹이는 중)" if working else "")
 			"craft": l.text = "공방%s" % (" (만드는 중)" if crafting else "")
-			_: l.text = "설치 공간 %d" % (i + 1)
+			_: l.text = "건설하기"

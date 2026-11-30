@@ -1,7 +1,6 @@
 extends Control
 ## 화면 왼쪽 아래 모래 통.
-## 흡입하면 위에서 모래 알갱이가 떨어지며 차오릅니다. 비우는 건 작업장의 포대 더미에서.
-## 통을 누르면 포대 더미 창이 열립니다.
+## 흡입하면 위에서 모래 알갱이가 떨어지며 차오릅니다. 비우는 건 작업장의 포대에서.
 
 signal clicked
 
@@ -21,8 +20,6 @@ func _ready() -> void:
 	size = custom_minimum_size
 	pivot_offset = Vector2(75, 168)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tooltip_text = "누르면 포대 더미 창이 열려요"
 	_font = get_theme_default_font()
 
 
@@ -36,9 +33,7 @@ func add_grains(n: int) -> void:
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		if (e as InputEventMouseButton).pressed:
-			clicked.emit()
-		accept_event()
+		accept_event()   # 통 위 클릭은 아무 일 없음 (모래를 빨아들이지도 않음)
 
 
 func _process(delta: float) -> void:

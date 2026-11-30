@@ -166,8 +166,10 @@ func _spawn_cats() -> void:
 		cat.index = k
 		cat.field = field
 		add_child(cat)
-		var ang := TAU * k / n
-		cat.position = Vector3(cos(ang) * 2.5, field.max_surface(), sin(ang) * 2.5)   # 산꼭대기에서 시작
+		# 산 밑 바닥(앞쪽, 작업장 방향)에서 시작
+		var ang := PI * 0.25 + PI * 0.5 * (float(k) + 0.5) / float(n)
+		var rad := SandField3D.half() + 0.8
+		cat.position = Vector3(cos(ang) * rad, 0.0, sin(ang) * rad)
 		cat.active = not input_blocked
 		partners.append(cat)
 
@@ -411,7 +413,7 @@ func _process(delta: float) -> void:
 	var hit = _mouse_ground()
 	var in_field: bool = hit != null and field.contains(hit) and not input_blocked and not hud.tree_open() and not dessert.visible
 	var full: bool = economy.is_full()
-	# E = 포대 더미 창에서 통 비우기, F = 가마솥 창에서 풀무질
+	# E = 포대 창에서 통 비우기, F = 유리 용해로 창에서 풀무질
 	economy.key_pour = Input.is_key_pressed(KEY_E) and not input_blocked and hud.window_kind == "sacks"
 	economy.key_bellows = Input.is_key_pressed(KEY_F) and not input_blocked and hud.window_kind == "kiln"
 	vacuum.weight = economy.fill_ratio()
