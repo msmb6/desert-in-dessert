@@ -1,11 +1,17 @@
 extends Node3D
 ## 파트너 (임시 고양이) — 3D 공간에 늘 카메라를 보는 그림(Sprite3D)으로 표시
-## ▶ 이미지 교체: assets/partner/partner.png 덮어쓰기 (투명 PNG 추천, 크기 자동 조절)
+## 스테이지를 깰 때마다 한 마리씩 늘어납니다.
+## ▶ 이미지 교체 (투명 PNG 추천, 크기 자동 조절)
+##   1번 고양이: assets/partner/partner.png
+##   2번~5번:   assets/partner/partner2.png ~ partner5.png  (없으면 1번 그림에 색만 바꿔서 사용)
 
 const PARTNER_TEXTURE := "res://assets/partner/partner.png"
+const PARTNER_TEXTURE_N := "res://assets/partner/partner%d.png"
+const TINTS := [Color(1, 1, 1), Color(0.72, 0.74, 0.8), Color(1.0, 0.86, 0.7), Color(0.55, 0.5, 0.5), Color(1.0, 0.8, 0.85)]
 const PARTNER_HEIGHT := 1.3   # 월드 단위 높이
 
 var field: SandField3D
+var index := 0   # 몇 번째 고양이인지 (main에서 add_child 전에 설정)
 var sprite := Sprite3D.new()
 var active := true
 var target := Vector3.INF
@@ -17,8 +23,13 @@ var _ground := 0.0
 
 
 func _ready() -> void:
-	if ResourceLoader.exists(PARTNER_TEXTURE):
+	var own := PARTNER_TEXTURE_N % (index + 1)
+	if index > 0 and ResourceLoader.exists(own):
+		sprite.texture = load(own)
+	elif ResourceLoader.exists(PARTNER_TEXTURE):
 		sprite.texture = load(PARTNER_TEXTURE)
+		sprite.modulate = TINTS[index % TINTS.size()]
+	_suck_timer = randf() * 0.5   # 여러 마리가 동시에 빨지 않도록
 	if sprite.texture:
 		sprite.pixel_size = PARTNER_HEIGHT / float(sprite.texture.get_height())
 	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y

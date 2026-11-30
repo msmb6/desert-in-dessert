@@ -139,7 +139,7 @@ func _build_upgrade_panel() -> void:
 
 
 func refresh() -> void:
-	stage_label.text = "스테이지 %d / %d" % [GameState.stage, GameState.MAX_STAGE]
+	stage_label.text = "스테이지 %d / %d  ·  라운드 %d / %d" % [GameState.stage, GameState.MAX_STAGE, GameState.round_num, GameState.ROUNDS]
 	sand_label.text = "모래 %s" % GameState.fmt(GameState.sand)
 	for key in rows:
 		var r: Dictionary = rows[key]
@@ -158,12 +158,28 @@ func set_rate(per_sec: float) -> void:
 	rate_label.text = "초당 +%s" % GameState.fmt(per_sec)
 
 
-func set_progress(ratio: float, is_final: bool) -> void:
+func set_progress(ratio: float, label: String) -> void:
 	progress.value = ratio
-	if is_final:
-		progress_label.text = "피라미드 파괴  %d%%" % int(ratio * 100.0)
-	else:
-		progress_label.text = "발굴 진행도  %d%%" % int(ratio * 100.0)
+	progress_label.text = "%s  %d%%" % [label, int(ratio * 100.0)]
+
+
+## 화면 가운데 위쪽에 잠깐 떴다 사라지는 안내 문구
+func show_banner(text: String) -> void:
+	var l := _label(Label.new(), 34, Color(1, 0.9, 0.55))
+	l.text = text
+	l.add_theme_constant_override("outline_size", 10)
+	l.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0.05))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.position = Vector2(20, 120)
+	l.size = Vector2(960, 60)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(l)
+	l.modulate.a = 0.0
+	var tw := l.create_tween()
+	tw.tween_property(l, "modulate:a", 1.0, 0.25)
+	tw.tween_interval(1.6)
+	tw.tween_property(l, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(l.queue_free)
 
 
 # ── 팝업 ──────────────────────────────────────────────────

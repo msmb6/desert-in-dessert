@@ -1,36 +1,44 @@
 class_name Comics
 extends RefCounted
-## 만화(컷신) 데이터
+## 만화(컷신) 데이터 — 3D 버전
 ##
-## ▶ 키 이름 규칙
-##   "stage_N" : N 스테이지에 처음 들어갈 때 재생 (stage_1 = 오프닝)
-##   "ending"  : 피라미드를 부순 뒤 재생
+## ▶ 언제 재생되나
+##   "intro"    : 게임을 처음 시작할 때
+##   "clear_N"  : N 스테이지에서 바늘을 찾은 직후 (끝나면 다음 스테이지 + 고양이 한 마리 추가)
+##   "pyramid"  : 마지막 스테이지 마지막 라운드에서 피라미드가 솟아오를 때
+##   "ending"   : 피라미드를 다 빨아들인 뒤
 ##
 ## ▶ 컷 하나 = { "image": 그림 경로, "speaker": 말하는 사람(없으면 ""), "text": 대사/나레이션 }
-##   - 그림은 assets/comics/ 에 넣고 경로만 적으면 됩니다. (권장 크기 16:9, 예: 960x540)
-##   - 그림 파일이 없으면 "그림 자리" 표시가 나오니 대사부터 먼저 써도 됩니다.
-##   - 컷을 추가/삭제하려면 배열에 항목을 넣거나 빼세요.
-##   - 새 스테이지에 만화를 넣고 싶으면 "stage_5": [ ... ] 처럼 키만 추가하면 자동으로 재생됩니다.
+##   그림은 assets/comics/ 에 넣고 경로만 적으면 됩니다. (16:9 권장, 예: 960x540)
+##   그림 파일이 없으면 "그림 자리" 표시가 나오니 대사부터 먼저 써도 됩니다.
 
 const DATA := {
-	"stage_1": [
+	"intro": [
 		{"image": "res://assets/comics/stage1_1.png", "speaker": "", "text": "끝없이 펼쳐진 사막. 이곳 어딘가에 전설의 '태양의 바늘'이 잠들어 있다고 한다."},
-		{"image": "res://assets/comics/stage1_2.png", "speaker": "", "text": "아주 먼 옛날, 바늘은 산산조각 나 모래 속 곳곳으로 흩어져 버렸다."},
-		{"image": "res://assets/comics/stage1_3.png", "speaker": "냥이", "text": "사막에서 바늘 찾기라니… 말도 안 되는 소리지만, 다 빨아들이면 되잖아? 가자냥!"},
+		{"image": "res://assets/comics/stage1_2.png", "speaker": "", "text": "아주 먼 옛날, 바늘은 다섯 조각으로 부서져 모래 속 깊이 흩어져 버렸다."},
+		{"image": "res://assets/comics/stage1_3.png", "speaker": "냥이", "text": "사막에서 바늘 찾기라니… 그래도 청소기가 있으니까 다 빨아들이면 되잖아? 가자냥!"},
 	],
-	"stage_4": [
-		{"image": "res://assets/comics/stage4_1.png", "speaker": "냥이", "text": "어라? 모래 속에서 벽돌이 나왔다냥."},
-		{"image": "res://assets/comics/stage4_2.png", "speaker": "", "text": "벽돌은 계속 두드려 부숴야 아래의 모래를 빨아들일 수 있다. 드릴을 강화하자!"},
+	"clear_1": [
+		{"image": "res://assets/comics/stage1_3.png", "speaker": "냥이", "text": "첫 번째 조각을 찾았다냥! …어? 저기서 누가 이쪽을 보고 있다냥."},
+		{"image": "res://assets/comics/stage4_1.png", "speaker": "", "text": "새 고양이 친구가 합류했다! 다음 사막에는 모래 속에 벽돌이 묻혀 있다고 한다."},
 	],
-	"stage_7": [
-		{"image": "res://assets/comics/stage7_1.png", "speaker": "냥이", "text": "모래폭풍이다…! 그래도 바늘 조각이 점점 가까워지는 느낌이 든다냥."},
+	"clear_2": [
+		{"image": "res://assets/comics/stage4_2.png", "speaker": "냥이", "text": "벽돌도 문제없었다냥. 두 번째 조각 획득!"},
+		{"image": "res://assets/comics/stage7_1.png", "speaker": "", "text": "모래폭풍 너머에서 또 한 마리의 고양이가 나타났다. 이제 셋이서 함께다!"},
 	],
-	"stage_10": [
-		{"image": "res://assets/comics/stage10_1.png", "speaker": "", "text": "마침내 모습을 드러낸 거대한 피라미드."},
-		{"image": "res://assets/comics/stage10_2.png", "speaker": "냥이", "text": "마지막 조각은 저 안에 있다냥. 통째로 부숴버리자!"},
+	"clear_3": [
+		{"image": "res://assets/comics/stage7_1.png", "speaker": "냥이", "text": "세 번째 조각! 폭풍이 지나가니 친구가 또 늘었다냥."},
+	],
+	"clear_4": [
+		{"image": "res://assets/comics/stage10_1.png", "speaker": "", "text": "네 번째 조각이 가리키는 곳… 마지막 사막에 무언가 거대한 것이 잠들어 있다."},
+		{"image": "res://assets/comics/stage10_2.png", "speaker": "냥이", "text": "다섯 마리가 모였다냥. 마지막 조각을 찾으러 가자!"},
+	],
+	"pyramid": [
+		{"image": "res://assets/comics/stage10_1.png", "speaker": "", "text": "땅이 흔들리더니, 파낸 자리에서 거대한 피라미드가 솟아올랐다!"},
+		{"image": "res://assets/comics/stage10_2.png", "speaker": "냥이", "text": "꼭대기부터 통째로 빨아들이자냥!"},
 	],
 	"ending": [
-		{"image": "res://assets/comics/ending_1.png", "speaker": "", "text": "피라미드가 무너지고, 마지막 조각이 빛을 내며 '태양의 바늘'이 다시 하나가 되었다."},
+		{"image": "res://assets/comics/ending_1.png", "speaker": "", "text": "피라미드가 사라진 자리에서 마지막 조각이 빛나며, '태양의 바늘'이 다시 하나가 되었다."},
 		{"image": "res://assets/comics/ending_2.png", "speaker": "냥이", "text": "…그런데 이 모래, 달콤하다냥? 우리가 판 게 사막(desert)이 아니라 디저트(dessert)였다냥!"},
 	],
 }
