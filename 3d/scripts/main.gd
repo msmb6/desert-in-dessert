@@ -5,11 +5,11 @@ extends Node3D
 
 const CAM_PITCH := deg_to_rad(40.0)   # 내려다보는 각도 (낮을수록 산 높이가 잘 보임)
 const CAM_DIST_MIN := 5.0
-const CAM_DIST_MAX := 55.0
-const CAM_DIST_START := 30.0          # 처음엔 멀리서 거대한 모래산 전체가 보이게
+const CAM_DIST_MAX := 70.0
+const CAM_DIST_START := 40.0          # 처음엔 멀리서 거대한 모래산 전체가 보이게
 const CAM_FOV := 50.0
-const CAM_CENTER := Vector2(3.0, 3.0)  # 카메라가 보는 중심 (x, z). 모래산과 작업장이 같이 보이도록 살짝 오른쪽·앞
-const CAM_PAN_LIMIT := 26.0            # WASD로 움직일 수 있는 범위
+const CAM_CENTER := Vector2(4.0, 4.0)  # 카메라가 보는 중심 (x, z). 모래산과 작업장이 같이 보이도록 살짝 오른쪽·앞
+const CAM_PAN_LIMIT := 32.0            # WASD로 움직일 수 있는 범위
 
 var camera := Camera3D.new()
 var cam_dist := CAM_DIST_START
@@ -60,6 +60,7 @@ func _ready() -> void:
 	field.pyramid_destroyed.connect(_on_pyramid_destroyed)
 	field.progress_changed.connect(_on_progress)
 	field.brick_reached.connect(_on_brick_reached)
+	field.sand_slid.connect(func(p): fx.spawn_debris(p + Vector3(0, 0.2, 0), SandField3D.SAND_LIGHT, 3))
 	cutscene.finished.connect(_on_comic_finished)
 	hud.reset_requested.connect(_on_reset_requested)
 	start_stage()
@@ -124,8 +125,8 @@ func _build_world() -> void:
 		sp.height = 2.0
 		sp.material = sand_mat
 		dune.mesh = sp
-		var ang := rng.randf_range(-PI, 0.2)
-		var dist := rng.randf_range(19.0, 34.0)
+		var ang := rng.randf_range(-PI * 0.95, -0.4)   # 뒤쪽 위주 (오른쪽 작업장과 안 겹치게)
+		var dist := rng.randf_range(27.0, 44.0)
 		dune.position = Vector3(cos(ang) * dist, -0.4, sin(ang) * dist)
 		dune.scale = Vector3(rng.randf_range(4, 9), rng.randf_range(0.8, 2.2), rng.randf_range(3, 6))
 		add_child(dune)

@@ -1,18 +1,22 @@
 class_name SandField3D
 extends Node3D
-## 3D 모래밭 — 땅 위에 솟은 거대한 모래산을 위에서부터 빨아들입니다.
+## 3D 모래밭 — 거대한 삼각형(원뿔) 모래산. 빨아들이면 위의 모래가 흘러내려 와서
+## 산은 항상 삼각형을 유지한 채 조금씩 낮아집니다.
 ##
-## ▶ 구조
-##   칸(column)마다 여러 층이 쌓여 있고, 맨 위 층부터 한 층씩 깎아 내려갑니다.
-##   가운데가 가장 높은 산 모양이라, 위에서부터 깎을수록 깎는 면이 점점 넓어집니다.
-##   땅(높이 0) 밑으로는 못 팝니다. 표면은 칸 높이를 이어 붙인 하나의 매끈한 지형 메시.
+## ▶ 흘러내림 (모래 안식각)
+##   이웃 칸과의 높이 차이가 MAX_SLOPE 층보다 크면, 높은 칸의 모래가 한 층씩 낮은 칸으로 흘러내립니다.
+##   밑동을 빨면 위에서 모래가 쏟아져 내려오고, 그게 연쇄적으로 위로 번져 갑니다.
 ##
-## ▶ 층 재질
-##   모래 (경도: 한 번 빨 때마다 3→2→1→0, 줄 때마다 모래 획득. 속으로 들어갈수록 경도↑)
-##   벽돌 (2스테이지부터 산 아래쪽 속에 박혀 있음. 지금은 계속 누르면 깨짐 — 나중에 망치 기능으로 교체)
-##   돌 피라미드 (마지막 스테이지: 모래산 속에 묻혀 있고, 드러나면 맨 위 층만 깎을 수 있음)
+## ▶ 층 구성 (칸마다 아래부터)
+##   [고정된 단단한 층: 벽돌 또는 돌 피라미드]  +  [그 위의 모래]
+##   - 모래만 흘러내립니다. 벽돌·돌은 제자리에 고정.
+##   - 벽돌: 2스테이지부터 산 속 아래쪽에 박혀 있음. 계속 누르면 깨져서 모래가 됨 (나중에 망치 기능으로 교체)
+##   - 돌 피라미드: 마지막 스테이지. 맨 위 층만 깎을 수 있음
+##   - 모래 경도: 한 번 빨 때마다 3→2→1→0. 많이 치울수록(산 속 모래일수록) 단단해짐
 ##
-## ▶ 바늘: 산 아래쪽 깊은 층 어딘가에 숨어 있음. 그 층을 빨아들이면 발견.
+## ▶ 바늘: 산 정중앙 밑바닥. 모래가 계속 가운데로 흘러드니 결국 거의 다 치워야 나옴 (과정을 즐기는 게임)
+##
+## ▶ 그리기: 지형을 CHUNK×CHUNK 칸 조각으로 나눠, 바뀐 조각만 다시 만듭니다.
 
 signal absorbed(amount: float, world_pos: Vector3)
 signal sucked_from(points: PackedVector3Array)
@@ -21,61 +25,72 @@ signal needle_found(world_pos: Vector3)
 signal pyramid_destroyed
 signal progress_changed(ratio: float)
 signal brick_reached
+signal sand_slid(world_pos: Vector3)   # 흘러내림 연출용
 
-const N := 40                 # 한 변의 칸 수 (모래밭 20m × 20m)
-const CELL := 0.5             # 칸 크기 (m)
+const N := 72                 # 한 변의 칸 수
+const CELL := 0.4             # 칸 크기 (m) → 밭 28.8m
 const LAYER_H := 0.3          # 한 층 높이 (m)
-const PYR_LAYERS := 14        # 마지막 스테이지 피라미드 높이(층)
+const CHUNK := 12             # 그리기 조각 크기 (칸)
+const MAX_SLOPE := 2          # 이웃과 이 층수보다 높이 차이가 나면 흘러내림 (안식각)
+const SLIDES_PER_FRAME := 600 # 한 프레임에 처리할 흘러내림 검사 수 (클수록 빨리 무너짐)
+const PYR_LAYERS := 20        # 마지막 스테이지 피라미드 높이(층)
 
-enum { SAND, BRICK, STONE, ROCK }   # 층 재질 (ROCK = 바닥 암반, 못 팜)
+enum { SAND, BRICK, STONE, ROCK }
 
 const SAND_LIGHT := Color(0.86, 0.7, 0.47)
-const SAND_DARK := Color(0.6, 0.4, 0.22)
+const SAND_DARK := Color(0.66, 0.48, 0.28)
 const BRICK_COLOR := Color(0.7, 0.32, 0.22)
 const STONE_A := Color(0.88, 0.74, 0.46)
 const STONE_B := Color(0.8, 0.65, 0.38)
-const ROCK_COLOR := Color(0.8, 0.65, 0.43)    # 다 치운 땅바닥 (바깥 사막 바닥과 비슷하게)
+const ROCK_COLOR := Color(0.8, 0.65, 0.43)    # 다 치운 땅바닥 (바깥 사막과 비슷하게)
 
 var top := PackedInt32Array()      # 칸의 현재 꼭대기 높이(층). 땅 = 0
-var bottom := PackedInt32Array()   # 더 못 파는 바닥 높이 (땅 = 0)
-var orig := PackedInt32Array()     # 처음 꼭대기 높이 (경도·색 계산용)
-var pyr_h := PackedInt32Array()    # 마지막 스테이지: 이 높이 아래는 돌 피라미드
+var solid := PackedInt32Array()    # 아래쪽 고정 층 높이 (벽돌/돌). 그 위가 모래
+var solid_type := PackedByteArray()# BRICK 또는 STONE
 var cur := PackedFloat32Array()    # 맨 위 층의 남은 경도(모래) / 체력(벽돌·돌)
 var shade := PackedFloat32Array()
-var broken := PackedByteArray()   # 맨 위 벽돌 층이 깨져서 모래가 된 상태
 
 var stage := 1
-var depth_max := 10           # 산 꼭대기 높이(층)
-var brick_level := -1         # 이 높이(층) 아래는 벽돌 (없으면 -1)
+var depth_max := 40           # 산 꼭대기 높이(층)
 var is_final := false
+var sand_total := 0           # 처음 모래 층 수 (벽돌이 깨져 생긴 모래 포함해서 늘어남)
+var sand_removed := 0
 var needle_col := -1
-var needle_level := 0         # 바늘이 들어있는 층
 var needle_done := false
-var total_layers := 0
-var removed_layers := 0
 var pyr_top := -1             # 피라미드 맨 위 층 (이 층만 깎을 수 있음), 없으면 -1
 var pyr_left := 0
 var pyr_total := 0
+var peak := 0                 # 남은 가장 높은 층 (캐시)
 var _brick_announced := false
 
-var mesh_inst := MeshInstance3D.new()
+var _queue := PackedInt32Array()   # 흘러내림 검사할 칸
+var _qhead := 0                    # 큐 앞쪽 위치 (앞에서 빼는 비용을 없애려고 인덱스로 관리)
+var _queued := PackedByteArray()
+var _slide_fx_cd := 0.0
+
 var mat := StandardMaterial3D.new()
+var chunks: Array = []
+var chunk_dirty := PackedByteArray()
 var mm_block := MultiMesh.new()    # 벽돌/돌 층은 박스로 덧그림
-var _dirty := true
 var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true   # 색이 하얗게 날아가지 않도록
+	mat.vertex_color_is_srgb = true
 	mat.albedo_texture = make_grain_texture()
 	mat.uv1_triplanar = true
 	mat.uv1_scale = Vector3(2.0, 2.0, 2.0)
 	mat.roughness = 1.0
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mesh_inst.material_override = mat
-	mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	add_child(mesh_inst)
+	var nc := N / CHUNK
+	for k in nc * nc:
+		var mi := MeshInstance3D.new()
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		add_child(mi)
+		chunks.append(mi)
+	chunk_dirty.resize(nc * nc)
 
 	var box := BoxMesh.new()
 	box.size = Vector3(CELL * 0.94, LAYER_H, CELL * 0.94)
@@ -84,9 +99,9 @@ func _ready() -> void:
 	mm_block.use_colors = true
 	mm_block.instance_count = N * N
 	mm_block.mesh = box
-	var mi := MultiMeshInstance3D.new()
-	mi.multimesh = mm_block
-	add_child(mi)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm_block
+	add_child(mmi)
 
 
 ## 모래 알갱이 느낌의 얼룩 텍스처
@@ -112,7 +127,7 @@ static func make_grain_texture() -> ImageTexture:
 
 
 # ── 좌표 ──────────────────────────────────────────────────
-func half() -> float:
+static func half() -> float:
 	return N * CELL * 0.5
 
 
@@ -138,58 +153,29 @@ func surface_height(p: Vector3) -> float:
 
 
 func max_surface() -> float:
-	var m := -INF
-	for i in top.size():
-		m = maxf(m, top[i] * LAYER_H)
-	return m
-
-
-func min_surface() -> float:
-	var m := INF
-	for i in top.size():
-		m = minf(m, top[i] * LAYER_H)
-	return m
-
-
-## 남은 모래산의 가장 높은 층
-func peak_layers() -> int:
-	var m := 0
-	for i in top.size():
-		m = maxi(m, top[i])
-	return m
+	return peak * LAYER_H
 
 
 # ── 층 정보 ────────────────────────────────────────────────
-## level = 층 번호 (그 층은 높이 level ~ level+1 사이)
-func layer_type(i: int, level: int) -> int:
-	if level < bottom[i]:
-		return ROCK
-	if is_final and level < pyr_h[i]:
-		return STONE
-	if level < brick_level and orig[i] - level > 3:   # 산 속(겉 3층 아래) 아래쪽에 벽돌
-		return BRICK
-	return SAND
-
-
-func layer_max(i: int, level: int) -> float:
-	match layer_type(i, level):
-		SAND:
-			var d := orig[i] - level      # 겉에서부터 몇 층 들어왔는지
-			return float(1 + d / 6 + (stage - 1) / 2)    # 속으로 갈수록, 스테이지가 오를수록 단단
-		BRICK:
-			return GameState.brick_hp(stage)
-		STONE:
-			return GameState.pyramid_block_hp()
-	return INF
-
-
 func top_type(i: int) -> int:
-	if top[i] <= bottom[i]:
+	if top[i] <= 0:
 		return ROCK
-	var t := layer_type(i, top[i] - 1)
-	if t == BRICK and broken[i] == 1:
+	if top[i] > solid[i]:
 		return SAND
-	return t
+	return solid_type[i]
+
+
+func sand_hardness() -> float:
+	# 많이 치울수록(산 속 모래일수록) 단단해짐 + 스테이지 보정
+	return float(1 + int(progress() * 3.0) + (stage - 1) / 2)
+
+
+func layer_max(i: int) -> float:
+	match top_type(i):
+		SAND: return sand_hardness()
+		BRICK: return GameState.brick_hp(stage)
+		STONE: return GameState.pyramid_block_hp()
+	return INF
 
 
 func diggable(i: int) -> bool:
@@ -205,78 +191,78 @@ func diggable(i: int) -> bool:
 func generate(s: int) -> void:
 	stage = s
 	is_final = s >= GameState.MAX_STAGE
-	depth_max = 30 + 5 * s            # 산 꼭대기 높이 (1스테이지 35층 ≈ 10.5m)
-	var brick_frac: float = [0.0, 0.3, 0.4, 0.5, 0.35][clampi(s - 1, 0, 4)]
-	brick_level = int(depth_max * brick_frac) if brick_frac > 0.0 else -1
+	depth_max = 40 + 6 * s            # 산 꼭대기 높이 (1스테이지 46층 ≈ 13.8m)
+	var brick_frac: float = [0.0, 0.25, 0.32, 0.42, 0.0][clampi(s - 1, 0, 4)]
 	_brick_announced = false
 	needle_done = false
 	_rng.randomize()
 
 	var n := N * N
 	top.resize(n)
-	bottom.resize(n)
-	orig.resize(n)
-	pyr_h.resize(n)
+	solid.resize(n)
+	solid_type.resize(n)
 	cur.resize(n)
 	shade.resize(n)
-	broken.resize(n)
-	broken.fill(0)
+	_queued.resize(n)
+	_queued.fill(0)
+	_queue = PackedInt32Array()
+	_qhead = 0
 	var noise := FastNoiseLite.new()
 	noise.seed = _rng.randi()
-	noise.frequency = 0.09
+	noise.frequency = 0.07
 	var ridge := FastNoiseLite.new()
 	ridge.seed = _rng.randi()
-	ridge.frequency = 0.04
+	ridge.frequency = 0.03
 	var c := (N - 1) * 0.5
-	total_layers = 0
+	sand_total = 0
+	sand_removed = 0
 	pyr_left = 0
 	for i in n:
 		var x := i % N
 		var z := i / N
 		var r := Vector2(x - c, z - c).length() / (N * 0.5)        # 0(가운데) ~ 1(가장자리)
-		r += ridge.get_noise_2d(x, z) * 0.12                       # 산등성이가 울퉁불퉁하게
-		var shape := pow(clampf(1.0 - r, 0.0, 1.0), 0.8)           # 불룩하게 쌓인 모래산
-		var h := int(round(depth_max * shape + noise.get_noise_2d(x, z) * 2.5))
-		if r < 1.0:
-			h = maxi(h, 1)                                          # 가장자리까지 모래가 얇게 깔림
-		h = maxi(h, 0)
-		bottom[i] = 0
-		pyr_h[i] = 0
+		r += ridge.get_noise_2d(x, z) * 0.06
+		var shape := clampf(1.0 - r, 0.0, 1.0)                     # 원뿔 = 삼각형 단면
+		var h := maxi(0, int(round(depth_max * shape + noise.get_noise_2d(x, z) * 1.5)))
+		var sh := 0
+		var st := BRICK
 		if is_final:
 			var pd := int(maxf(absf(x - c), absf(z - c)))
-			var ph := PYR_LAYERS - pd
-			if ph > 0:
-				pyr_h[i] = ph
-				h = maxi(h, ph + 3)                                 # 피라미드는 모래 속에 묻혀 있음
-				pyr_left += ph
+			sh = maxi(0, PYR_LAYERS - pd)                           # 계단식 돌 피라미드
+			st = STONE
+			h = maxi(h, sh + 3)                                     # 모래 속에 묻혀 있음
+			pyr_left += sh
+		elif brick_frac > 0.0:
+			# 산 속 아래쪽에 벽돌 덩어리 (가운데일수록 높게, 울퉁불퉁)
+			var core := depth_max * brick_frac * clampf(1.0 - r * 1.6, 0.0, 1.0)
+			sh = clampi(int(core + noise.get_noise_2d(x * 3.0, z * 3.0) * 3.0), 0, maxi(0, h - 3))
 		top[i] = h
-		orig[i] = h
+		solid[i] = sh
+		solid_type[i] = st
+		sand_total += h - sh
 		shade[i] = noise.get_noise_2d(x * 2.0, z * 2.0)
-		total_layers += h
 	pyr_total = pyr_left
 	pyr_top = PYR_LAYERS - 1 if is_final else -1
 	for i in n:
-		cur[i] = layer_max(i, top[i] - 1)
+		cur[i] = layer_max(i)
 
+	# 바늘: 정중앙 밑바닥 (조금만 어긋나게)
 	needle_col = -1
 	if not is_final:
-		var cands: Array = []
-		for i in n:
-			if orig[i] >= depth_max * 0.4:
-				cands.append(i)
-		needle_col = cands[_rng.randi_range(0, cands.size() - 1)]
-		var h2 := orig[needle_col]
-		needle_level = _rng.randi_range(0, int(h2 * 0.5))          # 산 아래쪽 절반 어딘가
+		var nx := int(c) + _rng.randi_range(-1, 1)
+		var nz := int(c) + _rng.randi_range(-1, 1)
+		needle_col = nz * N + nx
 
-	removed_layers = 0
-	_dirty = true
+	_recalc_peak()
+	_update_all_caps()
+	chunk_dirty.fill(1)
 	progress_changed.emit(progress())
 
 
 func progress() -> float:
 	if is_final:
 		return 1.0 - float(pyr_left) / maxf(1.0, pyr_total)
-	return float(removed_layers) / maxf(1.0, total_layers)
+	return clampf(float(sand_removed) / maxf(1.0, sand_total), 0.0, 1.0)
 
 
 # ── 흡입 ──────────────────────────────────────────────────
@@ -302,42 +288,41 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 			if Vector2(p.x, p.z).distance_squared_to(flat) > r2:
 				continue
 			var t := top_type(i)
-			var cleared := false
 			if t == SAND:
-				cur[i] -= 1.0          # 경도 1 감소
+				cur[i] -= 1.0          # 경도 1 감소 = 모래 한 번 획득
 				gained += value
 				points.append(p)
-				cleared = cur[i] <= 0.0
+				if cur[i] <= 0.0:
+					top[i] -= 1
+					sand_removed += 1
+					cur[i] = layer_max(i)
+					_enqueue_around(i)   # 주변 모래가 흘러내릴 수 있음
+					if not _brick_announced and top_type(i) == BRICK:
+						_brick_announced = true
+						brick_reached.emit()
 			else:
 				cur[i] -= damage
 				var col: Color = BRICK_COLOR if t == BRICK else STONE_A
-				cleared = cur[i] <= 0.0
+				var cleared := cur[i] <= 0.0
 				block_hit.emit(p, cleared, col)
 				if cleared:
+					solid[i] -= 1        # 고정 층이 하나 줄어듦
 					if t == BRICK:
-						# 벽돌이 깨지면 같은 자리에 모래 층이 됨 (나중에 망치 기능으로 바뀔 부분)
-						broken[i] = 1
-						cur[i] = float(1 + (stage - 1) / 2)
-						cleared = false
-						_dirty = true
-						continue
-					gained += value * 3.0
-					points.append(p)
-					pyr_left -= 1
-					pyr_changed = true
-			if cleared:
-				top[i] -= 1
-				broken[i] = 0
-				removed_layers += 1
-				if i == needle_col and top[i] == needle_level and not needle_done:
-					needle_done = true
-					found = true
-					found_pos = col_pos(i)
-				cur[i] = layer_max(i, top[i] - 1)
-				if not _brick_announced and top_type(i) == BRICK:
-					_brick_announced = true
-					brick_reached.emit()
-			_dirty = true
+						sand_total += 1  # 깨진 벽돌은 그 자리에서 모래가 됨 (나중에 망치 기능으로 바뀔 부분)
+					else:
+						top[i] -= 1      # 돌은 빨려 들어감
+						gained += value * 3.0
+						points.append(p)
+						pyr_left -= 1
+						pyr_changed = true
+						_enqueue_around(i)
+					cur[i] = layer_max(i)
+			if i == needle_col and top[i] <= 0 and not needle_done:
+				needle_done = true
+				found = true
+				found_pos = col_pos(i)
+			_mark_dirty(i)
+			_update_cap(i)
 
 	if pyr_changed:
 		_recalc_pyr_top()
@@ -353,46 +338,147 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 
 
 func _recalc_pyr_top() -> void:
-	# 아직 남아 있는 돌 층 중 가장 높은 층 (위에 모래가 덮여 있어도 포함)
 	var t := -1
 	for i in top.size():
-		var remain := mini(top[i], pyr_h[i])
-		if remain > 0:
-			t = maxi(t, remain - 1)
+		if solid_type[i] == STONE and solid[i] > 0:
+			t = maxi(t, solid[i] - 1)
 	pyr_top = t
 
 
-## 고양이용: 가까우면서 높은 칸(위에서부터 파도록)
+func _recalc_peak() -> void:
+	var m := 0
+	for i in top.size():
+		m = maxi(m, top[i])
+	peak = m
+
+
+## 고양이용: 가까운 칸 (밑동부터 파도록 낮은 칸을 살짝 선호)
 func nearest_block(from: Vector3) -> Vector3:
 	var best := Vector3.INF
 	var best_s := INF
 	var f := Vector2(from.x, from.z)
-	for i in top.size():
-		if not diggable(i):
+	for i in range(0, top.size(), 2):   # 절반만 훑어도 충분
+		if top[i] <= 0 or not diggable(i):
 			continue
 		var p := col_pos(i)
-		var s := Vector2(p.x, p.z).distance_to(f) - top[i] * LAYER_H * 3.0
-		if top_type(i) == BRICK:
-			s += 2.0
+		var s := Vector2(p.x, p.z).distance_to(f) + top[i] * LAYER_H * 0.3
+		if top_type(i) != SAND:
+			s += 3.0
 		if s < best_s:
 			best_s = s
 			best = p
 	return best
 
 
-# ── 그리기: 칸 높이를 이어 붙인 지형 메시 ─────────────────────────
-func _process(_d: float) -> void:
-	if _dirty:
-		_dirty = false
-		_rebuild()
+# ── 흘러내림 ───────────────────────────────────────────────
+func _enqueue(i: int) -> void:
+	if i >= 0 and _queued[i] == 0:
+		_queued[i] = 1
+		_queue.append(i)
+
+
+func _enqueue_around(i: int) -> void:
+	var x := i % N
+	var z := i / N
+	_enqueue(i)
+	if x > 0: _enqueue(i - 1)
+	if x < N - 1: _enqueue(i + 1)
+	if z > 0: _enqueue(i - N)
+	if z < N - 1: _enqueue(i + N)
+
+
+## 높은 칸 i 의 모래를 가장 낮은 이웃으로 한 층 흘려보냄. 흘렀으면 true
+func _try_slide(i: int) -> bool:
+	if top[i] <= solid[i]:
+		return false                      # 흘러갈 모래가 없음 (벽돌/돌만 남음)
+	var x := i % N
+	var z := i / N
+	var best := -1
+	var best_h := top[i] - MAX_SLOPE - 1
+	if x > 0 and top[i - 1] <= best_h:
+		best = i - 1
+		best_h = top[i - 1]
+	if x < N - 1 and top[i + 1] <= best_h:
+		best = i + 1
+		best_h = top[i + 1]
+	if z > 0 and top[i - N] <= best_h:
+		best = i - N
+		best_h = top[i - N]
+	if z < N - 1 and top[i + N] <= best_h:
+		best = i + N
+		best_h = top[i + N]
+	if best < 0:
+		return false
+	top[i] -= 1
+	top[best] += 1
+	cur[i] = layer_max(i)
+	cur[best] = layer_max(best)
+	_mark_dirty(i)
+	_mark_dirty(best)
+	_update_cap(i)
+	_update_cap(best)
+	_enqueue_around(i)       # 내가 낮아졌으니 위쪽 이웃이 흘러올 수 있음
+	_enqueue(best)           # 받은 칸도 더 흘러갈 수 있음
+	return true
+
+
+func _process(delta: float) -> void:
+	# 흘러내림 처리 (프레임마다 조금씩 → 우르르 무너지는 모습)
+	var budget := SLIDES_PER_FRAME
+	var slid_at := -1
+	while budget > 0 and _qhead < _queue.size():
+		budget -= 1
+		var i: int = _queue[_qhead]
+		_qhead += 1
+		_queued[i] = 0
+		if _try_slide(i):
+			slid_at = i
+	if _qhead >= _queue.size():
+		_queue.clear()
+		_qhead = 0
+	elif _qhead > 4096:
+		_queue = _queue.slice(_qhead)
+		_qhead = 0
+	_slide_fx_cd -= delta
+	if slid_at >= 0 and _slide_fx_cd <= 0.0:
+		_slide_fx_cd = 0.08
+		sand_slid.emit(col_pos(slid_at))
+	# 바늘 칸이 흘러내림으로 드러났을 수도
+	if needle_col >= 0 and not needle_done and top[needle_col] <= 0:
+		needle_done = true
+		needle_found.emit(col_pos(needle_col))
+
+	var nc := N / CHUNK
+	var any := false
+	for k in nc * nc:
+		if chunk_dirty[k] == 1:
+			chunk_dirty[k] = 0
+			_rebuild_chunk(k % nc, k / nc)
+			any = true
+	if any:
+		_recalc_peak()
+
+
+# ── 그리기 ─────────────────────────────────────────────────
+func _mark_dirty(i: int) -> void:
+	var nc := N / CHUNK
+	var x := i % N
+	var z := i / N
+	var kx0 := clampi(x - 1, 0, N - 1) / CHUNK
+	var kx1 := clampi(x + 1, 0, N - 1) / CHUNK
+	var kz0 := clampi(z - 1, 0, N - 1) / CHUNK
+	var kz1 := clampi(z + 1, 0, N - 1) / CHUNK
+	for kz in range(kz0, kz1 + 1):
+		for kx in range(kx0, kx1 + 1):
+			chunk_dirty[kz * nc + kx] = 1
 
 
 func _col_color(i: int) -> Color:
 	match top_type(i):
 		SAND:
-			var d := orig[i] - (top[i] - 1)      # 겉에서 얼마나 들어왔는지
-			var k := clampf(float(d) / 18.0, 0.0, 1.0)
-			return SAND_LIGHT.lerp(SAND_DARK, k * 0.8).lightened(shade[i] * 0.05)
+			# 많이 치울수록 속의 짙은 모래가 드러나는 느낌
+			var k := clampf(progress() * 0.7 + (1.0 - float(top[i]) / maxf(1.0, depth_max)) * 0.25, 0.0, 1.0)
+			return SAND_LIGHT.lerp(SAND_DARK, k).lightened(shade[i] * 0.05)
 		BRICK:
 			return BRICK_COLOR.lerp(Color(0.85, 0.7, 0.5), 0.15)
 		STONE:
@@ -400,67 +486,83 @@ func _col_color(i: int) -> Color:
 	return ROCK_COLOR
 
 
-func _rebuild() -> void:
-	var n1 := N + 1
+func _h(x: int, z: int) -> float:      # 칸 높이 (밭 밖 = 0)
+	if x < 0 or z < 0 or x >= N or z >= N:
+		return 0.0
+	return top[z * N + x] * LAYER_H
+
+
+func _corner_h(cx: int, cz: int) -> float:   # 모서리 점 = 주변 4칸 평균
+	return (_h(cx - 1, cz - 1) + _h(cx, cz - 1) + _h(cx - 1, cz) + _h(cx, cz)) * 0.25
+
+
+func _corner_col(cx: int, cz: int) -> Color:
+	var col := Color(0, 0, 0)
+	var n := 0
+	for dz in [-1, 0]:
+		for dx in [-1, 0]:
+			var x: int = cx + dx
+			var z: int = cz + dz
+			if x >= 0 and z >= 0 and x < N and z < N:
+				col += _col_color(z * N + x)
+				n += 1
+	return col / float(n) if n > 0 else ROCK_COLOR
+
+
+func _rebuild_chunk(kx: int, kz: int) -> void:
+	var x0 := kx * CHUNK
+	var z0 := kz * CHUNK
+	var n1 := CHUNK + 1
+	var vcount := n1 * n1 + CHUNK * CHUNK
 	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
 	var cols := PackedColorArray()
-	verts.resize(n1 * n1 + N * N)
-	cols.resize(n1 * n1 + N * N)
-	# 모서리 점: 주변 칸 높이 평균 (바깥은 땅 높이 0)
+	verts.resize(vcount)
+	normals.resize(vcount)
+	cols.resize(vcount)
+	# 모서리 점 (법선은 이웃 모서리 높이 차로 계산 → 조각 경계가 매끈하게 이어짐)
 	for cz in n1:
 		for cx in n1:
-			var h := 0.0
-			var cnt := 0
-			var col := Color(0, 0, 0)
-			var ccnt := 0
-			for dz in [-1, 0]:
-				for dx in [-1, 0]:
-					var x: int = cx + dx
-					var z: int = cz + dz
-					if x >= 0 and z >= 0 and x < N and z < N:
-						var i := z * N + x
-						h += top[i] * LAYER_H
-						col += _col_color(i)
-						ccnt += 1
-					cnt += 1
-			verts[cz * n1 + cx] = Vector3(cx * CELL - half(), h / cnt, cz * CELL - half())
-			cols[cz * n1 + cx] = col / float(maxi(1, ccnt)) if ccnt > 0 else SAND_LIGHT
+			var gx := x0 + cx
+			var gz := z0 + cz
+			var v := cz * n1 + cx
+			verts[v] = Vector3(gx * CELL - half(), _corner_h(gx, gz), gz * CELL - half())
+			normals[v] = Vector3(_corner_h(gx - 1, gz) - _corner_h(gx + 1, gz), 2.0 * CELL, _corner_h(gx, gz - 1) - _corner_h(gx, gz + 1)).normalized()
+			cols[v] = _corner_col(gx, gz)
 	# 가운데 점: 칸 높이 그대로
 	var base := n1 * n1
-	for i in N * N:
-		verts[base + i] = col_pos(i)
-		cols[base + i] = _col_color(i)
-
+	for z in CHUNK:
+		for x in CHUNK:
+			var gx := x0 + x
+			var gz := z0 + z
+			var i := gz * N + gx
+			var v := base + z * CHUNK + x
+			verts[v] = col_pos(i)
+			normals[v] = Vector3(_h(gx - 1, gz) - _h(gx + 1, gz), 2.0 * CELL, _h(gx, gz - 1) - _h(gx, gz + 1)).normalized()
+			cols[v] = _col_color(i)
 	var idx := PackedInt32Array()
-	idx.resize(N * N * 12)
+	idx.resize(CHUNK * CHUNK * 12)
 	var k := 0
-	for z in N:
-		for x in N:
+	for z in CHUNK:
+		for x in CHUNK:
 			var a := z * n1 + x
 			var b := a + 1
 			var c := a + n1 + 1
 			var d := a + n1
-			var m := base + z * N + x
-			for tri in [[a, b, m], [b, c, m], [c, d, m], [d, a, m]]:
-				idx[k] = tri[0]
-				idx[k + 1] = tri[1]
-				idx[k + 2] = tri[2]
-				k += 3
-
-	# 법선
-	var normals := PackedVector3Array()
-	normals.resize(verts.size())
-	for t in range(0, idx.size(), 3):
-		var p0 := verts[idx[t]]
-		var p1 := verts[idx[t + 1]]
-		var p2 := verts[idx[t + 2]]
-		var fn := (p2 - p0).cross(p1 - p0)
-		normals[idx[t]] += fn
-		normals[idx[t + 1]] += fn
-		normals[idx[t + 2]] += fn
-	for v in normals.size():
-		normals[v] = normals[v].normalized() if normals[v].length_squared() > 0.0 else Vector3.UP
-
+			var m := base + z * CHUNK + x
+			idx[k] = a
+			idx[k + 1] = b
+			idx[k + 2] = m
+			idx[k + 3] = b
+			idx[k + 4] = c
+			idx[k + 5] = m
+			idx[k + 6] = c
+			idx[k + 7] = d
+			idx[k + 8] = m
+			idx[k + 9] = d
+			idx[k + 10] = a
+			idx[k + 11] = m
+			k += 12
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
@@ -469,17 +571,22 @@ func _rebuild() -> void:
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh_inst.mesh = am
+	(chunks[kz * (N / CHUNK) + kx] as MeshInstance3D).mesh = am
 
-	# 벽돌/돌 층은 박스로 덧그려서 블록처럼 보이게
-	var hidden := Transform3D(Basis.from_scale(Vector3(0.001, 0.001, 0.001)), Vector3(0, -50, 0))
+
+## 벽돌/돌 층(맨 위가 드러났을 때)은 박스로 덧그려서 블록처럼 보이게
+func _update_cap(i: int) -> void:
+	var t := top_type(i)
+	if t == BRICK or t == STONE:
+		var p := col_pos(i)
+		var dmg := 1.0 - cur[i] / maxf(0.001, layer_max(i))
+		var col: Color = BRICK_COLOR if t == BRICK else (STONE_A if (top[i] % 2) == 0 else STONE_B)
+		mm_block.set_instance_transform(i, Transform3D(Basis(), p - Vector3(0, LAYER_H * 0.5, 0)))
+		mm_block.set_instance_color(i, col.darkened(0.35 * dmg))
+	else:
+		mm_block.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(0.001, 0.001, 0.001)), Vector3(0, -50, 0)))
+
+
+func _update_all_caps() -> void:
 	for i in N * N:
-		var t := top_type(i)
-		if t == BRICK or t == STONE:
-			var p := col_pos(i)
-			var dmg := 1.0 - cur[i] / maxf(0.001, layer_max(i, top[i] - 1))
-			var col: Color = BRICK_COLOR if t == BRICK else (STONE_A if (top[i] % 2) == 0 else STONE_B)
-			mm_block.set_instance_transform(i, Transform3D(Basis(), p - Vector3(0, LAYER_H * 0.5, 0)))
-			mm_block.set_instance_color(i, col.darkened(0.35 * dmg))
-		else:
-			mm_block.set_instance_transform(i, hidden)
+		_update_cap(i)
