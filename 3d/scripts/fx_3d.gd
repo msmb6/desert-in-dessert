@@ -29,6 +29,7 @@ func _ready() -> void:
 	box.size = Vector3(0.07, 0.07, 0.07)
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
 	box.material = mat
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true

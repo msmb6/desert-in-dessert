@@ -65,6 +65,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true   # 색이 하얗게 날아가지 않도록
 	mat.albedo_texture = make_grain_texture()
 	mat.uv1_triplanar = true
 	mat.uv1_scale = Vector3(2.0, 2.0, 2.0)

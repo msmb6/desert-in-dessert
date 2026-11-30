@@ -40,16 +40,16 @@ func _ready() -> void:
 
 	# 호스: 노즐 위에서 카메라 쪽 위로 뻗음
 	var pipe := CylinderMesh.new()
-	pipe.top_radius = 0.11
-	pipe.bottom_radius = 0.11
-	pipe.height = 8.0
+	pipe.top_radius = 0.08
+	pipe.bottom_radius = 0.08
+	pipe.height = 5.0
 	var hose_mat := StandardMaterial3D.new()
 	hose_mat.albedo_color = Color(0.85, 0.35, 0.25)
 	hose_mat.roughness = 0.6
 	pipe.material = hose_mat
 	hose.mesh = pipe
 	hose.rotation_degrees = Vector3(0, 0, -28)   # 오른쪽 위로 기울임
-	hose.position = Vector3(0, 0.45, 0) + Vector3(0, 4.0, 0).rotated(Vector3.BACK, deg_to_rad(-28))
+	hose.position = Vector3(0, 0.45, 0) + Vector3(0, 2.5, 0).rotated(Vector3.BACK, deg_to_rad(-28))
 	add_child(hose)
 
 	var torus := TorusMesh.new()
