@@ -413,7 +413,7 @@ func _process(delta: float) -> void:
 	var hit = _mouse_ground()
 	var in_field: bool = hit != null and field.contains(hit) and not input_blocked and not hud.tree_open() and not dessert.visible
 	var full: bool = economy.is_full()
-	# E = 포대 창에서 통 비우기, F = 용광로 창에서 풀무질
+	# E = 포대자루 창에서 통 비우기, F = 용광로 창에서 풀무질
 	economy.key_pour = Input.is_key_pressed(KEY_E) and not input_blocked and hud.window_kind == "sacks"
 	economy.key_bellows = Input.is_key_pressed(KEY_F) and not input_blocked and hud.window_kind == "kiln"
 	vacuum.weight = economy.fill_ratio()

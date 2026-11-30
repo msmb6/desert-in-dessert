@@ -2,14 +2,14 @@ extends Node
 ## 게임 전체 상태 (오토로드: GameState) — 3D 버전
 ##
 ## ▶ 경제 흐름 (작업장 물건을 눌러서 진행)
-##   흡입한 모래 → 모래 통(용량 제한) → [포대] 통을 비워 봉투에 담기 → 봉투 5개 = 묶음 1개
-##     → [상인 수레] 묶음째 팔기
-##     → [용광로] 묶음을 재고로 채워 넣으면 녹아서 유리 → [상인 수레] 유리 팔기 (더 비쌈)
+##   흡입한 모래 → 모래 통(용량 제한) → [포대자루] 통을 비워 봉투에 담기 → 봉투 5개 = 포대 1개
+##     → [상인 수레] 포대째 팔기
+##     → [용광로] 포대를 재고로 채워 넣으면 녹아서 유리 → [상인 수레] 유리 팔기 (더 비쌈)
 ##     → [공방] 유리로 공예품 만들기 → 판매용은 [상인 수레]에서, 선물용은 디저트 모드에서 캐릭터에게
 ##
 ## ▶ 건설 (스테이지별 해금)
-##   기본 설치: 포대, 상인 수레, 작업대
-##   건설 부지에서 재료(모래·묶음·유리)를 내고 건설: 연구 책상(1스테이지) / 용광로(2) / 공방(3)
+##   기본 설치: 포대자루, 상인 수레, 작업대
+##   건설 부지에서 재료(모래·포대·유리)를 내고 건설: 연구 책상(1스테이지) / 용광로(2) / 공방(3)
 ##   디저트 모드(2스테이지부터): 캐릭터와 대화·선물 → 호감도 레벨업마다 스킬 포인트
 ##
 ## 밸런스 수치는 아래 "밸런스" 구역에 모여 있습니다.
@@ -27,7 +27,7 @@ const MAX_CATS := 5
 
 # ── 업그레이드 (돈) ─────────────────────────────────────────
 # base_cost * growth^레벨 = 다음 레벨 비용
-# where: 어느 물건의 창에서 사는지 (workbench 작업대 / sack 포대 / merchant 상인 / kiln 용광로 / craft 공방)
+# where: 어느 물건의 창에서 사는지 (workbench 작업대 / sack 포대자루 / merchant 상인 / kiln 용광로 / craft 공방)
 # show: "always" / "stage2" (벽돌 등장 후) / "kiln" (용광로 건설 후) / "craft" (공방 건설 후)
 const UPGRADES := {
 	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 15.0, "growth": 1.50, "max": 20, "where": "workbench", "show": "always"},
@@ -36,10 +36,10 @@ const UPGRADES := {
 	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 50.0, "growth": 1.60, "max": 30, "where": "workbench", "show": "always"},
 	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 60.0, "growth": 1.62, "max": 60, "where": "workbench", "show": "stage2"},
 	"pour":        {"name": "붓기 속도",   "desc": "통을 봉투에 비우는 속도 ↑",   "base_cost": 25.0, "growth": 1.50, "max": 20, "where": "sack", "show": "always"},
-	"sack":        {"name": "큰 봉투",     "desc": "봉투(묶음)에 담기는 모래 ↑",   "base_cost": 35.0, "growth": 1.55, "max": 30, "where": "sack", "show": "always"},
-	"price":       {"name": "흥정",       "desc": "모래 묶음 판매 가격 ↑",       "base_cost": 40.0, "growth": 1.65, "max": 50, "where": "merchant", "show": "always"},
+	"sack":        {"name": "큰 봉투",     "desc": "봉투(포대)에 담기는 모래 ↑",   "base_cost": 35.0, "growth": 1.55, "max": 30, "where": "sack", "show": "always"},
+	"price":       {"name": "흥정",       "desc": "모래 포대 판매 가격 ↑",       "base_cost": 40.0, "growth": 1.65, "max": 50, "where": "merchant", "show": "always"},
 	"glass_price": {"name": "유리 감정",   "desc": "유리 판매 가격 ↑",           "base_cost": 150.0, "growth": 1.70, "max": 40, "where": "merchant", "show": "kiln"},
-	"kiln_speed":  {"name": "화력",       "desc": "묶음이 유리가 되는 시간 ↓",   "base_cost": 80.0, "growth": 1.60, "max": 30, "where": "kiln", "show": "kiln"},
+	"kiln_speed":  {"name": "화력",       "desc": "포대가 유리가 되는 시간 ↓",   "base_cost": 80.0, "growth": 1.60, "max": 30, "where": "kiln", "show": "kiln"},
 	"craft_speed": {"name": "손재주",     "desc": "공예품 만드는 시간 ↓",        "base_cost": 200.0, "growth": 1.60, "max": 30, "where": "craft", "show": "craft"},
 	"craft_price": {"name": "공예품 감정", "desc": "판매용 공예품 가격 ↑",         "base_cost": 300.0, "growth": 1.70, "max": 40, "where": "merchant", "show": "craft"},
 }
@@ -47,20 +47,20 @@ const UPGRADE_ORDER := ["radius", "speed", "bin", "partner", "drill", "pour", "s
 
 # ── 건설 ─────────────────────────────────────────────────
 # 건설 부지에 짓는 건물. unlock = 해금 스테이지, costs = 몇 번째로 짓는지에 따른 재료
-# 재료: sand(모래 통에 든 모래), bundle(묶음), glass(유리)
+# 재료: sand(모래 통에 든 모래), bundle(포대), glass(유리)
 const PADS := 5                                   # 건설 부지 수
 const BUILDINGS := {
 	"research": {"name": "연구 책상", "desc": "스킬트리를 열 수 있어요. (K키)", "unlock": 1, "max": 1,
 		"costs": [{"sand": 300, "bundle": 2}]},
-	"kiln": {"name": "용광로", "desc": "모래 묶음을 녹여 유리를 만들어요.", "unlock": 2, "max": 3,
+	"kiln": {"name": "용광로", "desc": "모래 포대를 녹여 유리를 만들어요.", "unlock": 2, "max": 3,
 		"costs": [{"sand": 400, "bundle": 4}, {"sand": 1500, "bundle": 12}, {"bundle": 40, "glass": 60}]},
 	"craft": {"name": "공방", "desc": "유리로 공예품을 만들어요. 판매용은 상인에게, 선물용은 디저트 모드에서.", "unlock": 3, "max": 2,
 		"costs": [{"bundle": 8, "glass": 15}, {"bundle": 30, "glass": 120}]},
 }
 const BUILD_ORDER := ["research", "kiln", "craft"]
-const MATERIAL_NAMES := {"sand": "모래", "bundle": "묶음", "glass": "유리"}
-const BAGS_PER_BUNDLE := 5        # 봉투 5개 = 묶음 1개
-const KILN_STOCK := 10            # 용광로에 채워둘 수 있는 묶음 재고
+const MATERIAL_NAMES := {"sand": "모래", "bundle": "포대", "glass": "유리"}
+const BAGS_PER_BUNDLE := 5        # 봉투 5개 = 포대 1개
+const KILN_STOCK := 10            # 용광로에 채워둘 수 있는 포대 재고
 
 # ── 공예품 ────────────────────────────────────────────────
 # kind: sale(상인 수레에서 판매) / gift(디저트 모드에서 선물)
@@ -85,9 +85,9 @@ const SKILLS := {
 	"compress":  {"name": "통 압축",     "desc": "모래 통 용량 ×2",                                     "cost": 1, "req": [],           "branch": 0, "kind": "neutral"},
 	"press_pack":{"name": "꾹꾹 담기",    "desc": "직접 비울 때 봉투에 1.3배로 눌러 담김",                  "cost": 2, "req": ["compress"], "branch": 0, "kind": "direct"},
 	"auto_pour": {"name": "자동 배출",    "desc": "통이 가득 차면 알아서 봉투에 천천히 비움 (속도 절반)",    "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle"},
-	"big_kiln":  {"name": "큰 용광로",   "desc": "용광로 하나가 묶음 2개를 동시에 녹임",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
+	"big_kiln":  {"name": "큰 용광로",   "desc": "용광로 하나가 포대 2개를 동시에 녹임",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
 	"bellows":   {"name": "풀무",        "desc": "용광로 창의 풀무(F키)로 온도 조절. 적정 온도면 녹는 속도 ×2", "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "direct"},
-	"auto_feed": {"name": "자동 투입",    "desc": "용광로 재고가 비면 포대에서 알아서 묶음을 채움",      "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "idle"},
+	"auto_feed": {"name": "자동 투입",    "desc": "용광로 재고가 비면 포대자루에서 알아서 포대를 채움",      "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "idle"},
 }
 const BRANCH_NAMES := ["수집", "가공"]
 const SALES_MILESTONES := [100.0, 1000.0, 10000.0, 100000.0, 1000000.0]   # 누적 판매액 → 스킬 포인트 +1
@@ -102,8 +102,8 @@ var skills: Array = []
 var skill_points: int = 0
 var milestones_done: int = 0
 var bin: float = 0.0               # 모래 통에 든 양
-var sack_fill: float = 0.0         # 지금 채우는 중인 묶음(봉투 5개)에 든 모래
-var sacks: int = 0                 # 완성된 묶음 수
+var sack_fill: float = 0.0         # 지금 채우는 중인 포대(봉투 5개)에 든 모래
+var sacks: int = 0                 # 완성된 포대 수
 var glass: float = 0.0             # 유리 개수
 var pads: Array = []               # 설치 공간별: {"type": ""/"kiln"/"craft", "queue": 대기 포대, "slots": [굽기 진행도], "craft": [만들 공예품 id...], "ct": 진행도}
 var crafts: Dictionary = {}        # 공예품 id -> 개수
@@ -396,16 +396,16 @@ func cat_count() -> int:
 func bag_size() -> float:            # 봉투 하나에 담기는 모래
 	return floor(50.0 * (1.0 + 0.5 * level("sack")))
 
-func sack_size() -> float:           # 묶음 하나 = 봉투 5개 분량의 모래
+func sack_size() -> float:           # 포대 하나 = 봉투 5개 분량의 모래
 	return bag_size() * BAGS_PER_BUNDLE
 
-func sack_value() -> float:          # 모래 묶음 하나 판매가
+func sack_value() -> float:          # 모래 포대 하나 판매가
 	return sack_size() * sand_price()
 
-func kiln_slots() -> int:            # 용광로 하나가 동시에 녹이는 묶음 수
+func kiln_slots() -> int:            # 용광로 하나가 동시에 녹이는 포대 수
 	return 2 if has_skill("big_kiln") else 1
 
-func kiln_time() -> float:           # 묶음 하나가 유리가 되는 시간(초)
+func kiln_time() -> float:           # 포대 하나가 유리가 되는 시간(초)
 	return 8.0 / (1.0 + 0.3 * level("kiln_speed"))
 
 func glass_per_sack() -> float:

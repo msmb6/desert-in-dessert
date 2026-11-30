@@ -1,6 +1,6 @@
 extends Control
 ## 화면 왼쪽 아래 모래 통.
-## 흡입하면 위에서 모래 알갱이가 떨어지며 차오릅니다. 비우는 건 작업장의 포대에서.
+## 흡입하면 위에서 모래 알갱이가 떨어지며 차오릅니다. 비우는 건 작업장의 포대자루에서.
 
 signal clicked
 
@@ -96,7 +96,7 @@ func _draw() -> void:
 	draw_string_outline(_font, Vector2(0, JAR.end.y + 26), txt, HORIZONTAL_ALIGNMENT_CENTER, 150, 15, 5, Color(0, 0, 0, 0.8))
 	draw_string(_font, Vector2(0, JAR.end.y + 26), txt, HORIZONTAL_ALIGNMENT_CENTER, 150, 15, Color(1, 0.95, 0.85))
 	if full:
-		var warn := "가득 참! 포대에 비우기"
+		var warn := "가득 참! 포대자루에 비우기"
 		draw_string_outline(_font, Vector2(0, JAR.position.y + JAR.size.y * 0.45), warn, HORIZONTAL_ALIGNMENT_CENTER, 150, 14, 5, Color(0, 0, 0, 0.9))
 		draw_string(_font, Vector2(0, JAR.position.y + JAR.size.y * 0.45), warn, HORIZONTAL_ALIGNMENT_CENTER, 150, 14, Color(1, 0.75, 0.5))
 	elif economy and economy.auto_pouring:

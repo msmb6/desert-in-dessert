@@ -1,15 +1,15 @@
 extends Node
-## 모래 통 → 봉투·묶음, 용광로, 풀무 처리
+## 모래 통 → 봉투·포대, 용광로, 풀무 처리
 ##
 ## - 흡입한 모래는 collect()로 모래 통에 들어감 (통 용량 제한)
-## - [포대] 창에서 "비우기"를 누르고 있으면 통의 모래가 봉투에 담김 (무거울수록 천천히)
-##   봉투 5개가 차면 묶음 1개가 됨
-## - [용광로]에 묶음을 재고로 채워 두면, 하나씩 녹아 유리가 됨 → [상인 수레]에서 판매
+## - [포대자루] 창에서 "비우기"를 누르고 있으면 통의 모래가 봉투에 담김 (무거울수록 천천히)
+##   봉투 5개가 차면 포대 1개가 됨
+## - [용광로]에 포대를 재고로 채워 두면, 하나씩 녹아 유리가 됨 → [상인 수레]에서 판매
 
 signal bin_full_changed(full: bool)
 
-var manual_pour := false        # 포대 창의 "비우기" 버튼을 누르고 있는 중
-var key_pour := false           # E키 (포대 창이 열려 있을 때만)
+var manual_pour := false        # 포대자루 창의 "비우기" 버튼을 누르고 있는 중
+var key_pour := false           # E키 (포대자루 창이 열려 있을 때만)
 var bellows_held := false       # 용광로 창의 풀무 버튼
 var key_bellows := false        # F키
 var pouring := false            # 이번 프레임에 실제로 붓는 중인지 (연출용)
@@ -63,13 +63,13 @@ func order_craft(pad: int, id: String) -> bool:
 	return true
 
 
-## 용광로 재고 (대기 중인 묶음 + 지금 녹고 있는 묶음)
+## 용광로 재고 (대기 중인 포대 + 지금 녹고 있는 포대)
 func kiln_stock(pad: int) -> int:
 	var k: Dictionary = GameState.pads[pad]
 	return int(k["queue"]) + (k["slots"] as Array).size()
 
 
-## 묶음을 용광로 재고에 채워 넣기 (최대 KILN_STOCK)
+## 포대를 용광로 재고에 채워 넣기 (최대 KILN_STOCK)
 func feed_kiln(pad: int, n: int) -> int:
 	var k: Dictionary = GameState.pads[pad]
 	n = mini(mini(n, GameState.sacks), GameState.KILN_STOCK - kiln_stock(pad))
@@ -142,7 +142,7 @@ func _update_kilns(delta: float) -> void:
 		if k["type"] != "kiln":
 			continue
 		var slots: Array = k["slots"]
-		# 자동 투입: 재고가 비면 포대에서 알아서 묶음을 채움
+		# 자동 투입: 재고가 비면 포대자루에서 알아서 포대를 채움
 		if GameState.has_skill("auto_feed") and int(k["queue"]) == 0 and GameState.sacks > 0:
 			feed_kiln(pad, GameState.KILN_STOCK)
 		while slots.size() < GameState.kiln_slots() and int(k["queue"]) > 0:

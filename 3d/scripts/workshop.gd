@@ -1,6 +1,6 @@
 extends Node3D
 ## 구덩이 옆 작업장. 물건을 누르면 그 물건의 창이 열립니다.
-##   기본 설치: 작업대(업그레이드) / 상인 수레(판매) / 포대(모래 통 비우기 → 봉투 → 묶음)
+##   기본 설치: 작업대(업그레이드) / 상인 수레(판매) / 포대자루(모래 통 비우기 → 봉투 → 포대)
 ##   건설 부지 ×5: 재료를 내고 연구 책상 / 용광로 / 공방을 건설 (스테이지별 해금)
 ## 모양은 임시(기본 도형)라서 나중에 모델로 바꾸면 됩니다.
 
@@ -159,8 +159,8 @@ func _ready() -> void:
 	_box(mc, Vector3(2.0, 0.08, 1.3), Vector3(0, 2.2, 0.15), _mat(Color(0.85, 0.3, 0.25)))
 	_box(mc, Vector3(0.5, 0.35, 0.4), Vector3(0.4, 1.28, -0.1), _mat(Color(0.7, 0.85, 0.95, 1.0), 0.2))
 
-	# 포대 (기본 설치): 모래 통을 비워 봉투에 담고, 묶음이 쌓임
-	var sp := _station("sacks", 0, POS_SACKS, Vector3(2.0, 1.8, 1.6), "포대\n모래 통 비우기", 2.1)
+	# 포대자루 (기본 설치): 모래 통을 비워 봉투에 담고, 포대가 쌓임
+	var sp := _station("sacks", 0, POS_SACKS, Vector3(2.0, 1.8, 1.6), "포대자루\n모래 통 비우기", 2.1)
 	_box(sp, Vector3(1.6, 0.12, 1.2), Vector3(0, 0.06, 0), wood_dark)
 	var burlap := _mat(Color(0.72, 0.6, 0.4), 1.0)
 	var spots := [Vector3(-0.4, 0.4, -0.25), Vector3(0.4, 0.4, -0.25), Vector3(-0.4, 0.4, 0.3), Vector3(0.4, 0.4, 0.3),
@@ -245,10 +245,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	# 포대: 완성된 묶음 수만큼 보임
+	# 포대자루: 완성된 포대 수만큼 보임
 	for i in sack_meshes.size():
 		(sack_meshes[i] as Node3D).visible = i < GameState.sacks
-	(labels["sacks:0"] as Label3D).text = "포대 (묶음 %d)\n모래 통 비우기" % GameState.sacks
+	(labels["sacks:0"] as Label3D).text = "포대자루 (포대 %d)\n모래 통 비우기" % GameState.sacks
 	# 건설 부지
 	for i in POS_PADS.size():
 		var k: Dictionary = GameState.pads[i]
