@@ -1,0 +1,243 @@
+extends CanvasLayer
+## 디저트 모드 화면 (전용 씬): 캐릭터와 대화하고 선물을 주며 호감도를 올립니다.
+## 이 화면에 있는 동안에도 사막(데저트)에서는 고양이들이 계속 일합니다.
+
+signal closed
+
+var root := Control.new()
+var portrait := TextureRect.new()
+var name_label := Label.new()
+var level_label := Label.new()
+var aff_bar := ProgressBar.new()
+var aff_label := Label.new()
+var status_label := Label.new()
+var dialog_name := Label.new()
+var dialog_text := Label.new()
+var gift_panel := VBoxContainer.new()
+var gift_rows := {}
+var fade := ColorRect.new()
+var _t := 0.0
+var _tween: Tween
+
+
+func _ready() -> void:
+	layer = 15
+	visible = false
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(root)
+
+	var bg := TextureRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if ResourceLoader.exists(Heroine.BACKGROUND):
+		bg.texture = load(Heroine.BACKGROUND)
+	root.add_child(bg)
+
+	portrait.position = Vector2(700, 40)
+	portrait.size = Vector2(480, 720)
+	portrait.pivot_offset = Vector2(240, 720)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if ResourceLoader.exists(Heroine.IMAGE):
+		portrait.texture = load(Heroine.IMAGE)
+	root.add_child(portrait)
+
+	# 왼쪽 패널: 이름, 호감도, 버튼
+	var panel := PanelContainer.new()
+	panel.position = Vector2(40, 40)
+	panel.custom_minimum_size = Vector2(380, 0)
+	panel.add_theme_stylebox_override("panel", _sb(Color(1, 0.96, 0.93, 0.94), Color(0.75, 0.45, 0.5), 3, 16, 16))
+	root.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	panel.add_child(v)
+	_lab(name_label, 28, Color(0.6, 0.25, 0.35))
+	name_label.text = Heroine.NAME
+	v.add_child(name_label)
+	var title := _lab(Label.new(), 14, Color(0.5, 0.4, 0.4))
+	title.text = Heroine.TITLE
+	v.add_child(title)
+	v.add_child(_lab(level_label, 18, Color(0.85, 0.3, 0.45)))
+	aff_bar.custom_minimum_size = Vector2(0, 16)
+	aff_bar.max_value = 1.0
+	aff_bar.show_percentage = false
+	aff_bar.add_theme_stylebox_override("background", _sb(Color(0.9, 0.82, 0.82), Color(0, 0, 0, 0), 0, 8, 0))
+	aff_bar.add_theme_stylebox_override("fill", _sb(Color(0.95, 0.45, 0.6), Color(0, 0, 0, 0), 0, 8, 0))
+	v.add_child(aff_bar)
+	v.add_child(_lab(aff_label, 13, Color(0.5, 0.4, 0.4)))
+	v.add_child(_btn("대화하기", _on_talk))
+	v.add_child(_btn("선물하기", _toggle_gifts))
+	gift_panel.visible = false
+	gift_panel.add_theme_constant_override("separation", 6)
+	v.add_child(gift_panel)
+	for id in GameState.CRAFT_ORDER:
+		if GameState.CRAFTS[id]["kind"] != "gift":
+			continue
+		var h := HBoxContainer.new()
+		gift_panel.add_child(h)
+		var l := _lab(Label.new(), 15, Color(0.35, 0.25, 0.25))
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		var b := _btn("주기", _on_gift.bind(id))
+		b.custom_minimum_size = Vector2(70, 34)
+		h.add_child(b)
+		gift_rows[id] = {"label": l, "btn": b}
+	var hint := _lab(Label.new(), 12, Color(0.55, 0.45, 0.45))
+	hint.text = "선물용 공예품은 공방에서 만들 수 있어요."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	gift_panel.add_child(hint)
+	v.add_child(_btn("사막으로 돌아가기 (Q)", close))
+	_lab(status_label, 12, Color(0.5, 0.45, 0.4))
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(status_label)
+
+	# 대화 상자
+	var box := PanelContainer.new()
+	box.position = Vector2(40, 560)
+	box.custom_minimum_size = Vector2(1200, 130)
+	box.add_theme_stylebox_override("panel", _sb(Color(1, 0.98, 0.95, 0.95), Color(0.75, 0.45, 0.5), 3, 16, 18))
+	root.add_child(box)
+	var dv := VBoxContainer.new()
+	box.add_child(dv)
+	_lab(dialog_name, 20, Color(0.75, 0.3, 0.45))
+	dialog_name.text = Heroine.NAME
+	dv.add_child(dialog_name)
+	_lab(dialog_text, 21, Color(0.25, 0.15, 0.15))
+	dialog_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialog_text.custom_minimum_size = Vector2(1160, 0)
+	dv.add_child(dialog_text)
+
+	# 모드 전환 연출 (모래 → 설탕처럼 하얗게 번쩍)
+	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade.color = Color(1, 0.97, 0.94, 0.0)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fade)
+
+
+func _sb(bg: Color, border: Color, bw: int, radius: int, margin: int) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(bw)
+	s.set_corner_radius_all(radius)
+	s.set_content_margin_all(margin)
+	return s
+
+
+func _lab(l: Label, font_size: int, color: Color) -> Label:
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+func _btn(text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(0, 42)
+	b.add_theme_font_size_override("font_size", 16)
+	b.add_theme_stylebox_override("normal", _sb(Color(0.96, 0.7, 0.78), Color(0.6, 0.3, 0.4), 2, 10, 6))
+	b.add_theme_stylebox_override("hover", _sb(Color(1.0, 0.8, 0.86), Color(0.6, 0.3, 0.4), 2, 10, 6))
+	b.add_theme_stylebox_override("pressed", _sb(Color(0.88, 0.58, 0.68), Color(0.6, 0.3, 0.4), 2, 10, 6))
+	b.add_theme_stylebox_override("disabled", _sb(Color(0.85, 0.8, 0.8), Color(0.7, 0.6, 0.6), 2, 10, 6))
+	b.add_theme_color_override("font_color", Color(0.35, 0.12, 0.2))
+	b.add_theme_color_override("font_hover_color", Color(0.35, 0.12, 0.2))
+	b.add_theme_color_override("font_disabled_color", Color(0.6, 0.5, 0.5))
+	b.pressed.connect(cb)
+	return b
+
+
+func open() -> void:
+	visible = true
+	gift_panel.visible = false
+	_say(Heroine.pick(Heroine.GREETINGS, GameState.affection_level))
+	_flash()
+
+
+func close() -> void:
+	if not visible:
+		return
+	visible = false
+	closed.emit()
+
+
+func _flash() -> void:
+	fade.color.a = 1.0
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", 0.0, 0.6)
+
+
+func _say(text: String) -> void:
+	dialog_text.text = text
+	dialog_text.visible_ratio = 0.0
+	if _tween:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(dialog_text, "visible_ratio", 1.0, clampf(text.length() * 0.03, 0.3, 2.0))
+
+
+func _hop() -> void:
+	var tw := create_tween()
+	tw.tween_property(portrait, "position:y", 20.0, 0.12)
+	tw.tween_property(portrait, "position:y", 40.0, 0.18)
+
+
+func _on_talk() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - GameState.last_talk < GameState.TALK_COOLDOWN:
+		_say(Heroine.pick(Heroine.TALK_COOLDOWN_LINES, 0))
+		return
+	GameState.last_talk = now
+	var lv := GameState.affection_level
+	var line := Heroine.pick(Heroine.TALKS, lv)
+	var ups := GameState.add_affection(1.0)
+	_after_affection(line, ups)
+
+
+func _toggle_gifts() -> void:
+	gift_panel.visible = not gift_panel.visible
+
+
+func _on_gift(id: String) -> void:
+	if int(GameState.crafts[id]) <= 0:
+		return
+	GameState.crafts[id] = int(GameState.crafts[id]) - 1
+	var ups := GameState.add_affection(float(GameState.CRAFTS[id]["affection"]))
+	_hop()
+	_after_affection(Heroine.GIFT_LINES.get(id, "고마워요!"), ups)
+
+
+func _after_affection(line: String, ups: int) -> void:
+	if ups > 0:
+		var lv := GameState.affection_level
+		var up_line: String = Heroine.LEVEL_UP_LINES[mini(lv, Heroine.LEVEL_UP_LINES.size() - 1)]
+		_say("%s\n%s   (호감도 Lv.%d! 스킬 포인트 +%d)" % [line, up_line, lv, ups])
+		_hop()
+	else:
+		_say(line)
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_t += delta
+	portrait.scale = Vector2(1.0, 1.0 + sin(_t * 1.6) * 0.006)   # 숨쉬는 느낌
+	var lv := GameState.affection_level
+	var levels := GameState.AFFECTION_LEVELS
+	level_label.text = "호감도 Lv.%d  %s" % [lv, "♥".repeat(mini(lv, 7)) + "♡".repeat(maxi(0, 7 - lv))]
+	if lv + 1 < levels.size():
+		var lo: float = levels[lv]
+		var hi: float = levels[lv + 1]
+		aff_bar.value = (GameState.affection - lo) / (hi - lo)
+		aff_label.text = "다음 레벨까지 %d   (레벨업마다 스킬 포인트 +1)" % int(ceil(hi - GameState.affection))
+	else:
+		aff_bar.value = 1.0
+		aff_label.text = "최고 레벨!"
+	for id in gift_rows:
+		var r: Dictionary = gift_rows[id]
+		var c: Dictionary = GameState.CRAFTS[id]
+		(r["label"] as Label).text = "%s ×%d  (+%d)" % [c["name"], int(GameState.crafts[id]), int(c["affection"])]
+		(r["btn"] as Button).disabled = int(GameState.crafts[id]) <= 0
+	status_label.text = "사막에서는 고양이 %d마리가 계속 일하는 중 · 모래 통 %d%%" % [GameState.cat_count(), int(100.0 * GameState.bin / maxf(1.0, GameState.bin_capacity()))]

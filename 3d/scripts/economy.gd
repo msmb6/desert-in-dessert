@@ -44,16 +44,30 @@ func temp_in_zone() -> bool:
 	return GameState.has_skill("bellows") and temp >= TEMP_ZONE.x and temp <= TEMP_ZONE.y
 
 
-func kiln_working(pad: int) -> bool:
-	var k: Dictionary = GameState.kilns[pad]
-	return k["owned"] and (k["slots"] as Array).size() > 0
+func pad_working(pad: int) -> bool:
+	var k: Dictionary = GameState.pads[pad]
+	match String(k["type"]):
+		"kiln": return (k["slots"] as Array).size() > 0
+		"craft": return (k["craft"] as Array).size() > 0
+	return false
+
+
+## 공방에 공예품 주문 (유리를 바로 사용). 성공하면 true
+func order_craft(pad: int, id: String) -> bool:
+	var k: Dictionary = GameState.pads[pad]
+	var need := int(GameState.CRAFTS[id]["glass"])
+	if k["type"] != "craft" or GameState.glass < need or (k["craft"] as Array).size() >= 10:
+		return false
+	GameState.glass -= need
+	(k["craft"] as Array).append(id)
+	return true
 
 
 ## 포대를 가마솥에 넣기 (대기열에 추가)
 func feed_kiln(pad: int, n: int) -> int:
-	var k: Dictionary = GameState.kilns[pad]
+	var k: Dictionary = GameState.pads[pad]
 	n = mini(n, GameState.sacks)
-	if not k["owned"] or n <= 0:
+	if k["type"] != "kiln" or n <= 0:
 		return 0
 	GameState.sacks -= n
 	k["queue"] = int(k["queue"]) + n
@@ -63,6 +77,7 @@ func feed_kiln(pad: int, n: int) -> int:
 func _process(delta: float) -> void:
 	_update_pour(delta)
 	_update_kilns(delta)
+	_update_crafts(delta)
 	var full := is_full()
 	if full != _was_full:
 		_was_full = full
@@ -117,8 +132,8 @@ func _update_kilns(delta: float) -> void:
 	if overheat > 0.0:
 		speed = 0.0
 	for pad in GameState.PADS:
-		var k: Dictionary = GameState.kilns[pad]
-		if not k["owned"]:
+		var k: Dictionary = GameState.pads[pad]
+		if k["type"] != "kiln":
 			continue
 		var slots: Array = k["slots"]
 		# 자동 투입: 쉬는 가마솥이 포대 더미에서 알아서 가져감
@@ -132,3 +147,19 @@ func _update_kilns(delta: float) -> void:
 			if slots[i] >= 1.0:
 				slots.remove_at(i)
 				GameState.glass += GameState.glass_per_sack()
+
+
+func _update_crafts(delta: float) -> void:
+	for pad in GameState.PADS:
+		var k: Dictionary = GameState.pads[pad]
+		if k["type"] != "craft":
+			continue
+		var q: Array = k["craft"]
+		if q.is_empty():
+			continue
+		var id: String = q[0]
+		k["ct"] = float(k["ct"]) + delta / GameState.craft_time(id)
+		if k["ct"] >= 1.0:
+			k["ct"] = 0.0
+			q.pop_front()
+			GameState.crafts[id] = int(GameState.crafts.get(id, 0)) + 1

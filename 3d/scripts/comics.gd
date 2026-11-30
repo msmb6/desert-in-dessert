@@ -5,6 +5,7 @@ extends RefCounted
 ## ▶ 언제 재생되나
 ##   "intro"    : 게임을 처음 시작할 때
 ##   "clear_N"  : N 스테이지에서 바늘을 찾은 직후 (끝나면 다음 스테이지 + 고양이 한 마리 추가)
+##   "dessert_unlock": 2스테이지 진입 시 (디저트 모드 해금)
 ##   "pyramid"  : 마지막 스테이지 마지막 라운드에서 피라미드가 솟아오를 때
 ##   "ending"   : 피라미드를 다 빨아들인 뒤
 ##
@@ -32,6 +33,10 @@ const DATA := {
 	"clear_4": [
 		{"image": "res://assets/comics/stage10_1.png", "speaker": "", "text": "네 번째 조각이 가리키는 곳… 마지막 사막에 무언가 거대한 것이 잠들어 있다."},
 		{"image": "res://assets/comics/stage10_2.png", "speaker": "냥이", "text": "다섯 마리가 모였다냥. 마지막 조각을 찾으러 가자!"},
+	],
+	"dessert_unlock": [
+		{"image": "res://assets/dessert/room.png", "speaker": "", "text": "바늘 조각을 따라가다 도착한 오아시스 신전. 시원한 그늘 아래서 누군가 기다리고 있었다."},
+		{"image": "res://assets/dessert/room.png", "speaker": "네페르", "text": "어서 오세요, 모래 모으는 분. 힘들 땐 언제든 여기 들러서 쉬어 가요. (Q키 또는 위쪽 버튼: 디저트 모드)"},
 	],
 	"pyramid": [
 		{"image": "res://assets/comics/stage10_1.png", "speaker": "", "text": "땅이 흔들리더니, 파낸 자리에서 거대한 피라미드가 솟아올랐다!"},

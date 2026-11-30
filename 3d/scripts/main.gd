@@ -23,6 +23,7 @@ var partners: Array = []
 var hud = preload("res://scripts/hud.gd").new()
 var economy = preload("res://scripts/economy.gd").new()
 var workshop = preload("res://scripts/workshop.gd").new()
+var dessert = preload("res://scripts/dessert.gd").new()
 var cutscene := Cutscene.new()
 
 var input_blocked := false
@@ -45,6 +46,9 @@ func _ready() -> void:
 	add_child(hud)
 	hud.economy = economy
 	workshop.clicked.connect(hud.open_window)
+	add_child(dessert)
+	hud.dessert_requested.connect(_toggle_dessert)
+	dessert.closed.connect(func(): hud.dessert_open = false)
 	add_child(cutscene)
 	GameState.sold.connect(_on_sold)
 
@@ -174,6 +178,19 @@ func _on_progress(r: float) -> void:
 		hud.set_progress(r, "깊이 %d / %d층" % [field.dug_depth(), field.depth_max])
 
 
+## 디저트 모드 열기/닫기 (2스테이지부터). 디저트 모드 동안에도 사막의 고양이·가마솥·공방은 계속 돌아감
+func _toggle_dessert() -> void:
+	if dessert.visible:
+		dessert.close()
+		return
+	if input_blocked or not GameState.dessert_unlocked() or hud.popup_open():
+		return
+	hud.close_window()
+	hud.tree_root.visible = false
+	hud.dessert_open = true
+	dessert.open()
+
+
 func _on_brick_reached() -> void:
 	hud.show_banner("벽돌 층에 도달했다!")
 
@@ -232,6 +249,9 @@ func _advance_stage() -> void:
 	start_stage()
 	if GameState.cat_count() > before:
 		hud.show_banner("고양이 친구 합류!  (%d마리)" % GameState.cat_count())
+	if GameState.stage == GameState.DESSERT_UNLOCK_STAGE:
+		hud.refresh()
+		_try_comic("dessert_unlock")   # 끝나면 그냥 진행 (Q로 디저트 모드)
 
 
 func _on_pyramid_destroyed() -> void:
@@ -325,7 +345,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton:
 		var mb := e as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed and not input_blocked and not hud.tree_open() \
+			if mb.pressed and not input_blocked and not hud.tree_open() and not dessert.visible \
 					and workshop.click(camera.project_ray_origin(mb.position), camera.project_ray_normal(mb.position)):
 				return   # 작업장 물건을 눌렀으면 흡입하지 않음
 			if mb.pressed and not input_blocked:
@@ -373,7 +393,7 @@ func _process(delta: float) -> void:
 	var mp := get_viewport().get_mouse_position()
 	workshop.set_hover(camera.project_ray_origin(mp), camera.project_ray_normal(mp), not input_blocked)
 	var hit = _mouse_ground()
-	var in_field: bool = hit != null and field.contains(hit) and not input_blocked and not hud.tree_open()
+	var in_field: bool = hit != null and field.contains(hit) and not input_blocked and not hud.tree_open() and not dessert.visible
 	var full: bool = economy.is_full()
 	# E = 포대 더미 창에서 통 비우기, F = 가마솥 창에서 풀무질
 	economy.key_pour = Input.is_key_pressed(KEY_E) and not input_blocked and hud.window_kind == "sacks"

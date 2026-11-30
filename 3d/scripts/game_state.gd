@@ -5,7 +5,9 @@ extends Node
 ##   흡입한 모래 → 모래 통(용량 제한) → [포대 더미] 통을 비워 포대에 담기
 ##     → [상인 수레] 포대째로 팔기
 ##     → [가마솥] 포대를 넣어 유리로 굽기 → [상인 수레] 유리 팔기 (더 비쌈)
-##   가마솥은 [설치 공간]에 돈을 내고 설치
+##     → [공방] 유리로 공예품 만들기 → 판매용은 [상인 수레]에서, 선물용은 디저트 모드에서 캐릭터에게
+##   가마솥·공방은 [설치 공간]에 돈을 내고 설치
+##   디저트 모드(2스테이지부터): 캐릭터와 대화·선물 → 호감도 레벨업마다 스킬 포인트
 ##   돈 = 숫자 업그레이드(레벨),  스킬 포인트 = 기능 해금(스킬트리)
 ##
 ## 밸런스 수치는 아래 "밸런스" 구역에 모여 있습니다.
@@ -36,11 +38,34 @@ const UPGRADES := {
 	"price":       {"name": "흥정",       "desc": "모래 포대 판매 가격 ↑",       "base_cost": 40.0, "growth": 1.65, "max": 50, "where": "merchant", "show": "always"},
 	"glass_price": {"name": "유리 감정",   "desc": "유리 판매 가격 ↑",           "base_cost": 150.0, "growth": 1.70, "max": 40, "where": "merchant", "show": "kiln"},
 	"kiln_speed":  {"name": "화력",       "desc": "포대가 유리가 되는 시간 ↓",   "base_cost": 80.0, "growth": 1.60, "max": 30, "where": "kiln", "show": "kiln"},
+	"craft_speed": {"name": "손재주",     "desc": "공예품 만드는 시간 ↓",        "base_cost": 200.0, "growth": 1.60, "max": 30, "where": "craft", "show": "craft"},
+	"craft_price": {"name": "공예품 감정", "desc": "판매용 공예품 가격 ↑",         "base_cost": 300.0, "growth": 1.70, "max": 40, "where": "merchant", "show": "craft"},
 }
-const UPGRADE_ORDER := ["radius", "speed", "bin", "partner", "drill", "pour", "sack", "price", "glass_price", "kiln_speed"]
+const UPGRADE_ORDER := ["radius", "speed", "bin", "partner", "drill", "pour", "sack", "price", "glass_price", "craft_price", "kiln_speed", "craft_speed"]
 
-const PADS := 3                                  # 설치 공간 수
-const KILN_COSTS := [120.0, 2500.0, 40000.0]     # 가마솥 1·2·3번째 설치 비용
+# ── 설치 공간 (가마솥 / 공방) ─────────────────────────────────
+const PADS := 4                                   # 설치 공간 수
+const BUILDINGS := {
+	"kiln":  {"name": "가마솥", "desc": "포대를 넣으면 시간이 지나 유리가 돼요.", "costs": [120.0, 2500.0, 40000.0, 400000.0]},
+	"craft": {"name": "공방",   "desc": "유리로 공예품을 만들어요. 판매용은 상인에게, 선물용은 디저트 모드에서.", "costs": [400.0, 9000.0, 150000.0, 1500000.0]},
+}
+
+# ── 공예품 ────────────────────────────────────────────────
+# kind: sale(상인 수레에서 판매) / gift(디저트 모드에서 선물)
+# value: 판매가 = 유리 가치 × value,  affection: 선물했을 때 오르는 호감도
+const CRAFTS := {
+	"bead":    {"name": "유리구슬",     "kind": "sale", "glass": 2, "time": 4.0,  "value": 1.5},
+	"bottle":  {"name": "유리병",       "kind": "sale", "glass": 5, "time": 8.0,  "value": 1.8},
+	"flower":  {"name": "유리 꽃",      "kind": "gift", "glass": 3, "time": 6.0,  "affection": 5},
+	"perfume": {"name": "향수병",       "kind": "gift", "glass": 6, "time": 10.0, "affection": 12},
+	"amulet":  {"name": "푸른 부적",    "kind": "gift", "glass": 12, "time": 16.0, "affection": 30},
+}
+const CRAFT_ORDER := ["bead", "bottle", "flower", "perfume", "amulet"]
+
+# ── 디저트 모드 / 호감도 ─────────────────────────────────────
+const DESSERT_UNLOCK_STAGE := 2
+const AFFECTION_LEVELS := [0, 10, 30, 60, 100, 160, 240, 340]   # 이 값을 넘을 때마다 레벨업 (+스킬 포인트 1)
+const TALK_COOLDOWN := 45.0                                     # 대화로 호감도를 얻는 간격(초)
 
 # ── 스킬트리 (스킬 포인트) ─────────────────────────────────────
 # branch: 줄기(열), kind: neutral(기능 해금) / direct(직접 플레이형, 손) / idle(방치형, 시계)
@@ -68,7 +93,11 @@ var bin: float = 0.0               # 모래 통에 든 양
 var sack_fill: float = 0.0         # 지금 채우는 중인 포대에 든 양
 var sacks: int = 0                 # 가득 찬 포대 수
 var glass: float = 0.0             # 유리 개수
-var kilns: Array = []              # 설치 공간별: {"owned": bool, "queue": 넣어둔 포대 수, "slots": [진행도...]}
+var pads: Array = []               # 설치 공간별: {"type": ""/"kiln"/"craft", "queue": 대기 포대, "slots": [굽기 진행도], "craft": [만들 공예품 id...], "ct": 진행도}
+var crafts: Dictionary = {}        # 공예품 id -> 개수
+var affection: float = 0.0
+var affection_level: int = 0
+var last_talk: float = -9999.0     # 마지막으로 대화로 호감도를 얻은 시각 (초, 게임 시작 기준 아님: Time 기준)
 var seen_comics: Array = []
 var game_cleared: bool = false
 
@@ -76,7 +105,9 @@ var game_cleared: bool = false
 func _ready() -> void:
 	for k in UPGRADES:
 		levels[k] = 0
-	_init_kilns()
+	_init_pads()
+	for c in CRAFTS:
+		crafts[c] = 0
 	load_game()
 	var t := Timer.new()
 	t.wait_time = 10.0
@@ -108,33 +139,81 @@ func add_sales(amount: float, kind: String) -> void:
 		give_skill_points(1)
 
 
-func _init_kilns() -> void:
-	kilns = []
+func _init_pads() -> void:
+	pads = []
 	for k in PADS:
-		kilns.append({"owned": false, "queue": 0, "slots": []})
+		pads.append({"type": "", "queue": 0, "slots": [], "craft": [], "ct": 0.0})
 
 
-func kiln_count() -> int:
+func building_count(type: String) -> int:
 	var n := 0
-	for k in kilns:
-		if k["owned"]:
+	for p in pads:
+		if p["type"] == type:
 			n += 1
 	return n
 
 
-func next_kiln_cost() -> float:
-	return KILN_COSTS[mini(kiln_count(), KILN_COSTS.size() - 1)]
+func kiln_count() -> int:
+	return building_count("kiln")
 
 
-func buy_kiln(pad: int) -> bool:
-	if kilns[pad]["owned"] or money < next_kiln_cost():
+func build_cost(type: String) -> float:
+	var costs: Array = BUILDINGS[type]["costs"]
+	return costs[mini(building_count(type), costs.size() - 1)]
+
+
+func build(pad: int, type: String) -> bool:
+	if pads[pad]["type"] != "" or money < build_cost(type):
 		return false
-	money -= next_kiln_cost()
-	kilns[pad]["owned"] = true
+	money -= build_cost(type)
+	pads[pad]["type"] = type
 	money_changed.emit(money)
 	upgrades_changed.emit()
 	save_game()
 	return true
+
+
+func dessert_unlocked() -> bool:
+	return stage >= DESSERT_UNLOCK_STAGE or game_cleared
+
+
+func craft_value(id: String) -> float:
+	var c: Dictionary = CRAFTS[id]
+	return int(c["glass"]) * glass_price() * float(c.get("value", 1.0)) * (1.0 + 0.2 * level("craft_price"))
+
+
+func craft_time(id: String) -> float:
+	return float(CRAFTS[id]["time"]) / (1.0 + 0.3 * level("craft_speed"))
+
+
+func sale_craft_total() -> float:
+	var t := 0.0
+	for id in CRAFTS:
+		if CRAFTS[id]["kind"] == "sale":
+			t += int(crafts.get(id, 0)) * craft_value(id)
+	return t
+
+
+func sell_crafts() -> void:
+	var t := sale_craft_total()
+	if t <= 0.0:
+		return
+	for id in CRAFTS:
+		if CRAFTS[id]["kind"] == "sale":
+			crafts[id] = 0
+	add_sales(t, "craft")
+
+
+## 호감도를 올리고, 레벨 경계를 넘으면 스킬 포인트. 오른 레벨 수를 돌려줌
+func add_affection(amount: float) -> int:
+	affection += amount
+	var ups := 0
+	while affection_level + 1 < AFFECTION_LEVELS.size() and affection >= AFFECTION_LEVELS[affection_level + 1]:
+		affection_level += 1
+		ups += 1
+		give_skill_points(1)
+	save_game()
+	return ups
 
 
 func sell_sacks(n: int) -> void:
@@ -181,6 +260,7 @@ func upgrade_visible(key: String) -> bool:
 	match String(UPGRADES[key]["show"]):
 		"stage2": return stage >= BRICK_START_STAGE
 		"kiln": return kiln_count() > 0
+		"craft": return building_count("craft") > 0
 	return true
 
 
@@ -301,7 +381,10 @@ func save_game() -> void:
 		"sack_fill": sack_fill,
 		"sacks": sacks,
 		"glass": glass,
-		"kilns": kilns,
+		"pads": pads,
+		"crafts": crafts,
+		"affection": affection,
+		"affection_level": affection_level,
 		"seen_comics": seen_comics,
 		"game_cleared": game_cleared,
 	}
@@ -334,10 +417,17 @@ func load_game() -> void:
 	sack_fill = float(data.get("sack_fill", 0.0))
 	sacks = int(data.get("sacks", 0))
 	glass = float(data.get("glass", 0.0))
-	var ks: Array = data.get("kilns", [])
-	for k in mini(ks.size(), PADS):
-		var d: Dictionary = ks[k]
-		kilns[k] = {"owned": bool(d.get("owned", false)), "queue": int(d.get("queue", 0)), "slots": d.get("slots", [])}
+	var ps: Array = data.get("pads", data.get("kilns", []))
+	for k in mini(ps.size(), PADS):
+		var d: Dictionary = ps[k]
+		var type: String = d.get("type", "kiln" if d.get("owned", false) else "")   # 예전 세이브: owned → 가마솥
+		pads[k] = {"type": type, "queue": int(d.get("queue", 0)), "slots": d.get("slots", []),
+			"craft": d.get("craft", []), "ct": float(d.get("ct", 0.0))}
+	var cr: Dictionary = data.get("crafts", {})
+	for c in CRAFTS:
+		crafts[c] = int(cr.get(c, 0))
+	affection = float(data.get("affection", 0.0))
+	affection_level = int(data.get("affection_level", 0))
 	seen_comics = data.get("seen_comics", [])
 	game_cleared = bool(data.get("game_cleared", false))
 
@@ -355,7 +445,11 @@ func reset_all() -> void:
 	sack_fill = 0.0
 	sacks = 0
 	glass = 0.0
-	_init_kilns()
+	_init_pads()
+	for c in CRAFTS:
+		crafts[c] = 0
+	affection = 0.0
+	affection_level = 0
 	seen_comics = []
 	game_cleared = false
 	save_game()
