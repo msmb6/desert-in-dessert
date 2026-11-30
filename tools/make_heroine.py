@@ -1,4 +1,4 @@
-"""임시 캐릭터(사막 신관 소녀)와 디저트 모드 배경을 그리는 스크립트.
+"""디저트 모드 배경(과 예전 임시 캐릭터)을 그리는 스크립트.
 실제 그림이 생기면 3d/assets/character/heroine.png, 3d/assets/dessert/room.png 를 덮어쓰면 됩니다.
 사용: python3 tools/make_heroine.py 3d/assets
 """
@@ -156,5 +156,5 @@ def room():
     print("wrote room")
 
 
-heroine()
+# heroine()   # 지금 캐릭터 그림은 tools/compose_heroine.py (sutemo 스프라이트 기반)로 만듦
 room()

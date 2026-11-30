@@ -1,0 +1,6 @@
+heroine.png (임시 캐릭터)
+- 원본 그림: sutemo, "Female Character Sprite for Visual Novel" (https://sutemo.itch.io/female-character)
+  작가 안내: 개인·상업 프로젝트 모두 사용 가능, 크레딧 표기
+- 레이어 PNG 출처: https://github.com/PythonLimited/sutemo (저장소 라이선스 CC0)
+- 수정: 피부톤(태닝)·머리·눈 색 변경, 금 머리띠·넓은 목걸이 추가 (tools/compose_heroine_layers.py)
+나중에 직접 만든 캐릭터 그림으로 교체 예정.

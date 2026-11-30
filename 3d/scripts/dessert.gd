@@ -35,9 +35,9 @@ func _ready() -> void:
 		bg.texture = load(Heroine.BACKGROUND)
 	root.add_child(bg)
 
-	portrait.position = Vector2(700, 40)
-	portrait.size = Vector2(480, 720)
-	portrait.pivot_offset = Vector2(240, 720)
+	portrait.position = Vector2(690, 60)     # 상반신 그림 (880x1040 비율), 아래는 대화 상자에 살짝 가려짐
+	portrait.size = Vector2(560, 662)
+	portrait.pivot_offset = Vector2(280, 662)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	if ResourceLoader.exists(Heroine.IMAGE):
@@ -180,8 +180,8 @@ func _say(text: String) -> void:
 
 func _hop() -> void:
 	var tw := create_tween()
-	tw.tween_property(portrait, "position:y", 20.0, 0.12)
-	tw.tween_property(portrait, "position:y", 40.0, 0.18)
+	tw.tween_property(portrait, "position:y", 40.0, 0.12)
+	tw.tween_property(portrait, "position:y", 60.0, 0.18)
 
 
 func _on_talk() -> void:
