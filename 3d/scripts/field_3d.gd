@@ -29,8 +29,8 @@ const PYR_LAYERS := 8         # 마지막 스테이지 피라미드 높이(층)
 
 enum { SAND, BRICK, STONE, ROCK }   # 층 재질 (ROCK = 바닥 암반, 못 팜)
 
-const SAND_LIGHT := Color(0.93, 0.8, 0.56)
-const SAND_DARK := Color(0.7, 0.5, 0.3)
+const SAND_LIGHT := Color(0.86, 0.7, 0.47)
+const SAND_DARK := Color(0.6, 0.4, 0.22)
 const BRICK_COLOR := Color(0.7, 0.32, 0.22)
 const STONE_A := Color(0.88, 0.74, 0.46)
 const STONE_B := Color(0.8, 0.65, 0.38)
