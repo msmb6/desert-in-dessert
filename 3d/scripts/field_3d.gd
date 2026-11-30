@@ -24,7 +24,7 @@ signal brick_reached
 
 const N := 40                 # 한 변의 칸 수 (모래밭 20m × 20m)
 const CELL := 0.5             # 칸 크기 (m)
-const LAYER_H := 0.25         # 한 층 높이 (m)
+const LAYER_H := 0.3          # 한 층 높이 (m)
 const PYR_LAYERS := 14        # 마지막 스테이지 피라미드 높이(층)
 
 enum { SAND, BRICK, STONE, ROCK }   # 층 재질 (ROCK = 바닥 암반, 못 팜)
@@ -34,7 +34,7 @@ const SAND_DARK := Color(0.6, 0.4, 0.22)
 const BRICK_COLOR := Color(0.7, 0.32, 0.22)
 const STONE_A := Color(0.88, 0.74, 0.46)
 const STONE_B := Color(0.8, 0.65, 0.38)
-const ROCK_COLOR := Color(0.62, 0.48, 0.32)   # 다 치운 땅바닥
+const ROCK_COLOR := Color(0.8, 0.65, 0.43)    # 다 치운 땅바닥 (바깥 사막 바닥과 비슷하게)
 
 var top := PackedInt32Array()      # 칸의 현재 꼭대기 높이(층). 땅 = 0
 var bottom := PackedInt32Array()   # 더 못 파는 바닥 높이 (땅 = 0)
@@ -205,7 +205,7 @@ func diggable(i: int) -> bool:
 func generate(s: int) -> void:
 	stage = s
 	is_final = s >= GameState.MAX_STAGE
-	depth_max = 30 + 5 * s            # 산 꼭대기 높이 (1스테이지 35층 ≈ 8.75m)
+	depth_max = 30 + 5 * s            # 산 꼭대기 높이 (1스테이지 35층 ≈ 10.5m)
 	var brick_frac: float = [0.0, 0.3, 0.4, 0.5, 0.35][clampi(s - 1, 0, 4)]
 	brick_level = int(depth_max * brick_frac) if brick_frac > 0.0 else -1
 	_brick_announced = false
@@ -235,7 +235,7 @@ func generate(s: int) -> void:
 		var z := i / N
 		var r := Vector2(x - c, z - c).length() / (N * 0.5)        # 0(가운데) ~ 1(가장자리)
 		r += ridge.get_noise_2d(x, z) * 0.12                       # 산등성이가 울퉁불퉁하게
-		var shape := pow(clampf(1.0 - r, 0.0, 1.0), 1.25)          # 살짝 오목한 산 모양
+		var shape := pow(clampf(1.0 - r, 0.0, 1.0), 0.8)           # 불룩하게 쌓인 모래산
 		var h := int(round(depth_max * shape + noise.get_noise_2d(x, z) * 2.5))
 		if r < 1.0:
 			h = maxi(h, 1)                                          # 가장자리까지 모래가 얇게 깔림

@@ -3,10 +3,10 @@ extends Node3D
 ##
 ## 조작: 왼쪽 버튼 누르고 있기 = 흡입 / 마우스 휠 = 확대·축소 / 오른쪽 버튼 드래그 = 회전 / WASD = 카메라 이동
 
-const CAM_PITCH := deg_to_rad(52.0)   # 내려다보는 각도
+const CAM_PITCH := deg_to_rad(40.0)   # 내려다보는 각도 (낮을수록 산 높이가 잘 보임)
 const CAM_DIST_MIN := 5.0
 const CAM_DIST_MAX := 55.0
-const CAM_DIST_START := 34.0          # 처음엔 멀리서 거대한 모래산 전체가 보이게
+const CAM_DIST_START := 30.0          # 처음엔 멀리서 거대한 모래산 전체가 보이게
 const CAM_FOV := 50.0
 const CAM_CENTER := Vector2(3.0, 3.0)  # 카메라가 보는 중심 (x, z). 모래산과 작업장이 같이 보이도록 살짝 오른쪽·앞
 const CAM_PAN_LIMIT := 26.0            # WASD로 움직일 수 있는 범위
