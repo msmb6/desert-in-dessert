@@ -329,7 +329,7 @@ func _build_skill_tree() -> void:
 		r0.alignment = BoxContainer.ALIGNMENT_CENTER
 		col.add_child(r0)
 		var link := _label(Label.new(), 18, Color(0.7, 0.6, 0.45))
-		link.text = "↙            ↘"
+		link.text = "/                    \\"
 		link.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(link)
 		var r1 := HBoxContainer.new()

@@ -41,7 +41,7 @@ const UPGRADE_ORDER := ["radius", "speed", "bin", "pour", "price", "partner", "d
 const SKILLS := {
 	"compress":   {"name": "통 압축",        "desc": "모래 통 용량 ×2",                                       "cost": 1, "req": [],           "branch": 0, "kind": "neutral", "row": 0},
 	"pour_bonus": {"name": "손맛 비우기",     "desc": "직접 비운 모래는 판매가 ×1.3",                           "cost": 2, "req": ["compress"], "branch": 0, "kind": "direct",  "row": 1},
-	"auto_pour":  {"name": "자동 배출",       "desc": "통이 가득 차면 알아서 천천히 비움 (속도 ½)",               "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle",    "row": 1},
+	"auto_pour":  {"name": "자동 배출",       "desc": "통이 가득 차면 알아서 천천히 비움 (속도 절반)",               "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle",    "row": 1},
 	"kiln":       {"name": "유리 가마",       "desc": "비운 모래를 가마에 넣어 유리로 구움 (모래보다 비싸게 팔림)", "cost": 1, "req": [],           "branch": 1, "kind": "neutral", "row": 0},
 	"bellows":    {"name": "풀무",           "desc": "F키/풀무 버튼으로 온도 조절. 적정 온도면 굽는 속도 ×2",     "cost": 2, "req": ["kiln"],     "branch": 1, "kind": "direct",  "row": 1},
 	"kiln_slot":  {"name": "가마 칸 추가",    "desc": "가마가 동시에 2칸을 구움",                                "cost": 2, "req": ["kiln"],     "branch": 1, "kind": "idle",    "row": 1},
