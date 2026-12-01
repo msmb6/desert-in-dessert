@@ -30,9 +30,9 @@ const OFFLINE_MAX_HOURS := 8.0     # 자리 비운 시간은 최대 이만큼만
 const OFFLINE_RATE := 0.5          # 자리 비운 동안은 고양이 효율의 절반
 
 const SAVE_PATH := "user://save.json"
-const MAX_STAGE := 5             # 마지막 스테이지 = 피라미드
+const MAX_STAGE := 4             # 스테이지마다 모래산 밑에 제단 하나. 마지막 스테이지 = 피라미드
 const BRICK_START_STAGE := 2     # 이 스테이지부터 벽돌 층 등장
-const MAX_CATS := 5
+const MAX_CATS := 4
 
 # ── 업그레이드 (돈) ─────────────────────────────────────────
 # base_cost * growth^레벨 = 다음 레벨 비용

@@ -40,6 +40,7 @@ var _rate_window: Array = []
 var _clock := 0.0
 var _shake := 0.0      # 대지진 화면 흔들림 남은 시간
 var menu = preload("res://scripts/menu.gd").new()
+var altar = preload("res://scripts/altar_3d.gd").new()   # 모래산 밑바닥 정중앙의 제단
 var sun := DirectionalLight3D.new()
 var _title := true     # 타이틀 화면 중 (뒤에서 산이 천천히 돌아감)
 # 반짝이: 가끔 모래산 표면에 나타나는 보너스. 근처를 빨아들이면 획득
@@ -52,6 +53,7 @@ const SPARKLE_LIFE := 25.0
 func _ready() -> void:
 	_build_world()
 	add_child(field)
+	add_child(altar)
 	add_child(vacuum)
 	add_child(fx)
 	add_child(economy)
@@ -288,6 +290,7 @@ func _spawn_cats() -> void:
 func start_stage() -> void:
 	fx.clear_needle()
 	field.generate(GameState.stage)
+	altar.build(GameState.stage)
 	_end_intro()
 	_spawn_cats()
 	hud.refresh()
@@ -361,16 +364,17 @@ func _set_blocked(b: bool) -> void:
 
 
 ## 바늘 발견 → 스테이지 끝 → 만화 → 다음 스테이지(고양이 +1)
+## 바늘 발견 → 바늘이 제단 위로 떠오르고 제단이 금빛으로 깨어남 → 보상 팝업 → 만화 → 다음 스테이지
 func _on_needle_found(at: Vector3) -> void:
 	_set_blocked(true)
-	fx.show_needle(at)
+	await _altar_awaken(at)
 	GameState.add_stat("needles", 1)
 	var bonus := GameState.needle_bonus()
 	GameState.add_money(bonus)
 	GameState.give_skill_points(GameState.NEEDLE_SKILL_POINTS)
 	GameState.save_game()
-	hud.show_popup("바늘 조각 발견!",
-		"스테이지 %d 클리어\n보너스 돈 +%s\n스킬 포인트 +%d" % [GameState.stage, GameState.fmt(bonus), GameState.NEEDLE_SKILL_POINTS],
+	hud.show_popup("제단이 깨어났다!",
+		"바늘 조각을 제단에 올렸다 (스테이지 %d 클리어)\n보너스 돈 +%s\n스킬 포인트 +%d" % [GameState.stage, GameState.fmt(bonus), GameState.NEEDLE_SKILL_POINTS],
 		[["계속 ▶", _after_needle_popup]])
 
 
@@ -392,8 +396,22 @@ func _advance_stage() -> void:
 		_try_comic("dessert_unlock")   # 끝나면 그냥 진행 (Q로 디저트 모드)
 
 
+## 카메라를 제단 쪽으로 돌리고 깨어나는 연출을 보여줌 (약 3초)
+func _altar_awaken(from: Vector3) -> void:
+	_intro_t = -1.0
+	_clear_sparkle()
+	altar.activate(from)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(self, "cam_target", Vector3(0.0, 1.2, 0.0), 1.2).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(self, "cam_dist", 9.0, 1.2).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(self, "cam_pitch", deg_to_rad(22.0), 1.2)
+	await get_tree().create_timer(3.0).timeout
+
+
 func _on_pyramid_destroyed() -> void:
 	_set_blocked(true)
+	await _altar_awaken(Vector3(0.0, 0.5, 0.0))
+	GameState.add_stat("needles", 1)
 	GameState.game_cleared = true
 	GameState.set_stat("cleared", 1)
 	GameState.seen_comics.erase("ending")

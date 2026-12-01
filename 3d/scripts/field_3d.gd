@@ -192,7 +192,7 @@ func generate(s: int) -> void:
 	stage = s
 	is_final = s >= GameState.MAX_STAGE
 	depth_max = 40 + 6 * s            # 산 꼭대기 높이 (1스테이지 46층 ≈ 13.8m)
-	var brick_frac: float = [0.0, 0.25, 0.32, 0.42, 0.0][clampi(s - 1, 0, 4)]
+	var brick_frac: float = [0.0, 0.25, 0.38, 0.0][clampi(s - 1, 0, 3)]
 	_brick_announced = false
 	needle_done = false
 	_rng.randomize()
