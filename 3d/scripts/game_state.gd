@@ -23,6 +23,11 @@ signal achievement_reached(id: String)
 signal pearls_changed
 signal costume_changed(target: String)
 signal ult_changed
+signal settings_changed
+
+const SETTINGS_PATH := "user://settings.json"
+const OFFLINE_MAX_HOURS := 8.0     # 자리 비운 시간은 최대 이만큼만 쳐 줌
+const OFFLINE_RATE := 0.5          # 자리 비운 동안은 고양이 효율의 절반
 
 const SAVE_PATH := "user://save.json"
 const MAX_STAGE := 5             # 마지막 스테이지 = 피라미드
@@ -126,6 +131,7 @@ const ACHIEVEMENTS := [
 	{"id": "ult_1",     "name": "필살!",          "desc": "필살기 1번 쓰기",         "stat": "ults",      "goal": 1,       "reward": {"pearls": 1}},
 	{"id": "ult_2",     "name": "필살기 달인",    "desc": "필살기 30번 쓰기",        "stat": "ults",      "goal": 30,      "reward": {"pearls": 3, "costume": "cat_cape"}},
 	{"id": "sales_1",   "name": "큰손 상인",      "desc": "누적 판매 100K",          "stat": "sales",     "goal": 100000,  "reward": {"pearls": 3}},
+	{"id": "sparkle_1", "name": "반짝이 사냥꾼",  "desc": "반짝이 10개 줍기",        "stat": "sparkles",  "goal": 10,      "reward": {"pearls": 2}},
 	{"id": "clear",     "name": "바늘 완성",      "desc": "피라미드를 다 빨아들이기", "stat": "cleared",   "goal": 1,       "reward": {"pearls": 10, "costume": "hero_gold"}},
 ]
 
@@ -183,6 +189,12 @@ var equipped_ult: String = ""
 var ult_gauge: float = 0.0          # 0~1
 var ult_active: String = ""         # 지금 발동 중인 필살기
 var ult_left: float = 0.0           # 남은 시간(초)
+# 환경설정 (세이브와 따로 저장, 처음부터 해도 유지)
+var settings: Dictionary = {"intro": true, "cam_sens": 1.0, "shadows": true, "fullscreen": false, "notation": "unit"}
+static var notation := "unit"      # 숫자 표기: unit(1.2K) / sci(1.2e3)
+# 자리 비운 동안의 보상 (불러올 때 계산, 타이틀에서 게임 시작하면 보여줌)
+var last_seen: float = 0.0
+var pending_offline: Dictionary = {}   # {"secs": 초, "money": 돈}
 
 
 func _ready() -> void:
@@ -191,7 +203,9 @@ func _ready() -> void:
 	_init_pads()
 	for c in CRAFTS:
 		crafts[c] = 0
+	load_settings()
 	load_game()
+	_calc_offline()
 	# 예전 세이브나 이미 넘은 기록도 업적에 반영
 	set_stat("sales", total_sales)
 	set_stat("affection", affection_level)
@@ -389,6 +403,56 @@ func upgrade_visible(key: String) -> bool:
 		"kiln": return kiln_count() > 0
 		"craft": return building_count("craft") > 0
 	return true
+
+
+## n레벨을 한 번에 살 때 드는 돈 (최대 레벨까지만)
+func cost_for(key: String, n: int) -> float:
+	var u: Dictionary = UPGRADES[key]
+	var t := 0.0
+	var lv := level(key)
+	for i in mini(n, int(u["max"]) - lv):
+		t += floorf(u["base_cost"] * pow(u["growth"], lv + i))
+	return t
+
+
+## 지금 돈으로 살 수 있는 레벨 수
+func affordable_levels(key: String) -> int:
+	var u: Dictionary = UPGRADES[key]
+	var m := money
+	var n := 0
+	var lv := level(key)
+	while lv + n < int(u["max"]):
+		var c := floorf(u["base_cost"] * pow(u["growth"], lv + n))
+		if c > m:
+			break
+		m -= c
+		n += 1
+	return n
+
+
+## n = 1, 10 또는 0(살 수 있는 만큼). 산 레벨 수를 돌려줌
+func buy_n(key: String, n: int) -> int:
+	var want := affordable_levels(key) if n <= 0 else n
+	var got := 0
+	for i in want:
+		if not can_buy(key):
+			break
+		money -= upgrade_cost(key)
+		levels[key] = level(key) + 1
+		got += 1
+	if got > 0:
+		money_changed.emit(money)
+		upgrades_changed.emit()
+		save_game()
+	return got
+
+
+## 이 물건(작업대·포대자루 등)에서 지금 살 수 있는 업그레이드가 있는지 (작업장 '!' 표시용)
+func any_affordable(where: String) -> bool:
+	for key in UPGRADES:
+		if UPGRADES[key]["where"] == where and upgrade_visible(key) and can_buy(key):
+			return true
+	return false
 
 
 func buy(key: String) -> bool:
@@ -653,8 +717,102 @@ func tick_ult(delta: float) -> void:
 		ult_changed.emit()
 
 
+# ── 환경설정 ───────────────────────────────────────────────
+func set_setting(key: String, v) -> void:
+	settings[key] = v
+	notation = String(settings.get("notation", "unit"))
+	save_settings()
+	settings_changed.emit()
+
+
+func save_settings() -> void:
+	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(settings))
+
+
+func load_settings() -> void:
+	if FileAccess.file_exists(SETTINGS_PATH):
+		var f := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if typeof(d) == TYPE_DICTIONARY:
+				for k in d:
+					settings[k] = d[k]
+	notation = String(settings.get("notation", "unit"))
+
+
+# ── 자리 비운 동안 (오프라인 보상) ─────────────────────────────
+## 고양이들이 1초에 모으는 모래의 대략적인 양 (지형 낭비·경도를 감안한 어림값)
+func cat_sand_rate() -> float:
+	var cells := PI * pow((partner_radius() + 0.14) / 0.4, 2.0)
+	return cat_count() * cells / partner_interval() * 0.35
+
+
+func _calc_offline() -> void:
+	pending_offline = {}
+	if last_seen <= 0.0:
+		return
+	var secs := minf(Time.get_unix_time_from_system() - last_seen, OFFLINE_MAX_HOURS * 3600.0)
+	if secs < 60.0:
+		return
+	var money_gain := cat_sand_rate() * secs * OFFLINE_RATE * sand_price()
+	if money_gain <= 0.0:
+		return
+	pending_offline = {"secs": secs, "money": money_gain}
+
+
+## 타이틀에서 시작할 때 main이 호출. 받은 돈을 돌려줌 (없으면 0)
+func take_offline() -> Dictionary:
+	var d := pending_offline
+	pending_offline = {}
+	if d.is_empty():
+		return d
+	add_money(float(d["money"]))
+	add_stat("offline_money", float(d["money"]))
+	save_game()
+	return d
+
+
+# ── 저장 내보내기 / 불러오기 (웹에서 기기를 옮길 때) ─────────────────
+func export_save() -> String:
+	save_game()
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return ""
+	return Marshalls.utf8_to_base64(f.get_as_text())
+
+
+func import_save(code: String) -> bool:
+	var text := Marshalls.base64_to_utf8(code.strip_edges())
+	var data = JSON.parse_string(text)
+	if typeof(data) != TYPE_DICTIONARY or not data.has("sacks"):
+		return false
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(text)
+	f = null
+	_skip_save = true   # 다시 불러오기 전에 지금 상태로 덮어쓰지 않게
+	return true
+
+
+var _skip_save := false
+
+
+static func fmt_time(secs: float) -> String:
+	var s := int(secs)
+	if s >= 3600:
+		return "%d시간 %d분" % [s / 3600, (s % 3600) / 60]
+	if s >= 60:
+		return "%d분 %d초" % [s / 60, s % 60]
+	return "%d초" % s
+
+
 # ── 저장/불러오기 ───────────────────────────────────────────
 func save_game() -> void:
+	if _skip_save:
+		return
 	var data := {
 		"money": money,
 		"total_sales": total_sales,
@@ -681,6 +839,7 @@ func save_game() -> void:
 		"equipped": equipped,
 		"equipped_ult": equipped_ult,
 		"ult_gauge": ult_gauge,
+		"last_seen": Time.get_unix_time_from_system(),
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
@@ -737,6 +896,7 @@ func load_game() -> void:
 	if equipped_ult != "" and not skills.has(equipped_ult):
 		equipped_ult = ""
 	ult_gauge = clampf(float(data.get("ult_gauge", 0.0)), 0.0, 1.0)
+	last_seen = float(data.get("last_seen", 0.0))
 
 
 func reset_all() -> void:
@@ -782,4 +942,10 @@ static func fmt(v: float) -> String:
 		if absf(v) < 10.0 and v != floor(v):
 			return "%.1f" % v
 		return str(int(floor(v)))
+	if notation == "sci":
+		var e := i * 3
+		while absf(v) >= 10.0:
+			v /= 10.0
+			e += 1
+		return "%.2fe%d" % [v, e]
 	return "%.2f%s" % [v, units[i]]

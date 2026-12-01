@@ -39,6 +39,14 @@ var _text_acc := 0.0
 var _rate_window: Array = []
 var _clock := 0.0
 var _shake := 0.0      # 대지진 화면 흔들림 남은 시간
+var menu = preload("res://scripts/menu.gd").new()
+var sun := DirectionalLight3D.new()
+var _title := true     # 타이틀 화면 중 (뒤에서 산이 천천히 돌아감)
+# 반짝이: 가끔 모래산 표면에 나타나는 보너스. 근처를 빨아들이면 획득
+var sparkle: Node3D = null
+var _sparkle_cd := 45.0
+var _sparkle_life := 0.0
+const SPARKLE_LIFE := 25.0
 
 
 func _ready() -> void:
@@ -48,6 +56,7 @@ func _ready() -> void:
 	add_child(fx)
 	add_child(economy)
 	add_child(workshop)
+	add_child(menu)   # hud보다 먼저 넣어야 ESC가 hud(창 닫기) → 메뉴 순서로 전달됨
 	add_child(hud)
 	hud.economy = economy
 	workshop.clicked.connect(hud.open_window)
@@ -68,7 +77,43 @@ func _ready() -> void:
 	cutscene.finished.connect(_on_comic_finished)
 	hud.reset_requested.connect(_on_reset_requested)
 	hud.ult_requested.connect(_use_ult)
+	menu.start_game.connect(_on_title_start)
+	GameState.settings_changed.connect(_apply_settings)
+	_apply_settings()
+	# 타이틀 화면부터: 뒤에서 모래산이 천천히 돌고, 게임 시작을 누르면 진행
+	_title = true
+	hud.visible = false
+	_set_blocked(true)
 	start_stage()
+	menu.show_title()
+
+
+func _on_title_start() -> void:
+	_title = false
+	hud.visible = true
+	_set_blocked(false)
+	var off := GameState.take_offline()
+	if not off.is_empty():
+		_set_blocked(true)
+		hud.show_popup("다녀오셨어요!",
+			"자리를 비운 %s 동안\n고양이들이 모래를 모아 팔았어요.\n돈 +%s" % [GameState.fmt_time(float(off["secs"])), GameState.fmt(float(off["money"]))],
+			[["좋아요", _after_offline]])
+		return
+	_continue_start()
+
+
+func _after_offline() -> void:
+	_set_blocked(false)
+	_continue_start()
+
+
+func _apply_settings() -> void:
+	sun.shadow_enabled = bool(GameState.settings.get("shadows", true))
+	var want_full := bool(GameState.settings.get("fullscreen", false))
+	var is_full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	if want_full != is_full:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if want_full else DisplayServer.WINDOW_MODE_WINDOWED)
+	hud.refresh()
 
 
 func _build_world() -> void:
@@ -85,7 +130,6 @@ func _build_world() -> void:
 	we.environment = env
 	add_child(we)
 
-	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -35, 0)
 	sun.light_color = Color(1.0, 0.93, 0.8)
 	sun.light_energy = 0.8
@@ -145,8 +189,11 @@ func _start_view() -> Dictionary:
 
 func _begin_intro() -> void:
 	_intro_pending = false
-	_intro_t = 0.0
 	hud.show_banner("스테이지 %d" % GameState.stage)
+	if bool(GameState.settings.get("intro", true)):
+		_intro_t = 0.0
+	else:
+		_end_intro()
 
 
 func _end_intro() -> void:
@@ -185,6 +232,14 @@ func _place_camera() -> void:
 
 
 func _update_camera(delta: float) -> void:
+	if _title:
+		# 타이틀 뒤 배경: 산 주위를 천천히 돎
+		cam_yaw += delta * 0.12
+		cam_target = Vector3(0.0, field.max_surface() * 0.45, 0.0)
+		cam_dist = field.max_surface() * 2.4 + 18.0
+		cam_pitch = deg_to_rad(24.0)
+		_place_camera()
+		return
 	if _intro_t >= 0.0:
 		_update_intro(delta)
 		return
@@ -237,6 +292,13 @@ func start_stage() -> void:
 	_spawn_cats()
 	hud.refresh()
 	_intro_pending = true
+	_clear_sparkle()
+	if _title:
+		return   # 타이틀에서 '게임 시작'을 누르면 이어서
+	_continue_start()
+
+
+func _continue_start() -> void:
 	if GameState.stage == 1 and _try_comic("intro"):
 		return
 	if field.is_final and _try_comic("pyramid"):
@@ -420,6 +482,92 @@ func _on_block_hit(at: Vector3, broken: bool, color: Color) -> void:
 		GameState.add_stat("bricks", 1)
 
 
+# ── 반짝이 (가끔 나타나는 보너스) ─────────────────────────────
+func _update_sparkle(delta: float) -> void:
+	if input_blocked or dessert.visible:
+		return
+	if sparkle == null:
+		_sparkle_cd -= delta
+		if _sparkle_cd <= 0.0:
+			_spawn_sparkle()
+		return
+	_sparkle_life -= delta
+	var p := sparkle.position
+	p.y = field.surface_height(p) + 0.45 + sin(_clock * 3.0) * 0.12   # 모래가 빨려 내려가면 같이 내려감
+	sparkle.position = p
+	sparkle.rotate_y(delta * 2.0)
+	var fade := clampf(_sparkle_life / 3.0, 0.0, 1.0)
+	sparkle.scale = Vector3.ONE * (0.85 + 0.15 * sin(_clock * 6.0)) * fade
+	if _sparkle_life <= 0.0:
+		_clear_sparkle()
+
+
+func _spawn_sparkle() -> void:
+	_sparkle_cd = randf_range(50.0, 100.0)
+	var h := SandField3D.half() * 0.9
+	for k in 40:
+		var p := Vector3(randf_range(-h, h), 0.0, randf_range(-h, h))
+		if field.surface_height(p) > 0.6:
+			sparkle = Node3D.new()
+			var mi := MeshInstance3D.new()
+			var m := PrismMesh.new()
+			m.size = Vector3(0.45, 0.6, 0.12)
+			mi.mesh = m
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(0.75, 1.0, 1.0)
+			mat.emission_enabled = true
+			mat.emission = Color(0.6, 0.95, 1.0)
+			mat.emission_energy_multiplier = 3.0
+			mat.no_depth_test = true          # 모래 뒤에 있어도 보이게
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mi.material_override = mat
+			sparkle.add_child(mi)
+			var light := OmniLight3D.new()
+			light.light_color = Color(0.6, 0.95, 1.0)
+			light.light_energy = 2.0
+			light.omni_range = 3.0
+			sparkle.add_child(light)
+			sparkle.position = Vector3(p.x, field.surface_height(p) + 0.45, p.z)
+			add_child(sparkle)
+			_sparkle_life = SPARKLE_LIFE
+			hud.show_banner("반짝이가 나타났다! 근처를 빨아들이세요")
+			return
+
+
+func _clear_sparkle() -> void:
+	if sparkle:
+		sparkle.queue_free()
+	sparkle = null
+
+
+func _try_collect_sparkle(at: Vector3) -> void:
+	if sparkle == null:
+		return
+	var d := Vector2(at.x - sparkle.position.x, at.z - sparkle.position.z).length()
+	if d > GameState.suction_radius() + 0.7:
+		return
+	var pos := sparkle.position
+	_clear_sparkle()
+	fx.spawn_debris(pos, Color(0.7, 1.0, 1.0), 16)
+	GameState.add_stat("sparkles", 1)
+	var roll := randi() % 3
+	if roll == 1 and GameState.equipped_ult != "" and GameState.ult_active == "" and GameState.ult_gauge < 1.0:
+		GameState.ult_gauge = minf(1.0, GameState.ult_gauge + 0.5)
+		GameState.ult_changed.emit()
+		hud.show_banner("반짝이!  필살기 게이지 +50%")
+	elif roll == 2:
+		GameState.sacks += 3
+		GameState.add_stat("sacks", 3)
+		hud.show_banner("반짝이!  포대 +3")
+	else:
+		var sum := 0.0
+		for e in _rate_window:
+			sum += float(e[1])
+		var gain := maxf(GameState.needle_bonus() * 0.15, sum / 5.0 * 30.0)   # 판매 30초치 또는 바늘 보너스의 15%
+		GameState.add_money(gain)
+		hud.show_banner("반짝이!  돈 +%s" % GameState.fmt(gain))
+
+
 # ── 필살기 ────────────────────────────────────────────────
 func _use_ult() -> void:
 	if input_blocked or dessert.visible or hud.popup_open():
@@ -438,6 +586,8 @@ func _use_ult() -> void:
 
 # ── 입력 ──────────────────────────────────────────────────
 func _unhandled_input(e: InputEvent) -> void:
+	if _title:
+		return
 	# 시작 연출 중에는 클릭·키 한 번으로 건너뛰기
 	if _intro_t >= 0.0:
 		if (e is InputEventMouseButton or e is InputEventKey) and e.is_pressed():
@@ -462,7 +612,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e is InputEventMouseMotion:
 		var mm := e as InputEventMouseMotion
 		if mm.button_mask & MOUSE_BUTTON_MASK_RIGHT:
-			cam_yaw -= mm.relative.x * 0.006
+			cam_yaw -= mm.relative.x * 0.006 * float(GameState.settings.get("cam_sens", 1.0))
 	elif e is InputEventMagnifyGesture:
 		cam_dist = clampf(cam_dist / (e as InputEventMagnifyGesture).factor, CAM_DIST_MIN, CAM_DIST_MAX)
 
@@ -498,6 +648,9 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_text_cd -= delta
 	GameState.tick_ult(delta)
+	if not _title:
+		GameState.add_stat("playtime", delta)
+		_update_sparkle(delta)
 	_update_camera(delta)
 	var mp := get_viewport().get_mouse_position()
 	workshop.set_hover(camera.project_ray_origin(mp), camera.project_ray_normal(mp), not input_blocked)
@@ -526,6 +679,7 @@ func _process(delta: float) -> void:
 				fx.spawn_debris(vacuum.tip(), SandField3D.SAND_LIGHT, 3)   # 통이 가득 차서 헛돌며 뱉음
 			else:
 				field.suck(hit, GameState.suction_radius(), GameState.drill_damage(), 1.0)
+				_try_collect_sparkle(hit)
 		if not full:
 			GameState.charge_ult(delta)   # 직접 흡입하는 동안 필살기 게이지가 참
 	else:

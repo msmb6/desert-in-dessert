@@ -243,12 +243,26 @@ func _ready() -> void:
 		pad_crafts.append(cb)
 
 
+func _mark(on: bool) -> String:
+	return " (!)" if on else ""
+
+
+func _can_build_any() -> bool:
+	for type in GameState.BUILD_ORDER:
+		if GameState.can_build(type):
+			return true
+	return false
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	# 포대자루: 완성된 포대 수만큼 보임
 	for i in sack_meshes.size():
 		(sack_meshes[i] as Node3D).visible = i < GameState.sacks
-	(labels["sacks:0"] as Label3D).text = "포대자루 (포대 %d)\n모래 통 비우기" % GameState.sacks
+	# 살 수 있는 업그레이드가 있으면 이름 옆에 (!) 표시
+	(labels["sacks:0"] as Label3D).text = "포대자루%s (포대 %d)\n모래 통 비우기" % [_mark(GameState.any_affordable("sack")), GameState.sacks]
+	(labels["workbench:0"] as Label3D).text = "작업대%s\n업그레이드" % _mark(GameState.any_affordable("workbench"))
+	(labels["merchant:0"] as Label3D).text = "상인 수레%s\n판매" % _mark(GameState.any_affordable("merchant"))
 	# 건설 부지
 	for i in POS_PADS.size():
 		var k: Dictionary = GameState.pads[i]
@@ -263,6 +277,6 @@ func _process(delta: float) -> void:
 		var l: Label3D = labels["pad:%d" % i]
 		match type:
 			"research": l.text = "연구 책상\n스킬트리"
-			"kiln": l.text = "용광로%s" % (" (녹이는 중)" if working else "")
-			"craft": l.text = "공방%s" % (" (만드는 중)" if crafting else "")
-			_: l.text = "건설하기"
+			"kiln": l.text = "용광로%s%s" % [_mark(GameState.any_affordable("kiln")), " (녹이는 중)" if working else ""]
+			"craft": l.text = "공방%s%s" % [_mark(GameState.any_affordable("craft")), " (만드는 중)" if crafting else ""]
+			_: l.text = "건설하기%s" % _mark(_can_build_any())

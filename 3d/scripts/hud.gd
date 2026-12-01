@@ -35,6 +35,7 @@ var window_kind := ""
 var window_index := 0
 var _w := {}          # 지금 열린 창의 갱신할 컨트롤들
 var _w_rows := {}     # 업그레이드 키 -> {lv, btn}
+var buy_mode := 1     # 업그레이드 한 번에 사는 양: 1 / 10 / 0(살 수 있는 만큼)
 
 var popup_root := Control.new()
 var popup_title := Label.new()
@@ -181,7 +182,7 @@ func _build_bottom() -> void:
 	bin_view.position = Vector2(24, 490)
 	add_child(bin_view)
 	var help := _label(Label.new(), 13, Color(1, 0.95, 0.85))
-	help.text = "왼쪽 버튼: 흡입   WASD: 카메라   휠: 확대·축소   오른쪽 드래그: 회전   모래 통 누르기: 비우기   K: 스킬트리   J: 업적   R: 필살기"
+	help.text = "왼쪽 버튼: 흡입   WASD: 카메라   휠: 확대·축소   오른쪽 드래그: 회전   모래 통 누르기: 비우기   K: 스킬트리   J: 업적   R: 필살기   ESC: 메뉴"
 	help.add_theme_constant_override("outline_size", 6)
 	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 	help.position = Vector2(190, 692)
@@ -370,8 +371,17 @@ func _upgrade_rows(where: String) -> void:
 			continue
 		if not any:
 			_sep()
-			var _l1 := _text(16, Color(1, 0.8, 0.45))
+			var hh := HBoxContainer.new()
+			window_body.add_child(hh)
+			var _l1 := _label(Label.new(), 16, Color(1, 0.8, 0.45))
 			_l1.text = "업그레이드"
+			_l1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			hh.add_child(_l1)
+			var mb := _button("", _cycle_buy_mode, 13)
+			mb.custom_minimum_size = Vector2(110, 30)
+			mb.tooltip_text = "한 번에 살 양 바꾸기"
+			hh.add_child(mb)
+			_w["buy_mode"] = mb
 			any = true
 		var row := PanelContainer.new()
 		row.add_theme_stylebox_override("panel", sb(Color(0.22, 0.15, 0.1), Color(0.4, 0.28, 0.18), 1, 8, 7))
@@ -390,9 +400,14 @@ func _upgrade_rows(where: String) -> void:
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(90, 42)
 		_style_button(btn)
-		btn.pressed.connect(func(): GameState.buy(key))
+		btn.pressed.connect(func(): GameState.buy_n(key, buy_mode))
 		h.add_child(btn)
 		_w_rows[key] = {"row": row, "lv": lv, "btn": btn}
+
+
+func _cycle_buy_mode() -> void:
+	buy_mode = 10 if buy_mode == 1 else (0 if buy_mode == 10 else 1)
+	_refresh_window()
 
 
 func _build_workbench() -> void:
@@ -639,9 +654,24 @@ func _refresh_window() -> void:
 		if GameState.is_maxed(key):
 			btn.text = "MAX"
 			btn.disabled = true
-		else:
+		elif buy_mode == 1:
 			btn.text = GameState.fmt(GameState.upgrade_cost(key))
 			btn.disabled = not GameState.can_buy(key)
+		elif buy_mode == 10:
+			var left := int(GameState.UPGRADES[key]["max"]) - GameState.level(key)
+			var n := mini(10, left)
+			var c := GameState.cost_for(key, n)
+			btn.text = "×%d  %s" % [n, GameState.fmt(c)]
+			btn.disabled = GameState.money < c
+		else:
+			var n := GameState.affordable_levels(key)
+			if n > 0:
+				btn.text = "×%d  %s" % [n, GameState.fmt(GameState.cost_for(key, n))]
+			else:
+				btn.text = GameState.fmt(GameState.upgrade_cost(key))
+			btn.disabled = n <= 0
+	if _w.has("buy_mode"):
+		(_w["buy_mode"] as Button).text = "살 양: " + ("×1" if buy_mode == 1 else ("×10" if buy_mode == 10 else "최대"))
 
 
 # ── 스킬트리 화면 ───────────────────────────────────────────
@@ -780,6 +810,8 @@ func tree_open() -> bool:   # 화면을 덮는 창(스킬트리·업적)이 떠 
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if not visible:
+		return   # 타이틀 화면 중
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_Q and GameState.dessert_unlocked() and not popup_open():
 			dessert_requested.emit()
@@ -795,7 +827,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.keycode == KEY_R:
 			ult_requested.emit()
 			get_viewport().set_input_as_handled()
-		elif e.keycode == KEY_ESCAPE and (window.visible or tree_root.visible or ach_root.visible):
+		elif e.keycode == KEY_ESCAPE and (window.visible or tree_root.visible or ach_root.visible or popup_open()):
+			if popup_open():
+				get_viewport().set_input_as_handled()   # 팝업은 버튼으로만 닫음 (ESC 메뉴도 안 뜸)
+				return
 			close_window()
 			tree_root.visible = false
 			ach_root.visible = false
@@ -824,7 +859,7 @@ func _build_achievements() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
 	v.add_child(head)
-	for t in [["ach", "업적"], ["wardrobe", "옷장"]]:
+	for t in [["ach", "업적"], ["wardrobe", "옷장"], ["stats", "통계"]]:
 		var tb := _button(t[1], _set_ach_tab.bind(t[0]), 18)
 		tb.custom_minimum_size = Vector2(110, 40)
 		head.add_child(tb)
@@ -924,6 +959,34 @@ func _refresh_achievements() -> void:
 			var btns: Array[String] = ["", "보상 받기", "받음"]
 			var btn: String = btns[st]
 			_ach_row(a["name"], String(a["desc"]) + prog, GameState.reward_text(a["reward"]), btn, st == 1, _on_claim.bind(a["id"]), st)
+	elif ach_tab == "stats":
+		var rows := [
+			["플레이 시간", GameState.fmt_time(GameState.stat("playtime"))],
+			["지금 스테이지", "%d / %d%s" % [GameState.stage, GameState.MAX_STAGE, "  (클리어함)" if GameState.game_cleared else ""]],
+			["빨아들인 모래", GameState.fmt(GameState.stat("sand"))],
+			["찾은 바늘 조각", GameState.fmt(GameState.stat("needles"))],
+			["만든 포대", GameState.fmt(GameState.stat("sacks"))],
+			["만든 유리", GameState.fmt(GameState.stat("glass"))],
+			["만든 공예품", GameState.fmt(GameState.stat("crafts"))],
+			["준 선물", GameState.fmt(GameState.stat("gifts"))],
+			["부순 벽돌", GameState.fmt(GameState.stat("bricks"))],
+			["필살기 사용", GameState.fmt(GameState.stat("ults"))],
+			["주운 반짝이", GameState.fmt(GameState.stat("sparkles"))],
+			["누적 판매액", GameState.fmt(GameState.total_sales)],
+			["자리 비운 동안 번 돈", GameState.fmt(GameState.stat("offline_money"))],
+			["업적", "%d / %d" % [GameState.achieved.size(), GameState.ACHIEVEMENTS.size()]],
+			["복장", "%d / %d" % [GameState.owned_costumes.size(), GameState.COSTUMES.size()]],
+		]
+		for r in rows:
+			var h := HBoxContainer.new()
+			ach_list.add_child(h)
+			var a := _label(Label.new(), 17, Color(0.9, 0.85, 0.75))
+			a.text = r[0]
+			a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			h.add_child(a)
+			var b := _label(Label.new(), 17, Color(1, 0.95, 0.85))
+			b.text = r[1]
+			h.add_child(b)
 	else:
 		var info := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
 		info.text = "복장은 업적으로 해금되고, 사막 진주로 사서 입혀요.  (지금은 임시로 색만 바뀌어요)"
