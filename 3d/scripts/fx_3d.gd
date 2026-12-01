@@ -2,13 +2,14 @@ extends Node3D
 ## 3D 효과: 빨려 들어가는 모래 알갱이, 튀는 벽돌 조각, 떠오르는 숫자, 찾은 바늘
 
 const FONT := preload("res://assets/fonts/NotoSansKR-Bold-subset.otf")
-const POOL := 700
+const POOL := 900
 
 var mm := MultiMesh.new()
 var pos := PackedVector3Array()
 var vel := PackedVector3Array()
 var life := PackedFloat32Array()
-var kind := PackedByteArray()      # 0 = 비활성, 1 = 빨려감, 2 = 파편
+var kind := PackedByteArray()      # 0 = 비활성, 1 = 빨려감, 2 = 파편 (3 = 축하 불꽃: 파편과 같지만 천천히 떨어짐)
+var age := PackedFloat32Array()
 var target_id := PackedByteArray() # 빨려가는 대상 (0 노즐, 1 파트너)
 var cols := PackedColorArray()
 var targets: Array = [Vector3.ZERO, Vector3.ZERO]
@@ -22,6 +23,7 @@ func _ready() -> void:
 	pos.resize(POOL)
 	vel.resize(POOL)
 	life.resize(POOL)
+	age.resize(POOL)
 	kind.resize(POOL)
 	target_id.resize(POOL)
 	cols.resize(POOL)
@@ -55,8 +57,9 @@ func spawn_suck(from: Vector3, who: int, color: Color, count := 3) -> void:
 	for k in count:
 		var i := _alloc()
 		pos[i] = from + Vector3(randf_range(-0.2, 0.2), randf_range(0.0, 0.1), randf_range(-0.2, 0.2))
-		vel[i] = Vector3(randf_range(-1, 1), randf_range(1.5, 3.0), randf_range(-1, 1))
-		life[i] = 0.7
+		vel[i] = Vector3(randf_range(-0.6, 0.6), randf_range(0.8, 1.6), randf_range(-0.6, 0.6))   # 먼저 살짝 떠오름
+		life[i] = 1.2
+		age[i] = 0.0
 		kind[i] = 1
 		target_id[i] = who
 		cols[i] = color.darkened(randf() * 0.2)
@@ -70,6 +73,19 @@ func spawn_debris(at: Vector3, color: Color, count: int) -> void:
 		life[i] = 0.9
 		kind[i] = 2
 		cols[i] = color.darkened(randf() * 0.3)
+
+
+## 사방으로 터지는 축하 알갱이 (제단·반짝이·필살기)
+func spawn_burst(at: Vector3, color: Color, count: int, speed := 5.0) -> void:
+	for k in count:
+		var i := _alloc()
+		pos[i] = at
+		var d := Vector3(randf_range(-1, 1), randf_range(0.6, 1.6), randf_range(-1, 1)).normalized()
+		vel[i] = d * speed * randf_range(0.5, 1.0)
+		life[i] = randf_range(0.9, 1.6)
+		age[i] = 0.0
+		kind[i] = 3
+		cols[i] = color.lightened(randf() * 0.3)
 
 
 func float_text(at: Vector3, text: String) -> void:
@@ -99,11 +115,20 @@ func _process(delta: float) -> void:
 			continue
 		life[i] -= delta
 		var k := kind[i]
+		age[i] += delta
 		if k == 1:
-			var to: Vector3 = targets[target_id[i]] - pos[i]
-			if to.length() < 0.15:
+			# 자석 흡입: 처음 0.12초는 둥실 떠오르고, 그다음 점점 빨라지며 흡입구로 빨려 들어감
+			var tgt: Vector3 = targets[target_id[i]] if target_id[i] < targets.size() else targets[0]
+			var to: Vector3 = tgt - pos[i]
+			if to.length() < 0.18:
 				life[i] = 0.0
-			vel[i] = vel[i].lerp(to * 9.0, clampf(delta * 8.0, 0.0, 1.0))
+			if age[i] < 0.12:
+				vel[i] = vel[i] * (1.0 - delta * 3.0)
+			else:
+				var spd := 4.0 + (age[i] - 0.12) * 40.0
+				vel[i] = vel[i].lerp(to.normalized() * spd, clampf(delta * 10.0, 0.0, 1.0))
+		elif k == 3:
+			vel[i] = vel[i] * (1.0 - delta * 1.5) + Vector3(0, -4.0 * delta, 0)
 		else:
 			vel[i] = vel[i] + Vector3(0, -12.0 * delta, 0)
 		pos[i] = pos[i] + vel[i] * delta
@@ -111,7 +136,7 @@ func _process(delta: float) -> void:
 			kind[i] = 0
 			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 			continue
-		var s := clampf(life[i] * 2.0, 0.2, 1.0)
+		var s := clampf(life[i] * 2.0, 0.2, 1.0) * (1.4 if k == 3 else 1.0)
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(s, s, s)), pos[i]))
 		mm.set_instance_color(i, cols[i])
 	if needle.visible:

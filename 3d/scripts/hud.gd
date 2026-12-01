@@ -59,6 +59,14 @@ var ult_name := Label.new()
 var ult_bar := ProgressBar.new()
 var ult_btn := Button.new()
 
+# 다음 목표 / 흡입 리듬 / 굴러 올라가는 돈
+var goal_label := Label.new()
+var rhythm_box := VBoxContainer.new()
+var rhythm_label := Label.new()
+var rhythm_bar := ProgressBar.new()
+var _shown_money := 0.0
+var _money_pop := 0.0
+
 var _sale_acc := 0.0
 var dessert_open := false   # 디저트 모드 화면이 떠 있는 동안 K 등 무시
 var _sale_cd := 0.0
@@ -72,6 +80,7 @@ func _ready() -> void:
 	_build_skill_tree()
 	_build_achievements()
 	_build_ult_gauge()
+	_build_goal_and_rhythm()
 	_build_popup()
 	GameState.money_changed.connect(func(_v): refresh())
 	GameState.upgrades_changed.connect(refresh)
@@ -191,7 +200,6 @@ func _build_bottom() -> void:
 
 func refresh() -> void:
 	stage_label.text = "스테이지 %d / %d" % [GameState.stage, GameState.MAX_STAGE]
-	money_label.text = "돈 %s" % GameState.fmt(GameState.money)
 	skill_btn.text = "스킬  ● %d" % GameState.skill_points if GameState.skill_points > 0 else "스킬트리"
 	skill_btn.visible = GameState.has_building("research")   # 연구 책상을 지어야 보임
 	dessert_btn.visible = GameState.dessert_unlocked()
@@ -202,6 +210,8 @@ func refresh() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_money_counter(delta)
+	_update_rhythm()
 	_sale_cd -= delta
 	if _sale_acc > 0.0 and _sale_cd <= 0.0:
 		_sale_cd = 0.5
@@ -400,9 +410,16 @@ func _upgrade_rows(where: String) -> void:
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(90, 42)
 		_style_button(btn)
-		btn.pressed.connect(func(): GameState.buy_n(key, buy_mode))
+		btn.pressed.connect(_on_buy.bind(key))
 		h.add_child(btn)
 		_w_rows[key] = {"row": row, "lv": lv, "btn": btn}
+
+
+func _on_buy(key: String) -> void:
+	var got := GameState.buy_n(key, buy_mode)
+	if got > 0:
+		Sfx.play("pop", 1.0 + 0.04 * minf(GameState.level(key), 20.0), -2.0)
+		Sfx.play("cash", 1.3, -10.0)
 
 
 func _cycle_buy_mode() -> void:
@@ -480,6 +497,7 @@ func _build_pad() -> void:
 func _on_build(type: String) -> void:
 	if GameState.build(window_index, type):
 		show_banner("%s 건설 완료!" % GameState.BUILDINGS[type]["name"])
+		Sfx.play("altar", 1.3, -6.0)
 		var i := window_index
 		window.visible = false
 		if type != "research":
@@ -1044,6 +1062,7 @@ func _on_claim(id: String) -> void:
 
 func _on_achievement(id: String) -> void:
 	show_banner("업적 달성!  '%s'  (J)" % GameState.achievement(id)["name"])
+	Sfx.play("chime", 1.25, -3.0)
 	refresh()
 	_refresh_achievements()
 	ach_btn.pivot_offset = ach_btn.size * 0.5
@@ -1089,6 +1108,67 @@ func _refresh_ult() -> void:
 		ult_bar.value = GameState.ult_gauge
 		ult_btn.disabled = not GameState.ult_ready()
 		ult_btn.text = "발동 (R)" if GameState.ult_ready() else "흡입해서 충전  %d%%" % int(GameState.ult_gauge * 100.0)
+
+
+# ── 다음 목표 / 흡입 리듬 / 돈 카운터 ─────────────────────────
+func _build_goal_and_rhythm() -> void:
+	_label(goal_label, 16, Color(1, 0.95, 0.8))
+	goal_label.add_theme_constant_override("outline_size", 8)
+	goal_label.add_theme_color_override("font_outline_color", Color(0.15, 0.08, 0.03, 0.9))
+	goal_label.position = Vector2(440, 74)
+	goal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(goal_label)
+	rhythm_box.position = Vector2(540, 640)
+	rhythm_box.custom_minimum_size = Vector2(200, 0)
+	rhythm_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rhythm_box)
+	_label(rhythm_label, 15, Color(1, 0.95, 0.85))
+	rhythm_label.add_theme_constant_override("outline_size", 6)
+	rhythm_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	rhythm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rhythm_box.add_child(rhythm_label)
+	rhythm_bar.custom_minimum_size = Vector2(200, 10)
+	rhythm_bar.max_value = 1.0
+	rhythm_bar.show_percentage = false
+	rhythm_bar.add_theme_stylebox_override("background", sb(Color(0.15, 0.1, 0.08, 0.7), Color(0, 0, 0, 0), 0, 5, 0))
+	rhythm_bar.add_theme_stylebox_override("fill", sb(Color(1.0, 0.8, 0.35), Color(0, 0, 0, 0), 0, 5, 0))
+	rhythm_box.add_child(rhythm_bar)
+
+
+func set_goal(text: String) -> void:
+	goal_label.text = text
+
+
+const RHYTHM_COLORS := [Color(0.85, 0.8, 0.7), Color(0.6, 0.9, 1.0), Color(0.75, 1.0, 0.5), Color(1.0, 0.6, 0.3)]
+
+func _update_rhythm() -> void:
+	var tier := GameState.rhythm_tier()
+	var frenzy := GameState.frenzy_left > 0.0
+	rhythm_box.visible = (GameState.rhythm > 0.01 or frenzy) and not dessert_open
+	rhythm_bar.value = GameState.rhythm
+	var t := "흡입 리듬 ×%s" % str(GameState.RHYTHM_MULTS[tier])
+	if frenzy:
+		t += "   모래 광풍 ×3 (%d초)" % int(ceilf(GameState.frenzy_left))
+	rhythm_label.text = t
+	var col: Color = RHYTHM_COLORS[tier]
+	rhythm_label.add_theme_color_override("font_color", col)
+	(rhythm_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = col
+
+
+## 돈은 바로 바뀌지 않고 굴러 올라감. 늘어날 때 살짝 커졌다 돌아옴
+func _update_money_counter(delta: float) -> void:
+	var target := GameState.money
+	if target > _shown_money + 0.5:
+		_money_pop = 1.0
+	if absf(target - _shown_money) < 0.5 or target < _shown_money:
+		_shown_money = target
+	else:
+		_shown_money = lerpf(_shown_money, target, clampf(delta * 6.0, 0.0, 1.0))
+	money_label.text = "돈 %s" % GameState.fmt(_shown_money)
+	_money_pop = maxf(0.0, _money_pop - delta * 4.0)
+	money_label.pivot_offset = money_label.size * 0.5
+	money_label.scale = Vector2.ONE * (1.0 + 0.12 * _money_pop)
+	money_label.add_theme_color_override("font_color", Color(1, 0.96, 0.88).lerp(Color(0.7, 1.0, 0.55), _money_pop))
 
 
 # ── 팝업 ──────────────────────────────────────────────────

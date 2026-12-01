@@ -127,6 +127,25 @@ func _build_settings() -> void:
 	_w["intro"] = _toggle_row(v, "스테이지 시작 연출 (산 한 바퀴)", "intro")
 	_w["shadows"] = _toggle_row(v, "그림자 (끄면 가벼워짐)", "shadows")
 	_w["fullscreen"] = _toggle_row(v, "전체 화면", "fullscreen")
+	_w["shake"] = _toggle_row(v, "화면 흔들림", "shake")
+	# 음량
+	var vh := HBoxContainer.new()
+	v.add_child(vh)
+	var vl := _lab("효과음 음량", 18)
+	vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vh.add_child(vl)
+	var vs := HSlider.new()
+	vs.min_value = 0.0
+	vs.max_value = 1.0
+	vs.step = 0.05
+	vs.custom_minimum_size = Vector2(170, 30)
+	vs.focus_mode = Control.FOCUS_NONE
+	vs.value_changed.connect(_on_volume)
+	vh.add_child(vs)
+	_w["vol"] = vs
+	_w["vol_l"] = _lab("", 16)
+	vh.add_child(_w["vol_l"])
 	# 숫자 표기
 	var nh := HBoxContainer.new()
 	v.add_child(nh)
@@ -190,12 +209,20 @@ func _toggle_row(parent: Control, text: String, key: String) -> CheckButton:
 
 func _refresh() -> void:
 	var s := GameState.settings
-	for key in ["intro", "shadows", "fullscreen"]:
-		(_w[key] as CheckButton).set_pressed_no_signal(bool(s.get(key, false)))
+	(_w["vol"] as HSlider).set_value_no_signal(float(s.get("volume", 0.7)))
+	(_w["vol_l"] as Label).text = "  %d%%" % int(float(s.get("volume", 0.7)) * 100.0)
+	for key in ["intro", "shadows", "fullscreen", "shake"]:
+		(_w[key] as CheckButton).set_pressed_no_signal(bool(s.get(key, key == "shake")))
 	(_w["notation"] as Button).text = "1.23e4 (과학)" if s.get("notation", "unit") == "sci" else "12.3K (단위)"
 	(_w["sens"] as HSlider).set_value_no_signal(float(s.get("cam_sens", 1.0)))
 	(_w["sens_l"] as Label).text = "  ×%.1f" % float(s.get("cam_sens", 1.0))
 	(_w["start"] as Button).text = "게임 시작 (이어하기)" if GameState.stat("playtime") > 5.0 else "게임 시작"
+
+
+func _on_volume(x: float) -> void:
+	GameState.set_setting("volume", x)
+	Sfx.play("pop")
+	_refresh()
 
 
 func _on_sens(x: float) -> void:

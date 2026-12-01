@@ -10,10 +10,13 @@ var ground_y := 0.0
 var active := false
 var weight := 0.0   # 모래 통이 찰수록 무거워져서 노즐이 굼뜨게 따라옴 (0~1)
 var _t := 0.0
+var body_mat := StandardMaterial3D.new()
+var _tier := -1
+const TIER_COLORS := [Color(0.2, 0.62, 0.66), Color(0.78, 0.45, 0.25), Color(0.82, 0.84, 0.88), Color(1.0, 0.8, 0.3)]   # 기본 → 구리 → 은 → 금
+const RHYTHM_RING := [Color(1, 0.95, 0.7), Color(0.6, 0.9, 1.0), Color(0.75, 1.0, 0.5), Color(1.0, 0.6, 0.3)]
 
 
 func _ready() -> void:
-	var body_mat := StandardMaterial3D.new()
 	body_mat.albedo_color = Color(0.2, 0.62, 0.66)
 	body_mat.metallic = 0.4
 	body_mat.roughness = 0.35
@@ -80,5 +83,18 @@ func _process(delta: float) -> void:
 	ring.scale = Vector3(r, 1.0, r)
 	ring.global_position = Vector3(position.x, ground_y + 0.03, position.z)
 	ring.rotation.y = _t * (3.0 if active else 0.5)
-	ring_mat.albedo_color.a = 0.85 if active else 0.4
+	var rc: Color = RHYTHM_RING[GameState.rhythm_tier()]
+	if GameState.frenzy_left > 0.0:
+		rc = Color.from_hsv(fmod(_t * 0.5, 1.0), 0.6, 1.0)
+	ring_mat.albedo_color = Color(rc.r, rc.g, rc.b, 0.85 if active else 0.4)
 	head.position.x = sin(_t * 70.0) * 0.015 if active else 0.0
+	# 업그레이드가 눈에 보이게: 흡입구 레벨만큼 노즐이 커지고, 레벨 합에 따라 색이 구리·은·금으로
+	var lv := GameState.level("radius") + GameState.level("speed")
+	var tier := 3 if lv >= 30 else (2 if lv >= 18 else (1 if lv >= 8 else 0))
+	if tier != _tier:
+		_tier = tier
+		body_mat.albedo_color = TIER_COLORS[tier]
+		body_mat.metallic = 0.4 + 0.15 * tier
+		body_mat.roughness = 0.35 - 0.07 * tier
+	var s := 1.0 + 0.035 * GameState.level("radius")
+	head.scale = Vector3(s, s, s)

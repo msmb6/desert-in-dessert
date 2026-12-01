@@ -38,14 +38,23 @@ var _text_cd := 0.0
 var _text_acc := 0.0
 var _rate_window: Array = []
 var _clock := 0.0
-var _shake := 0.0      # 대지진 화면 흔들림 남은 시간
+# 화면 흔들림: 충격마다 trauma를 쌓고 시간이 지나면 줄어듦. 흔들림 세기 = trauma² (작은 충격은 살짝, 큰 충격만 크게)
+var trauma := 0.0
+var _shake_noise := FastNoiseLite.new()
+const SHAKE_MAX_OFFSET := 0.7
+const SHAKE_DECAY := 1.4
+var _milestone := 0     # 이번 스테이지에서 지난 10% 마일스톤 (0~9)
+var _hint_cd := 0.0
+var _goal_cd := 0.0
+var _cash_cd := 0.0
+var _brick_sfx_cd := 0.0
 var menu = preload("res://scripts/menu.gd").new()
 var altar = preload("res://scripts/altar_3d.gd").new()   # 모래산 밑바닥 정중앙의 제단
 var sun := DirectionalLight3D.new()
 var _title := true     # 타이틀 화면 중 (뒤에서 산이 천천히 돌아감)
 # 반짝이: 가끔 모래산 표면에 나타나는 보너스. 근처를 빨아들이면 획득
 var sparkle: Node3D = null
-var _sparkle_cd := 45.0
+var _sparkle_cd := 30.0   # 첫 반짝이는 빨리
 var _sparkle_life := 0.0
 const SPARKLE_LIFE := 25.0
 
@@ -262,9 +271,32 @@ func _update_camera(delta: float) -> void:
 	var ground: float = field.surface_height(cam_target) if field.contains(cam_target) else 0.0
 	cam_target.y = lerpf(cam_target.y, ground + 1.0, clampf(delta * 2.0, 0.0, 1.0))
 	_place_camera()
-	if _shake > 0.0:
-		_shake -= delta
-		camera.position += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * _shake * 0.6
+	_apply_shake(delta)
+
+
+func add_trauma(amount: float) -> void:
+	trauma = clampf(trauma + amount, 0.0, 1.0)
+
+
+## 노이즈로 부드럽게 흔들기 (매 프레임 무작위로 튀지 않게)
+func _apply_shake(delta: float) -> void:
+	if trauma <= 0.0:
+		return
+	trauma = maxf(0.0, trauma - SHAKE_DECAY * delta)
+	if not bool(GameState.settings.get("shake", true)):
+		return
+	var amt := trauma * trauma
+	var t := Time.get_ticks_msec() * 0.06
+	var off := Vector3(_shake_noise.get_noise_2d(t, 0.0), _shake_noise.get_noise_2d(0.0, t), _shake_noise.get_noise_2d(t, t)) * SHAKE_MAX_OFFSET * amt
+	camera.position += off
+	camera.rotate_object_local(Vector3.BACK, _shake_noise.get_noise_2d(t * 0.7, 99.0) * 0.04 * amt)
+
+
+## 아주 짧게 시간을 멈춤 (큰 순간에만). 되돌리는 타이머는 게임 속도와 상관없이 실제 시간으로
+func hit_stop(duration: float, slow := 0.05) -> void:
+	Engine.time_scale = slow
+	await get_tree().create_timer(duration, true, false, true).timeout
+	Engine.time_scale = 1.0
 
 
 # ── 고양이 ────────────────────────────────────────────────
@@ -295,6 +327,7 @@ func start_stage() -> void:
 	_spawn_cats()
 	hud.refresh()
 	_intro_pending = true
+	_milestone = 0
 	_clear_sparkle()
 	if _title:
 		return   # 타이틀에서 '게임 시작'을 누르면 이어서
@@ -401,11 +434,24 @@ func _altar_awaken(from: Vector3) -> void:
 	_intro_t = -1.0
 	_clear_sparkle()
 	altar.activate(from)
+	Sfx.suction_on = false
+	Sfx.play("altar", 1.0, -2.0)
+	add_trauma(0.65)
+	fx.spawn_burst(from + Vector3(0, 0.4, 0), Color(1.0, 0.82, 0.3), 70, 7.0)
+	_slowmo(1.4, 0.35)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(self, "cam_target", Vector3(0.0, 1.2, 0.0), 1.2).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(self, "cam_dist", 9.0, 1.2).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(self, "cam_pitch", deg_to_rad(22.0), 1.2)
 	await get_tree().create_timer(3.0).timeout
+
+
+## 잠깐 슬로모션 (실제 시간 기준으로 되돌림)
+func _slowmo(real_secs: float, scale: float) -> void:
+	Engine.time_scale = scale
+	await get_tree().create_timer(real_secs, true, false, true).timeout
+	var tw := create_tween().set_ignore_time_scale(true)
+	tw.tween_property(Engine, "time_scale", 1.0, 0.4)
 
 
 func _on_pyramid_destroyed() -> void:
@@ -476,6 +522,9 @@ func _on_absorbed(amount: float, at: Vector3) -> void:
 
 func _on_sold(amount: float, _kind: String) -> void:
 	_rate_window.append([_clock, amount])
+	if _cash_cd <= 0.0:
+		_cash_cd = 0.12
+		Sfx.play("cash", randf_range(0.97, 1.05), -5.0)
 
 
 func _on_sucked_from(points: PackedVector3Array) -> void:
@@ -491,13 +540,72 @@ func _on_sucked_from(points: PackedVector3Array) -> void:
 			if d < best:
 				best = d
 				who = k + 1
-		fx.spawn_suck(p, who, SandField3D.SAND_LIGHT, 2)
+		fx.spawn_suck(p, who, SandField3D.SAND_LIGHT, 3 if who == 0 else 2)
 
 
 func _on_block_hit(at: Vector3, broken: bool, color: Color) -> void:
 	fx.spawn_debris(at, color, 8 if broken else 1)
 	if broken and color == SandField3D.BRICK_COLOR:
 		GameState.add_stat("bricks", 1)
+	if broken:
+		# 내 청소기가 깬 것만 흔들림·소리 크게 (고양이가 깬 건 작게)
+		var mine := _holding and Vector2(at.x - vacuum.global_position.x, at.z - vacuum.global_position.z).length() < GameState.suction_radius() + 1.0
+		if _brick_sfx_cd <= 0.0:
+			_brick_sfx_cd = 0.06
+			Sfx.play("brick", randf_range(0.9, 1.1), -3.0 if mine else -12.0)
+		if mine:
+			add_trauma(0.12)
+
+
+# ── 다음 목표 / 마일스톤 / 제단 예고 ──────────────────────────
+func _update_goal_and_hint(delta: float) -> void:
+	_goal_cd -= delta
+	_hint_cd -= delta
+	if _goal_cd <= 0.0:
+		_goal_cd = 0.25
+		hud.set_goal(_goal_text())
+	# 10%마다 마일스톤: 배너 + 소리 + 작은 보너스
+	if not field.is_final and not input_blocked:
+		var m := int(field.progress() * 10.0)
+		if m > _milestone and m < 10:
+			_milestone = m
+			var bonus := GameState.needle_bonus() * 0.04
+			GameState.add_money(bonus)
+			hud.show_banner("모래산 %d%% 치움!  돈 +%s" % [m * 10, GameState.fmt(bonus)])
+			Sfx.play("chime", 1.0 + m * 0.05, -4.0)
+	# 바늘이 가까워지면 모래 틈으로 금빛이 새어 나옴
+	if _hint_cd <= 0.0 and not field.is_final and field.needle_col >= 0 and not field.needle_done:
+		_hint_cd = 0.35
+		var left := field.top[field.needle_col]
+		if left <= 10:
+			var strength := 1.0 - float(left) / 10.0
+			var p := field.col_pos(field.needle_col)
+			p.y = field.surface_height(p)
+			fx.spawn_burst(p + Vector3(randf_range(-0.6, 0.6), 0.1, randf_range(-0.6, 0.6)), Color(1.0, 0.85, 0.35), 1 + int(strength * 4.0), 2.0 + strength * 2.0)
+			altar.hint(strength)
+
+
+func _goal_text() -> String:
+	var parts: Array = []
+	if field.is_final:
+		parts.append("피라미드 남은 돌 %d개" % field.pyr_left)
+	elif field.needle_col >= 0 and not field.needle_done:
+		parts.append("제단까지 %d층" % field.top[field.needle_col])
+	# 가장 가까운 건설 목표 하나
+	for type in GameState.BUILD_ORDER:
+		if GameState.build_unlocked(type) and not GameState.build_maxed(type) and not GameState.can_build(type):
+			var cost := GameState.build_cost(type)
+			var need: Array = []
+			for m in cost:
+				var lack := float(cost[m]) - GameState.material_have(m)
+				if lack > 0.0:
+					need.append("%s %s" % [GameState.MATERIAL_NAMES[m], GameState.fmt(ceilf(lack))])
+			parts.append("%s까지 %s" % [GameState.BUILDINGS[type]["name"], ", ".join(PackedStringArray(need))])
+			break
+		elif GameState.can_build(type):
+			parts.append("%s 지을 수 있어요!" % GameState.BUILDINGS[type]["name"])
+			break
+	return "다음 목표:  " + "   ·   ".join(PackedStringArray(parts)) if parts.size() > 0 else ""
 
 
 # ── 반짝이 (가끔 나타나는 보너스) ─────────────────────────────
@@ -549,6 +657,7 @@ func _spawn_sparkle() -> void:
 			add_child(sparkle)
 			_sparkle_life = SPARKLE_LIFE
 			hud.show_banner("반짝이가 나타났다! 근처를 빨아들이세요")
+			Sfx.play("chime", 1.5, -6.0)
 			return
 
 
@@ -566,10 +675,15 @@ func _try_collect_sparkle(at: Vector3) -> void:
 		return
 	var pos := sparkle.position
 	_clear_sparkle()
-	fx.spawn_debris(pos, Color(0.7, 1.0, 1.0), 16)
+	fx.spawn_burst(pos, Color(0.7, 1.0, 1.0), 30, 5.0)
+	Sfx.play("chime", 1.0, -3.0)
+	add_trauma(0.2)
 	GameState.add_stat("sparkles", 1)
-	var roll := randi() % 3
-	if roll == 1 and GameState.equipped_ult != "" and GameState.ult_active == "" and GameState.ult_gauge < 1.0:
+	var roll := randi() % 4
+	if roll == 3:
+		GameState.frenzy_left = GameState.FRENZY_TIME
+		hud.show_banner("반짝이!  모래 광풍 — %d초 동안 흡입 ×3" % int(GameState.FRENZY_TIME))
+	elif roll == 1 and GameState.equipped_ult != "" and GameState.ult_active == "" and GameState.ult_gauge < 1.0:
 		GameState.ult_gauge = minf(1.0, GameState.ult_gauge + 0.5)
 		GameState.ult_changed.emit()
 		hud.show_banner("반짝이!  필살기 게이지 +50%")
@@ -595,11 +709,17 @@ func _use_ult() -> void:
 		return
 	hud.show_banner("필살기!  %s" % GameState.SKILLS[id]["name"])
 	if id == "ult_quake":
-		_shake = 0.8
+		add_trauma(0.95)
+		Sfx.play("rumble", 0.8, 0.0)
+		hit_stop(0.12)
 		field.quake()
 	elif id == "ult_cats":
 		for c in partners:
-			fx.spawn_debris(c.global_position + Vector3(0, 0.5, 0), Color(1, 0.85, 0.5), 10)
+			fx.spawn_burst(c.global_position + Vector3(0, 0.5, 0), Color(1, 0.85, 0.5), 14, 4.0)
+		Sfx.play("chime", 0.8, -3.0)
+	else:
+		Sfx.play("chime", 1.2, -3.0)
+		add_trauma(0.3)
 
 
 # ── 입력 ──────────────────────────────────────────────────
@@ -665,10 +785,13 @@ func _mouse_ground() -> Variant:
 func _process(delta: float) -> void:
 	_clock += delta
 	_text_cd -= delta
+	_cash_cd -= delta
+	_brick_sfx_cd -= delta
 	GameState.tick_ult(delta)
 	if not _title:
 		GameState.add_stat("playtime", delta)
 		_update_sparkle(delta)
+		_update_goal_and_hint(delta)
 	_update_camera(delta)
 	var mp := get_viewport().get_mouse_position()
 	workshop.set_hover(camera.project_ray_origin(mp), camera.project_ray_normal(mp), not input_blocked)
@@ -696,12 +819,16 @@ func _process(delta: float) -> void:
 			if full:
 				fx.spawn_debris(vacuum.tip(), SandField3D.SAND_LIGHT, 3)   # 통이 가득 차서 헛돌며 뱉음
 			else:
-				field.suck(hit, GameState.suction_radius(), GameState.drill_damage(), 1.0)
+				field.suck(hit, GameState.suction_radius(), GameState.drill_damage(), GameState.player_sand_mult())
 				_try_collect_sparkle(hit)
+				Sfx.pickup(GameState.rhythm_tier() * 2.0)
 		if not full:
 			GameState.charge_ult(delta)   # 직접 흡입하는 동안 필살기 게이지가 참
 	else:
 		_suck_timer = 0.0
+	GameState.tick_rhythm(delta, sucking and not full)
+	Sfx.suction_on = sucking and not full
+	Sfx.suction_pitch = 0.9 + 0.04 * GameState.level("speed") + 0.15 * GameState.rhythm_tier()
 	_pending_click = false
 
 	fx.targets.resize(partners.size() + 1)

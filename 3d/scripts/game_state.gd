@@ -190,9 +190,20 @@ var ult_gauge: float = 0.0          # 0~1
 var ult_active: String = ""         # 지금 발동 중인 필살기
 var ult_left: float = 0.0           # 남은 시간(초)
 # 환경설정 (세이브와 따로 저장, 처음부터 해도 유지)
-var settings: Dictionary = {"intro": true, "cam_sens": 1.0, "shadows": true, "fullscreen": false, "notation": "unit"}
+var settings: Dictionary = {"intro": true, "cam_sens": 1.0, "shadows": true, "fullscreen": false, "notation": "unit", "volume": 0.7, "shake": true}
 static var notation := "unit"      # 숫자 표기: unit(1.2K) / sci(1.2e3)
 # 자리 비운 동안의 보상 (불러올 때 계산, 타이틀에서 게임 시작하면 보여줌)
+# 흡입 리듬(콤보): 쉬지 않고 직접 빨면 차오르고, 멈추면 천천히 줄어듦 → 직접 흡입한 모래 ×1~×2
+var rhythm: float = 0.0             # 0~1
+var _rhythm_idle := 0.0
+const RHYTHM_FILL_TIME := 9.0       # 쉬지 않고 이만큼 빨면 가득
+const RHYTHM_GRACE := 1.5           # 멈춰도 이 시간 동안은 안 줄어듦
+const RHYTHM_DECAY_TIME := 6.0      # 가득 찬 게 다 빠지는 데 걸리는 시간
+const RHYTHM_TIERS := [0.0, 0.3, 0.6, 0.95]
+const RHYTHM_MULTS := [1.0, 1.25, 1.5, 2.0]
+# 모래 광풍(반짝이 보상): 잠깐 동안 직접 흡입한 모래 ×3
+var frenzy_left: float = 0.0
+const FRENZY_TIME := 20.0
 var last_seen: float = 0.0
 var pending_offline: Dictionary = {}   # {"secs": 초, "money": 돈}
 
@@ -562,6 +573,31 @@ func glass_price() -> float:         # 유리 하나 판매가 (같은 양의 �
 
 func needle_bonus() -> float:
 	return 400.0 * sand_price()
+
+
+# ── 흡입 리듬 / 광풍 ────────────────────────────────────────
+func tick_rhythm(delta: float, sucking: bool) -> void:
+	if sucking:
+		rhythm = minf(1.0, rhythm + delta / RHYTHM_FILL_TIME)
+		_rhythm_idle = 0.0
+	else:
+		_rhythm_idle += delta
+		if _rhythm_idle > RHYTHM_GRACE:
+			rhythm = maxf(0.0, rhythm - delta / RHYTHM_DECAY_TIME)
+	frenzy_left = maxf(0.0, frenzy_left - delta)
+
+
+func rhythm_tier() -> int:
+	var t := 0
+	for i in RHYTHM_TIERS.size():
+		if rhythm >= float(RHYTHM_TIERS[i]):
+			t = i
+	return t
+
+
+## 직접 흡입한 모래 한 알갱이의 값 배율
+func player_sand_mult() -> float:
+	return float(RHYTHM_MULTS[rhythm_tier()]) * (3.0 if frenzy_left > 0.0 else 1.0)
 
 
 # ── 업적 ──────────────────────────────────────────────────

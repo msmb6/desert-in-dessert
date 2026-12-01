@@ -69,6 +69,7 @@ func build(stage: int) -> void:
 	shape = stage
 	active = false
 	_glow = 0.0
+	_hint = 0.0
 	needle.visible = false
 	light.light_energy = 0.0
 	match stage:
@@ -124,6 +125,16 @@ func activate(from: Vector3) -> void:
 	tw.tween_property(self, "_glow", 1.0, 1.8).set_delay(0.6)
 
 
+## 바늘이 가까워졌을 때: 잠든 제단이 희미하게 빛나며 떨림 (0~1)
+func hint(strength: float) -> void:
+	if active:
+		return
+	_hint = maxf(_hint, strength)
+
+
+var _hint := 0.0
+
+
 func _build_needle() -> void:
 	needle.visible = false
 	add_child(needle)
@@ -151,7 +162,14 @@ func _build_needle() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	if not active:
+		_hint = maxf(0.0, _hint - delta * 0.3)
+		for m in _mats:
+			(m as StandardMaterial3D).emission_energy_multiplier = _hint * (0.6 + 0.4 * sin(_t * 6.0))
+		light.light_energy = _hint * 1.5
+		light.position = Vector3(0, top_y, 0)
+		position.x = sin(_t * 40.0) * 0.02 * _hint
 		return
+	position.x = 0.0
 	# 금빛으로 물들기
 	for m in _mats:
 		var mat: StandardMaterial3D = m

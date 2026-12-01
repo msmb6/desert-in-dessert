@@ -1,0 +1,207 @@
+extends Node
+## 효과음 (오토로드: Sfx) — 소리 파일 없이 시작할 때 코드로 합성해서 씀
+##   pickup: 모래 알갱이 '딩' (연속으로 빨면 반음씩 올라감)
+##   brick: 벽돌 깨짐 '쿵'   cash: 판매 '차랑'   chime: 반짝이·업적   altar: 제단 상승음
+##   rumble: 대지진   suction: 흡입 바람 소리(반복)
+## 진짜 효과음 파일이 생기면 res://assets/sfx/<이름>.wav 를 넣으면 그걸 씀
+
+const RATE := 22050
+const VOICES := 10
+const PICKUP_GAP := 0.07        # 딩 소리 최소 간격(초)
+const COMBO_RESET := 1.0        # 이만큼 안 빨면 음높이 초기화
+const ASCEND := [0, 2, 4, 7, 9, 12]          # 연속으로 빨면 이 순서로 올라감 (반음 단위, 5음계)
+const TOP_LOOP := [12, 14, 16, 14, 12, 9]    # 꼭대기에서 맴도는 음
+
+var streams := {}
+var _players: Array = []
+var _voice := 0
+var _loop := AudioStreamPlayer.new()
+var _loop_vol := 0.0
+var suction_on := false
+var suction_pitch := 1.0
+var _pick_cd := 0.0
+var _combo := 0
+var _combo_t := 0.0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	streams["pickup"] = _tone([1318.5, 1975.5], 0.12, 0.004, 32.0, 0.0, [1.0, 0.35])
+	streams["brick"] = _thud()
+	streams["cash"] = _cash()
+	streams["chime"] = _tone([880.0, 1318.5, 1760.0, 2637.0], 0.9, 0.005, 4.5, 0.0, [1.0, 0.6, 0.45, 0.2])
+	streams["altar"] = _arp([523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0, 2093.0], 0.09, 1.6)
+	streams["rumble"] = _noise(1.0, 0.04, 2.5, 0.6)
+	streams["pop"] = _tone([660.0, 990.0], 0.08, 0.002, 45.0, 0.15, [1.0, 0.4])
+	streams["suction"] = _suction_loop()
+	for name in streams.keys():
+		var path := "res://assets/sfx/%s.wav" % name
+		if ResourceLoader.exists(path):
+			streams[name] = load(path)
+	for i in VOICES:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		_players.append(p)
+	_loop.stream = streams["suction"]
+	_loop.volume_db = -80.0
+	add_child(_loop)
+	GameState.settings_changed.connect(apply_volume)
+	apply_volume()
+
+
+func apply_volume() -> void:
+	var v := clampf(float(GameState.settings.get("volume", 0.7)), 0.0, 1.0)
+	AudioServer.set_bus_mute(0, v <= 0.001)
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.001)))
+
+
+func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
+	if not streams.has(name):
+		return
+	var p: AudioStreamPlayer = _players[_voice]
+	_voice = (_voice + 1) % VOICES
+	p.stream = streams[name]
+	p.pitch_scale = clampf(pitch, 0.25, 4.0)
+	p.volume_db = vol_db
+	p.play()
+
+
+## 모래를 빨아들일 때마다 호출. 짧은 간격으로 연속되면 음이 반음씩 올라감
+func pickup(boost := 0.0) -> void:
+	if _pick_cd > 0.0:
+		return
+	_pick_cd = PICKUP_GAP
+	_combo = _combo + 1 if _combo_t > 0.0 else 0
+	_combo_t = COMBO_RESET
+	# 5음계로 한 칸씩 올라가다가, 꼭대기에서는 높은 음들을 오르내리며 맴돎 (계속 같은 음이면 지루하니까)
+	var semis: int = ASCEND[_combo] if _combo < ASCEND.size() else TOP_LOOP[(_combo - ASCEND.size()) % TOP_LOOP.size()]
+	play("pickup", pow(2.0, (semis + boost) / 12.0) * randf_range(0.99, 1.01), -9.0)
+
+
+func _process(delta: float) -> void:
+	_pick_cd -= delta
+	_combo_t -= delta
+	if _combo_t <= 0.0:
+		_combo = 0
+	# 흡입 바람 소리: 켜고 끌 때 부드럽게
+	_loop_vol = move_toward(_loop_vol, 1.0 if suction_on else 0.0, delta * (6.0 if suction_on else 3.0))
+	if _loop_vol > 0.001:
+		if not _loop.playing:
+			_loop.play()
+		_loop.volume_db = linear_to_db(_loop_vol) - 14.0
+		_loop.pitch_scale = lerpf(_loop.pitch_scale, suction_pitch, clampf(delta * 4.0, 0.0, 1.0))
+	elif _loop.playing:
+		_loop.stop()
+
+
+# ── 합성 ──────────────────────────────────────────────────
+func _wav(samples: PackedFloat32Array, loop := false) -> AudioStreamWAV:
+	var data := PackedByteArray()
+	data.resize(samples.size() * 2)
+	for i in samples.size():
+		data.encode_s16(i * 2, int(clampf(samples[i], -1.0, 1.0) * 32000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.stereo = false
+	w.data = data
+	if loop:
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_begin = 0
+		w.loop_end = samples.size()
+	return w
+
+
+## 사인파 여러 개 + 빠른 시작 + 지수 감쇠 (noise = 섞을 잡음 비율)
+func _tone(freqs: Array, dur: float, attack: float, decay: float, noise: float, amps: Array) -> AudioStreamWAV:
+	var n := int(RATE * dur)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var env := minf(1.0, t / attack) * exp(-t * decay)
+		var v := 0.0
+		for k in freqs.size():
+			v += sin(TAU * float(freqs[k]) * t) * float(amps[k])
+		v += randf_range(-1.0, 1.0) * noise
+		s[i] = v * env * 0.45
+	return _wav(s)
+
+
+func _thud() -> AudioStreamWAV:
+	var n := int(RATE * 0.22)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	var phase := 0.0
+	var lp := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var f := lerpf(140.0, 55.0, minf(1.0, t / 0.12))   # 음이 뚝 떨어지며 묵직하게
+		phase += TAU * f / RATE
+		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.25)
+		var crack := lp * exp(-t * 60.0) * 0.9             # 처음 '착' 하는 부서짐
+		s[i] = (sin(phase) * exp(-t * 14.0) + crack) * 0.6
+	return _wav(s)
+
+
+func _cash() -> AudioStreamWAV:
+	var n := int(RATE * 0.45)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var v := sin(TAU * 1567.98 * t) * exp(-t * 12.0)
+		if t > 0.06:
+			var u := t - 0.06
+			v += sin(TAU * 2093.0 * u) * exp(-u * 9.0) + sin(TAU * 3136.0 * u) * exp(-u * 14.0) * 0.4
+		v += randf_range(-1.0, 1.0) * exp(-t * 30.0) * 0.25    # 동전 짤랑
+		s[i] = v * 0.32
+	return _wav(s)
+
+
+## 올라가는 음 계단 (제단이 깨어날 때)
+func _arp(notes: Array, step: float, tail: float) -> AudioStreamWAV:
+	var n := int(RATE * (step * notes.size() + tail))
+	var s := PackedFloat32Array()
+	s.resize(n)
+	for k in notes.size():
+		var start := int(RATE * step * k)
+		var f: float = notes[k]
+		for i in range(start, n):
+			var t := float(i - start) / RATE
+			var env := minf(1.0, t / 0.005) * exp(-t * 3.2)
+			s[i] += (sin(TAU * f * t) + sin(TAU * f * 2.0 * t) * 0.25) * env * 0.16
+	return _wav(s)
+
+
+func _noise(dur: float, cutoff: float, decay: float, gain: float) -> AudioStreamWAV:
+	var n := int(RATE * dur)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	var lp := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		lp = lerpf(lp, randf_range(-1.0, 1.0), cutoff)
+		s[i] = lp * 6.0 * minf(1.0, t / 0.05) * exp(-t * decay) * gain
+	return _wav(s)
+
+
+## 흡입 바람: 저역 통과한 잡음 + 낮은 웅웅거림. 앞뒤를 겹쳐서 이음새 없이 반복
+func _suction_loop() -> AudioStreamWAV:
+	var n := RATE   # 1초
+	var raw := PackedFloat32Array()
+	raw.resize(n * 2)
+	var lp := 0.0
+	var lp2 := 0.0
+	for i in n * 2:
+		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.18)
+		lp2 = lerpf(lp2, lp, 0.3)
+		raw[i] = lp2 * 2.2
+	var s := PackedFloat32Array()
+	s.resize(n)
+	for i in n:
+		var a := float(i) / n
+		var t := float(i) / RATE
+		var hum := sin(TAU * 110.0 * t) * 0.12 + sin(TAU * 220.0 * t) * 0.05
+		s[i] = (raw[i] * a + raw[i + n] * (1.0 - a)) * 0.5 + hum   # 크로스페이드
+	return _wav(s, true)
