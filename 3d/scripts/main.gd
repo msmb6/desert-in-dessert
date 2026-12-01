@@ -450,8 +450,10 @@ func _altar_awaken(from: Vector3) -> void:
 func _slowmo(real_secs: float, scale: float) -> void:
 	Engine.time_scale = scale
 	await get_tree().create_timer(real_secs, true, false, true).timeout
-	var tw := create_tween().set_ignore_time_scale(true)
-	tw.tween_property(Engine, "time_scale", 1.0, 0.4)
+	for k in 4:   # 0.4초에 걸쳐 원래 속도로 (실제 시간 기준)
+		Engine.time_scale = lerpf(scale, 1.0, float(k + 1) / 4.0)
+		await get_tree().create_timer(0.1, true, false, true).timeout
+	Engine.time_scale = 1.0
 
 
 func _on_pyramid_destroyed() -> void:
