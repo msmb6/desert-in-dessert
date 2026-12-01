@@ -10,6 +10,7 @@ signal bin_full_changed(full: bool)
 
 var manual_pour := false        # 포대자루 창의 "비우기" 버튼을 누르고 있는 중
 var key_pour := false           # E키 (포대자루 창이 열려 있을 때만)
+var bin_pour := false           # 화면 왼쪽 아래 모래 통을 누르고 있는 중
 var bellows_held := false       # 용광로 창의 풀무 버튼
 var key_bellows := false        # F키
 var pouring := false            # 이번 프레임에 실제로 붓는 중인지 (연출용)
@@ -99,7 +100,7 @@ func _update_pour(delta: float) -> void:
 	else:
 		auto_pouring = false
 
-	var manual := manual_pour or key_pour
+	var manual := manual_pour or key_pour or bin_pour
 	pouring = (manual or auto_pouring) and GameState.bin > 0.0
 	if not pouring:
 		return

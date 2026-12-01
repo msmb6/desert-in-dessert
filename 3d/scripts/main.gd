@@ -3,18 +3,21 @@ extends Node3D
 ##
 ## 조작: 왼쪽 버튼 누르고 있기 = 흡입 / 마우스 휠 = 확대·축소 / 오른쪽 버튼 드래그 = 회전 / WASD = 카메라 이동
 
-const CAM_PITCH := deg_to_rad(40.0)   # 내려다보는 각도 (낮을수록 산 높이가 잘 보임)
+const CAM_PITCH := deg_to_rad(28.0)   # 플레이 중 내려다보는 각도 (낮을수록 산이 높아 보임)
 const CAM_DIST_MIN := 5.0
 const CAM_DIST_MAX := 70.0
-const CAM_DIST_START := 40.0          # 처음엔 멀리서 거대한 모래산 전체가 보이게
+const CAM_DIST_START := 13.0          # 시작 시점: 산 밑에서 고양이들과 함께, 가까이
+const INTRO_TIME := 5.0               # 스테이지 시작 때 모래산을 한 바퀴 보여주는 시간(초). 클릭·키로 건너뛰기
 const CAM_FOV := 50.0
-const CAM_CENTER := Vector2(4.0, 4.0)  # 카메라가 보는 중심 (x, z). 모래산과 작업장이 같이 보이도록 살짝 오른쪽·앞
 const CAM_PAN_LIMIT := 32.0            # WASD로 움직일 수 있는 범위
 
 var camera := Camera3D.new()
 var cam_dist := CAM_DIST_START
 var cam_yaw := 0.0
 var cam_target := Vector3.ZERO
+var cam_pitch := CAM_PITCH
+var _intro_t := -1.0          # 0 이상이면 시작 연출 중
+var _intro_pending := false   # 만화가 끝나면 시작 연출을 보여줄지
 
 var field := SandField3D.new()
 var fx = preload("res://scripts/fx_3d.gd").new()
@@ -135,7 +138,56 @@ func _build_world() -> void:
 
 
 # ── 카메라 ────────────────────────────────────────────────
+## 시작 시점: 산 앞쪽 밑동, 고양이들이 있는 곳을 가까이서 (산을 올려다보는 방향)
+func _start_view() -> Dictionary:
+	return {"target": Vector3(0.0, 1.0, SandField3D.half() - 1.5), "yaw": 0.0, "dist": CAM_DIST_START, "pitch": CAM_PITCH}
+
+
+func _begin_intro() -> void:
+	_intro_pending = false
+	_intro_t = 0.0
+	hud.show_banner("스테이지 %d" % GameState.stage)
+
+
+func _end_intro() -> void:
+	_intro_t = -1.0
+	var v := _start_view()
+	cam_target = v["target"]
+	cam_yaw = v["yaw"]
+	cam_dist = v["dist"]
+	cam_pitch = v["pitch"]
+
+
+## 시작 연출: 높은 곳에서 산을 한 바퀴 돌아 보여준 뒤, 밑동의 고양이들 쪽으로 내려와 확대
+func _update_intro(delta: float) -> void:
+	_intro_t += delta / INTRO_TIME
+	if _intro_t >= 1.0:
+		_end_intro()
+		return
+	var t := _intro_t
+	var v := _start_view()
+	var peak_y := field.max_surface()
+	var orbit := clampf(t / 0.7, 0.0, 1.0)                       # 앞 70%: 한 바퀴 돌기
+	var land := smoothstep(0.55, 1.0, t)                         # 뒤쪽: 밑으로 내려오며 확대
+	var yaw := lerpf(-TAU * 0.85, 0.0, 1.0 - pow(1.0 - orbit, 2.0))
+	var high_target := Vector3(0.0, peak_y * 0.5, 0.0)
+	cam_target = high_target.lerp(v["target"], land)
+	cam_yaw = lerpf(yaw, v["yaw"], land)
+	cam_dist = lerpf(peak_y * 2.6 + 22.0, v["dist"], land)
+	cam_pitch = lerpf(deg_to_rad(32.0), v["pitch"], land)
+	_place_camera()
+
+
+func _place_camera() -> void:
+	var dir := Vector3(sin(cam_yaw) * cos(cam_pitch), sin(cam_pitch), cos(cam_yaw) * cos(cam_pitch))
+	camera.position = cam_target + dir * cam_dist
+	camera.look_at(cam_target, Vector3.UP)
+
+
 func _update_camera(delta: float) -> void:
+	if _intro_t >= 0.0:
+		_update_intro(delta)
+		return
 	# WASD / 방향키: 보는 방향 기준으로 카메라 이동
 	var move := Vector2.ZERO
 	if not input_blocked and not dessert.visible:
@@ -149,12 +201,10 @@ func _update_camera(delta: float) -> void:
 		var v := (right * move.x - fwd * move.y).normalized() * cam_dist * 0.7 * delta
 		cam_target.x = clampf(cam_target.x + v.x, -CAM_PAN_LIMIT, CAM_PAN_LIMIT)
 		cam_target.z = clampf(cam_target.z + v.z, -CAM_PAN_LIMIT, CAM_PAN_LIMIT)
-	# 모래산이 낮아지는 만큼 카메라 중심도 따라 내려감
-	var goal_y := field.max_surface() * 0.45
-	cam_target.y = lerpf(cam_target.y, goal_y, clampf(delta * 2.0, 0.0, 1.0))
-	var dir := Vector3(sin(cam_yaw) * cos(CAM_PITCH), sin(CAM_PITCH), cos(cam_yaw) * cos(CAM_PITCH))
-	camera.position = cam_target + dir * cam_dist
-	camera.look_at(cam_target, Vector3.UP)
+	# 카메라 중심 높이 = 보고 있는 곳의 모래 표면 (밑동에서는 낮게, 산 위로 옮기면 따라 올라감)
+	var ground: float = field.surface_height(cam_target) if field.contains(cam_target) else 0.0
+	cam_target.y = lerpf(cam_target.y, ground + 1.0, clampf(delta * 2.0, 0.0, 1.0))
+	_place_camera()
 	if _shake > 0.0:
 		_shake -= delta
 		camera.position += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * _shake * 0.6
@@ -183,15 +233,15 @@ func _spawn_cats() -> void:
 func start_stage() -> void:
 	fx.clear_needle()
 	field.generate(GameState.stage)
-	cam_target = Vector3(CAM_CENTER.x, field.max_surface() * 0.45, CAM_CENTER.y)
-	cam_dist = CAM_DIST_START
+	_end_intro()
 	_spawn_cats()
 	hud.refresh()
+	_intro_pending = true
 	if GameState.stage == 1 and _try_comic("intro"):
 		return
 	if field.is_final and _try_comic("pyramid"):
 		return
-	hud.show_banner("스테이지 %d" % GameState.stage)
+	_begin_intro()
 
 
 func _on_progress(r: float) -> void:
@@ -236,6 +286,8 @@ func _on_comic_finished(id: String) -> void:
 		_advance_stage()
 	else:
 		_set_blocked(false)
+		if _intro_pending:
+			_begin_intro()
 
 
 func _set_blocked(b: bool) -> void:
@@ -386,6 +438,12 @@ func _use_ult() -> void:
 
 # ── 입력 ──────────────────────────────────────────────────
 func _unhandled_input(e: InputEvent) -> void:
+	# 시작 연출 중에는 클릭·키 한 번으로 건너뛰기
+	if _intro_t >= 0.0:
+		if (e is InputEventMouseButton or e is InputEventKey) and e.is_pressed():
+			_end_intro()
+			get_viewport().set_input_as_handled()
+		return
 	if e is InputEventMouseButton:
 		var mb := e as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -438,7 +496,7 @@ func _process(delta: float) -> void:
 	var mp := get_viewport().get_mouse_position()
 	workshop.set_hover(camera.project_ray_origin(mp), camera.project_ray_normal(mp), not input_blocked)
 	var hit = _mouse_ground()
-	var in_field: bool = hit != null and field.contains(hit) and not input_blocked and not hud.tree_open() and not dessert.visible
+	var in_field: bool = hit != null and field.contains(hit) and not input_blocked and not hud.tree_open() and not dessert.visible and _intro_t < 0.0
 	var full: bool = economy.is_full()
 	# E = 포대자루 창에서 통 비우기, F = 용광로 창에서 풀무질
 	economy.key_pour = Input.is_key_pressed(KEY_E) and not input_blocked and hud.window_kind == "sacks"
