@@ -472,18 +472,24 @@ func _mouse_ground() -> Variant:
 	var mp := get_viewport().get_mouse_position()
 	var from := camera.project_ray_origin(mp)
 	var dir := camera.project_ray_normal(mp)
-	if dir.y >= -0.01:
-		return null
 	var top_y := field.max_surface() + 0.3
-	var start = Plane(Vector3.UP, top_y).intersects_ray(from, dir)
-	if start == null:
-		return null
-	var p: Vector3 = start
+	if dir.y >= 0.0 and from.y > top_y:
+		return null   # 산보다 높은 곳에서 위를 봄
+	var p: Vector3 = from
+	if from.y > top_y:
+		# 카메라가 산보다 높으면 산 꼭대기 높이부터 훑기 시작 (빠름)
+		var start = Plane(Vector3.UP, top_y).intersects_ray(from, dir)
+		if start == null:
+			return null
+		p = start
+	# 카메라가 산보다 낮으면(밑동에서 올려다보는 시점) 카메라 위치부터 훑음
 	var step := dir * 0.1
 	for k in 900:
 		var ground: float = field.surface_height(p) if field.contains(p) else 0.0
 		if p.y <= ground:
 			return p
+		if dir.y >= 0.0 and p.y > top_y:
+			return null   # 산 위로 빠져나감
 		p += step
 	return null
 
