@@ -1,17 +1,23 @@
 # Desert in Dessert
 
-**사막에서 바늘 찾기** 속담을 바탕으로 한 Godot 4.3 오토 클리커 게임입니다. 같은 게임을 두 가지 버전으로 만들고 있습니다.
+**사막에서 바늘 찾기** 속담을 바탕으로 한 Godot 4.3 오토 클리커 게임입니다.
 
-| 폴더 | 내용 | 플레이 |
-|---|---|---|
-| [`2d/`](2d/) | 위에서 내려다보는 2D 모래밭 | https://msmb6.github.io/desert-in-dessert/2d/ |
-| [`3d/`](3d/) | 땅속 역삼각형 모래 덩어리를 청소기로 위에서부터 파 내려가는 3D (5스테이지, 고양이 증가) | https://msmb6.github.io/desert-in-dessert/3d/ |
+- 플레이: https://msmb6.github.io/desert-in-dessert/3d/
+- 프로젝트: [`3d/`](3d/) 폴더의 `project.godot`을 Godot 4.3으로 열면 됩니다.
+- `main`에 push하면 GitHub Actions가 웹으로 빌드해서 배포합니다.
 
-두 폴더는 **각각 독립된 Godot 프로젝트**입니다. Godot에서 원하는 폴더의 `project.godot`을 열면 됩니다.
-`main`에 push하면 GitHub Actions가 두 버전을 모두 웹으로 빌드해서 배포합니다.
+## 게임
+쓰러진 주인공을 고양이 미우가 깨우고, 청소기로 거대한 모래산을 빨아들여 산 밑 제단에 바늘 조각을 올립니다. 4스테이지(마지막은 피라미드).
 
-공통 규칙, 파트너 이미지 교체, 만화 수정 방법은 [`2d/README.md`](2d/README.md)를 보세요. 3D도 같은 위치(`assets/partner/partner.png`, `scripts/comics.gd`)를 씁니다.
-3D 전용 파일은 `field_3d.gd`(모래 지형·층·경도·바늘), `vacuum.gd`(청소기 노즐), `partner_3d.gd`(고양이, `partner2~5.png` 지원), `fx_3d.gd`이고, 카메라 설정은 `3d/scripts/main.gd` 맨 위에 있습니다.
-3D 조작: 왼쪽 버튼 = 흡입, 휠 = 확대·축소, 오른쪽 버튼 드래그 = 회전.
+조작: 왼쪽 버튼 = 흡입 · WASD = 카메라 · 휠 = 확대·축소 · 오른쪽 드래그 = 회전 · 모래 통 누르기 = 비우기 · 1~4 / K / J / Q = 아래쪽 메뉴 · R = 필살기 · ESC = 메뉴
+
+## 그림·글 바꾸기
+- 고양이: `3d/assets/partner/partner.png` (2~4번째는 `partner2.png`~), 복장 그림은 `3d/assets/partner/outfits/<id>.png`
+- 디저트 캐릭터: `3d/assets/character/heroine.png`, 대사 `3d/scripts/heroine.gd`, 복장 `3d/assets/character/outfits/<id>.png`
+- 만화: `3d/scripts/comics.gd`의 DATA, 그림은 `3d/assets/comics/`
+- 효과음: 코드로 합성 중. `3d/assets/sfx/<이름>.wav`를 넣으면 그 파일을 씀 (`pickup`, `brick`, `cash`, `chime`, `altar`, `rumble`, `pop`, `suction`)
+
+## 주요 파일 (`3d/scripts/`)
+`main.gd`(흐름·카메라), `field_3d.gd`(모래산·흘러내림·바늘), `game_state.gd`(경제·업적·밸런스 수치), `hud.gd`(화면 UI), `menu.gd`(타이틀·ESC·환경설정), `sfx.gd`(효과음), `altar_3d.gd`(제단), `workshop.gd`(작업장·건설 부지)
 
 `tools/make_art.py`는 임시 고양이와 만화 그림을 만드는 스크립트입니다.
