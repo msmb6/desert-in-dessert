@@ -8,6 +8,7 @@ extends CanvasLayer
 signal reset_requested
 signal dessert_requested
 signal ult_requested
+signal built(pad: int)
 
 const BinView := preload("res://scripts/bin_view.gd")
 
@@ -64,6 +65,10 @@ var goal_label := Label.new()
 var rhythm_box := VBoxContainer.new()
 var rhythm_label := Label.new()
 var rhythm_bar := ProgressBar.new()
+var hotbar := HBoxContainer.new()
+var hot_btns := {}          # id -> Button
+var _hold_key := ""         # 업그레이드 버튼을 누르고 있는 중이면 그 키 (연속 구매)
+var _hold_t := 0.0
 var _shown_money := 0.0
 var _money_pop := 0.0
 
@@ -149,23 +154,7 @@ func _build_top_bar() -> void:
 	rate_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(_label(stock_label, 17, Color(0.95, 0.88, 0.7)))
 	stock_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_style_button(skill_btn, 15)
-	skill_btn.custom_minimum_size = Vector2(130, 40)
-	skill_btn.tooltip_text = "스킬트리 (K)"
-	skill_btn.pressed.connect(toggle_tree)
-	h.add_child(skill_btn)
-	_style_button(ach_btn, 15)
-	ach_btn.custom_minimum_size = Vector2(110, 40)
-	ach_btn.tooltip_text = "업적 · 옷장 (J)"
-	ach_btn.pressed.connect(toggle_achievements)
-	h.add_child(ach_btn)
-	_style_button(dessert_btn, 15)
-	dessert_btn.text = "디저트 모드 (Q)"
-	dessert_btn.custom_minimum_size = Vector2(150, 40)
-	dessert_btn.add_theme_stylebox_override("normal", sb(Color(0.95, 0.65, 0.75), Color(0.45, 0.2, 0.3), 2, 8, 6))
-	dessert_btn.add_theme_stylebox_override("hover", sb(Color(1.0, 0.75, 0.83), Color(0.45, 0.2, 0.3), 2, 8, 6))
-	dessert_btn.pressed.connect(func(): dessert_requested.emit())
-	h.add_child(dessert_btn)
+	# 스킬·업적·디저트 버튼은 아래쪽 메뉴 바로 옮김
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(spacer)
@@ -190,21 +179,103 @@ func _build_top_bar() -> void:
 func _build_bottom() -> void:
 	bin_view.position = Vector2(24, 490)
 	add_child(bin_view)
-	var help := _label(Label.new(), 13, Color(1, 0.95, 0.85))
-	help.text = "왼쪽 버튼: 흡입   WASD: 카메라   휠: 확대·축소   오른쪽 드래그: 회전   모래 통 누르기: 비우기   K: 스킬트리   J: 업적   R: 필살기   ESC: 메뉴"
+	var help := _label(Label.new(), 12, Color(1, 0.95, 0.85, 0.9))
+	help.text = "왼쪽 버튼: 흡입 · WASD: 카메라 · 휠: 확대 · 오른쪽 드래그: 회전 · 모래 통 누르기: 비우기 · R: 필살기 · ESC: 메뉴"
 	help.add_theme_constant_override("outline_size", 6)
 	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
-	help.position = Vector2(190, 692)
+	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	help.position = Vector2(180, 700)
+	help.size = Vector2(1100, 18)
+	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(help)
+	_build_hotbar()
+
+
+## 아래쪽 메뉴 바: 작업장까지 카메라를 옮기지 않아도 바로 열 수 있게. 할 일이 있으면 금색 테두리 + ●
+const HOTBAR := [
+	["workbench", "작업대", "1"], ["sacks", "포대자루", "2"], ["merchant", "상인 수레", "3"], ["build", "건설·시설", "4"],
+	["skill", "스킬트리", "K"], ["ach", "업적", "J"], ["dessert", "디저트", "Q"]]
+
+func _build_hotbar() -> void:
+	var cc := CenterContainer.new()
+	cc.position = Vector2(0, 646)
+	cc.size = Vector2(1280, 50)
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cc)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", sb(Color(0.12, 0.08, 0.06, 0.85), Color(0.55, 0.4, 0.25), 2, 12, 5))
+	cc.add_child(panel)
+	hotbar.add_theme_constant_override("separation", 6)
+	panel.add_child(hotbar)
+	for e in HOTBAR:
+		var id: String = e[0]
+		var b: Button
+		match id:
+			"skill": b = skill_btn
+			"ach": b = ach_btn
+			"dessert": b = dessert_btn
+			_: b = Button.new()
+		_style_button(b, 14)
+		b.custom_minimum_size = Vector2(104, 38)
+		b.tooltip_text = "%s  (%s)" % [e[1], e[2]]
+		b.pressed.connect(_on_hotbar.bind(id))
+		hotbar.add_child(b)
+		hot_btns[id] = b
+	dessert_btn.add_theme_stylebox_override("normal", sb(Color(0.95, 0.65, 0.75), Color(0.45, 0.2, 0.3), 2, 8, 6))
+	dessert_btn.add_theme_stylebox_override("hover", sb(Color(1.0, 0.75, 0.83), Color(0.45, 0.2, 0.3), 2, 8, 6))
+
+
+func _on_hotbar(id: String) -> void:
+	Sfx.play("pop", 1.2, -8.0)
+	match id:
+		"skill": toggle_tree()
+		"ach": toggle_achievements()
+		"dessert": dessert_requested.emit()
+		"build": open_window("build", -1)
+		_: open_window(id, 0)
+
+
+func _hotbar_attention(id: String) -> bool:
+	match id:
+		"workbench": return GameState.any_affordable("workbench")
+		"sacks": return GameState.any_affordable("sack") or (economy != null and economy.is_full())
+		"merchant": return GameState.sacks > 0 or GameState.glass >= 1.0 or GameState.sale_craft_total() > 0.0 or GameState.any_affordable("merchant")
+		"build":
+			for t in GameState.BUILD_ORDER:
+				if GameState.can_build(t):
+					return true
+			return GameState.any_affordable("kiln") or GameState.any_affordable("craft")
+		"skill": return GameState.skill_points > 0
+		"ach": return GameState.unclaimed_count() > 0
+	return false
+
+
+func _refresh_hotbar() -> void:
+	for e in HOTBAR:
+		var id: String = e[0]
+		var b: Button = hot_btns[id]
+		var on := _hotbar_attention(id)
+		var label: String = e[1]
+		match id:
+			"skill":
+				b.visible = GameState.has_building("research")
+				if GameState.skill_points > 0:
+					label = "스킬 %d점" % GameState.skill_points
+			"ach":
+				if GameState.unclaimed_count() > 0:
+					label = "업적 %d" % GameState.unclaimed_count()
+			"dessert":
+				b.visible = GameState.dessert_unlocked()
+		b.text = ("● " if on else "") + label + "  " + String(e[2])
+		var open: bool = (window.visible and window_kind == id) or (id == "skill" and tree_root.visible) or (id == "ach" and ach_root.visible)
+		if id != "dessert":
+			var bg := Color(0.95, 0.72, 0.3) if open else Color(0.85, 0.6, 0.25)
+			var bd := Color(1.0, 0.9, 0.4) if on else Color(0.4, 0.25, 0.1)
+			b.add_theme_stylebox_override("normal", sb(bg, bd, 3 if on else 2, 8, 6))
 
 
 func refresh() -> void:
 	stage_label.text = "스테이지 %d / %d" % [GameState.stage, GameState.MAX_STAGE]
-	skill_btn.text = "스킬  ● %d" % GameState.skill_points if GameState.skill_points > 0 else "스킬트리"
-	skill_btn.visible = GameState.has_building("research")   # 연구 책상을 지어야 보임
-	dessert_btn.visible = GameState.dessert_unlocked()
-	var n := GameState.unclaimed_count()
-	ach_btn.text = "업적  ● %d" % n if n > 0 else "업적"
 	_refresh_tree()
 	_refresh_ult()
 
@@ -212,6 +283,16 @@ func refresh() -> void:
 func _process(delta: float) -> void:
 	_update_money_counter(delta)
 	_update_rhythm()
+	_refresh_hotbar()
+	# 업그레이드 버튼을 누르고 있으면 연속 구매
+	if _hold_key != "":
+		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or not window.visible:
+			_hold_key = ""
+		else:
+			_hold_t -= delta
+			if _hold_t <= 0.0:
+				_hold_t = 0.09
+				_on_buy(_hold_key)
 	_sale_cd -= delta
 	if _sale_acc > 0.0 and _sale_cd <= 0.0:
 		_sale_cd = 0.5
@@ -317,8 +398,8 @@ func window_open() -> bool:
 func open_window(kind: String, index: int) -> void:
 	if popup_open():
 		return
-	if kind == "pad" and GameState.pads[index]["type"] != "":
-		kind = GameState.pads[index]["type"]
+	if kind == "pad":
+		kind = GameState.pads[index]["type"] if GameState.pads[index]["type"] != "" else "build"
 	if kind == "research":
 		toggle_tree()
 		return
@@ -339,12 +420,19 @@ func open_window(kind: String, index: int) -> void:
 		"workbench": _build_workbench()
 		"merchant": _build_merchant()
 		"sacks": _build_sacks()
-		"pad": _build_pad()
+		"build": _build_build()
 		"kiln": _build_kiln()
 		"craft": _build_craft()
 	window.visible = true
 	window.reset_size.call_deferred()   # 내용에 맞게 다시 계산
 	_refresh_window()
+	# 살짝 커지면서 열림
+	window.pivot_offset = Vector2(0, 0)
+	window.scale = Vector2(0.94, 0.94)
+	window.modulate.a = 0.0
+	var tw := window.create_tween().set_parallel(true)
+	tw.tween_property(window, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(window, "modulate:a", 1.0, 0.1)
 
 
 func close_window() -> void:
@@ -407,12 +495,22 @@ func _upgrade_rows(where: String) -> void:
 		var desc := _label(Label.new(), 12, Color(0.8, 0.75, 0.65))
 		desc.text = u["desc"]
 		tv.add_child(desc)
+		var eff := _label(Label.new(), 13, Color(0.75, 1.0, 0.65))
+		tv.add_child(eff)
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(90, 42)
+		btn.custom_minimum_size = Vector2(96, 42)
+		btn.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS   # 누르는 순간 구매, 누르고 있으면 연속 구매
+		btn.tooltip_text = "누르고 있으면 계속 사요"
 		_style_button(btn)
-		btn.pressed.connect(_on_buy.bind(key))
+		btn.pressed.connect(_on_buy_press.bind(key))
 		h.add_child(btn)
-		_w_rows[key] = {"row": row, "lv": lv, "btn": btn}
+		_w_rows[key] = {"row": row, "lv": lv, "btn": btn, "eff": eff}
+
+
+func _on_buy_press(key: String) -> void:
+	_on_buy(key)
+	_hold_key = key
+	_hold_t = 0.4
 
 
 func _on_buy(key: String) -> void:
@@ -475,33 +573,102 @@ func _build_sacks() -> void:
 	_upgrade_rows("sack")
 
 
-func _build_pad() -> void:
-	window_title.text = "건설 부지 %d" % (window_index + 1)
-	var l := _text(15)
-	l.text = "재료를 내고 건물을 지을 수 있어요. 모래는 모래 통에 든 모래를 써요."
+## 건설·시설 창: 건물 카드(재료 진행 막대·부족분) + 이미 지은 건물 바로 열기. 빈 부지는 자동으로 고름
+const BUILD_EFFECT := {"research": "스킬트리가 열려요 (K)", "kiln": "포대를 녹여 유리로 (유리는 더 비싸게 팔려요)", "craft": "유리로 공예품 (판매용·선물용)"}
+
+func _build_build() -> void:
+	window_title.text = "건설 · 시설"
+	_w["pads"] = _text(14, Color(0.9, 0.85, 0.7))
 	for type in GameState.BUILD_ORDER:
 		var b: Dictionary = GameState.BUILDINGS[type]
-		_sep()
-		var name_l := _text(18, Color(1, 0.85, 0.55))
-		name_l.text = b["name"]
-		var d := _text(13, Color(0.85, 0.8, 0.7))
-		d.text = b["desc"]
-		var need := _text(14)
-		_w["need_" + type] = need
-		var btn := _button("", _on_build.bind(type), 16)
-		btn.custom_minimum_size = Vector2(0, 44)
-		window_body.add_child(btn)
-		_w["build_" + type] = btn
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", sb(Color(0.22, 0.15, 0.1), Color(0.45, 0.32, 0.2), 1, 10, 9))
+		window_body.add_child(card)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 4)
+		card.add_child(v)
+		var head := HBoxContainer.new()
+		v.add_child(head)
+		var name_l := _label(Label.new(), 18, Color(1, 0.85, 0.55))
+		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(name_l)
+		var btn := _button("", _on_build.bind(type), 15)
+		btn.custom_minimum_size = Vector2(120, 36)
+		head.add_child(btn)
+		var d := _label(Label.new(), 13, Color(0.85, 0.8, 0.7))
+		d.text = BUILD_EFFECT.get(type, b["desc"])
+		v.add_child(d)
+		var mats := VBoxContainer.new()
+		mats.add_theme_constant_override("separation", 2)
+		v.add_child(mats)
+		var opens := HBoxContainer.new()
+		opens.add_theme_constant_override("separation", 6)
+		v.add_child(opens)
+		for i in GameState.pads.size():
+			if GameState.pads[i]["type"] == type:
+				var n := opens.get_child_count() + 1
+				var ob := _button("%s %d 열기" % [b["name"], n], _open_pad.bind(i), 13)
+				ob.custom_minimum_size = Vector2(0, 30)
+				opens.add_child(ob)
+		_w["card_" + type] = {"name": name_l, "btn": btn, "mats": mats}
+	var tip := _text(12, Color(0.75, 0.7, 0.6))
+	tip.text = "모래는 모래 통에 든 모래, 포대는 포대자루에 쌓인 포대, 유리는 용광로에서 나온 유리를 써요. 작업장의 빈 부지를 눌러도 이 창이 열려요."
+
+
+func _open_pad(i: int) -> void:
+	window.visible = false
+	open_window("pad", i)
+
+
+## 재료 한 줄: 이름  가진 양 / 필요량  [막대]
+func _material_rows(box: VBoxContainer, cost: Dictionary) -> void:
+	var keys := cost.keys()
+	while box.get_child_count() < keys.size():
+		var h := HBoxContainer.new()
+		var l := _label(Label.new(), 13)
+		l.custom_minimum_size = Vector2(170, 0)
+		h.add_child(l)
+		var bar := ProgressBar.new()
+		bar.custom_minimum_size = Vector2(170, 12)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bar.max_value = 1.0
+		bar.show_percentage = false
+		bar.add_theme_stylebox_override("background", sb(Color(0.3, 0.22, 0.16), Color(0, 0, 0, 0), 0, 5, 0))
+		bar.add_theme_stylebox_override("fill", sb(Color(1.0, 0.6, 0.25), Color(0, 0, 0, 0), 0, 5, 0))
+		h.add_child(bar)
+		box.add_child(h)
+	for i in box.get_child_count():
+		var h: HBoxContainer = box.get_child(i)
+		h.visible = i < keys.size()
+		if not h.visible:
+			continue
+		var m: String = keys[i]
+		var have := GameState.material_have(m)
+		var need := float(cost[m])
+		var ok := have >= need
+		var l: Label = h.get_child(0)
+		l.text = "%s  %s / %s" % [GameState.MATERIAL_NAMES[m], GameState.fmt(minf(have, need)), GameState.fmt(need)]
+		l.add_theme_color_override("font_color", Color(0.7, 1.0, 0.6) if ok else Color(1, 0.75, 0.6))
+		var bar: ProgressBar = h.get_child(1)
+		bar.value = clampf(have / maxf(1.0, need), 0.0, 1.0)
+		(bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = Color(0.5, 0.85, 0.35) if ok else Color(1.0, 0.6, 0.25)
 
 
 func _on_build(type: String) -> void:
-	if GameState.build(window_index, type):
+	var pad := window_index if window_index >= 0 and GameState.pads[window_index]["type"] == "" else GameState.first_empty_pad()
+	if pad < 0:
+		show_banner("빈 부지가 없어요")
+		return
+	if GameState.build(pad, type):
+		built.emit(pad)
+		window_index = -1
 		show_banner("%s 건설 완료!" % GameState.BUILDINGS[type]["name"])
 		Sfx.play("altar", 1.3, -6.0)
-		var i := window_index
 		window.visible = false
 		if type != "research":
-			open_window("pad", i)
+			open_window("pad", pad)   # 지은 건물 창을 바로 열어 줌
+		else:
+			open_window("build", -1)
 
 
 func _build_craft() -> void:
@@ -608,26 +775,32 @@ func _refresh_window() -> void:
 				GameState.fmt(GameState.bin), GameState.fmt(GameState.bin_capacity()), bags, GameState.BAGS_PER_BUNDLE,
 				GameState.fmt(bag_fill), GameState.fmt(GameState.bag_size()), GameState.sacks]
 			(_w["sack_bar"] as ProgressBar).value = GameState.sack_fill / maxf(1.0, GameState.sack_size())
-		"pad":
+		"build":
+			var empty := GameState.empty_pad_count()
+			var where := ""
+			if empty > 0:
+				var p := window_index if window_index >= 0 and GameState.pads[window_index]["type"] == "" else GameState.first_empty_pad()
+				where = "  →  %d번 부지에 지어져요" % (p + 1)
+			(_w["pads"] as Label).text = "빈 부지 %d / %d%s" % [empty, GameState.PADS, where]
 			for type in GameState.BUILD_ORDER:
-				var b: Button = _w["build_" + type]
-				var need: Label = _w["need_" + type]
+				var c: Dictionary = _w["card_" + type]
+				var b: Button = c["btn"]
+				var bd: Dictionary = GameState.BUILDINGS[type]
+				(c["name"] as Label).text = "%s   (%d / %d)" % [bd["name"], GameState.building_count(type), int(bd["max"])]
+				var mats: VBoxContainer = c["mats"]
 				if not GameState.build_unlocked(type):
-					need.text = "%d스테이지에 해금" % int(GameState.BUILDINGS[type]["unlock"])
-					b.text = "잠김"
+					b.text = "%d스테이지 해금" % int(bd["unlock"])
 					b.disabled = true
+					mats.visible = false
 				elif GameState.build_maxed(type):
-					need.text = "이미 최대 개수만큼 지었어요"
-					b.text = "건설 완료"
+					b.text = "최대"
 					b.disabled = true
+					mats.visible = false
 				else:
-					var cost := GameState.build_cost(type)
-					var parts: Array = []
-					for m in cost:
-						parts.append("%s %s / %s" % [GameState.MATERIAL_NAMES[m], GameState.fmt(GameState.material_have(m)), GameState.fmt(float(cost[m]))])
-					need.text = "필요 재료:  " + "   ".join(PackedStringArray(parts))
-					b.text = "건설하기"
-					b.disabled = not GameState.can_build(type)
+					mats.visible = true
+					_material_rows(mats, GameState.build_cost(type))
+					b.text = "건설하기" if empty > 0 else "부지 없음"
+					b.disabled = not GameState.can_build(type) or empty <= 0
 		"craft":
 			var k2: Dictionary = GameState.pads[window_index]
 			var q: Array = k2["craft"]
@@ -668,6 +841,10 @@ func _refresh_window() -> void:
 		var r: Dictionary = _w_rows[key]
 		(r["row"] as Control).visible = GameState.upgrade_visible(key)
 		(r["lv"] as Label).text = "%s  Lv.%d" % [GameState.UPGRADES[key]["name"], GameState.level(key)]
+		var eff_t := GameState.upgrade_preview(key)
+		if not GameState.is_maxed(key) and not GameState.can_buy(key):
+			eff_t += "   (돈 %s 부족)" % GameState.fmt(GameState.upgrade_cost(key) - GameState.money)
+		(r["eff"] as Label).text = eff_t
 		var btn: Button = r["btn"]
 		if GameState.is_maxed(key):
 			btn.text = "MAX"
@@ -838,6 +1015,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			return
 		elif e.keycode == KEY_K:
 			toggle_tree()
+			get_viewport().set_input_as_handled()
+		elif e.keycode in [KEY_1, KEY_2, KEY_3, KEY_4] and not popup_open():
+			_on_hotbar(["workbench", "sacks", "merchant", "build"][e.keycode - KEY_1])
 			get_viewport().set_input_as_handled()
 		elif e.keycode == KEY_J:
 			toggle_achievements()
@@ -1073,7 +1253,7 @@ func _on_achievement(id: String) -> void:
 
 # ── 필살기 게이지 ───────────────────────────────────────────
 func _build_ult_gauge() -> void:
-	ult_panel.position = Vector2(1000, 560)
+	ult_panel.position = Vector2(1000, 520)
 	ult_panel.custom_minimum_size = Vector2(260, 0)
 	ult_panel.add_theme_stylebox_override("panel", sb(Color(0.12, 0.08, 0.06, 0.88), Color(0.85, 0.45, 0.4), 2, 12, 10))
 	ult_panel.visible = false
@@ -1118,7 +1298,7 @@ func _build_goal_and_rhythm() -> void:
 	goal_label.position = Vector2(440, 74)
 	goal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(goal_label)
-	rhythm_box.position = Vector2(540, 640)
+	rhythm_box.position = Vector2(540, 596)
 	rhythm_box.custom_minimum_size = Vector2(200, 0)
 	rhythm_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(rhythm_box)

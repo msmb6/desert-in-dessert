@@ -243,6 +243,21 @@ func _ready() -> void:
 		pad_crafts.append(cb)
 
 
+## 건설 직후: 부지가 통 튀어 오르며 반짝
+func flash_pad(i: int) -> void:
+	var r: Node3D = roots.get("pad:%d" % i)
+	if r == null:
+		return
+	r.scale = Vector3(1.0, 0.2, 1.0)
+	var tw := r.create_tween()
+	tw.tween_property(r, "scale", Vector3(1.15, 1.25, 1.15), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(r, "scale", Vector3.ONE, 0.2)
+
+
+func pad_position(i: int) -> Vector3:
+	return POS_PADS[i]
+
+
 func _mark(on: bool) -> String:
 	return " (!)" if on else ""
 

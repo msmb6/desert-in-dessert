@@ -88,6 +88,7 @@ func _ready() -> void:
 	cutscene.finished.connect(_on_comic_finished)
 	hud.reset_requested.connect(_on_reset_requested)
 	hud.ult_requested.connect(_use_ult)
+	hud.built.connect(_on_built)
 	menu.start_game.connect(_on_title_start)
 	GameState.settings_changed.connect(_apply_settings)
 	_apply_settings()
@@ -557,6 +558,12 @@ func _on_block_hit(at: Vector3, broken: bool, color: Color) -> void:
 			Sfx.play("brick", randf_range(0.9, 1.1), -3.0 if mine else -12.0)
 		if mine:
 			add_trauma(0.12)
+
+
+func _on_built(pad: int) -> void:
+	workshop.flash_pad(pad)
+	fx.spawn_burst(workshop.pad_position(pad) + Vector3(0, 1.0, 0), Color(1.0, 0.85, 0.45), 40, 5.0)
+	add_trauma(0.25)
 
 
 # ── 다음 목표 / 마일스톤 / 제단 예고 ──────────────────────────

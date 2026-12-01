@@ -458,6 +458,49 @@ func buy_n(key: String, n: int) -> int:
 	return got
 
 
+## 업그레이드 효과를 "현재 → 다음" 글자로 (최대면 현재만)
+func upgrade_preview(key: String) -> String:
+	var cur := _effect_value(key)
+	if is_maxed(key):
+		return cur + " (최대)"
+	levels[key] = level(key) + 1
+	var nxt := _effect_value(key)
+	levels[key] = level(key) - 1
+	return "%s → %s" % [cur, nxt]
+
+
+func _effect_value(key: String) -> String:
+	match key:
+		"radius": return "%.2fm" % suction_radius()
+		"speed": return "초당 %.1f회" % (1.0 / suction_interval())
+		"bin": return fmt(bin_capacity())
+		"partner": return "초당 %.1f회" % (1.0 / partner_interval())
+		"drill": return "피해 " + fmt(drill_damage())
+		"pour": return "초당 " + fmt(pour_rate())
+		"sack": return "봉투 " + fmt(bag_size())
+		"price": return "포대 " + fmt(sack_value())
+		"glass_price": return "유리 " + fmt(glass_price())
+		"kiln_speed": return "%.1f초" % kiln_time()
+		"craft_speed": return "×%.1f" % (1.0 + 0.3 * level("craft_speed"))
+		"craft_price": return "×%.1f" % (1.0 + 0.2 * level("craft_price"))
+	return ""
+
+
+func first_empty_pad() -> int:
+	for i in pads.size():
+		if pads[i]["type"] == "":
+			return i
+	return -1
+
+
+func empty_pad_count() -> int:
+	var n := 0
+	for p in pads:
+		if p["type"] == "":
+			n += 1
+	return n
+
+
 ## 이 물건(작업대·포대자루 등)에서 지금 살 수 있는 업그레이드가 있는지 (작업장 '!' 표시용)
 func any_affordable(where: String) -> bool:
 	for key in UPGRADES:
