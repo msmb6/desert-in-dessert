@@ -337,6 +337,43 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 		pyramid_destroyed.emit()
 
 
+## 필살기 '대지진': 모래가 드러난 모든 칸에서 겉의 한 층을 한꺼번에 빨아들임 (벽돌·돌은 그대로)
+## 얻는 모래 = 그 층을 다 깎는 데 들었을 흡입 횟수(경도)만큼
+func quake() -> void:
+	var gained := 0.0
+	var points := PackedVector3Array()
+	var found := false
+	var found_pos := Vector3.ZERO
+	for i in top.size():
+		if top_type(i) != SAND or not diggable(i):
+			continue
+		gained += maxf(1.0, cur[i])
+		top[i] -= 1
+		sand_removed += 1
+		cur[i] = layer_max(i)
+		_enqueue_around(i)
+		_mark_dirty(i)
+		_update_cap(i)
+		if i % 23 == 0:
+			points.append(col_pos(i))
+		if i == needle_col and top[i] <= 0 and not needle_done:
+			needle_done = true
+			found = true
+			found_pos = col_pos(i)
+	if not _brick_announced:
+		for i in top.size():
+			if top[i] > 0 and top_type(i) == BRICK:
+				_brick_announced = true
+				brick_reached.emit()
+				break
+	progress_changed.emit(progress())
+	if gained > 0.0:
+		absorbed.emit(gained, Vector3(0, max_surface(), 0))
+		sucked_from.emit(points)
+	if found:
+		needle_found.emit(found_pos)
+
+
 func _recalc_pyr_top() -> void:
 	var t := -1
 	for i in top.size():

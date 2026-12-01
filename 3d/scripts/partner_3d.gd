@@ -28,12 +28,8 @@ var _ground := 0.0
 
 
 func _ready() -> void:
-	var own := PARTNER_TEXTURE_N % (index + 1)
-	if index > 0 and ResourceLoader.exists(own):
-		sprite.texture = load(own)
-	elif ResourceLoader.exists(PARTNER_TEXTURE):
-		sprite.texture = load(PARTNER_TEXTURE)
-		sprite.modulate = TINTS[index % TINTS.size()]
+	_apply_costume()
+	GameState.costume_changed.connect(_on_costume_changed)
 	_suck_timer = randf() * 0.5   # 여러 마리가 동시에 빨지 않도록
 	if sprite.texture:
 		sprite.pixel_size = PARTNER_HEIGHT / float(sprite.texture.get_height())
@@ -44,6 +40,33 @@ func _ready() -> void:
 	sprite.position = Vector3(0, PARTNER_HEIGHT * 0.5, 0)
 	add_child(sprite)
 	_make_outline()
+
+
+## 복장: 복장 그림(assets/partner/outfits/<id>.png)이 있으면 그 그림, 없으면 고양이 그림에 복장 색을 곱함 (임시)
+func _apply_costume() -> void:
+	var outfit := GameState.costume_image("cat")
+	var own := PARTNER_TEXTURE_N % (index + 1)
+	var base_tint := Color(1, 1, 1)
+	if outfit != "":
+		sprite.texture = load(outfit)
+	elif index > 0 and ResourceLoader.exists(own):
+		sprite.texture = load(own)
+	elif ResourceLoader.exists(PARTNER_TEXTURE):
+		sprite.texture = load(PARTNER_TEXTURE)
+		base_tint = TINTS[index % TINTS.size()]
+	sprite.modulate = base_tint * GameState.costume_tint("cat")
+
+
+func _on_costume_changed(target: String) -> void:
+	if target != "cat":
+		return
+	var old := sprite.texture
+	_apply_costume()
+	if sprite.texture != old and is_inside_tree():
+		sprite.pixel_size = PARTNER_HEIGHT / float(sprite.texture.get_height())
+		outline.queue_free()
+		outline = Sprite3D.new()
+		_make_outline()
 
 
 ## 그림의 투명도(알파)를 두껍게 부풀린 뒤 원래 모양을 빼서 테두리만 남김

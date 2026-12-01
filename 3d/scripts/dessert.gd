@@ -40,9 +40,9 @@ func _ready() -> void:
 	portrait.pivot_offset = Vector2(280, 662)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	if ResourceLoader.exists(Heroine.IMAGE):
-		portrait.texture = load(Heroine.IMAGE)
 	root.add_child(portrait)
+	_apply_costume()
+	GameState.costume_changed.connect(_on_costume_changed)
 
 	# 왼쪽 패널: 이름, 호감도, 버튼
 	var panel := PanelContainer.new()
@@ -149,6 +149,23 @@ func _btn(text: String, cb: Callable) -> Button:
 	return b
 
 
+## 복장: 복장 그림이 있으면 그 그림, 없으면 기본 그림에 색만 입힘 (임시)
+func _apply_costume() -> void:
+	var img := GameState.costume_image("heroine")
+	if img != "":
+		portrait.texture = load(img)
+		portrait.modulate = Color(1, 1, 1)
+	else:
+		if ResourceLoader.exists(Heroine.IMAGE):
+			portrait.texture = load(Heroine.IMAGE)
+		portrait.modulate = GameState.costume_tint("heroine")
+
+
+func _on_costume_changed(target: String) -> void:
+	if target == "heroine":
+		_apply_costume()
+
+
 func open() -> void:
 	visible = true
 	gift_panel.visible = false
@@ -204,6 +221,7 @@ func _on_gift(id: String) -> void:
 	if int(GameState.crafts[id]) <= 0:
 		return
 	GameState.crafts[id] = int(GameState.crafts[id]) - 1
+	GameState.add_stat("gifts", 1)
 	var ups := GameState.add_affection(float(GameState.CRAFTS[id]["affection"]))
 	_hop()
 	_after_affection(Heroine.GIFT_LINES.get(id, "고마워요!"), ups)

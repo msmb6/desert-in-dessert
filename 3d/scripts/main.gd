@@ -35,6 +35,7 @@ var _text_cd := 0.0
 var _text_acc := 0.0
 var _rate_window: Array = []
 var _clock := 0.0
+var _shake := 0.0      # 대지진 화면 흔들림 남은 시간
 
 
 func _ready() -> void:
@@ -63,6 +64,7 @@ func _ready() -> void:
 	field.sand_slid.connect(func(p): fx.spawn_debris(p + Vector3(0, 0.2, 0), SandField3D.SAND_LIGHT, 3))
 	cutscene.finished.connect(_on_comic_finished)
 	hud.reset_requested.connect(_on_reset_requested)
+	hud.ult_requested.connect(_use_ult)
 	start_stage()
 
 
@@ -153,6 +155,9 @@ func _update_camera(delta: float) -> void:
 	var dir := Vector3(sin(cam_yaw) * cos(CAM_PITCH), sin(CAM_PITCH), cos(cam_yaw) * cos(CAM_PITCH))
 	camera.position = cam_target + dir * cam_dist
 	camera.look_at(cam_target, Vector3.UP)
+	if _shake > 0.0:
+		_shake -= delta
+		camera.position += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * _shake * 0.6
 
 
 # ── 고양이 ────────────────────────────────────────────────
@@ -245,6 +250,7 @@ func _set_blocked(b: bool) -> void:
 func _on_needle_found(at: Vector3) -> void:
 	_set_blocked(true)
 	fx.show_needle(at)
+	GameState.add_stat("needles", 1)
 	var bonus := GameState.needle_bonus()
 	GameState.add_money(bonus)
 	GameState.give_skill_points(GameState.NEEDLE_SKILL_POINTS)
@@ -275,6 +281,7 @@ func _advance_stage() -> void:
 func _on_pyramid_destroyed() -> void:
 	_set_blocked(true)
 	GameState.game_cleared = true
+	GameState.set_stat("cleared", 1)
 	GameState.seen_comics.erase("ending")
 	GameState.save_game()
 	if not _try_comic("ending"):
@@ -284,7 +291,7 @@ func _on_pyramid_destroyed() -> void:
 func _show_victory() -> void:
 	_set_blocked(true)
 	hud.show_popup("클리어!",
-		"피라미드를 다 빨아들이고 바늘을 완성했다!\n총 흡수한 모래: %s" % GameState.fmt(GameState.total_sand),
+		"피라미드를 다 빨아들이고 바늘을 완성했다!\n총 흡수한 모래: %s" % GameState.fmt(GameState.stat("sand")),
 		[["처음부터 (강화 유지)", _new_game_plus], ["피라미드 다시", _replay_final]])
 
 
@@ -322,6 +329,7 @@ func _cancel_reset() -> void:
 func _on_absorbed(amount: float, at: Vector3) -> void:
 	# 흡입한 모래는 모래 통으로. 통이 꽉 차서 못 담은 만큼은 다시 뱉어냄
 	var took: float = economy.collect(amount)
+	GameState.add_stat("sand", took)
 	hud.bin_view.add_grains(int(ceil(took)))
 	if took < amount:
 		fx.spawn_debris(at + Vector3(0, 0.3, 0), SandField3D.SAND_LIGHT, 4)
@@ -356,6 +364,24 @@ func _on_sucked_from(points: PackedVector3Array) -> void:
 
 func _on_block_hit(at: Vector3, broken: bool, color: Color) -> void:
 	fx.spawn_debris(at, color, 8 if broken else 1)
+	if broken and color == SandField3D.BRICK_COLOR:
+		GameState.add_stat("bricks", 1)
+
+
+# ── 필살기 ────────────────────────────────────────────────
+func _use_ult() -> void:
+	if input_blocked or dessert.visible or hud.popup_open():
+		return
+	var id := GameState.use_ult()
+	if id == "":
+		return
+	hud.show_banner("필살기!  %s" % GameState.SKILLS[id]["name"])
+	if id == "ult_quake":
+		_shake = 0.8
+		field.quake()
+	elif id == "ult_cats":
+		for c in partners:
+			fx.spawn_debris(c.global_position + Vector3(0, 0.5, 0), Color(1, 0.85, 0.5), 10)
 
 
 # ── 입력 ──────────────────────────────────────────────────
@@ -407,6 +433,7 @@ func _mouse_ground() -> Variant:
 func _process(delta: float) -> void:
 	_clock += delta
 	_text_cd -= delta
+	GameState.tick_ult(delta)
 	_update_camera(delta)
 	var mp := get_viewport().get_mouse_position()
 	workshop.set_hover(camera.project_ray_origin(mp), camera.project_ray_normal(mp), not input_blocked)
@@ -435,6 +462,8 @@ func _process(delta: float) -> void:
 				fx.spawn_debris(vacuum.tip(), SandField3D.SAND_LIGHT, 3)   # 통이 가득 차서 헛돌며 뱉음
 			else:
 				field.suck(hit, GameState.suction_radius(), GameState.drill_damage(), 1.0)
+		if not full:
+			GameState.charge_ult(delta)   # 직접 흡입하는 동안 필살기 게이지가 참
 	else:
 		_suck_timer = 0.0
 	_pending_click = false

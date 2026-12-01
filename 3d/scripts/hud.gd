@@ -7,6 +7,7 @@ extends CanvasLayer
 
 signal reset_requested
 signal dessert_requested
+signal ult_requested
 
 const BinView := preload("res://scripts/bin_view.gd")
 
@@ -20,6 +21,7 @@ var money_label := Label.new()
 var rate_label := Label.new()
 var stock_label := Label.new()
 var skill_btn := Button.new()
+var ach_btn := Button.new()
 var dessert_btn := Button.new()
 var progress := ProgressBar.new()
 var progress_label := Label.new()
@@ -43,6 +45,19 @@ var tree_root := Control.new()
 var tree_points := Label.new()
 var tree_nodes := {}
 
+# 업적 / 옷장 화면
+var ach_root := Control.new()
+var ach_tab := "ach"            # "ach" 업적 / "wardrobe" 옷장
+var ach_list := VBoxContainer.new()
+var ach_pearls := Label.new()
+var ach_tab_btns := {}
+
+# 필살기 게이지
+var ult_panel := PanelContainer.new()
+var ult_name := Label.new()
+var ult_bar := ProgressBar.new()
+var ult_btn := Button.new()
+
 var _sale_acc := 0.0
 var dessert_open := false   # 디저트 모드 화면이 떠 있는 동안 K 등 무시
 var _sale_cd := 0.0
@@ -54,12 +69,18 @@ func _ready() -> void:
 	_build_bottom()
 	_build_window()
 	_build_skill_tree()
+	_build_achievements()
+	_build_ult_gauge()
 	_build_popup()
 	GameState.money_changed.connect(func(_v): refresh())
 	GameState.upgrades_changed.connect(refresh)
 	GameState.skills_changed.connect(refresh)
 	GameState.sold.connect(_on_sold)
 	GameState.skill_point_gained.connect(_on_skill_point)
+	GameState.achievement_reached.connect(_on_achievement)
+	GameState.pearls_changed.connect(_on_pearls_changed)
+	GameState.costume_changed.connect(_on_costume_changed)
+	GameState.ult_changed.connect(refresh)
 	refresh()
 
 
@@ -123,6 +144,11 @@ func _build_top_bar() -> void:
 	skill_btn.tooltip_text = "스킬트리 (K)"
 	skill_btn.pressed.connect(toggle_tree)
 	h.add_child(skill_btn)
+	_style_button(ach_btn, 15)
+	ach_btn.custom_minimum_size = Vector2(110, 40)
+	ach_btn.tooltip_text = "업적 · 옷장 (J)"
+	ach_btn.pressed.connect(toggle_achievements)
+	h.add_child(ach_btn)
 	_style_button(dessert_btn, 15)
 	dessert_btn.text = "디저트 모드 (Q)"
 	dessert_btn.custom_minimum_size = Vector2(150, 40)
@@ -155,7 +181,7 @@ func _build_bottom() -> void:
 	bin_view.position = Vector2(24, 490)
 	add_child(bin_view)
 	var help := _label(Label.new(), 13, Color(1, 0.95, 0.85))
-	help.text = "왼쪽 버튼: 흡입   WASD: 카메라 이동   휠: 확대·축소   오른쪽 드래그: 회전   작업장 물건을 눌러 보세요   K: 스킬트리"
+	help.text = "왼쪽 버튼: 흡입   WASD: 카메라   휠: 확대·축소   오른쪽 드래그: 회전   작업장 물건을 눌러 보세요   K: 스킬트리   J: 업적   R: 필살기"
 	help.add_theme_constant_override("outline_size", 6)
 	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 	help.position = Vector2(190, 692)
@@ -168,7 +194,10 @@ func refresh() -> void:
 	skill_btn.text = "스킬  ● %d" % GameState.skill_points if GameState.skill_points > 0 else "스킬트리"
 	skill_btn.visible = GameState.has_building("research")   # 연구 책상을 지어야 보임
 	dessert_btn.visible = GameState.dessert_unlocked()
+	var n := GameState.unclaimed_count()
+	ach_btn.text = "업적  ● %d" % n if n > 0 else "업적"
 	_refresh_tree()
+	_refresh_ult()
 
 
 func _process(delta: float) -> void:
@@ -186,7 +215,10 @@ func _process(delta: float) -> void:
 			gifts += int(GameState.crafts[id])
 	if gifts > 0:
 		stock += "   선물 %d" % gifts
+	if GameState.pearls > 0:
+		stock += "   진주 %d" % GameState.pearls
 	stock_label.text = stock
+	_refresh_ult()
 	if window.visible:
 		_refresh_window()
 
@@ -283,6 +315,7 @@ func open_window(kind: String, index: int) -> void:
 		close_window()
 		return
 	tree_root.visible = false
+	ach_root.visible = false
 	window_kind = kind
 	window_index = index
 	_stop_holds()
@@ -641,7 +674,7 @@ func _build_skill_tree() -> void:
 	close.custom_minimum_size = Vector2(100, 36)
 	head.add_child(close)
 	var info := _label(Label.new(), 13, Color(0.8, 0.75, 0.65))
-	info.text = "스킬 포인트: 판매 누적 마일스톤(100, 1K, 10K…)마다 1점, 바늘 조각 2점.   손 = 직접 플레이형 / 시계 = 방치형"
+	info.text = "스킬 포인트: 판매 누적 마일스톤(100, 1K, 10K…)마다 1점, 바늘 조각 2점, 호감도 레벨업 1점.   손 = 직접 플레이형 / 시계 = 방치형\n필살기: 배운 것 중 하나를 장착. 직접 흡입하면 게이지가 차고, 가득 차면 R키로 발동"
 	v.add_child(info)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 30)
@@ -664,17 +697,17 @@ func _build_skill_tree() -> void:
 		var r1 := HBoxContainer.new()
 		r1.add_theme_constant_override("separation", 10)
 		col.add_child(r1)
-		for kind in ["neutral", "direct", "idle"]:
-			for id in GameState.SKILLS:
-				var sk: Dictionary = GameState.SKILLS[id]
-				if int(sk["branch"]) == b and sk["kind"] == kind:
-					(r0 if kind == "neutral" else r1).add_child(_make_skill_node(id))
+		for id in GameState.SKILLS:
+			var sk: Dictionary = GameState.SKILLS[id]
+			if int(sk["branch"]) == b:
+				var row := int(sk.get("row", 0 if sk["kind"] == "neutral" else 1))
+				(r0 if row == 0 else r1).add_child(_make_skill_node(id))
 
 
 func _make_skill_node(id: String) -> Control:
 	var sk: Dictionary = GameState.SKILLS[id]
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(220, 150)
+	panel.custom_minimum_size = Vector2(185, 150)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	panel.add_child(v)
@@ -682,19 +715,24 @@ func _make_skill_node(id: String) -> Control:
 	match String(sk["kind"]):
 		"direct": icon = "[손] "
 		"idle": icon = "[시계] "
+		"ult": icon = "[필살] "
 	var name_l := _label(Label.new(), 17, Color(1, 0.95, 0.85))
 	name_l.text = icon + String(sk["name"])
 	v.add_child(name_l)
 	var desc := _label(Label.new(), 13, Color(0.85, 0.8, 0.7))
 	desc.text = sk["desc"]
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size = Vector2(200, 0)
+	desc.custom_minimum_size = Vector2(165, 0)
 	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(desc)
 	var btn := Button.new()
 	_style_button(btn, 14)
 	btn.custom_minimum_size = Vector2(0, 34)
-	btn.pressed.connect(func(): GameState.buy_skill(id))
+	btn.pressed.connect(func():
+		if GameState.has_skill(id):
+			GameState.equip_ult(id)   # 필살기는 배운 뒤 눌러서 장착
+		else:
+			GameState.buy_skill(id))
 	v.add_child(btn)
 	tree_nodes[id] = {"panel": panel, "btn": btn}
 	return panel
@@ -707,7 +745,11 @@ func _refresh_tree() -> void:
 		var sk: Dictionary = GameState.SKILLS[id]
 		var btn: Button = n["btn"]
 		var panel: PanelContainer = n["panel"]
-		if GameState.has_skill(id):
+		if GameState.has_skill(id) and sk["kind"] == "ult":
+			btn.text = "장착 중" if GameState.equipped_ult == id else "장착하기"
+			btn.disabled = GameState.equipped_ult == id
+			panel.add_theme_stylebox_override("panel", sb(Color(0.3, 0.16, 0.2) if GameState.equipped_ult == id else Color(0.25, 0.32, 0.16), Color(1.0, 0.55, 0.6) if GameState.equipped_ult == id else Color(0.6, 0.85, 0.4), 2, 10, 10))
+		elif GameState.has_skill(id):
 			btn.text = "획득함"
 			btn.disabled = true
 			panel.add_theme_stylebox_override("panel", sb(Color(0.25, 0.32, 0.16), Color(0.6, 0.85, 0.4), 2, 10, 10))
@@ -728,12 +770,13 @@ func toggle_tree() -> void:
 		show_banner("연구 책상을 먼저 지어야 해요 (건설 부지)")
 		return
 	close_window()
+	ach_root.visible = false
 	tree_root.visible = not tree_root.visible
 	_refresh_tree()
 
 
-func tree_open() -> bool:
-	return tree_root.visible
+func tree_open() -> bool:   # 화면을 덮는 창(스킬트리·업적)이 떠 있는지
+	return tree_root.visible or ach_root.visible
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -746,10 +789,243 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.keycode == KEY_K:
 			toggle_tree()
 			get_viewport().set_input_as_handled()
-		elif e.keycode == KEY_ESCAPE and (window.visible or tree_root.visible):
+		elif e.keycode == KEY_J:
+			toggle_achievements()
+			get_viewport().set_input_as_handled()
+		elif e.keycode == KEY_R:
+			ult_requested.emit()
+			get_viewport().set_input_as_handled()
+		elif e.keycode == KEY_ESCAPE and (window.visible or tree_root.visible or ach_root.visible):
 			close_window()
 			tree_root.visible = false
+			ach_root.visible = false
 			get_viewport().set_input_as_handled()
+
+
+# ── 업적 / 옷장 화면 ────────────────────────────────────────
+func _build_achievements() -> void:
+	ach_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ach_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	ach_root.visible = false
+	add_child(ach_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ach_root.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ach_root.add_child(center)
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", sb(Color(0.14, 0.1, 0.07, 0.97), Color(0.75, 0.55, 0.3), 3, 16, 20))
+	center.add_child(box)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	box.add_child(v)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	v.add_child(head)
+	for t in [["ach", "업적"], ["wardrobe", "옷장"]]:
+		var tb := _button(t[1], _set_ach_tab.bind(t[0]), 18)
+		tb.custom_minimum_size = Vector2(110, 40)
+		head.add_child(tb)
+		ach_tab_btns[t[0]] = tb
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(sp)
+	head.add_child(_label(ach_pearls, 20, Color(0.75, 0.95, 1.0)))
+	var close := _button("닫기 (J)", toggle_achievements)
+	close.custom_minimum_size = Vector2(100, 36)
+	head.add_child(close)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(760, 520)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(scroll)
+	ach_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ach_list.add_theme_constant_override("separation", 6)
+	scroll.add_child(ach_list)
+
+
+func toggle_achievements() -> void:
+	if popup_open() or dessert_open:
+		return
+	close_window()
+	tree_root.visible = false
+	ach_root.visible = not ach_root.visible
+	_refresh_achievements()
+
+
+func _set_ach_tab(t: String) -> void:
+	ach_tab = t
+	_refresh_achievements()
+
+
+func _ach_row(title: String, desc: String, right: String, btn_text: String, enabled: bool, cb: Callable, style: int) -> void:
+	# style: 0 잠김/진행 중, 1 받을 수 있음, 2 완료
+	var row := PanelContainer.new()
+	var bgs: Array[Color] = [Color(0.18, 0.14, 0.11), Color(0.32, 0.25, 0.12), Color(0.2, 0.26, 0.15)]
+	var bds: Array[Color] = [Color(0.35, 0.3, 0.25), Color(1.0, 0.8, 0.4), Color(0.55, 0.75, 0.4)]
+	var bg: Color = bgs[style]
+	var bd: Color = bds[style]
+	row.add_theme_stylebox_override("panel", sb(bg, bd, 2 if style == 1 else 1, 8, 8))
+	ach_list.add_child(row)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	row.add_child(h)
+	var tv := VBoxContainer.new()
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.add_theme_constant_override("separation", 0)
+	h.add_child(tv)
+	var tl := _label(Label.new(), 17, Color(1, 0.95, 0.85) if style > 0 else Color(0.8, 0.75, 0.68))
+	tl.text = title
+	tv.add_child(tl)
+	var dl := _label(Label.new(), 13, Color(0.8, 0.75, 0.65))
+	dl.text = desc
+	tv.add_child(dl)
+	var rl := _label(Label.new(), 13, Color(0.75, 0.9, 1.0))
+	rl.text = right
+	rl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(rl)
+	if btn_text != "":
+		var b := _button(btn_text, cb, 14)
+		b.custom_minimum_size = Vector2(96, 36)
+		b.disabled = not enabled
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(b)
+
+
+func _refresh_achievements() -> void:
+	if not ach_root.visible:
+		return
+	ach_pearls.text = "사막 진주  %d" % GameState.pearls
+	for t in ach_tab_btns:
+		(ach_tab_btns[t] as Button).disabled = t == ach_tab
+	for c in ach_list.get_children():
+		ach_list.remove_child(c)
+		c.queue_free()
+	if ach_tab == "ach":
+		var done := GameState.achieved.size()
+		var head := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
+		head.text = "달성 %d / %d   ·   업적과 진주, 복장은 '처음부터'를 눌러도 남아요" % [done, GameState.ACHIEVEMENTS.size()]
+		ach_list.add_child(head)
+		# 받을 수 있는 것 → 진행 중 → 받은 것 순서
+		var order: Array = []
+		for pass_i in 3:
+			for a in GameState.ACHIEVEMENTS:
+				var id: String = a["id"]
+				var st := 2 if GameState.claimed.has(id) else (1 if GameState.achieved.has(id) else 0)
+				if (pass_i == 0 and st == 1) or (pass_i == 1 and st == 0) or (pass_i == 2 and st == 2):
+					order.append([a, st])
+		for e in order:
+			var a: Dictionary = e[0]
+			var st: int = e[1]
+			var prog := ""
+			if st == 0:
+				prog = "  (%s / %s)" % [GameState.fmt(minf(GameState.stat(a["stat"]), float(a["goal"]))), GameState.fmt(float(a["goal"]))]
+			var btns: Array[String] = ["", "보상 받기", "받음"]
+			var btn: String = btns[st]
+			_ach_row(a["name"], String(a["desc"]) + prog, GameState.reward_text(a["reward"]), btn, st == 1, _on_claim.bind(a["id"]), st)
+	else:
+		var info := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
+		info.text = "복장은 업적으로 해금되고, 사막 진주로 사서 입혀요.  (지금은 임시로 색만 바뀌어요)"
+		ach_list.add_child(info)
+		for target in ["heroine", "cat"]:
+			var head := _label(Label.new(), 19, Color(1, 0.8, 0.45) if target == "cat" else Color(1, 0.65, 0.8))
+			head.text = "디저트 캐릭터" if target == "heroine" else "고양이"
+			ach_list.add_child(head)
+			for id in GameState.COSTUME_ORDER:
+				var c: Dictionary = GameState.COSTUMES[id]
+				if c["target"] != target:
+					continue
+				var owned := GameState.owned_costumes.has(id)
+				var wearing: bool = GameState.equipped.get(target, "") == id
+				var desc := ""
+				var btn := ""
+				var enabled := false
+				var cb: Callable
+				var st := 0
+				if owned:
+					desc = "입는 중" if wearing else "보유"
+					btn = "입는 중" if wearing else "입기"
+					enabled = not wearing
+					cb = GameState.wear_costume.bind(id)
+					st = 2
+				elif GameState.costume_unlocked(id):
+					desc = "해금됨"
+					btn = "진주 %d" % int(c["price"])
+					enabled = GameState.pearls >= int(c["price"])
+					cb = GameState.buy_costume.bind(id)
+					st = 1
+				else:
+					desc = "업적 '%s' 보상을 받으면 해금" % GameState.costume_source(id)
+					btn = "잠김"
+				_ach_row(c["name"], desc, "", btn, enabled, cb, st)
+
+
+func _on_pearls_changed() -> void:
+	refresh()
+	_refresh_achievements()
+
+
+func _on_costume_changed(_target: String) -> void:
+	_refresh_achievements()
+
+
+func _on_claim(id: String) -> void:
+	if GameState.claim(id):
+		var r: Dictionary = GameState.achievement(id)["reward"]
+		if r.has("costume"):
+			show_banner("복장 '%s' 해금! 옷장에서 살 수 있어요" % GameState.COSTUMES[r["costume"]]["name"])
+		refresh()
+		_refresh_achievements()
+
+
+func _on_achievement(id: String) -> void:
+	show_banner("업적 달성!  '%s'  (J)" % GameState.achievement(id)["name"])
+	refresh()
+	_refresh_achievements()
+	ach_btn.pivot_offset = ach_btn.size * 0.5
+	var tw := ach_btn.create_tween()
+	tw.tween_property(ach_btn, "scale", Vector2(1.25, 1.25), 0.12)
+	tw.tween_property(ach_btn, "scale", Vector2.ONE, 0.2)
+
+
+# ── 필살기 게이지 ───────────────────────────────────────────
+func _build_ult_gauge() -> void:
+	ult_panel.position = Vector2(1000, 560)
+	ult_panel.custom_minimum_size = Vector2(260, 0)
+	ult_panel.add_theme_stylebox_override("panel", sb(Color(0.12, 0.08, 0.06, 0.88), Color(0.85, 0.45, 0.4), 2, 12, 10))
+	ult_panel.visible = false
+	add_child(ult_panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	ult_panel.add_child(v)
+	v.add_child(_label(ult_name, 16, Color(1, 0.8, 0.7)))
+	ult_bar.custom_minimum_size = Vector2(0, 16)
+	ult_bar.max_value = 1.0
+	ult_bar.show_percentage = false
+	ult_bar.add_theme_stylebox_override("background", sb(Color(0.28, 0.2, 0.15), Color(0, 0, 0, 0), 0, 6, 0))
+	ult_bar.add_theme_stylebox_override("fill", sb(Color(1.0, 0.45, 0.35), Color(0, 0, 0, 0), 0, 6, 0))
+	v.add_child(ult_bar)
+	_style_button(ult_btn, 15)
+	ult_btn.custom_minimum_size = Vector2(0, 36)
+	ult_btn.pressed.connect(func(): ult_requested.emit())
+	v.add_child(ult_btn)
+
+
+func _refresh_ult() -> void:
+	var id := GameState.equipped_ult
+	ult_panel.visible = id != "" and not dessert_open
+	if id == "":
+		return
+	ult_name.text = "필살기: %s" % GameState.SKILLS[id]["name"]
+	if GameState.ult_active != "":
+		ult_bar.value = GameState.ult_left / maxf(0.01, float(GameState.ULT_DURATION[GameState.ult_active]))
+		ult_btn.text = "발동 중  %.0f초" % ceilf(GameState.ult_left)
+		ult_btn.disabled = true
+	else:
+		ult_bar.value = GameState.ult_gauge
+		ult_btn.disabled = not GameState.ult_ready()
+		ult_btn.text = "발동 (R)" if GameState.ult_ready() else "흡입해서 충전  %d%%" % int(GameState.ult_gauge * 100.0)
 
 
 # ── 팝업 ──────────────────────────────────────────────────
@@ -787,6 +1063,7 @@ func _build_popup() -> void:
 ## buttons = [["버튼 글자", Callable], ...]
 func show_popup(title: String, body: String, buttons: Array) -> void:
 	tree_root.visible = false
+	ach_root.visible = false
 	close_window()
 	popup_title.text = title
 	popup_body.text = body

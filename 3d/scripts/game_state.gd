@@ -19,6 +19,10 @@ signal upgrades_changed
 signal skills_changed
 signal skill_point_gained(amount: int)
 signal sold(amount: float, kind: String)
+signal achievement_reached(id: String)
+signal pearls_changed
+signal costume_changed(target: String)
+signal ult_changed
 
 const SAVE_PATH := "user://save.json"
 const MAX_STAGE := 5             # 마지막 스테이지 = 피라미드
@@ -88,8 +92,63 @@ const SKILLS := {
 	"big_kiln":  {"name": "큰 용광로",   "desc": "용광로 하나가 포대 2개를 동시에 녹임",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
 	"bellows":   {"name": "풀무",        "desc": "용광로 창의 풀무(F키)로 온도 조절. 적정 온도면 녹는 속도 ×2", "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "direct"},
 	"auto_feed": {"name": "자동 투입",    "desc": "용광로 재고가 비면 포대자루에서 알아서 포대를 채움",      "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "idle"},
+	# 필살기 가지: 배운 필살기 중 하나를 장착. 직접 흡입하면 게이지가 차고, 가득 차면 R키로 발동
+	"ult_storm": {"name": "모래 폭풍",    "desc": "10초 동안 흡입구 크기 ×2.5, 흡입 속도 ×2",               "cost": 2, "req": [],            "branch": 2, "kind": "ult", "row": 0},
+	"ult_cats":  {"name": "고양이 총출동", "desc": "15초 동안 고양이 흡입 속도 ×3, 이동 속도 ×2",           "cost": 2, "req": ["ult_storm"], "branch": 2, "kind": "ult", "row": 1},
+	"ult_quake": {"name": "대지진",      "desc": "산 전체를 흔들어 겉의 모래를 한 층씩 한꺼번에 빨아들임",    "cost": 3, "req": ["ult_storm"], "branch": 2, "kind": "ult", "row": 1},
 }
-const BRANCH_NAMES := ["수집", "가공"]
+const BRANCH_NAMES := ["수집", "가공", "필살기"]
+const ULT_DURATION := {"ult_storm": 10.0, "ult_cats": 15.0, "ult_quake": 0.0}
+const ULT_CHARGE_TIME := 60.0     # 직접 흡입을 이만큼(초) 하면 게이지가 가득 참
+
+# ── 업적 ──────────────────────────────────────────────────
+# stat: 아래 stats 키, goal: 목표 값
+# reward: money = 그 시점 모래 1단위 가격 × 값 (스테이지가 올라도 의미 있게), pearls = 사막 진주, costume = 복장 해금 (옷장에서 진주로 구매)
+const ACHIEVEMENTS := [
+	{"id": "sand_1",    "name": "모래 한 줌",     "desc": "모래 1,000 흡입",        "stat": "sand",      "goal": 1000,    "reward": {"money": 500, "pearls": 1}},
+	{"id": "sand_2",    "name": "모래 한 수레",   "desc": "모래 20,000 흡입",       "stat": "sand",      "goal": 20000,   "reward": {"money": 3000, "pearls": 2}},
+	{"id": "sand_3",    "name": "작은 사구",      "desc": "모래 200,000 흡입",      "stat": "sand",      "goal": 200000,  "reward": {"pearls": 3, "costume": "cat_scarf"}},
+	{"id": "sand_4",    "name": "사막 청소부",    "desc": "모래 1,000,000 흡입",    "stat": "sand",      "goal": 1000000, "reward": {"pearls": 5, "costume": "hero_night"}},
+	{"id": "needle_1",  "name": "첫 바늘 조각",   "desc": "바늘 조각 1개 찾기",      "stat": "needles",   "goal": 1,       "reward": {"pearls": 2}},
+	{"id": "needle_4",  "name": "바늘 네 조각",   "desc": "바늘 조각 4개 찾기",      "stat": "needles",   "goal": 4,       "reward": {"pearls": 4, "costume": "cat_goggles"}},
+	{"id": "sack_1",    "name": "포대 장인",      "desc": "포대 20개 만들기",        "stat": "sacks",     "goal": 20,      "reward": {"money": 800, "pearls": 1}},
+	{"id": "sack_2",    "name": "포대 산더미",    "desc": "포대 300개 만들기",       "stat": "sacks",     "goal": 300,     "reward": {"pearls": 3}},
+	{"id": "build_1",   "name": "첫 건설",        "desc": "건물 1채 짓기",           "stat": "builds",    "goal": 1,       "reward": {"money": 300, "pearls": 1}},
+	{"id": "build_5",   "name": "사막 마을",      "desc": "건물 5채 짓기",           "stat": "builds",    "goal": 5,       "reward": {"pearls": 3, "costume": "hero_builder"}},
+	{"id": "glass_1",   "name": "첫 유리",        "desc": "유리 100개 만들기",       "stat": "glass",     "goal": 100,     "reward": {"pearls": 2}},
+	{"id": "glass_2",   "name": "유리 궁전",      "desc": "유리 3,000개 만들기",     "stat": "glass",     "goal": 3000,    "reward": {"pearls": 3, "costume": "hero_glass"}},
+	{"id": "craft_1",   "name": "공예가",         "desc": "공예품 15개 만들기",      "stat": "crafts",    "goal": 15,      "reward": {"pearls": 2}},
+	{"id": "gift_1",    "name": "첫 선물",        "desc": "선물 1번 주기",           "stat": "gifts",     "goal": 1,       "reward": {"pearls": 1}},
+	{"id": "gift_2",    "name": "선물 공세",      "desc": "선물 20번 주기",          "stat": "gifts",     "goal": 20,      "reward": {"pearls": 3, "costume": "hero_festival"}},
+	{"id": "love_3",    "name": "가까워진 사이",  "desc": "호감도 Lv.3",             "stat": "affection", "goal": 3,       "reward": {"pearls": 2}},
+	{"id": "love_7",    "name": "특별한 사이",    "desc": "호감도 Lv.7",             "stat": "affection", "goal": 7,       "reward": {"pearls": 5, "costume": "hero_pink"}},
+	{"id": "brick_1",   "name": "벽돌 부수기",    "desc": "벽돌 300개 부수기",       "stat": "bricks",    "goal": 300,     "reward": {"pearls": 2, "costume": "cat_helmet"}},
+	{"id": "ult_1",     "name": "필살!",          "desc": "필살기 1번 쓰기",         "stat": "ults",      "goal": 1,       "reward": {"pearls": 1}},
+	{"id": "ult_2",     "name": "필살기 달인",    "desc": "필살기 30번 쓰기",        "stat": "ults",      "goal": 30,      "reward": {"pearls": 3, "costume": "cat_cape"}},
+	{"id": "sales_1",   "name": "큰손 상인",      "desc": "누적 판매 100K",          "stat": "sales",     "goal": 100000,  "reward": {"pearls": 3}},
+	{"id": "clear",     "name": "바늘 완성",      "desc": "피라미드를 다 빨아들이기", "stat": "cleared",   "goal": 1,       "reward": {"pearls": 10, "costume": "hero_gold"}},
+]
+
+# ── 복장 ──────────────────────────────────────────────────
+# target: heroine(디저트 캐릭터) / cat(고양이 전체). 업적으로 해금되고, 옷장에서 사막 진주로 구매해서 입힘
+# 임시: 그림 대신 색(tint)만 바뀜. 그림이 생기면 image 경로에 넣으면 그걸 씀
+#   캐릭터: assets/character/outfits/<id>.png,  고양이: assets/partner/outfits/<id>.png
+const COSTUMES := {
+	"hero_default":  {"name": "기본 신관복",   "target": "heroine", "price": 0,  "tint": Color(1, 1, 1)},
+	"hero_night":    {"name": "밤의 신관복",   "target": "heroine", "price": 6,  "tint": Color(0.7, 0.75, 1.0)},
+	"hero_builder":  {"name": "작업복",        "target": "heroine", "price": 4,  "tint": Color(1.0, 0.85, 0.65)},
+	"hero_glass":    {"name": "유리 장신구",   "target": "heroine", "price": 5,  "tint": Color(0.8, 1.0, 1.0)},
+	"hero_festival": {"name": "축제 의상",     "target": "heroine", "price": 6,  "tint": Color(1.0, 0.8, 0.7)},
+	"hero_pink":     {"name": "연분홍 드레스", "target": "heroine", "price": 8,  "tint": Color(1.0, 0.82, 0.9)},
+	"hero_gold":     {"name": "황금 예복",     "target": "heroine", "price": 12, "tint": Color(1.0, 0.92, 0.6)},
+	"cat_default":   {"name": "맨몸",          "target": "cat", "price": 0, "tint": Color(1, 1, 1)},
+	"cat_scarf":     {"name": "모래색 스카프", "target": "cat", "price": 3, "tint": Color(1.0, 0.9, 0.7)},
+	"cat_goggles":   {"name": "모래 고글",     "target": "cat", "price": 4, "tint": Color(0.85, 0.95, 1.0)},
+	"cat_helmet":    {"name": "안전모",        "target": "cat", "price": 4, "tint": Color(1.0, 0.95, 0.55)},
+	"cat_cape":      {"name": "필살 망토",     "target": "cat", "price": 6, "tint": Color(1.0, 0.7, 0.7)},
+}
+const COSTUME_ORDER := ["hero_default", "hero_night", "hero_builder", "hero_glass", "hero_festival", "hero_pink", "hero_gold",
+	"cat_default", "cat_scarf", "cat_goggles", "cat_helmet", "cat_cape"]
 const SALES_MILESTONES := [100.0, 1000.0, 10000.0, 100000.0, 1000000.0]   # 누적 판매액 → 스킬 포인트 +1
 const NEEDLE_SKILL_POINTS := 2
 const SAND_PER_GLASS := 10.0
@@ -112,6 +171,18 @@ var affection_level: int = 0
 var last_talk: float = -9999.0     # 마지막으로 대화로 호감도를 얻은 시각 (초, 게임 시작 기준 아님: Time 기준)
 var seen_comics: Array = []
 var game_cleared: bool = false
+# 업적 / 진주 / 복장 (처음부터 해도 유지되는 계정 단위 기록)
+var stats: Dictionary = {}          # sand, needles, sacks, builds, glass, crafts, gifts, affection, bricks, ults, sales, cleared
+var achieved: Array = []            # 달성한 업적 id
+var claimed: Array = []             # 보상을 받은 업적 id
+var pearls: int = 0                 # 사막 진주 (특수재화)
+var owned_costumes: Array = ["hero_default", "cat_default"]
+var equipped: Dictionary = {"heroine": "hero_default", "cat": "cat_default"}
+# 필살기
+var equipped_ult: String = ""
+var ult_gauge: float = 0.0          # 0~1
+var ult_active: String = ""         # 지금 발동 중인 필살기
+var ult_left: float = 0.0           # 남은 시간(초)
 
 
 func _ready() -> void:
@@ -121,6 +192,11 @@ func _ready() -> void:
 	for c in CRAFTS:
 		crafts[c] = 0
 	load_game()
+	# 예전 세이브나 이미 넘은 기록도 업적에 반영
+	set_stat("sales", total_sales)
+	set_stat("affection", affection_level)
+	if game_cleared:
+		set_stat("cleared", 1)
 	var t := Timer.new()
 	t.wait_time = 10.0
 	t.autostart = true
@@ -144,6 +220,7 @@ func add_sales(amount: float, kind: String) -> void:
 	if amount <= 0.0:
 		return
 	total_sales += amount
+	set_stat("sales", total_sales)
 	add_money(amount)
 	sold.emit(amount, kind)
 	while milestones_done < SALES_MILESTONES.size() and total_sales >= SALES_MILESTONES[milestones_done]:
@@ -215,6 +292,7 @@ func build(pad: int, type: String) -> bool:
 			"bundle": sacks -= int(cost[m])
 			"glass": glass -= float(cost[m])
 	pads[pad]["type"] = type
+	add_stat("builds", 1)
 	upgrades_changed.emit()
 	skills_changed.emit()
 	save_game()
@@ -260,6 +338,7 @@ func add_affection(amount: float) -> int:
 		affection_level += 1
 		ups += 1
 		give_skill_points(1)
+	set_stat("affection", affection_level)
 	save_game()
 	return ups
 
@@ -344,6 +423,9 @@ func buy_skill(id: String) -> bool:
 		return false
 	skill_points -= int(SKILLS[id]["cost"])
 	skills.append(id)
+	if SKILLS[id]["kind"] == "ult" and equipped_ult == "":
+		equipped_ult = id
+		ult_changed.emit()
 	skills_changed.emit()
 	upgrades_changed.emit()
 	save_game()
@@ -352,10 +434,10 @@ func buy_skill(id: String) -> bool:
 
 # ── 밸런스 (여기만 고치면 난이도 조절) ──────────────────────────
 func suction_radius() -> float:
-	return 0.75 + 0.07 * level("radius")   # 월드 단위(m)
+	return (0.75 + 0.07 * level("radius")) * (2.5 if ult_active == "ult_storm" else 1.0)   # 월드 단위(m)
 
 func suction_interval() -> float:
-	return 1.0 / (4.5 + 0.6 * level("speed"))
+	return 1.0 / (4.5 + 0.6 * level("speed")) / (2.0 if ult_active == "ult_storm" else 1.0)
 
 func stage_value_mult(s: int = stage) -> float:
 	return pow(2.4, s - 1)
@@ -379,13 +461,13 @@ func pyramid_block_hp() -> float:
 	return brick_hp(MAX_STAGE) * 0.6
 
 func partner_interval() -> float:
-	return 1.0 / (1.5 + 0.8 * level("partner"))
+	return 1.0 / (1.5 + 0.8 * level("partner")) / (3.0 if ult_active == "ult_cats" else 1.0)
 
 func partner_radius() -> float:
 	return 0.65 + 0.06 * level("partner")
 
 func partner_speed() -> float:
-	return 2.2 + 0.2 * level("partner")
+	return (2.2 + 0.2 * level("partner")) * (2.0 if ult_active == "ult_cats" else 1.0)
 
 func partner_damage() -> float:
 	return drill_damage() * 0.5
@@ -418,6 +500,159 @@ func needle_bonus() -> float:
 	return 400.0 * sand_price()
 
 
+# ── 업적 ──────────────────────────────────────────────────
+func stat(key: String) -> float:
+	return float(stats.get(key, 0.0))
+
+
+func add_stat(key: String, n: float) -> void:
+	stats[key] = stat(key) + n
+	_check_achievements(key)
+
+
+func set_stat(key: String, v: float) -> void:   # 최고 기록만 남김
+	if v > stat(key):
+		stats[key] = v
+		_check_achievements(key)
+
+
+func _check_achievements(key: String) -> void:
+	for a in ACHIEVEMENTS:
+		if a["stat"] == key and not achieved.has(a["id"]) and stat(key) >= float(a["goal"]):
+			achieved.append(a["id"])
+			achievement_reached.emit(a["id"])
+
+
+func achievement(id: String) -> Dictionary:
+	for a in ACHIEVEMENTS:
+		if a["id"] == id:
+			return a
+	return {}
+
+
+func unclaimed_count() -> int:
+	return achieved.size() - claimed.size()
+
+
+func reward_text(r: Dictionary) -> String:
+	var parts: Array = []
+	if r.has("money"):
+		parts.append("돈 %s" % fmt(float(r["money"]) * sand_price()))
+	if r.has("pearls"):
+		parts.append("진주 %d" % int(r["pearls"]))
+	if r.has("costume"):
+		var c: Dictionary = COSTUMES[r["costume"]]
+		parts.append("복장 '%s' 해금" % c["name"])
+	return ", ".join(PackedStringArray(parts))
+
+
+func claim(id: String) -> bool:
+	if not achieved.has(id) or claimed.has(id):
+		return false
+	claimed.append(id)
+	var r: Dictionary = achievement(id)["reward"]
+	if r.has("money"):
+		add_money(float(r["money"]) * sand_price())
+	if r.has("pearls"):
+		pearls += int(r["pearls"])
+	pearls_changed.emit()
+	save_game()
+	return true
+
+
+# ── 복장 ──────────────────────────────────────────────────
+## 복장이 해금됐는지 (기본 복장 or 그 복장을 주는 업적 보상을 받았는지)
+func costume_unlocked(id: String) -> bool:
+	if int(COSTUMES[id]["price"]) == 0:
+		return true
+	for a in ACHIEVEMENTS:
+		if a["reward"].get("costume", "") == id:
+			return claimed.has(a["id"])
+	return false
+
+
+func costume_source(id: String) -> String:   # 어느 업적에서 해금되는지
+	for a in ACHIEVEMENTS:
+		if a["reward"].get("costume", "") == id:
+			return a["name"]
+	return ""
+
+
+func buy_costume(id: String) -> bool:
+	if owned_costumes.has(id) or not costume_unlocked(id) or pearls < int(COSTUMES[id]["price"]):
+		return false
+	pearls -= int(COSTUMES[id]["price"])
+	owned_costumes.append(id)
+	pearls_changed.emit()
+	wear_costume(id)
+	return true
+
+
+func wear_costume(id: String) -> void:
+	if not owned_costumes.has(id):
+		return
+	var target: String = COSTUMES[id]["target"]
+	equipped[target] = id
+	costume_changed.emit(target)
+	save_game()
+
+
+func costume_tint(target: String) -> Color:
+	return COSTUMES.get(equipped.get(target, ""), {"tint": Color(1, 1, 1)})["tint"]
+
+
+## 복장 그림이 있으면 그 경로, 없으면 ""
+func costume_image(target: String) -> String:
+	var id: String = equipped.get(target, "")
+	var path := ("res://assets/character/outfits/%s.png" if target == "heroine" else "res://assets/partner/outfits/%s.png") % id
+	return path if ResourceLoader.exists(path) else ""
+
+
+# ── 필살기 ─────────────────────────────────────────────────
+func equip_ult(id: String) -> void:
+	if has_skill(id) and SKILLS[id]["kind"] == "ult":
+		equipped_ult = id
+		ult_changed.emit()
+		save_game()
+
+
+func ult_ready() -> bool:
+	return equipped_ult != "" and ult_active == "" and ult_gauge >= 1.0
+
+
+## 직접 흡입하는 동안 호출 (고양이는 게이지를 못 채움)
+func charge_ult(seconds: float) -> void:
+	if equipped_ult == "" or ult_active != "" or ult_gauge >= 1.0:
+		return
+	ult_gauge = minf(1.0, ult_gauge + seconds / ULT_CHARGE_TIME)
+	if ult_gauge >= 1.0:
+		ult_changed.emit()
+
+
+## 발동. 시간형이면 ult_active가 켜지고, 즉발형(대지진)은 main이 처리
+func use_ult() -> String:
+	if not ult_ready():
+		return ""
+	ult_gauge = 0.0
+	var id := equipped_ult
+	if float(ULT_DURATION[id]) > 0.0:
+		ult_active = id
+		ult_left = float(ULT_DURATION[id])
+	add_stat("ults", 1)
+	ult_changed.emit()
+	return id
+
+
+func tick_ult(delta: float) -> void:
+	if ult_active == "":
+		return
+	ult_left -= delta
+	if ult_left <= 0.0:
+		ult_active = ""
+		ult_left = 0.0
+		ult_changed.emit()
+
+
 # ── 저장/불러오기 ───────────────────────────────────────────
 func save_game() -> void:
 	var data := {
@@ -438,6 +673,14 @@ func save_game() -> void:
 		"affection_level": affection_level,
 		"seen_comics": seen_comics,
 		"game_cleared": game_cleared,
+		"stats": stats,
+		"achieved": achieved,
+		"claimed": claimed,
+		"pearls": pearls,
+		"owned_costumes": owned_costumes,
+		"equipped": equipped,
+		"equipped_ult": equipped_ult,
+		"ult_gauge": ult_gauge,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
@@ -481,6 +724,19 @@ func load_game() -> void:
 	affection_level = int(data.get("affection_level", 0))
 	seen_comics = data.get("seen_comics", [])
 	game_cleared = bool(data.get("game_cleared", false))
+	stats = data.get("stats", {})
+	achieved = data.get("achieved", [])
+	claimed = data.get("claimed", [])
+	pearls = int(data.get("pearls", 0))
+	owned_costumes = data.get("owned_costumes", ["hero_default", "cat_default"])
+	var eq: Dictionary = data.get("equipped", {})
+	for t in ["heroine", "cat"]:
+		var c: String = eq.get(t, "")
+		equipped[t] = c if COSTUMES.has(c) and owned_costumes.has(c) else ("hero_default" if t == "heroine" else "cat_default")
+	equipped_ult = String(data.get("equipped_ult", ""))
+	if equipped_ult != "" and not skills.has(equipped_ult):
+		equipped_ult = ""
+	ult_gauge = clampf(float(data.get("ult_gauge", 0.0)), 0.0, 1.0)
 
 
 func reset_all() -> void:
@@ -503,10 +759,16 @@ func reset_all() -> void:
 	affection_level = 0
 	seen_comics = []
 	game_cleared = false
+	equipped_ult = ""
+	ult_gauge = 0.0
+	ult_active = ""
+	ult_left = 0.0
+	# 업적·진주·복장은 처음부터 해도 유지
 	save_game()
 	money_changed.emit(money)
 	upgrades_changed.emit()
 	skills_changed.emit()
+	ult_changed.emit()
 
 
 # ── 유틸 ───────────────────────────────────────────────────

@@ -115,6 +115,7 @@ func _update_pour(delta: float) -> void:
 	while GameState.sack_fill >= size:
 		GameState.sack_fill -= size
 		GameState.sacks += 1
+		GameState.add_stat("sacks", 1)
 
 
 func _update_kilns(delta: float) -> void:
@@ -153,6 +154,7 @@ func _update_kilns(delta: float) -> void:
 			if slots[i] >= 1.0:
 				slots.remove_at(i)
 				GameState.glass += GameState.glass_per_sack()
+				GameState.add_stat("glass", GameState.glass_per_sack())
 
 
 func _update_crafts(delta: float) -> void:
@@ -169,3 +171,4 @@ func _update_crafts(delta: float) -> void:
 			k["ct"] = 0.0
 			q.pop_front()
 			GameState.crafts[id] = int(GameState.crafts.get(id, 0)) + 1
+			GameState.add_stat("crafts", 1)
