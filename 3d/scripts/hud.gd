@@ -227,7 +227,7 @@ func _build_bottom() -> void:
 	bin_view.position = Vector2(24, 490)
 	add_child(bin_view)
 	var help := _label(Label.new(), 12, Color(1, 0.95, 0.85, 0.9))
-	help.text = "왼쪽 버튼: 흡입 · WASD: 카메라 · 휠: 확대 · 오른쪽 드래그: 회전 · 모래 통 누르기: 비우기 · R: 필살기 · ESC: 메뉴"
+	help.text = "왼쪽 버튼: 흡입 · WASD: 카메라 · 휠: 확대 · 오른쪽 드래그: 회전 · 모래 통 누르기: 비우기 · R: 필살기 · V: 따라가기 · 고양이 누르기: 쓰다듬기 · ESC: 메뉴"
 	help.add_theme_constant_override("outline_size", 6)
 	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
