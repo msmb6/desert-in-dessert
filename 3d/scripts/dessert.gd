@@ -225,7 +225,11 @@ func open() -> void:
 	visible = true
 	_refresh_events()
 	gift_panel.visible = false
-	_say(Heroine.pick(Heroine.GREETINGS, GameState.affection_level))
+	var outfit: String = GameState.equipped.get("heroine", "")
+	if Heroine.COSTUME_LINES.has(outfit) and randf() < 0.6:
+		_say(Heroine.COSTUME_LINES[outfit])
+	else:
+		_say(Heroine.pick(Heroine.GREETINGS, GameState.affection_level))
 	_flash()
 
 
