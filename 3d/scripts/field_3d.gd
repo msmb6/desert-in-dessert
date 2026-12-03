@@ -284,7 +284,15 @@ func save_state() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(d))
+		f.close()
+	else:
+		push_warning("field save failed: %s" % FileAccess.get_open_error())
+	if not _save_logged:
+		_save_logged = true
+		print("[field] 산 상태 저장 (%d칸, 진행 %d%%)" % [top.size(), int(progress() * 100.0)])
 
+
+var _save_logged := false
 
 ## generate(stage) 뒤에 부름. 저장된 같은 스테이지 산이 있으면 덮어씀
 func load_state() -> bool:
