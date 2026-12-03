@@ -87,11 +87,11 @@ func _centered(c: Control) -> void:
 func _build_title() -> void:
 	if ResourceLoader.exists(TITLE_ART):
 		title_art.add_theme_stylebox_override("panel", UISkin.window("", 14))
-		title_art.position = Vector2(70, 110)
+		title_art.position = Vector2(40, 120)
 		title_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var tr := TextureRect.new()
 		tr.texture = load(TITLE_ART)
-		tr.custom_minimum_size = Vector2(300, 438)
+		tr.custom_minimum_size = Vector2(270, 394)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -418,4 +418,4 @@ func _process(delta: float) -> void:
 	if title_art.visible:
 		_art_t += delta
 		title_art.rotation = deg_to_rad(-3.0 + sin(_art_t * 0.8) * 1.2)
-		title_art.position.y = 110.0 + sin(_art_t * 1.3) * 5.0
+		title_art.position.y = 120.0 + sin(_art_t * 1.3) * 5.0
