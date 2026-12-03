@@ -998,14 +998,16 @@ func _build_skill_tree() -> void:
 	box.add_child(v)
 	var head := HBoxContainer.new()
 	v.add_child(head)
+	head.add_child(UISkin.icon_rect("skill", 34))
 	var title := _label(Label.new(), 28, Color(1, 0.8, 0.45))
 	title.text = "스킬트리"
+	UISkin.outline(title, 6)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	head.add_child(_label(tree_points, 20, Color(0.7, 1, 0.6)))
 	head.add_child(_close_button(toggle_tree, "닫기 (K)"))
 	var info := _label(Label.new(), 13, Color(0.8, 0.75, 0.65))
-	info.text = "스킬 포인트: 판매 누적 마일스톤(100, 1K, 10K…)마다 1점, 바늘 조각 2점, 호감도 레벨업 1점.   손 = 직접 플레이형 / 시계 = 방치형\n필살기: 배운 것 중 하나를 장착. 직접 흡입하면 게이지가 차고, 가득 차면 R키로 발동"
+	info.text = "스킬 포인트: 판매 누적 마일스톤(100, 1K, 10K…)마다 1점, 바늘 조각 2점, 호감도 레벨업 1점.   렌치 = 직접 플레이형 / 발바닥 = 방치형(고양이)\n필살기: 배운 것 중 하나를 장착. 직접 흡입하면 게이지가 차고, 가득 차면 R키로 발동"
 	v.add_child(info)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 30)
@@ -1021,9 +1023,9 @@ func _build_skill_tree() -> void:
 		var r0 := HBoxContainer.new()
 		r0.alignment = BoxContainer.ALIGNMENT_CENTER
 		col.add_child(r0)
-		var link := _label(Label.new(), 18, Color(0.7, 0.6, 0.45))
-		link.text = "/                    \\"
-		link.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var link := Control.new()   # 위 스킬에서 아래 두 스킬로 갈라지는 선
+		link.custom_minimum_size = Vector2(0, 26)
+		link.draw.connect(_draw_tree_link.bind(link))
 		col.add_child(link)
 		var r1 := HBoxContainer.new()
 		r1.add_theme_constant_override("separation", 10)
@@ -1035,6 +1037,17 @@ func _build_skill_tree() -> void:
 				(r0 if row == 0 else r1).add_child(_make_skill_node(id))
 
 
+func _draw_tree_link(c: Control) -> void:
+	var w := c.size.x
+	var col := Color(0.85, 0.65, 0.35, 0.9)
+	var top := Vector2(w * 0.5, 0)
+	var mid := Vector2(w * 0.5, 12)
+	c.draw_line(top, mid, col, 4.0)
+	c.draw_line(Vector2(w * 0.25, 12), Vector2(w * 0.75, 12), col, 4.0)
+	c.draw_line(Vector2(w * 0.25, 12), Vector2(w * 0.25, 26), col, 4.0)
+	c.draw_line(Vector2(w * 0.75, 12), Vector2(w * 0.75, 26), col, 4.0)
+
+
 func _make_skill_node(id: String) -> Control:
 	var sk: Dictionary = GameState.SKILLS[id]
 	var panel := PanelContainer.new()
@@ -1042,14 +1055,15 @@ func _make_skill_node(id: String) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	panel.add_child(v)
-	var icon := ""
-	match String(sk["kind"]):
-		"direct": icon = "[손] "
-		"idle": icon = "[시계] "
-		"ult": icon = "[필살] "
+	var icon: String = {"direct": "workbench", "idle": "cat", "ult": "ult"}.get(String(sk["kind"]), "skill")
+	var nh := HBoxContainer.new()
+	nh.add_theme_constant_override("separation", 6)
+	v.add_child(nh)
+	nh.add_child(UISkin.icon_rect(icon, 24))
 	var name_l := _label(Label.new(), 17, Color(1, 0.95, 0.85))
-	name_l.text = icon + String(sk["name"])
-	v.add_child(name_l)
+	name_l.text = String(sk["name"])
+	UISkin.outline(name_l, 4)
+	nh.add_child(name_l)
 	var desc := _label(Label.new(), 13, Color(0.85, 0.8, 0.7))
 	desc.text = sk["desc"]
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
