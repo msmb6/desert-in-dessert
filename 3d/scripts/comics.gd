@@ -24,20 +24,20 @@ const DATA := {
 	"clear_1": [
 		{"image": "res://assets/comics/stage4_1.png", "speaker": "", "text": "모래산 밑바닥에서 낡은 돌 제단이 드러났다. 바늘 조각을 올리자, 제단이 금빛으로 깨어났다."},
 		{"image": "res://assets/dessert/room.png", "speaker": "", "text": "그 빛을 따라, 한 소녀가 달려왔다."},
-		{"image": "res://assets/dessert/room.png", "speaker": "네페르", "text": "미우! 여기 있었구나…! 우리 아이를 돌봐 주셨군요. 저는 오아시스 신전의 견습 신관, 네페르예요."},
-		{"image": "res://assets/dessert/room.png", "speaker": "네페르", "text": "그건 '태양의 바늘' 조각이에요. 남은 조각도 모래산 밑 제단에 하나씩 잠들어 있어요. …부디 도와주시겠어요?"},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "미우! 여기 있었구나…! 우리 아이를 돌봐 주셨군요. 저는 오아시스 신전의 견습 신관, 네페르예요."},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "그건 '태양의 바늘' 조각이에요. 남은 조각도 모래산 밑 제단에 하나씩 잠들어 있어요. …부디 도와주시겠어요?"},
 		{"image": "res://assets/comics/stage4_2.png", "speaker": "", "text": "신전 고양이 한 마리가 더 따라나섰다! 다음 모래산 속에는 벽돌이 묻혀 있다고 한다."},
 	],
 	"dessert_unlock": [
-		{"image": "res://assets/dessert/room.png", "speaker": "네페르", "text": "힘들 땐 언제든 신전에 들러 쉬어 가요. 미우도 기다릴 거예요. (Q키 또는 위쪽 버튼: 디저트 모드)"},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "힘들 땐 언제든 신전에 들러 쉬어 가요. 미우도 기다릴 거예요. (Q키 또는 위쪽 버튼: 디저트 모드)"},
 	],
 	"clear_2": [
 		{"image": "res://assets/comics/stage7_1.png", "speaker": "", "text": "두 번째 제단이 깨어났다. 바늘 조각이 제단 위에 떠올라 금빛으로 빛난다."},
-		{"image": "res://assets/dessert/room.png", "speaker": "네페르", "text": "벌써 두 개나! 고양이들이 당신을 정말 잘 따르네요. 한 아이 더 데려가세요."},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "벌써 두 개나! 고양이들이 당신을 정말 잘 따르네요. 한 아이 더 데려가세요."},
 	],
 	"clear_3": [
 		{"image": "res://assets/comics/stage10_1.png", "speaker": "", "text": "세 번째 제단. 세 조각이 같은 곳을 가리키며 가늘게 떨리기 시작했다."},
-		{"image": "res://assets/dessert/room.png", "speaker": "네페르", "text": "마지막 조각은… 옛 피라미드 속 제단에 봉인되어 있대요. 조심하세요."},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "마지막 조각은… 옛 피라미드 속 제단에 봉인되어 있대요. 조심하세요."},
 	],
 	"pyramid": [
 		{"image": "res://assets/comics/stage10_1.png", "speaker": "", "text": "마지막 모래산. 그 속에 거대한 피라미드가 잠들어 있다."},
@@ -45,7 +45,7 @@ const DATA := {
 	],
 	"ending": [
 		{"image": "res://assets/comics/ending_1.png", "speaker": "", "text": "피라미드가 사라진 자리, 마지막 제단이 깨어나며 네 조각이 하나로 모였다. '태양의 바늘'이 다시 빛난다."},
-		{"image": "res://assets/dessert/room.png", "speaker": "네페르", "text": "고마워요. 당신이 쓰러져 있던 그날, 미우가 당신을 찾은 건 우연이 아니었나 봐요."},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "고마워요. 당신이 쓰러져 있던 그날, 미우가 당신을 찾은 건 우연이 아니었나 봐요."},
 		{"image": "res://assets/comics/ending_2.png", "speaker": "", "text": "…그런데 이 모래, 어쩐지 달콤하다? 우리가 판 건 사막(desert)이 아니라 디저트(dessert)였다!"},
 		{"image": "res://assets/comics/ending_2.png", "speaker": "네페르", "text": "어머, 들켰네요. 사실 여긴… 설탕 사막이에요."},
 	],

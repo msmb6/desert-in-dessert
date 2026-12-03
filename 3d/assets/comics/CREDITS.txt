@@ -1,0 +1,1 @@
+nefer_meet.png — 디저트 방 배경(room.png) + 사용자 ComfyUI 히로인 그림(상반신 크롭) 합성
