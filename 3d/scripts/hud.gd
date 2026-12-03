@@ -8,6 +8,7 @@ extends CanvasLayer
 signal reset_requested
 signal dessert_requested
 signal ult_requested
+signal follow_toggled
 signal built(pad: int)
 signal event_requested(id: String)
 
@@ -1300,6 +1301,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif e.keycode == KEY_R:
 			ult_requested.emit()
+		elif e.keycode == KEY_V:
+			follow_toggled.emit()
 			get_viewport().set_input_as_handled()
 		elif e.keycode == KEY_ESCAPE and (window.visible or tree_root.visible or ach_root.visible or popup_open()):
 			if popup_open():

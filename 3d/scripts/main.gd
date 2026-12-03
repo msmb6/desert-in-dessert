@@ -82,6 +82,7 @@ func _ready() -> void:
 	hud.dessert_requested.connect(_toggle_dessert)
 	dessert.closed.connect(func(): hud.dessert_open = false)
 	dessert.event_requested.connect(play_event)
+	hud.follow_toggled.connect(_toggle_follow)
 	hud.event_requested.connect(play_event)
 	add_child(cutscene)
 	GameState.sold.connect(_on_sold)
@@ -285,11 +286,31 @@ func _update_camera(delta: float) -> void:
 		var v := (right * move.x - fwd * move.y).normalized() * cam_dist * 0.7 * delta
 		cam_target.x = clampf(cam_target.x + v.x, -CAM_PAN_LIMIT, CAM_PAN_LIMIT)
 		cam_target.z = clampf(cam_target.z + v.z, -CAM_PAN_LIMIT, CAM_PAN_LIMIT)
+	# V: 청소기 따라가기 (가까이서 보는 시점)
+	if _follow:
+		if move != Vector2.ZERO:
+			_toggle_follow()
+		else:
+			cam_target.x = lerpf(cam_target.x, vacuum.global_position.x, clampf(delta * 3.0, 0.0, 1.0))
+			cam_target.z = lerpf(cam_target.z, vacuum.global_position.z, clampf(delta * 3.0, 0.0, 1.0))
+			cam_dist = lerpf(cam_dist, 6.5, clampf(delta * 2.0, 0.0, 1.0))
 	# 카메라 중심 높이 = 보고 있는 곳의 모래 표면 (밑동에서는 낮게, 산 위로 옮기면 따라 올라감)
 	var ground: float = field.surface_height(cam_target) if field.contains(cam_target) else 0.0
 	cam_target.y = lerpf(cam_target.y, ground + 1.0, clampf(delta * 2.0, 0.0, 1.0))
 	_place_camera()
 	_apply_shake(delta)
+
+
+var _follow := false
+var _follow_prev_dist := 13.0
+
+func _toggle_follow() -> void:
+	_follow = not _follow
+	if _follow:
+		_follow_prev_dist = cam_dist
+		hud.show_banner("따라가기 시점  (V 또는 이동키로 해제)")
+	else:
+		cam_dist = maxf(cam_dist, _follow_prev_dist)
 
 
 func add_trauma(amount: float) -> void:
