@@ -135,11 +135,11 @@ func _build_pause() -> void:
 
 # ── 환경설정 ───────────────────────────────────────────────
 func _build_settings() -> void:
-	settings_box.add_theme_stylebox_override("panel", UISkin.window("", 28))
+	settings_box.add_theme_stylebox_override("panel", UISkin.window("", 22))
 	settings_box.custom_minimum_size = Vector2(560, 0)
 	_centered(settings_box)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
+	v.add_theme_constant_override("separation", 6)
 	settings_box.add_child(v)
 	v.add_child(_lab("환경설정", 32, Color(1, 0.8, 0.45)))
 	_w["intro"] = _toggle_row(v, "스테이지 시작 연출 (산 한 바퀴)", "intro")
@@ -193,6 +193,7 @@ func _build_settings() -> void:
 	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nh.add_child(nl)
 	_w["notation"] = _btn("", _cycle_notation, 16, 170)
+	(_w["notation"] as Control).custom_minimum_size = Vector2(170, 40)
 	nh.add_child(_w["notation"])
 	# 카메라 회전 감도
 	var sh := HBoxContainer.new()
@@ -222,17 +223,24 @@ func _build_settings() -> void:
 	v.add_child(sv)
 	var code := LineEdit.new()
 	code.placeholder_text = "여기에 저장 코드가 나와요 / 붙여 넣으세요"
-	code.custom_minimum_size = Vector2(0, 38)
+	code.custom_minimum_size = Vector2(0, 36)
+	code.add_theme_stylebox_override("normal", UISkin.card("dim", 8))
+	code.add_theme_stylebox_override("focus", UISkin.card("gold", 8))
+	code.add_theme_color_override("font_color", UISkin.TEXT_CREAM)
 	v.add_child(code)
 	_w["code"] = code
 	var ch := HBoxContainer.new()
 	ch.add_theme_constant_override("separation", 10)
 	v.add_child(ch)
-	ch.add_child(_btn("내보내기 (복사)", _export, 16, 250))
-	ch.add_child(_btn("불러오기", _import, 16, 250))
+	for e in [["내보내기 (복사)", _export], ["불러오기", _import]]:
+		var eb := _btn(e[0], e[1], 16, 250)
+		eb.custom_minimum_size = Vector2(250, 42)
+		ch.add_child(eb)
 	_w["code_msg"] = _lab("", 14, Color(0.8, 0.95, 1))
 	v.add_child(_w["code_msg"])
-	v.add_child(_btn("뒤로  (ESC)", _close_settings))
+	var back := _btn("뒤로  (ESC)", _close_settings, 18)
+	back.custom_minimum_size = Vector2(0, 46)
+	v.add_child(back)
 
 
 func _toggle_row(parent: Control, text: String, key: String) -> CheckButton:
