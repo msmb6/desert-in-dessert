@@ -1,0 +1,19 @@
+[gd_resource type="Theme" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/card.png" id="1_card"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_tip"]
+texture = ExtResource("1_card")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[resource]
+TooltipLabel/colors/font_color = Color(1, 0.95, 0.85, 1)
+TooltipLabel/font_sizes/font_size = 14
+TooltipPanel/styles/panel = SubResource("StyleBoxTexture_tip")
