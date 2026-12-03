@@ -1,0 +1,180 @@
+class_name UISkin
+## 게임 UI 스킨 — 텍스처 9-slice 패널/버튼/막대 (assets/ui, tools/make_ui.py 로 생성)
+## 밋밋한 단색 둥근 사각형 대신: 금빛 테두리 나무 창, 아래 턱이 있는 입체 버튼, 홈 파인 카드, 광택 막대
+
+const P := "res://assets/ui/%s.png"
+static var _tex := {}
+
+const TEXT_DARK := Color(0.2, 0.1, 0.03)
+const TEXT_CREAM := Color(1.0, 0.95, 0.85)
+const TEXT_GOLD := Color(1.0, 0.82, 0.45)
+
+
+static func tex(name: String) -> Texture2D:
+	if not _tex.has(name):
+		_tex[name] = load(P % name) if ResourceLoader.exists(P % name) else null
+	return _tex[name]
+
+
+static func icon(name: String) -> Texture2D:
+	return tex("icons/" + name)
+
+
+static func box(name: String, margin: float, content: float, expand := 0.0) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = tex(name)
+	s.texture_margin_left = margin
+	s.texture_margin_right = margin
+	s.texture_margin_top = margin
+	s.texture_margin_bottom = margin
+	s.set_content_margin_all(content)
+	if expand > 0.0:
+		s.expand_margin_left = expand
+		s.expand_margin_right = expand
+		s.expand_margin_top = expand
+		s.expand_margin_bottom = expand
+	return s
+
+
+## 큰 창 (금빛 테두리 짙은 나무). kind: "" / "light"(파피루스) / "pink"(디저트)
+static func window(kind := "", content := 22.0) -> StyleBoxTexture:
+	return box("window" if kind == "" else "window_" + kind, 22.0, content, 6.0)
+
+
+## 창 안의 카드/줄. kind: "" / "gold"(할 수 있음) / "green"(완료) / "dim"(잠김) / "red" / "light"
+static func card(kind := "", content := 10.0) -> StyleBoxTexture:
+	return box("card" if kind == "" else "card_" + kind, 10.0, content)
+
+
+static func hud_panel(content := 8.0) -> StyleBoxTexture:
+	return box("hud", 12.0, content)
+
+
+static func pill(content := 6.0) -> StyleBoxTexture:
+	var s := box("pill", 18.0, content)
+	s.texture_margin_top = 12.0
+	s.texture_margin_bottom = 12.0
+	s.content_margin_left = 8.0
+	s.content_margin_right = 16.0
+	s.content_margin_top = 3.0
+	s.content_margin_bottom = 5.0
+	return s
+
+
+static func _btn_box(name: String, top: float, bottom: float, side: float) -> StyleBoxTexture:
+	var s := box(name, 12.0, side)
+	s.texture_margin_top = 12.0
+	s.texture_margin_bottom = 14.0
+	s.content_margin_top = top
+	s.content_margin_bottom = bottom
+	return s
+
+
+## 입체 버튼. kind: gold / green / pink / blue / red
+static func button(b: Button, kind := "gold", font_size := 15) -> void:
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", font_size)
+	var side := 14.0
+	b.add_theme_stylebox_override("normal", _btn_box("btn_" + kind, 5.0, 10.0, side))
+	b.add_theme_stylebox_override("hover", _btn_box("btn_%s_hover" % kind, 5.0, 10.0, side))
+	b.add_theme_stylebox_override("pressed", _btn_box("btn_%s_pressed" % kind, 10.0, 5.0, side))
+	b.add_theme_stylebox_override("hover_pressed", _btn_box("btn_%s_pressed" % kind, 10.0, 5.0, side))
+	b.add_theme_stylebox_override("disabled", _btn_box("btn_off", 7.0, 8.0, side))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var dark := kind in ["gold", "green", "pink"]
+	var fc := TEXT_DARK if dark else TEXT_CREAM
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(k, fc)
+	b.add_theme_color_override("font_disabled_color", Color(0.78, 0.72, 0.66))
+	b.add_theme_color_override("icon_normal_color", Color(1, 1, 1))
+	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.5))
+	if not dark:
+		b.add_theme_constant_override("outline_size", 4)
+		b.add_theme_color_override("font_outline_color", Color(0.15, 0.08, 0.03, 0.8))
+	b.add_theme_constant_override("h_separation", 6)
+	b.add_theme_constant_override("icon_max_width", int(font_size * 1.5))
+
+
+## 탭 버튼 (창 위쪽에 붙은 책갈피 모양)
+static func tab(b: Button, active: bool, font_size := 17) -> void:
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", font_size)
+	var s := box("tab_on" if active else "tab_off", 12.0, 12.0)
+	s.content_margin_top = 6.0 if active else 10.0
+	s.content_margin_bottom = 4.0
+	for k in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
+		b.add_theme_stylebox_override(k, s)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var fc := TEXT_DARK if active else Color(0.95, 0.85, 0.7)
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(k, fc)
+
+
+## 광택 진행 막대 (fill 은 흰 텍스처에 색을 곱함)
+static func bar(p: ProgressBar, color: Color) -> void:
+	var bg := StyleBoxTexture.new()
+	bg.texture = tex("bar_track")
+	bg.texture_margin_left = 9.0
+	bg.texture_margin_right = 9.0
+	var fill := StyleBoxTexture.new()
+	fill.texture = tex("bar_fill")
+	fill.texture_margin_left = 9.0
+	fill.texture_margin_right = 9.0
+	fill.modulate_color = color
+	p.add_theme_stylebox_override("background", bg)
+	p.add_theme_stylebox_override("fill", fill)
+
+
+## HUD 글자: 바깥선으로 어떤 배경 위에서도 읽히게
+static func outline(l: Control, size := 6, col := Color(0.12, 0.06, 0.02, 0.9)) -> void:
+	l.add_theme_constant_override("outline_size", size)
+	l.add_theme_color_override("font_outline_color", col)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
+	l.add_theme_constant_override("shadow_offset_y", 2)
+	l.add_theme_constant_override("shadow_offset_x", 0)
+
+
+static func icon_rect(name: String, px := 28) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = icon(name)
+	t.custom_minimum_size = Vector2(px, px)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return t
+
+
+## 슬라이더: 홈 파인 트랙 + 금빛 채움 + 둥근 손잡이
+static func slider(s: HSlider) -> void:
+	var bg := StyleBoxTexture.new()
+	bg.texture = tex("bar_track")
+	bg.texture_margin_left = 9.0
+	bg.texture_margin_right = 9.0
+	bg.content_margin_top = 7.0
+	bg.content_margin_bottom = 7.0
+	var fill := StyleBoxTexture.new()
+	fill.texture = tex("bar_fill")
+	fill.texture_margin_left = 9.0
+	fill.texture_margin_right = 9.0
+	fill.modulate_color = Color(1.0, 0.75, 0.32)
+	fill.content_margin_top = 7.0
+	fill.content_margin_bottom = 7.0
+	s.add_theme_stylebox_override("slider", bg)
+	s.add_theme_stylebox_override("grabber_area", fill)
+	s.add_theme_stylebox_override("grabber_area_highlight", fill)
+	s.add_theme_icon_override("grabber", tex("knob"))
+	s.add_theme_icon_override("grabber_highlight", tex("knob"))
+
+
+## 켜기/끄기 스위치
+static func toggle(c: CheckButton) -> void:
+	c.focus_mode = Control.FOCUS_NONE
+	c.add_theme_icon_override("checked", tex("switch_on"))
+	c.add_theme_icon_override("unchecked", tex("switch_off"))
+	c.add_theme_icon_override("checked_disabled", tex("switch_on"))
+	c.add_theme_icon_override("unchecked_disabled", tex("switch_off"))
+	for k in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		c.add_theme_stylebox_override(k, StyleBoxEmpty.new())
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		c.add_theme_color_override(k, TEXT_CREAM)

@@ -31,6 +31,7 @@ var bin_view = BinView.new()
 # 상호작용 창
 var window := PanelContainer.new()
 var window_title := Label.new()
+var window_icon := UISkin.icon_rect("workbench", 34)
 var window_body := VBoxContainer.new()
 var window_kind := ""
 var window_index := 0
@@ -115,17 +116,22 @@ func _label(l: Label, font_size: int, color := Color(1, 0.96, 0.88)) -> Label:
 	return l
 
 
-func _style_button(btn: Button, font_size := 15) -> void:
-	btn.focus_mode = Control.FOCUS_NONE
-	btn.add_theme_font_size_override("font_size", font_size)
-	btn.add_theme_stylebox_override("normal", sb(Color(0.85, 0.6, 0.25), Color(0.4, 0.25, 0.1), 2, 8, 6))
-	btn.add_theme_stylebox_override("hover", sb(Color(0.95, 0.7, 0.32), Color(0.4, 0.25, 0.1), 2, 8, 6))
-	btn.add_theme_stylebox_override("pressed", sb(Color(0.7, 0.45, 0.18), Color(0.4, 0.25, 0.1), 2, 8, 6))
-	btn.add_theme_stylebox_override("disabled", sb(Color(0.3, 0.25, 0.2), Color(0.2, 0.15, 0.1), 2, 8, 6))
-	btn.add_theme_color_override("font_color", Color(0.15, 0.08, 0.03))
-	btn.add_theme_color_override("font_hover_color", Color(0.15, 0.08, 0.03))
-	btn.add_theme_color_override("font_pressed_color", Color(0.15, 0.08, 0.03))
-	btn.add_theme_color_override("font_disabled_color", Color(0.6, 0.55, 0.5))
+func _style_button(btn: Button, font_size := 15, kind := "gold") -> void:
+	UISkin.button(btn, kind, font_size)
+
+
+## 창 오른쪽 위 X 버튼
+func _close_button(cb: Callable, tip: String) -> Button:
+	var x := Button.new()
+	x.icon = UISkin.icon("cross")
+	x.expand_icon = true
+	x.custom_minimum_size = Vector2(44, 40)
+	x.tooltip_text = tip
+	UISkin.button(x, "red", 14)
+	x.add_theme_constant_override("icon_max_width", 20)
+	x.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	x.pressed.connect(cb)
+	return x
 
 
 func _button(text: String, cb: Callable, font_size := 15) -> Button:
@@ -139,39 +145,76 @@ func _button(text: String, cb: Callable, font_size := 15) -> Button:
 
 
 # ── 상단 바 / 하단 ──────────────────────────────────────────
-func _build_top_bar() -> void:
-	var bar := PanelContainer.new()
-	bar.position = Vector2(16, 10)
-	bar.size = Vector2(1248, 58)
-	bar.add_theme_stylebox_override("panel", sb(Color(0.12, 0.08, 0.06, 0.88), Color(0.55, 0.4, 0.25), 2, 12, 8))
-	add_child(bar)
+var stock_pills := {}   # 이름 -> [pill, label]
+
+func _pill(icon_name: String, l: Label, font_size: int, col := Color(1, 0.96, 0.88)) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UISkin.pill())
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 22)
-	bar.add_child(h)
-	h.add_child(_label(stage_label, 20, Color(1, 0.8, 0.45)))
-	h.add_child(_label(money_label, 24))
-	h.add_child(_label(rate_label, 15, Color(0.85, 0.85, 0.75)))
+	h.add_theme_constant_override("separation", 6)
+	p.add_child(h)
+	h.add_child(UISkin.icon_rect(icon_name, 30 if font_size >= 22 else 26))
+	_label(l, font_size, col)
+	UISkin.outline(l, 5)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(l)
+	return p
+
+
+func _build_top_bar() -> void:
+	var h := HBoxContainer.new()
+	h.position = Vector2(14, 10)
+	h.size = Vector2(1252, 46)
+	h.add_theme_constant_override("separation", 8)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(h)
+	h.add_child(_pill("flag", stage_label, 18, UISkin.TEXT_GOLD))
+	var money_pill := _pill("coin", money_label, 24)
+	money_label.custom_minimum_size = Vector2(110, 0)
+	var mh: HBoxContainer = money_pill.get_child(0)
+	_label(rate_label, 13, Color(0.75, 1.0, 0.6))
+	UISkin.outline(rate_label, 4)
 	rate_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(_label(stock_label, 17, Color(0.95, 0.88, 0.7)))
-	stock_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	# 스킬·업적·디저트 버튼은 아래쪽 메뉴 바로 옮김
+	mh.add_child(rate_label)
+	h.add_child(money_pill)
+	for e in [["sack", "포대"], ["glass", "유리"], ["dessert", "선물"], ["pearl", "사막 진주"]]:
+		var l := Label.new()
+		var p := _pill(e[0], l, 18)
+		p.tooltip_text = e[1]
+		h.add_child(p)
+		stock_pills[e[0]] = [p, l]
+	stock_label.visible = false
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(spacer)
+	var pp := PanelContainer.new()
+	pp.add_theme_stylebox_override("panel", UISkin.pill())
+	h.add_child(pp)
+	var ph := HBoxContainer.new()
+	ph.add_theme_constant_override("separation", 6)
+	pp.add_child(ph)
+	ph.add_child(UISkin.icon_rect("sand", 26))
 	var pv := VBoxContainer.new()
-	pv.add_theme_constant_override("separation", 2)
-	h.add_child(pv)
-	pv.add_child(_label(progress_label, 14, Color(0.9, 0.85, 0.7)))
-	progress.custom_minimum_size = Vector2(240, 16)
+	pv.add_theme_constant_override("separation", 0)
+	ph.add_child(pv)
+	_label(progress_label, 13, Color(1, 0.92, 0.75))
+	UISkin.outline(progress_label, 4)
+	pv.add_child(progress_label)
+	progress.custom_minimum_size = Vector2(200, 12)
 	progress.show_percentage = false
 	progress.max_value = 1.0
-	progress.add_theme_stylebox_override("background", sb(Color(0.25, 0.18, 0.12), Color(0, 0, 0, 0), 0, 6, 0))
-	progress.add_theme_stylebox_override("fill", sb(Color(0.95, 0.75, 0.35), Color(0, 0, 0, 0), 0, 6, 0))
+	UISkin.bar(progress, Color(1.0, 0.78, 0.35))
 	pv.add_child(progress)
 	var reset := Button.new()
-	reset.text = "처음부터"
-	reset.focus_mode = Control.FOCUS_NONE
-	reset.add_theme_font_size_override("font_size", 12)
+	reset.icon = UISkin.icon("trash")
+	reset.expand_icon = true
+	reset.tooltip_text = "처음부터 다시 하기"
+	reset.custom_minimum_size = Vector2(42, 40)
+	UISkin.button(reset, "red", 12)
+	reset.add_theme_constant_override("icon_max_width", 20)
+	reset.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reset.pressed.connect(func(): reset_requested.emit())
 	h.add_child(reset)
 
@@ -187,23 +230,26 @@ func _build_bottom() -> void:
 	help.position = Vector2(180, 700)
 	help.size = Vector2(1100, 18)
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	help.name = "Help"
 	add_child(help)
 	_build_hotbar()
 
 
 ## 아래쪽 메뉴 바: 작업장까지 카메라를 옮기지 않아도 바로 열 수 있게. 할 일이 있으면 금색 테두리 + ●
 const HOTBAR := [
-	["workbench", "작업대", "1"], ["sacks", "포대자루", "2"], ["merchant", "상인 수레", "3"], ["build", "건설·시설", "4"],
-	["skill", "스킬트리", "K"], ["ach", "업적", "J"], ["dessert", "디저트", "Q"]]
+	["workbench", "작업대", "1", "workbench"], ["sacks", "포대자루", "2", "sack"], ["merchant", "상인 수레", "3", "merchant"],
+	["build", "건설", "4", "build"], ["skill", "스킬", "K", "skill"], ["ach", "업적", "J", "ach"], ["dessert", "디저트", "Q", "dessert"]]
+var hot_badges := {}        # id -> 빨간 배지(할 일 있음)
+var _hot_state := {}        # id -> 마지막으로 칠한 상태 (매 프레임 다시 칠하지 않게)
 
 func _build_hotbar() -> void:
 	var cc := CenterContainer.new()
-	cc.position = Vector2(0, 646)
-	cc.size = Vector2(1280, 50)
+	cc.position = Vector2(0, 640)
+	cc.size = Vector2(1280, 60)
 	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cc)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", sb(Color(0.12, 0.08, 0.06, 0.85), Color(0.55, 0.4, 0.25), 2, 12, 5))
+	panel.add_theme_stylebox_override("panel", UISkin.hud_panel(7))
 	cc.add_child(panel)
 	hotbar.add_theme_constant_override("separation", 6)
 	panel.add_child(hotbar)
@@ -215,14 +261,30 @@ func _build_hotbar() -> void:
 			"ach": b = ach_btn
 			"dessert": b = dessert_btn
 			_: b = Button.new()
-		_style_button(b, 14)
-		b.custom_minimum_size = Vector2(104, 38)
+		_style_button(b, 14, "pink" if id == "dessert" else "gold")
+		b.icon = UISkin.icon(e[3])
+		b.expand_icon = false
+		b.add_theme_constant_override("icon_max_width", 22)
+		b.custom_minimum_size = Vector2(100, 44)
 		b.tooltip_text = "%s  (%s)" % [e[1], e[2]]
 		b.pressed.connect(_on_hotbar.bind(id))
 		hotbar.add_child(b)
 		hot_btns[id] = b
-	dessert_btn.add_theme_stylebox_override("normal", sb(Color(0.95, 0.65, 0.75), Color(0.45, 0.2, 0.3), 2, 8, 6))
-	dessert_btn.add_theme_stylebox_override("hover", sb(Color(1.0, 0.75, 0.83), Color(0.45, 0.2, 0.3), 2, 8, 6))
+		# 단축키 표시 (왼쪽 위 작은 글자)
+		var key := _label(Label.new(), 11, Color(1, 0.95, 0.8))
+		key.text = e[2]
+		UISkin.outline(key, 4)
+		key.position = Vector2(5, -2)
+		key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(key)
+		var badge := TextureRect.new()
+		badge.texture = UISkin.tex("badge")
+		badge.size = Vector2(18, 18)
+		badge.position = Vector2(86, -6)
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.visible = false
+		b.add_child(badge)
+		hot_badges[id] = badge
 
 
 func _on_hotbar(id: String) -> void:
@@ -260,22 +322,29 @@ func _refresh_hotbar() -> void:
 			"skill":
 				b.visible = GameState.has_building("research")
 				if GameState.skill_points > 0:
-					label = "스킬 %d점" % GameState.skill_points
+					label = "스킬 %d" % GameState.skill_points
 			"ach":
 				if GameState.unclaimed_count() > 0:
 					label = "업적 %d" % GameState.unclaimed_count()
 			"dessert":
 				b.visible = GameState.dessert_unlocked()
-		b.text = ("● " if on else "") + label + "  " + String(e[2])
+		b.text = label
+		var badge: TextureRect = hot_badges[id]
+		badge.visible = on
+		if on:
+			badge.position.x = b.size.x - 14.0
+			badge.pivot_offset = Vector2(9, 9)
+			badge.scale = Vector2.ONE * (1.0 + 0.12 * absf(sin(Time.get_ticks_msec() * 0.006)))
 		var open: bool = (window.visible and window_kind == id) or (id == "skill" and tree_root.visible) or (id == "ach" and ach_root.visible)
-		if id != "dessert":
-			var bg := Color(0.95, 0.72, 0.3) if open else Color(0.85, 0.6, 0.25)
-			var bd := Color(1.0, 0.9, 0.4) if on else Color(0.4, 0.25, 0.1)
-			b.add_theme_stylebox_override("normal", sb(bg, bd, 3 if on else 2, 8, 6))
+		var kind := "pink" if id == "dessert" else ("blue" if open else "gold")
+		if _hot_state.get(id, "") != kind:
+			_hot_state[id] = kind
+			_style_button(b, 14, kind)
+			b.add_theme_constant_override("icon_max_width", 22)
 
 
 func refresh() -> void:
-	stage_label.text = "스테이지 %d / %d" % [GameState.stage, GameState.MAX_STAGE]
+	stage_label.text = "%d / %d" % [GameState.stage, GameState.MAX_STAGE]
 	_refresh_tree()
 	_refresh_ult()
 
@@ -298,21 +367,26 @@ func _process(delta: float) -> void:
 		_sale_cd = 0.5
 		_float_money("+" + GameState.fmt(_sale_acc))
 		_sale_acc = 0.0
-	var stock := "포대 %d" % GameState.sacks
-	if GameState.kiln_count() > 0 or GameState.glass > 0.0:
-		stock += "   유리 %s" % GameState.fmt(floorf(GameState.glass))
 	var gifts := 0
 	for id in GameState.CRAFTS:
 		if GameState.CRAFTS[id]["kind"] == "gift":
 			gifts += int(GameState.crafts[id])
-	if gifts > 0:
-		stock += "   선물 %d" % gifts
-	if GameState.pearls > 0:
-		stock += "   진주 %d" % GameState.pearls
-	stock_label.text = stock
+	_set_pill("sack", GameState.sacks > 0 or GameState.stat("sacks") > 0.0, str(GameState.sacks))
+	_set_pill("glass", GameState.kiln_count() > 0 or GameState.glass > 0.0, GameState.fmt(floorf(GameState.glass)))
+	_set_pill("dessert", gifts > 0, str(gifts))
+	_set_pill("pearl", GameState.pearls > 0, str(GameState.pearls))
+	var help := get_node_or_null("Help")
+	if help:
+		help.visible = GameState.stat("playtime") < 300.0
 	_refresh_ult()
 	if window.visible:
 		_refresh_window()
+
+
+func _set_pill(id: String, show: bool, text: String) -> void:
+	var e: Array = stock_pills[id]
+	(e[0] as Control).visible = show
+	(e[1] as Label).text = text
 
 
 func _on_sold(amount: float, _kind: String) -> void:
@@ -324,7 +398,7 @@ func _float_money(text: String) -> void:
 	l.text = text
 	l.add_theme_constant_override("outline_size", 6)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	l.position = Vector2(170, 64)
+	l.position = Vector2(150, 58)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(l)
 	var tw := l.create_tween().set_parallel(true)
@@ -342,7 +416,7 @@ func _on_skill_point(n: int) -> void:
 
 
 func set_rate(per_sec: float) -> void:
-	rate_label.text = "초당 +%s" % GameState.fmt(per_sec)
+	rate_label.text = "+%s/초" % GameState.fmt(per_sec)
 
 
 func set_progress(ratio: float, label: String) -> void:
@@ -372,7 +446,7 @@ func show_banner(text: String) -> void:
 func _build_window() -> void:
 	window.position = Vector2(16, 80)
 	window.custom_minimum_size = Vector2(400, 0)
-	window.add_theme_stylebox_override("panel", sb(Color(0.14, 0.1, 0.07, 0.96), Color(0.8, 0.58, 0.3), 3, 14, 16))
+	window.add_theme_stylebox_override("panel", UISkin.window("", 20))
 	window.visible = false
 	add_child(window)
 	var v := VBoxContainer.new()
@@ -380,12 +454,14 @@ func _build_window() -> void:
 	window.add_child(v)
 	var head := HBoxContainer.new()
 	v.add_child(head)
-	_label(window_title, 24, Color(1, 0.8, 0.45))
+	head.add_theme_constant_override("separation", 8)
+	window_icon.custom_minimum_size = Vector2(34, 34)
+	head.add_child(window_icon)
+	_label(window_title, 24, UISkin.TEXT_GOLD)
+	UISkin.outline(window_title, 6)
 	window_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(window_title)
-	var x := _button("닫기", close_window, 14)
-	x.custom_minimum_size = Vector2(70, 34)
-	head.add_child(x)
+	head.add_child(_close_button(close_window, "닫기 (ESC)"))
 	window_body.add_theme_constant_override("separation", 8)
 	v.add_child(window_body)
 
@@ -416,6 +492,7 @@ func open_window(kind: String, index: int) -> void:
 		c.queue_free()
 	_w = {}
 	_w_rows = {}
+	window_icon.texture = UISkin.icon({"workbench": "workbench", "merchant": "merchant", "sacks": "sack", "build": "build", "kiln": "glass", "craft": "dessert"}.get(kind, "build"))
 	match kind:
 		"workbench": _build_workbench()
 		"merchant": _build_merchant()
@@ -485,7 +562,7 @@ func _upgrade_rows(where: String) -> void:
 			_w["buy_mode"] = mb
 			any = true
 		var row := PanelContainer.new()
-		row.add_theme_stylebox_override("panel", sb(Color(0.22, 0.15, 0.1), Color(0.4, 0.28, 0.18), 1, 8, 7))
+		row.add_theme_stylebox_override("panel", UISkin.card("", 9))
 		window_body.add_child(row)
 		var h := HBoxContainer.new()
 		row.add_child(h)
@@ -504,7 +581,9 @@ func _upgrade_rows(where: String) -> void:
 		btn.custom_minimum_size = Vector2(96, 42)
 		btn.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS   # 누르는 순간 구매, 누르고 있으면 연속 구매
 		btn.tooltip_text = "누르고 있으면 계속 사요"
-		_style_button(btn)
+		_style_button(btn, 15, "green")
+		btn.icon = UISkin.icon("coin")
+		btn.add_theme_constant_override("icon_max_width", 18)
 		btn.pressed.connect(_on_buy_press.bind(key))
 		h.add_child(btn)
 		_w_rows[key] = {"row": row, "lv": lv, "btn": btn, "eff": eff}
@@ -587,7 +666,7 @@ func _build_build() -> void:
 	for type in GameState.BUILD_ORDER:
 		var b: Dictionary = GameState.BUILDINGS[type]
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", sb(Color(0.22, 0.15, 0.1), Color(0.45, 0.32, 0.2), 1, 10, 9))
+		card.add_theme_stylebox_override("panel", UISkin.card("", 11))
 		window_body.add_child(card)
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 4)
@@ -598,7 +677,8 @@ func _build_build() -> void:
 		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(name_l)
 		var btn := _button("", _on_build.bind(type), 15)
-		btn.custom_minimum_size = Vector2(120, 36)
+		_style_button(btn, 15, "green")
+		btn.custom_minimum_size = Vector2(120, 40)
 		head.add_child(btn)
 		var d := _label(Label.new(), 13, Color(0.85, 0.8, 0.7))
 		d.text = BUILD_EFFECT.get(type, b["desc"])
@@ -638,8 +718,7 @@ func _material_rows(box: VBoxContainer, cost: Dictionary) -> void:
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		bar.max_value = 1.0
 		bar.show_percentage = false
-		bar.add_theme_stylebox_override("background", sb(Color(0.3, 0.22, 0.16), Color(0, 0, 0, 0), 0, 5, 0))
-		bar.add_theme_stylebox_override("fill", sb(Color(1.0, 0.6, 0.25), Color(0, 0, 0, 0), 0, 5, 0))
+		UISkin.bar(bar, Color(1.0, 0.6, 0.25))
 		h.add_child(bar)
 		box.add_child(h)
 	for i in box.get_child_count():
@@ -656,7 +735,7 @@ func _material_rows(box: VBoxContainer, cost: Dictionary) -> void:
 		l.add_theme_color_override("font_color", Color(0.7, 1.0, 0.6) if ok else Color(1, 0.75, 0.6))
 		var bar: ProgressBar = h.get_child(1)
 		bar.value = clampf(have / maxf(1.0, need), 0.0, 1.0)
-		(bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = Color(0.5, 0.85, 0.35) if ok else Color(1.0, 0.6, 0.25)
+		(bar.get_theme_stylebox("fill") as StyleBoxTexture).modulate_color = Color(0.5, 0.85, 0.35) if ok else Color(1.0, 0.6, 0.25)
 
 
 func _on_build(type: String) -> void:
@@ -691,7 +770,7 @@ func _build_craft() -> void:
 			if c["kind"] != kind:
 				continue
 			var row := PanelContainer.new()
-			row.add_theme_stylebox_override("panel", sb(Color(0.22, 0.15, 0.1), Color(0.4, 0.28, 0.18), 1, 8, 6))
+			row.add_theme_stylebox_override("panel", UISkin.card("", 8))
 			window_body.add_child(row)
 			var h := HBoxContainer.new()
 			row.add_child(h)
@@ -748,8 +827,7 @@ func _bar() -> ProgressBar:
 	p.custom_minimum_size = Vector2(0, 18)
 	p.max_value = 1.0
 	p.show_percentage = false
-	p.add_theme_stylebox_override("background", sb(Color(0.28, 0.2, 0.15), Color(0, 0, 0, 0), 0, 5, 0))
-	p.add_theme_stylebox_override("fill", sb(Color(1.0, 0.6, 0.25), Color(0, 0, 0, 0), 0, 5, 0))
+	UISkin.bar(p, Color(1.0, 0.65, 0.28))
 	window_body.add_child(p)
 	return p
 
@@ -889,7 +967,7 @@ func _build_skill_tree() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tree_root.add_child(center)
 	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", sb(Color(0.14, 0.1, 0.07, 0.97), Color(0.75, 0.55, 0.3), 3, 16, 20))
+	box.add_theme_stylebox_override("panel", UISkin.window("", 24))
 	center.add_child(box)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
@@ -901,9 +979,7 @@ func _build_skill_tree() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	head.add_child(_label(tree_points, 20, Color(0.7, 1, 0.6)))
-	var close := _button("닫기 (K)", toggle_tree)
-	close.custom_minimum_size = Vector2(100, 36)
-	head.add_child(close)
+	head.add_child(_close_button(toggle_tree, "닫기 (K)"))
 	var info := _label(Label.new(), 13, Color(0.8, 0.75, 0.65))
 	info.text = "스킬 포인트: 판매 누적 마일스톤(100, 1K, 10K…)마다 1점, 바늘 조각 2점, 호감도 레벨업 1점.   손 = 직접 플레이형 / 시계 = 방치형\n필살기: 배운 것 중 하나를 장착. 직접 흡입하면 게이지가 차고, 가득 차면 R키로 발동"
 	v.add_child(info)
@@ -979,19 +1055,19 @@ func _refresh_tree() -> void:
 		if GameState.has_skill(id) and sk["kind"] == "ult":
 			btn.text = "장착 중" if GameState.equipped_ult == id else "장착하기"
 			btn.disabled = GameState.equipped_ult == id
-			panel.add_theme_stylebox_override("panel", sb(Color(0.3, 0.16, 0.2) if GameState.equipped_ult == id else Color(0.25, 0.32, 0.16), Color(1.0, 0.55, 0.6) if GameState.equipped_ult == id else Color(0.6, 0.85, 0.4), 2, 10, 10))
+			panel.add_theme_stylebox_override("panel", UISkin.card("red" if GameState.equipped_ult == id else "green", 10))
 		elif GameState.has_skill(id):
 			btn.text = "획득함"
 			btn.disabled = true
-			panel.add_theme_stylebox_override("panel", sb(Color(0.25, 0.32, 0.16), Color(0.6, 0.85, 0.4), 2, 10, 10))
+			panel.add_theme_stylebox_override("panel", UISkin.card("green", 10))
 		elif GameState.skill_unlocked(id):
 			btn.text = "배우기 (%d점)" % int(sk["cost"])
 			btn.disabled = not GameState.can_buy_skill(id)
-			panel.add_theme_stylebox_override("panel", sb(Color(0.24, 0.17, 0.11), Color(0.85, 0.65, 0.35), 2, 10, 10))
+			panel.add_theme_stylebox_override("panel", UISkin.card("gold", 10))
 		else:
 			btn.text = "잠김 (앞 스킬 필요)"
 			btn.disabled = true
-			panel.add_theme_stylebox_override("panel", sb(Color(0.16, 0.13, 0.11), Color(0.35, 0.3, 0.25), 1, 10, 10))
+			panel.add_theme_stylebox_override("panel", UISkin.card("dim", 10))
 
 
 func toggle_tree() -> void:
@@ -1055,7 +1131,7 @@ func _build_achievements() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ach_root.add_child(center)
 	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", sb(Color(0.14, 0.1, 0.07, 0.97), Color(0.75, 0.55, 0.3), 3, 16, 20))
+	box.add_theme_stylebox_override("panel", UISkin.window("", 24))
 	center.add_child(box)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
@@ -1065,16 +1141,15 @@ func _build_achievements() -> void:
 	v.add_child(head)
 	for t in [["ach", "업적"], ["dex", "도감"], ["wardrobe", "옷장"], ["stats", "통계"]]:
 		var tb := _button(t[1], _set_ach_tab.bind(t[0]), 18)
-		tb.custom_minimum_size = Vector2(110, 40)
+		tb.custom_minimum_size = Vector2(110, 44)
 		head.add_child(tb)
 		ach_tab_btns[t[0]] = tb
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
+	head.add_child(UISkin.icon_rect("pearl", 28))
 	head.add_child(_label(ach_pearls, 20, Color(0.75, 0.95, 1.0)))
-	var close := _button("닫기 (J)", toggle_achievements)
-	close.custom_minimum_size = Vector2(100, 36)
-	head.add_child(close)
+	head.add_child(_close_button(toggle_achievements, "닫기 (J)"))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(760, 520)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1101,11 +1176,8 @@ func _set_ach_tab(t: String) -> void:
 func _ach_row(title: String, desc: String, right: String, btn_text: String, enabled: bool, cb: Callable, style: int) -> void:
 	# style: 0 잠김/진행 중, 1 받을 수 있음, 2 완료
 	var row := PanelContainer.new()
-	var bgs: Array[Color] = [Color(0.18, 0.14, 0.11), Color(0.32, 0.25, 0.12), Color(0.2, 0.26, 0.15)]
-	var bds: Array[Color] = [Color(0.35, 0.3, 0.25), Color(1.0, 0.8, 0.4), Color(0.55, 0.75, 0.4)]
-	var bg: Color = bgs[style]
-	var bd: Color = bds[style]
-	row.add_theme_stylebox_override("panel", sb(bg, bd, 2 if style == 1 else 1, 8, 8))
+	var kinds: Array[String] = ["dim", "gold", "green"]
+	row.add_theme_stylebox_override("panel", UISkin.card(kinds[style], 9))
 	ach_list.add_child(row)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
@@ -1126,7 +1198,9 @@ func _ach_row(title: String, desc: String, right: String, btn_text: String, enab
 	h.add_child(rl)
 	if btn_text != "":
 		var b := _button(btn_text, cb, 14)
-		b.custom_minimum_size = Vector2(96, 36)
+		if style == 1:
+			_style_button(b, 14, "green")
+		b.custom_minimum_size = Vector2(100, 40)
 		b.disabled = not enabled
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(b)
@@ -1135,9 +1209,9 @@ func _ach_row(title: String, desc: String, right: String, btn_text: String, enab
 func _refresh_achievements() -> void:
 	if not ach_root.visible:
 		return
-	ach_pearls.text = "사막 진주  %d" % GameState.pearls
+	ach_pearls.text = "%d" % GameState.pearls
 	for t in ach_tab_btns:
-		(ach_tab_btns[t] as Button).disabled = t == ach_tab
+		UISkin.tab(ach_tab_btns[t] as Button, t == ach_tab)
 	for c in ach_list.get_children():
 		ach_list.remove_child(c)
 		c.queue_free()
@@ -1274,7 +1348,7 @@ func _on_achievement(id: String) -> void:
 func _build_ult_gauge() -> void:
 	ult_panel.position = Vector2(1000, 520)
 	ult_panel.custom_minimum_size = Vector2(260, 0)
-	ult_panel.add_theme_stylebox_override("panel", sb(Color(0.12, 0.08, 0.06, 0.88), Color(0.85, 0.45, 0.4), 2, 12, 10))
+	ult_panel.add_theme_stylebox_override("panel", UISkin.card("red", 10))
 	ult_panel.visible = false
 	add_child(ult_panel)
 	var v := VBoxContainer.new()
@@ -1284,10 +1358,11 @@ func _build_ult_gauge() -> void:
 	ult_bar.custom_minimum_size = Vector2(0, 16)
 	ult_bar.max_value = 1.0
 	ult_bar.show_percentage = false
-	ult_bar.add_theme_stylebox_override("background", sb(Color(0.28, 0.2, 0.15), Color(0, 0, 0, 0), 0, 6, 0))
-	ult_bar.add_theme_stylebox_override("fill", sb(Color(1.0, 0.45, 0.35), Color(0, 0, 0, 0), 0, 6, 0))
+	UISkin.bar(ult_bar, Color(1.0, 0.45, 0.35))
 	v.add_child(ult_bar)
-	_style_button(ult_btn, 15)
+	_style_button(ult_btn, 15, "red")
+	ult_btn.icon = UISkin.icon("ult")
+	ult_btn.add_theme_constant_override("icon_max_width", 20)
 	ult_btn.custom_minimum_size = Vector2(0, 36)
 	ult_btn.pressed.connect(func(): ult_requested.emit())
 	v.add_child(ult_btn)
@@ -1326,11 +1401,10 @@ func _build_goal_and_rhythm() -> void:
 	rhythm_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	rhythm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rhythm_box.add_child(rhythm_label)
-	rhythm_bar.custom_minimum_size = Vector2(200, 10)
+	rhythm_bar.custom_minimum_size = Vector2(200, 14)
 	rhythm_bar.max_value = 1.0
 	rhythm_bar.show_percentage = false
-	rhythm_bar.add_theme_stylebox_override("background", sb(Color(0.15, 0.1, 0.08, 0.7), Color(0, 0, 0, 0), 0, 5, 0))
-	rhythm_bar.add_theme_stylebox_override("fill", sb(Color(1.0, 0.8, 0.35), Color(0, 0, 0, 0), 0, 5, 0))
+	UISkin.bar(rhythm_bar, Color(1.0, 0.8, 0.35))
 	rhythm_box.add_child(rhythm_bar)
 
 
@@ -1352,7 +1426,7 @@ func _update_rhythm() -> void:
 	rhythm_label.text = t
 	var col: Color = RHYTHM_COLORS[tier]
 	rhythm_label.add_theme_color_override("font_color", col)
-	(rhythm_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = col
+	(rhythm_bar.get_theme_stylebox("fill") as StyleBoxTexture).modulate_color = col
 
 
 ## 돈은 바로 바뀌지 않고 굴러 올라감. 늘어날 때 살짝 커졌다 돌아옴
@@ -1364,7 +1438,7 @@ func _update_money_counter(delta: float) -> void:
 		_shown_money = target
 	else:
 		_shown_money = lerpf(_shown_money, target, clampf(delta * 6.0, 0.0, 1.0))
-	money_label.text = "돈 %s" % GameState.fmt(_shown_money)
+	money_label.text = GameState.fmt(_shown_money)
 	_money_pop = maxf(0.0, _money_pop - delta * 4.0)
 	money_label.pivot_offset = money_label.size * 0.5
 	money_label.scale = Vector2.ONE * (1.0 + 0.12 * _money_pop)
@@ -1386,7 +1460,7 @@ func _build_popup() -> void:
 	popup_root.add_child(center)
 	var box := PanelContainer.new()
 	box.custom_minimum_size = Vector2(440, 0)
-	box.add_theme_stylebox_override("panel", sb(Color(0.98, 0.93, 0.8), Color(0.3, 0.18, 0.1), 4, 16, 24))
+	box.add_theme_stylebox_override("panel", UISkin.window("light", 28))
 	center.add_child(box)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)

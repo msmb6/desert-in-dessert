@@ -48,7 +48,7 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	panel.position = Vector2(40, 40)
 	panel.custom_minimum_size = Vector2(380, 0)
-	panel.add_theme_stylebox_override("panel", _sb(Color(1, 0.96, 0.93, 0.94), Color(0.75, 0.45, 0.5), 3, 16, 16))
+	panel.add_theme_stylebox_override("panel", UISkin.window("pink", 22))
 	root.add_child(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
@@ -63,8 +63,7 @@ func _ready() -> void:
 	aff_bar.custom_minimum_size = Vector2(0, 16)
 	aff_bar.max_value = 1.0
 	aff_bar.show_percentage = false
-	aff_bar.add_theme_stylebox_override("background", _sb(Color(0.9, 0.82, 0.82), Color(0, 0, 0, 0), 0, 8, 0))
-	aff_bar.add_theme_stylebox_override("fill", _sb(Color(0.95, 0.45, 0.6), Color(0, 0, 0, 0), 0, 8, 0))
+	UISkin.bar(aff_bar, Color(0.95, 0.45, 0.6))
 	v.add_child(aff_bar)
 	v.add_child(_lab(aff_label, 13, Color(0.5, 0.4, 0.4)))
 	v.add_child(_btn("대화하기", _on_talk))
@@ -97,7 +96,7 @@ func _ready() -> void:
 	var box := PanelContainer.new()
 	box.position = Vector2(40, 560)
 	box.custom_minimum_size = Vector2(1200, 130)
-	box.add_theme_stylebox_override("panel", _sb(Color(1, 0.98, 0.95, 0.95), Color(0.75, 0.45, 0.5), 3, 16, 18))
+	box.add_theme_stylebox_override("panel", UISkin.window("pink", 24))
 	root.add_child(box)
 	var dv := VBoxContainer.new()
 	box.add_child(dv)
@@ -137,14 +136,8 @@ func _btn(text: String, cb: Callable) -> Button:
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(0, 42)
-	b.add_theme_font_size_override("font_size", 16)
-	b.add_theme_stylebox_override("normal", _sb(Color(0.96, 0.7, 0.78), Color(0.6, 0.3, 0.4), 2, 10, 6))
-	b.add_theme_stylebox_override("hover", _sb(Color(1.0, 0.8, 0.86), Color(0.6, 0.3, 0.4), 2, 10, 6))
-	b.add_theme_stylebox_override("pressed", _sb(Color(0.88, 0.58, 0.68), Color(0.6, 0.3, 0.4), 2, 10, 6))
-	b.add_theme_stylebox_override("disabled", _sb(Color(0.85, 0.8, 0.8), Color(0.7, 0.6, 0.6), 2, 10, 6))
-	b.add_theme_color_override("font_color", Color(0.35, 0.12, 0.2))
-	b.add_theme_color_override("font_hover_color", Color(0.35, 0.12, 0.2))
-	b.add_theme_color_override("font_disabled_color", Color(0.6, 0.5, 0.5))
+	UISkin.button(b, "pink", 16)
+	b.custom_minimum_size = Vector2(0, 46)
 	b.pressed.connect(cb)
 	return b
 

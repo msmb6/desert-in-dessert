@@ -1,0 +1,7 @@
+UI 스킨 (패널·버튼·막대·탭·배지)
+- tools/make_ui.py 로 코드로 그린 오리지널 그림. 고치려면 스크립트를 수정하고 다시 실행.
+아이콘 (icons/)
+- coin, pearl, workbench, merchant, ach, skill, settings, save, exit, lock, medal, info, music, sound,
+  check, plus, flag, home, cross, trash, arrow_up, play:
+  Kenney "Game Icons" / "Game Icons Expansion" (CC0, www.kenney.nl) 실루엣에 색·외곽선을 입힘
+- sack, dessert, sand, needle, build, glass, cat, ult: tools/make_ui.py 로 직접 그림

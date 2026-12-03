@@ -54,17 +54,23 @@ func _btn(text: String, cb: Callable, size := 20, min_w := 280.0) -> Button:
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(min_w, 52)
-	b.add_theme_font_size_override("font_size", size)
-	var br := Color(0.4, 0.25, 0.1)
-	b.add_theme_stylebox_override("normal", _sb(Color(0.85, 0.6, 0.25), br, 2, 10, 8))
-	b.add_theme_stylebox_override("hover", _sb(Color(0.97, 0.72, 0.32), br, 2, 10, 8))
-	b.add_theme_stylebox_override("pressed", _sb(Color(0.7, 0.45, 0.18), br, 2, 10, 8))
-	b.add_theme_stylebox_override("disabled", _sb(Color(0.3, 0.25, 0.2), br, 2, 10, 8))
-	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
-		b.add_theme_color_override(k, Color(0.15, 0.08, 0.03))
+	UISkin.button(b, "gold", size)
 	if cb.is_valid():
 		b.pressed.connect(cb)
 	return b
+
+
+func _icon_btn(text: String, cb: Callable, icon_name: String, kind := "gold") -> Button:
+	var b := _btn(text, cb)
+	b.icon = UISkin.icon(icon_name)
+	_style_title_btn(b, kind)
+	return b
+
+
+func _style_title_btn(b: Button, kind: String) -> void:
+	UISkin.button(b, kind, int(b.get_theme_font_size("font_size")))
+	b.add_theme_constant_override("icon_max_width", 26)
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _centered(c: Control) -> void:
@@ -80,9 +86,12 @@ func _build_title() -> void:
 	title_box.add_theme_constant_override("separation", 14)
 	title_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_centered(title_box)
-	var t := _lab("Desert in Dessert", 64, Color(1, 0.88, 0.55))
-	t.add_theme_constant_override("outline_size", 18)
-	t.add_theme_color_override("font_outline_color", Color(0.3, 0.15, 0.05))
+	var t := _lab("Desert in Dessert", 70, Color(1, 0.86, 0.48))
+	t.add_theme_constant_override("outline_size", 22)
+	t.add_theme_color_override("font_outline_color", Color(0.28, 0.12, 0.04))
+	t.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
+	t.add_theme_constant_override("shadow_offset_y", 6)
+	t.add_theme_constant_override("shadow_outline_size", 22)
 	title_box.add_child(t)
 	var sub := _lab("사막에서 바늘 찾기", 24, Color(1, 0.95, 0.85))
 	sub.add_theme_constant_override("outline_size", 10)
@@ -92,9 +101,11 @@ func _build_title() -> void:
 	gap.custom_minimum_size = Vector2(0, 30)
 	title_box.add_child(gap)
 	_w["start"] = _btn("게임 시작", _on_start, 24)
+	_w["start"].icon = UISkin.icon("play")
+	_style_title_btn(_w["start"], "green")
 	title_box.add_child(_w["start"])
-	title_box.add_child(_btn("환경설정", _open_settings.bind("title")))
-	title_box.add_child(_btn("나가기", _quit))
+	title_box.add_child(_icon_btn("환경설정", _open_settings.bind("title"), "settings"))
+	title_box.add_child(_icon_btn("나가기", _quit, "exit", "red"))
 	var hint := _lab("저장은 자동으로 돼요 · 게임 중 ESC: 메뉴", 14, Color(1, 0.95, 0.85, 0.85))
 	hint.add_theme_constant_override("outline_size", 6)
 	hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
@@ -103,21 +114,21 @@ func _build_title() -> void:
 
 # ── 일시정지 ───────────────────────────────────────────────
 func _build_pause() -> void:
-	pause_box.add_theme_stylebox_override("panel", _sb(Color(0.14, 0.1, 0.07, 0.97), Color(0.8, 0.58, 0.3)))
+	pause_box.add_theme_stylebox_override("panel", UISkin.window("", 28))
 	_centered(pause_box)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	pause_box.add_child(v)
 	v.add_child(_lab("일시정지", 34, Color(1, 0.8, 0.45)))
-	v.add_child(_btn("계속하기  (ESC)", close_menu))
-	v.add_child(_btn("환경설정", _open_settings.bind("pause")))
-	v.add_child(_btn("타이틀로", _to_title))
-	v.add_child(_btn("나가기", _quit))
+	v.add_child(_icon_btn("계속하기  (ESC)", close_menu, "play", "green"))
+	v.add_child(_icon_btn("환경설정", _open_settings.bind("pause"), "settings"))
+	v.add_child(_icon_btn("타이틀로", _to_title, "home"))
+	v.add_child(_icon_btn("나가기", _quit, "exit", "red"))
 
 
 # ── 환경설정 ───────────────────────────────────────────────
 func _build_settings() -> void:
-	settings_box.add_theme_stylebox_override("panel", _sb(Color(0.14, 0.1, 0.07, 0.97), Color(0.8, 0.58, 0.3)))
+	settings_box.add_theme_stylebox_override("panel", UISkin.window("", 28))
 	settings_box.custom_minimum_size = Vector2(560, 0)
 	_centered(settings_box)
 	var v := VBoxContainer.new()
@@ -141,6 +152,8 @@ func _build_settings() -> void:
 	vs.step = 0.05
 	vs.custom_minimum_size = Vector2(170, 30)
 	vs.focus_mode = Control.FOCUS_NONE
+	UISkin.slider(vs)
+	vs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	vs.value_changed.connect(_on_volume)
 	vh.add_child(vs)
 	_w["vol"] = vs
@@ -158,6 +171,8 @@ func _build_settings() -> void:
 	ms.step = 0.05
 	ms.custom_minimum_size = Vector2(170, 30)
 	ms.focus_mode = Control.FOCUS_NONE
+	UISkin.slider(ms)
+	ms.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ms.value_changed.connect(_on_music)
 	mh.add_child(ms)
 	_w["mus"] = ms
@@ -185,6 +200,8 @@ func _build_settings() -> void:
 	slider.step = 0.1
 	slider.custom_minimum_size = Vector2(170, 30)
 	slider.focus_mode = Control.FOCUS_NONE
+	UISkin.slider(slider)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.value_changed.connect(_on_sens)
 	sh.add_child(slider)
 	_w["sens"] = slider
@@ -216,9 +233,7 @@ func _toggle_row(parent: Control, text: String, key: String) -> CheckButton:
 	c.text = text
 	c.focus_mode = Control.FOCUS_NONE
 	c.add_theme_font_size_override("font_size", 18)
-	c.add_theme_color_override("font_color", Color(1, 0.95, 0.85))
-	c.add_theme_color_override("font_hover_color", Color(1, 0.85, 0.5))
-	c.add_theme_color_override("font_pressed_color", Color(1, 0.95, 0.85))
+	UISkin.toggle(c)
 	c.toggled.connect(func(on): GameState.set_setting(key, on))
 	parent.add_child(c)
 	return c
