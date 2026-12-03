@@ -161,9 +161,9 @@ func say(text: String, secs := 3.5, emote_name := "") -> void:
 		bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		bubble.no_depth_test = true
 		bubble.render_priority = 10
-		bubble.width = 520
+		bubble.width = 380
 		bubble.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-		bubble.offset = Vector2(0, 40)   # 감정 아이콘 위로
+		bubble.offset = Vector2(0, 92)   # 감정 아이콘 위로
 		bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		add_child(bubble)
 	bubble.text = text
