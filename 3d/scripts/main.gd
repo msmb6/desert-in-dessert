@@ -117,7 +117,7 @@ func _on_title_start() -> void:
 	if not off.is_empty():
 		_set_blocked(true)
 		hud.show_popup("다녀오셨어요!",
-			"자리를 비운 %s 동안\n고양이들이 모래를 모아 팔았어요.\n돈 +%s" % [GameState.fmt_time(float(off["secs"])), GameState.fmt(float(off["money"]))],
+			"자리를 비운 %s 동안\n고양이들이 모래를 모아 팔고, 모래 통도 포대에 담아 뒀어요.\n돈 +%s" % [GameState.fmt_time(float(off["secs"])), GameState.fmt(float(off["money"]))],
 			[["좋아요", _after_offline]])
 		return
 	_continue_start()

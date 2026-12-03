@@ -1044,6 +1044,15 @@ func take_offline() -> Dictionary:
 		return d
 	add_money(float(d["money"]))
 	add_stat("offline_money", float(d["money"]))
+	# 자리 비운 동안 고양이들이 모래 통도 포대에 담아 둠
+	if bin > 0.0:
+		sack_fill += bin
+		bin = 0.0
+		var sz := sack_size()
+		while sack_fill >= sz:
+			sack_fill -= sz
+			sacks += 1
+			add_stat("sacks", 1)
 	save_game()
 	return d
 
