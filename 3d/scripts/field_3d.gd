@@ -48,6 +48,7 @@ var top := PackedInt32Array()      # 칸의 현재 꼭대기 높이(층). 땅 = 
 var solid := PackedInt32Array()    # 아래쪽 고정 층 높이 (벽돌/돌). 그 위가 모래
 var solid_type := PackedByteArray()# BRICK 또는 STONE
 var cur := PackedFloat32Array()    # 맨 위 층의 남은 경도(모래) / 체력(벽돌·돌)
+var orig_top := PackedInt32Array() # 처음 높이 (깊이 경도 계산용)
 var shade := PackedFloat32Array()
 
 var stage := 1
@@ -170,9 +171,17 @@ func sand_hardness() -> float:
 	return float(1 + int(progress() * 3.0) + 2 * (stage - 1))
 
 
+## 깊이 보정: 산 밑바닥(제단 쪽)으로 갈수록 모래가 다져져 단단함 → 제단까지 파는 데 시간이 걸리게
+func sand_hardness_at(i: int) -> float:
+	# 이 칸을 처음 높이에서 얼마나 파 내려갔는지 (흘러내려 쌓인 모래는 0 쪽)
+	var depth := 1.0 - float(top[i]) / maxf(1.0, float(orig_top[i]))
+	var extra := int(clampf(depth, 0.0, 1.0) * 3.0)
+	return sand_hardness() + float(maxi(0, extra - int(progress() * 3.0)))
+
+
 func layer_max(i: int) -> float:
 	match top_type(i):
-		SAND: return sand_hardness()
+		SAND: return sand_hardness_at(i)
 		BRICK: return GameState.brick_hp(stage)
 		STONE: return GameState.pyramid_block_hp()
 	return INF
@@ -202,6 +211,7 @@ func generate(s: int) -> void:
 	solid.resize(n)
 	solid_type.resize(n)
 	cur.resize(n)
+	orig_top.resize(n)
 	shade.resize(n)
 	_queued.resize(n)
 	_queued.fill(0)
@@ -237,6 +247,7 @@ func generate(s: int) -> void:
 			var core := depth_max * brick_frac * clampf(1.0 - r * 1.6, 0.0, 1.0)
 			sh = clampi(int(core + noise.get_noise_2d(x * 3.0, z * 3.0) * 3.0), 0, maxi(0, h - 3))
 		top[i] = h
+		orig_top[i] = h
 		solid[i] = sh
 		solid_type[i] = st
 		sand_total += h - sh
