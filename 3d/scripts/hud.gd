@@ -63,6 +63,7 @@ var ult_btn := Button.new()
 
 # 다음 목표 / 흡입 리듬 / 굴러 올라가는 돈
 var goal_label := Label.new()
+var goal_panel := PanelContainer.new()
 var rhythm_box := VBoxContainer.new()
 var rhythm_label := Label.new()
 var rhythm_bar := ProgressBar.new()
@@ -1410,12 +1411,23 @@ func _refresh_ult() -> void:
 
 # ── 다음 목표 / 흡입 리듬 / 돈 카운터 ─────────────────────────
 func _build_goal_and_rhythm() -> void:
-	_label(goal_label, 16, Color(1, 0.95, 0.8))
-	goal_label.add_theme_constant_override("outline_size", 8)
-	goal_label.add_theme_color_override("font_outline_color", Color(0.15, 0.08, 0.03, 0.9))
-	goal_label.position = Vector2(440, 74)
+	var gc := CenterContainer.new()
+	gc.position = Vector2(0, 60)
+	gc.size = Vector2(1280, 34)
+	gc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(gc)
+	goal_panel.add_theme_stylebox_override("panel", UISkin.pill())
+	goal_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gc.add_child(goal_panel)
+	var gh := HBoxContainer.new()
+	gh.add_theme_constant_override("separation", 6)
+	goal_panel.add_child(gh)
+	gh.add_child(UISkin.icon_rect("flag", 22))
+	_label(goal_label, 15, Color(1, 0.95, 0.8))
+	UISkin.outline(goal_label, 4)
+	goal_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	goal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(goal_label)
+	gh.add_child(goal_label)
 	rhythm_box.position = Vector2(540, 596)
 	rhythm_box.custom_minimum_size = Vector2(200, 0)
 	rhythm_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1433,8 +1445,8 @@ func _build_goal_and_rhythm() -> void:
 
 
 func set_goal(text: String) -> void:
-	goal_label.text = text
-	goal_label.visible = not tree_open() and not popup_open()
+	goal_label.text = text.trim_prefix("다음 목표:  ")
+	goal_panel.visible = text != "" and not tree_open() and not popup_open() and not window.visible
 
 
 const RHYTHM_COLORS := [Color(0.85, 0.8, 0.7), Color(0.6, 0.9, 1.0), Color(0.75, 1.0, 0.5), Color(1.0, 0.6, 0.3)]
