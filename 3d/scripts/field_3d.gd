@@ -274,6 +274,8 @@ func generate(s: int) -> void:
 const SAVE_PATH := "user://field.save"
 
 func save_state() -> void:
+	if needle_done or (is_final and pyr_left <= 0):
+		return   # 제단이 깨어나는 중(다음 스테이지로 넘어가기 직전)엔 저장하지 않음 — 다시 열면 그 직전부터
 	var d := {
 		"stage": stage, "top": Marshalls.raw_to_base64(top.to_byte_array()),
 		"solid": Marshalls.raw_to_base64(solid.to_byte_array()),
@@ -302,7 +304,7 @@ func load_state() -> bool:
 	if f == null:
 		return false
 	var d = JSON.parse_string(f.get_as_text())
-	if typeof(d) != TYPE_DICTIONARY or int(d.get("stage", -1)) != stage:
+	if typeof(d) != TYPE_DICTIONARY or int(d.get("stage", -1)) != stage or bool(d.get("needle_done", false)):
 		return false
 	var t := Marshalls.base64_to_raw(String(d["top"])).to_int32_array()
 	var so := Marshalls.base64_to_raw(String(d["solid"])).to_int32_array()
