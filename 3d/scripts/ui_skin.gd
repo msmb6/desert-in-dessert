@@ -178,3 +178,30 @@ static func toggle(c: CheckButton) -> void:
 		c.add_theme_stylebox_override(k, StyleBoxEmpty.new())
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		c.add_theme_color_override(k, TEXT_CREAM)
+
+
+## 스크롤 막대
+static func scroll(sc: ScrollContainer) -> void:
+	var bar := sc.get_v_scroll_bar()
+	var track := StyleBoxTexture.new()
+	track.texture = tex("bar_track")
+	track.texture_margin_top = 9.0
+	track.texture_margin_bottom = 9.0
+	track.texture_margin_left = 6.0
+	track.texture_margin_right = 6.0
+	track.content_margin_left = 6.0
+	track.content_margin_right = 6.0
+	var grab := StyleBoxTexture.new()
+	grab.texture = tex("bar_fill")
+	grab.texture_margin_top = 9.0
+	grab.texture_margin_bottom = 9.0
+	grab.texture_margin_left = 6.0
+	grab.texture_margin_right = 6.0
+	grab.modulate_color = Color(0.9, 0.65, 0.3)
+	var grab_hi: StyleBoxTexture = grab.duplicate()
+	grab_hi.modulate_color = Color(1.0, 0.78, 0.4)
+	bar.add_theme_stylebox_override("scroll", track)
+	bar.add_theme_stylebox_override("grabber", grab)
+	bar.add_theme_stylebox_override("grabber_highlight", grab_hi)
+	bar.add_theme_stylebox_override("grabber_pressed", grab_hi)
+	bar.custom_minimum_size.x = 14

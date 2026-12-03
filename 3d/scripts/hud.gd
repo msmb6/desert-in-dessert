@@ -1174,6 +1174,7 @@ func _build_achievements() -> void:
 	head.add_child(_label(ach_pearls, 20, Color(0.75, 0.95, 1.0)))
 	head.add_child(_close_button(toggle_achievements, "닫기 (J)"))
 	var scroll := ScrollContainer.new()
+	UISkin.scroll(scroll)
 	scroll.custom_minimum_size = Vector2(760, 520)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
