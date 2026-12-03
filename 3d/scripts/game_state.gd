@@ -1114,6 +1114,7 @@ func save_game() -> void:
 		"affection_level": affection_level,
 		"seen_comics": seen_comics,
 		"events_seen": events_seen,
+		"orders": orders,
 		"game_cleared": game_cleared,
 		"stats": stats,
 		"achieved": achieved,
@@ -1168,6 +1169,7 @@ func load_game() -> void:
 	affection_level = int(data.get("affection_level", 0))
 	seen_comics = data.get("seen_comics", [])
 	events_seen = data.get("events_seen", [])
+	orders = data.get("orders", [])
 	game_cleared = bool(data.get("game_cleared", false))
 	stats = data.get("stats", {})
 	achieved = data.get("achieved", [])
