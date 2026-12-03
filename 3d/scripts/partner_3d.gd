@@ -133,7 +133,20 @@ func _make_outline() -> void:
 
 
 ## 머리 위에 말풍선 띄우기
-func say(text: String, secs := 3.5) -> void:
+var emote: Sprite3D = null
+
+func say(text: String, secs := 3.5, emote_name := "") -> void:
+	if emote == null:
+		emote = Sprite3D.new()
+		emote.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		emote.no_depth_test = true
+		emote.render_priority = 11
+		emote.pixel_size = 0.005
+		add_child(emote)
+	var ep := "res://assets/emotes/emote_%s.png" % emote_name
+	emote.visible = emote_name != "" and ResourceLoader.exists(ep)
+	if emote.visible:
+		emote.texture = load(ep)
 	if bubble == null:
 		bubble = Label3D.new()
 		bubble.font = FONT
@@ -190,12 +203,18 @@ func _process(delta: float) -> void:
 	if bubble and bubble.visible:
 		_bubble_left -= delta
 		var pop: float = clampf((3.5 - _bubble_left) * 8.0, 0.0, 1.0) if _bubble_left > 3.0 else 1.0
-		bubble.position = Vector3(0, PARTNER_HEIGHT + 0.45 + sin(_t * 3.0) * 0.03, 0)
+		bubble.position = Vector3(0, PARTNER_HEIGHT + 0.3 + sin(_t * 3.0) * 0.03, 0)
 		bubble.scale = Vector3.ONE * (0.6 + 0.4 * pop)
 		bubble.modulate.a = clampf(_bubble_left * 2.0, 0.0, 1.0)
 		bubble.outline_modulate.a = bubble.modulate.a
+		if emote and emote.visible:
+			emote.position = Vector3(0, PARTNER_HEIGHT + 0.85 + absf(sin(_t * 6.0)) * 0.08, 0)
+			emote.modulate.a = bubble.modulate.a
+			emote.scale = bubble.scale
 		if _bubble_left <= 0.0:
 			bubble.visible = false
+			if emote:
+				emote.visible = false
 	var bob: float = absf(sin(_t * 10.0)) * 0.12 if moving else 0.0
 	sprite.position = Vector3(0, PARTNER_HEIGHT * 0.5 + bob, 0)
 	sprite.scale = Vector3(1.0 + _squish * 0.08, 1.0 - _squish * 0.08, 1.0)

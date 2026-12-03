@@ -18,6 +18,109 @@ var _next := 0
 var needle: Node3D
 var _t := 0.0
 
+# ── 텍스처 이펙트 (Kenney Particle Pack, CC0): 반짝 별(더하기 합성) / 먼지 구름(반투명) ──
+const FX_POOL := 260
+var layers := {}   # name -> {mm, pos, vel, life, max, size, grow, col, spin, next}
+
+
+func _make_layer(name: String, tex_path: String, additive: bool) -> void:
+	var q := QuadMesh.new()
+	q.size = Vector2(1, 1)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if additive else BaseMaterial3D.BLEND_MODE_MIX
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.billboard_keep_scale = true
+	m.vertex_color_use_as_albedo = true
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	m.albedo_texture = load(tex_path)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.material = m
+	var lm := MultiMesh.new()
+	lm.transform_format = MultiMesh.TRANSFORM_3D
+	lm.use_colors = true
+	lm.instance_count = FX_POOL
+	lm.mesh = q
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = lm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	var L := {"mm": lm, "pos": PackedVector3Array(), "vel": PackedVector3Array(), "life": PackedFloat32Array(),
+		"max": PackedFloat32Array(), "size": PackedFloat32Array(), "grow": PackedFloat32Array(),
+		"col": PackedColorArray(), "grav": PackedFloat32Array(), "next": 0}
+	for k in ["pos", "vel"]:
+		(L[k] as PackedVector3Array).resize(FX_POOL)
+	for k in ["life", "max", "size", "grow", "grav"]:
+		(L[k] as PackedFloat32Array).resize(FX_POOL)
+	(L["col"] as PackedColorArray).resize(FX_POOL)
+	for i in FX_POOL:
+		lm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
+	layers[name] = L
+
+
+func _emit(name: String, at: Vector3, v: Vector3, life_s: float, size: float, grow: float, col: Color, grav := 0.0) -> void:
+	var L: Dictionary = layers[name]
+	var i: int = L["next"]
+	L["next"] = (i + 1) % FX_POOL
+	L["pos"][i] = at
+	L["vel"][i] = v
+	L["life"][i] = life_s
+	L["max"][i] = life_s
+	L["size"][i] = size
+	L["grow"][i] = grow
+	L["col"][i] = col
+	L["grav"][i] = grav
+
+
+## 반짝이는 별 (축하·보물·제단)
+func spawn_spark(at: Vector3, color: Color, count: int, speed := 4.0) -> void:
+	for k in count:
+		var d := Vector3(randf_range(-1, 1), randf_range(0.3, 1.4), randf_range(-1, 1)).normalized()
+		_emit("spark", at, d * speed * randf_range(0.3, 1.0), randf_range(0.5, 1.1), randf_range(0.25, 0.55), -0.2, color.lightened(0.2), 3.0)
+
+
+## 뭉게뭉게 먼지 (흡입 지점·흘러내림·벽돌)
+func spawn_puff(at: Vector3, color: Color, count := 1, size := 0.7) -> void:
+	for k in count:
+		var v := Vector3(randf_range(-0.4, 0.4), randf_range(0.3, 0.8), randf_range(-0.4, 0.4))
+		var c := color
+		c.a = 0.55
+		_emit("puff", at + Vector3(randf_range(-0.2, 0.2), 0.05, randf_range(-0.2, 0.2)), v, randf_range(0.6, 1.0), size * randf_range(0.7, 1.2), 1.2, c)
+
+
+## 부드러운 빛 고리 (펑!)
+func spawn_flash(at: Vector3, color: Color, size := 2.5) -> void:
+	_emit("glow", at, Vector3.ZERO, 0.35, size * 0.4, size * 3.0, color)
+
+
+func _tick_layers(delta: float) -> void:
+	for name in layers:
+		var L: Dictionary = layers[name]
+		var lm: MultiMesh = L["mm"]
+		var life_a: PackedFloat32Array = L["life"]
+		for i in FX_POOL:
+			if life_a[i] <= 0.0:
+				continue
+			life_a[i] -= delta
+			if life_a[i] <= 0.0:
+				lm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
+				continue
+			var v: Vector3 = L["vel"][i]
+			v = v * (1.0 - delta * 1.8) + Vector3(0, -float(L["grav"][i]) * delta, 0)
+			L["vel"][i] = v
+			var p: Vector3 = L["pos"][i] + v * delta
+			L["pos"][i] = p
+			var sz: float = maxf(0.01, float(L["size"][i]) + float(L["grow"][i]) * delta)
+			L["size"][i] = sz
+			var t: float = life_a[i] / float(L["max"][i])
+			var c: Color = L["col"][i]
+			var a := c.a * clampf(t * 2.5, 0.0, 1.0)
+			var sc := sz * (1.0 + (0.25 * sin(_t * 20.0 + i) if name == "spark" else 0.0))
+			lm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(sc, sc, sc)), p))
+			lm.set_instance_color(i, Color(c.r, c.g, c.b, a))
+		L["life"] = life_a
+
 
 func _ready() -> void:
 	pos.resize(POOL)
@@ -45,6 +148,9 @@ func _ready() -> void:
 		kind[i] = 0
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 	_build_needle()
+	_make_layer("spark", "res://assets/fx/star_06.png", true)
+	_make_layer("glow", "res://assets/fx/circle_05.png", true)
+	_make_layer("puff", "res://assets/fx/smoke_04.png", false)
 
 
 func _alloc() -> int:
@@ -73,6 +179,8 @@ func spawn_debris(at: Vector3, color: Color, count: int) -> void:
 		life[i] = 0.9
 		kind[i] = 2
 		cols[i] = color.darkened(randf() * 0.3)
+	if count >= 3 and randf() < 0.5:
+		spawn_puff(at, color.lightened(0.15), 1, 0.5 + count * 0.05)
 
 
 ## 사방으로 터지는 축하 알갱이 (제단·반짝이·필살기)
@@ -86,6 +194,9 @@ func spawn_burst(at: Vector3, color: Color, count: int, speed := 5.0) -> void:
 		age[i] = 0.0
 		kind[i] = 3
 		cols[i] = color.lightened(randf() * 0.3)
+	spawn_spark(at, color, maxi(1, count / 3), speed * 0.8)
+	if count >= 20:
+		spawn_flash(at, color, 1.5 + count * 0.02)
 
 
 func float_text(at: Vector3, text: String) -> void:
@@ -110,6 +221,7 @@ func float_text(at: Vector3, text: String) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_tick_layers(delta)
 	for i in POOL:
 		if kind[i] == 0:
 			continue

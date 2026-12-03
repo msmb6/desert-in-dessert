@@ -3,3 +3,4 @@
   Pirate Kit 1.1: chest, bottle, shovel, sword_scimitar, formation_rock
   Tower Defense Kit 1: detail_crystal*
 받은 곳: https://github.com/ETdoFresh/kenney.nl (Kenney 에셋 미러)
+- ship_wreck, formationLarge_stone, plant: Kenney Pirate Kit 1.1 (CC0)

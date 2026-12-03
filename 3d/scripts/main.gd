@@ -55,6 +55,7 @@ var _title := true     # 타이틀 화면 중 (뒤에서 산이 천천히 돌아
 # 반짝이: 가끔 모래산 표면에 나타나는 보너스. 근처를 빨아들이면 획득
 var sparkle: Node3D = null
 var treasure = preload("res://scripts/treasure.gd").new()
+var dessert_world = preload("res://scripts/dessert_world.gd").new()
 var _miu_said := {}        # 한 번만 하는 대사 기록 (이번 실행 동안)
 var _miu_cd := 0.0         # 대사 사이 최소 간격
 var _miu_idle := 45.0      # 혼잣말 타이머
@@ -200,6 +201,9 @@ func _build_world() -> void:
 	# 야자수·선인장·바위·옛 석상·야영지 (Kenney CC0 모델)
 	add_child(preload("res://scripts/decor.gd").new())
 	add_child(treasure)
+	add_child(dessert_world)
+	if GameState.game_cleared:
+		dessert_world.scatter()
 	treasure.exposed.connect(_on_chest_exposed)
 	treasure.opened.connect(_on_chest_opened)
 
@@ -487,6 +491,14 @@ func _on_pyramid_destroyed() -> void:
 func _show_victory() -> void:
 	Sfx.play("jingle_end", 1.0, 0.0)
 	_set_blocked(true)
+	# 사막이 사실 디저트였다! — 하늘에서 디저트가 쏟아짐
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(self, "cam_target", Vector3(0.0, 1.0, 0.0), 1.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(self, "cam_dist", 48.0, 1.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(self, "cam_pitch", deg_to_rad(34.0), 1.5)
+	dessert_world.rain(70)
+	hud.show_banner("…어라? 하늘에서 디저트가?!")
+	await get_tree().create_timer(4.5).timeout
 	hud.show_popup("클리어!",
 		"피라미드를 다 빨아들이고 바늘을 완성했다!\n총 흡수한 모래: %s" % GameState.fmt(GameState.stat("sand")),
 		[["처음부터 (강화 유지)", _new_game_plus], ["피라미드 다시", _replay_final]])
@@ -765,7 +777,7 @@ const MIU_IDLE := [
 ]
 
 ## key가 있으면 그 대사는 한 번만. force가 아니면 간격(cd) 중엔 무시
-func miu_say(key: String, text: String, force := false) -> void:
+func miu_say(key: String, text: String, force := false, emote := "") -> void:
 	if partners.is_empty() or _title or input_blocked:
 		return
 	if key != "" and _miu_said.has(key):
@@ -776,8 +788,23 @@ func miu_say(key: String, text: String, force := false) -> void:
 		_miu_said[key] = true
 	_miu_cd = 6.0
 	_miu_idle = randf_range(55.0, 95.0)
-	partners[0].say(text)
+	if emote == "":
+		emote = _guess_emote(text)
+	partners[0].say(text, 3.5, emote)
 	Sfx.play("pop", 1.5, -8.0)
+
+
+## 대사 분위기로 감정 아이콘 고르기
+func _guess_emote(t: String) -> String:
+	if "전설" in t or "우와" in t: return "stars"
+	if "보물" in t or "상자" in t or "반짝" in t: return "exclamations"
+	if "돈" in t: return "cash"
+	if "꽉" in t or "딱딱" in t or "흔들" in t: return "alert"
+	if "배고" in t or "디저트" in t: return "hearts"
+	if "네페르" in t: return "heart"
+	if "…" in t: return "question"
+	if "!" in t: return "exclamation"
+	return "music"
 
 
 func _update_miu(delta: float) -> void:
@@ -955,6 +982,8 @@ func _process(delta: float) -> void:
 				fx.spawn_debris(vacuum.tip(), SandField3D.SAND_LIGHT, 3)   # 통이 가득 차서 헛돌며 뱉음
 			else:
 				field.suck(hit, GameState.suction_radius(), GameState.drill_damage(), GameState.player_sand_mult())
+				if randf() < 0.3:
+					fx.spawn_puff(Vector3(hit.x, field.surface_height(hit) + 0.1, hit.z), SandField3D.SAND_LIGHT, 1, 0.4 + GameState.suction_radius() * 0.4)
 				_try_collect_sparkle(hit)
 				Sfx.pickup(GameState.rhythm_tier() * 2.0)
 		if not full:
