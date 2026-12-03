@@ -342,6 +342,10 @@ func start_stage() -> void:
 	field.generate(GameState.stage)
 	altar.build(GameState.stage)
 	treasure.setup(field, GameState.stage)
+	# 산 하나에 걸린 시간 기록용 (다시 불러와도 처음 시작한 시점 유지)
+	if int(GameState.stat("stage_start_for")) != GameState.stage:
+		GameState.stats["stage_start_for"] = GameState.stage
+		GameState.stats["stage_start"] = GameState.stat("playtime")
 	_end_intro()
 	_spawn_cats()
 	hud.refresh()
@@ -485,6 +489,11 @@ func _advance_stage() -> void:
 ## 카메라를 제단 쪽으로 돌리고 깨어나는 연출을 보여줌 (약 3초)
 func _altar_awaken(from: Vector3) -> void:
 	_intro_t = -1.0
+	var key := "stage_time_%d" % GameState.stage
+	if GameState.stat(key) <= 0.0:
+		var took := GameState.stat("playtime") - GameState.stat("stage_start")
+		GameState.stats[key] = took
+		hud.show_banner("이번 산에 걸린 시간  %s" % GameState.fmt_time(took))
 	_clear_sparkle()
 	altar.activate(from)
 	Sfx.suction_on = false

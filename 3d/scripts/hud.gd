@@ -397,6 +397,14 @@ func _process(delta: float) -> void:
 		_refresh_window()
 
 
+func _stage_times_text() -> String:
+	var parts := PackedStringArray()
+	for k in range(1, GameState.MAX_STAGE + 1):
+		var t := GameState.stat("stage_time_%d" % k)
+		parts.append(GameState.fmt_time(t) if t > 0.0 else "-")
+	return " / ".join(parts)
+
+
 func _set_pill(id: String, show: bool, text: String) -> void:
 	var e: Array = stock_pills[id]
 	(e[0] as Control).visible = show
@@ -1450,6 +1458,7 @@ func _refresh_achievements() -> void:
 			["주운 반짝이", GameState.fmt(GameState.stat("sparkles"))],
 			["연 보물상자", GameState.fmt(GameState.stat("chests"))],
 			["고양이 쓰다듬기", GameState.fmt(GameState.stat("pets"))],
+			["스테이지별 걸린 시간", _stage_times_text()],
 			["도감", "%d / %d" % [GameState.dex_count(), GameState.DEX.size()]],
 			["누적 판매액", GameState.fmt(GameState.total_sales)],
 			["자리 비운 동안 번 돈", GameState.fmt(GameState.stat("offline_money"))],
