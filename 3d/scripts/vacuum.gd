@@ -50,15 +50,15 @@ func _ready() -> void:
 	hose_mat.albedo_color = Color(0.85, 0.35, 0.25)
 	hose_mat.roughness = 0.6
 	var seg_mesh := CylinderMesh.new()
-	seg_mesh.top_radius = 0.075
-	seg_mesh.bottom_radius = 0.075
+	seg_mesh.top_radius = 0.055
+	seg_mesh.bottom_radius = 0.055
 	seg_mesh.height = 1.0
 	seg_mesh.radial_segments = 10
 	seg_mesh.rings = 1
 	seg_mesh.material = hose_mat
 	var ring_mesh := TorusMesh.new()   # 주름 띠
-	ring_mesh.inner_radius = 0.07
-	ring_mesh.outer_radius = 0.1
+	ring_mesh.inner_radius = 0.05
+	ring_mesh.outer_radius = 0.075
 	ring_mesh.rings = 10
 	ring_mesh.ring_segments = 6
 	var band := StandardMaterial3D.new()
@@ -129,7 +129,7 @@ func _update_hose() -> void:
 		return
 	var a := global_position + Vector3(0, 0.45 * head.scale.y, 0)
 	var cb := cam.global_transform.basis
-	var b := cam.global_position + cb.x * 1.6 - cb.y * 1.4 - cb.z * 1.2
+	var b := cam.global_position + cb.x * 2.2 - cb.y * 1.8 - cb.z * 1.0
 	var mid := (a + b) * 0.5
 	var sag := 0.6 + a.distance_to(b) * 0.08
 	var c := Vector3(mid.x, minf(a.y, b.y) - sag + 1.2, mid.z)
