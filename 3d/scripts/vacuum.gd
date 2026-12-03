@@ -12,6 +12,10 @@ var weight := 0.0   # 모래 통이 찰수록 무거워져서 노즐이 굼뜨�
 var _t := 0.0
 var body_mat := StandardMaterial3D.new()
 var _tier := -1
+const HOSE_SEGS := 14
+var hose_mat := StandardMaterial3D.new()
+var _hose_segs: Array = []
+var _hose_bands: Array = []
 const TIER_COLORS := [Color(0.2, 0.62, 0.66), Color(0.78, 0.45, 0.25), Color(0.82, 0.84, 0.88), Color(1.0, 0.8, 0.3)]   # 기본 → 구리 → 은 → 금
 const RHYTHM_RING := [Color(1, 0.95, 0.7), Color(0.6, 0.9, 1.0), Color(0.75, 1.0, 0.5), Color(1.0, 0.6, 0.3)]
 
@@ -42,19 +46,36 @@ func _ready() -> void:
 	mouth.position = Vector3(0, 0.03, 0)
 	add_child(mouth)
 
-	# 호스: 노즐 위에서 카메라 쪽 위로 뻗음
-	var pipe := CylinderMesh.new()
-	pipe.top_radius = 0.08
-	pipe.bottom_radius = 0.08
-	pipe.height = 5.0
-	var hose_mat := StandardMaterial3D.new()
+	# 호스: 노즐에서 화면 오른쪽 아래(플레이어 손 쪽)로 축 늘어진 주름관. 마디 여러 개로 곡선을 만듦
 	hose_mat.albedo_color = Color(0.85, 0.35, 0.25)
 	hose_mat.roughness = 0.6
-	pipe.material = hose_mat
-	hose.mesh = pipe
-	hose.rotation_degrees = Vector3(0, 0, -28)   # 오른쪽 위로 기울임
-	hose.position = Vector3(0, 0.45, 0) + Vector3(0, 2.5, 0).rotated(Vector3.BACK, deg_to_rad(-28))
-	add_child(hose)
+	var seg_mesh := CylinderMesh.new()
+	seg_mesh.top_radius = 0.075
+	seg_mesh.bottom_radius = 0.075
+	seg_mesh.height = 1.0
+	seg_mesh.radial_segments = 10
+	seg_mesh.rings = 1
+	seg_mesh.material = hose_mat
+	var ring_mesh := TorusMesh.new()   # 주름 띠
+	ring_mesh.inner_radius = 0.07
+	ring_mesh.outer_radius = 0.1
+	ring_mesh.rings = 10
+	ring_mesh.ring_segments = 6
+	var band := StandardMaterial3D.new()
+	band.albedo_color = Color(0.55, 0.2, 0.15)
+	ring_mesh.material = band
+	for k in HOSE_SEGS:
+		var m := MeshInstance3D.new()
+		m.mesh = seg_mesh
+		m.top_level = true
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		add_child(m)
+		_hose_segs.append(m)
+		var b := MeshInstance3D.new()
+		b.mesh = ring_mesh
+		b.top_level = true
+		add_child(b)
+		_hose_bands.append(b)
 
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.94
@@ -98,3 +119,38 @@ func _process(delta: float) -> void:
 		body_mat.roughness = 0.35 - 0.07 * tier
 	var s := 1.0 + 0.035 * GameState.level("radius")
 	head.scale = Vector3(s, s, s)
+	_update_hose()
+
+
+## 노즐 위 → 카메라 오른쪽 아래(화면 밖)까지 2차 베지어 + 처짐
+func _update_hose() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or _hose_segs.is_empty():
+		return
+	var a := global_position + Vector3(0, 0.45 * head.scale.y, 0)
+	var cb := cam.global_transform.basis
+	var b := cam.global_position + cb.x * 1.6 - cb.y * 1.4 - cb.z * 1.2
+	var mid := (a + b) * 0.5
+	var sag := 0.6 + a.distance_to(b) * 0.08
+	var c := Vector3(mid.x, minf(a.y, b.y) - sag + 1.2, mid.z)
+	c.y = maxf(c.y, a.y + 0.4)
+	var prev := a
+	for k in HOSE_SEGS:
+		var t := float(k + 1) / HOSE_SEGS
+		var p := a.lerp(c, t).lerp(c.lerp(b, t), t)
+		p += Vector3(sin(_t * 3.0 + k) * 0.02, 0, 0) if active else Vector3.ZERO
+		var m: MeshInstance3D = _hose_segs[k]
+		var d := p - prev
+		var seg_len := d.length()
+		if seg_len < 0.001:
+			continue
+		var y := d / seg_len
+		var x := y.cross(Vector3.UP)
+		if x.length() < 0.01:
+			x = Vector3.RIGHT
+		x = x.normalized()
+		var z := x.cross(y).normalized()
+		m.global_transform = Transform3D(Basis(x, y * seg_len, z), (prev + p) * 0.5)
+		var band: MeshInstance3D = _hose_bands[k]
+		band.global_transform = Transform3D(Basis(x, y, z), p)
+		prev = p
