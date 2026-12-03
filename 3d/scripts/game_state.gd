@@ -133,6 +133,7 @@ const ACHIEVEMENTS := [
 	{"id": "sales_1",   "name": "큰손 상인",      "desc": "누적 판매 100K",          "stat": "sales",     "goal": 100000,  "reward": {"pearls": 3}},
 	{"id": "sparkle_1", "name": "반짝이 사냥꾼",  "desc": "반짝이 10개 줍기",        "stat": "sparkles",  "goal": 10,      "reward": {"pearls": 2}},
 	{"id": "pet_1",     "name": "골골송",        "desc": "고양이 50번 쓰다듬기",     "stat": "pets",      "goal": 50,      "reward": {"pearls": 2}},
+	{"id": "order_1",   "name": "단골 손님",      "desc": "주문 10개 납품하기",       "stat": "orders",    "goal": 10,      "reward": {"pearls": 2}},
 	{"id": "chest_1",   "name": "첫 보물",        "desc": "보물상자 1개 열기",       "stat": "chests",    "goal": 1,       "reward": {"pearls": 1}},
 	{"id": "chest_2",   "name": "보물 사냥꾼",    "desc": "보물상자 15개 열기",      "stat": "chests",    "goal": 15,      "reward": {"pearls": 3}},
 	{"id": "dex_half",  "name": "반쯤 찬 도감",   "desc": "도감 6종 모으기",         "stat": "dex",       "goal": 6,       "reward": {"pearls": 3}},
@@ -452,6 +453,63 @@ func sell_sacks(n: int) -> void:
 		return
 	sacks -= n
 	add_sales(n * sack_value(), "sand")
+
+
+# ── 주문 게시판 (상인 수레): 정해진 양을 납품하면 보통 판매가의 1.6~2.2배 + 가끔 진주 ──
+const ORDER_SLOTS := 3
+const ORDER_REFRESH := 150.0      # 비거나 완료된 칸이 새 주문으로 채워지는 시간(초)
+var orders: Array = []            # {kind:"sack"/"glass", need:int, mult:float, pearl:bool, wait:float}
+var order_cd := 0.0
+
+
+func _new_order() -> Dictionary:
+	var glass_ok := kiln_count() > 0
+	var kind := "glass" if glass_ok and randf() < 0.45 else "sack"
+	var base := 3 + stage * 2
+	var need: int = base * randi_range(1, 3) * (4 if kind == "glass" else 1)
+	return {"kind": kind, "need": need, "mult": snappedf(randf_range(1.6, 2.2), 0.1), "pearl": randf() < 0.12, "wait": 0.0}
+
+
+func tick_orders(delta: float) -> void:
+	while orders.size() < ORDER_SLOTS:
+		orders.append(_new_order())
+	for o in orders:
+		if float(o["wait"]) > 0.0:
+			o["wait"] = maxf(0.0, float(o["wait"]) - delta)
+			if float(o["wait"]) <= 0.0:
+				var n := _new_order()
+				for k in n:
+					o[k] = n[k]
+
+
+func order_value(o: Dictionary) -> float:
+	var unit := sack_value() if o["kind"] == "sack" else glass_price()
+	return unit * int(o["need"]) * float(o["mult"])
+
+
+func can_fill_order(i: int) -> bool:
+	if i >= orders.size() or float(orders[i]["wait"]) > 0.0:
+		return false
+	var o: Dictionary = orders[i]
+	return (sacks if o["kind"] == "sack" else int(floorf(glass))) >= int(o["need"])
+
+
+func fill_order(i: int) -> bool:
+	if not can_fill_order(i):
+		return false
+	var o: Dictionary = orders[i]
+	if o["kind"] == "sack":
+		sacks -= int(o["need"])
+	else:
+		glass -= float(o["need"])
+	add_sales(order_value(o), "order")
+	if bool(o["pearl"]):
+		pearls += 1
+		pearls_changed.emit()
+	add_stat("orders", 1)
+	o["wait"] = ORDER_REFRESH
+	save_game()
+	return true
 
 
 func sell_glass() -> void:

@@ -302,7 +302,11 @@ func _hotbar_attention(id: String) -> bool:
 	match id:
 		"workbench": return GameState.any_affordable("workbench")
 		"sacks": return GameState.any_affordable("sack") or (economy != null and economy.is_full())
-		"merchant": return GameState.sacks > 0 or GameState.glass >= 1.0 or GameState.sale_craft_total() > 0.0 or GameState.any_affordable("merchant")
+		"merchant":
+			for i in GameState.orders.size():
+				if GameState.can_fill_order(i):
+					return true
+			return GameState.sacks > 0 or GameState.glass >= 1.0 or GameState.sale_craft_total() > 0.0 or GameState.any_affordable("merchant")
 		"build":
 			for t in GameState.BUILD_ORDER:
 				if GameState.can_build(t):
@@ -613,6 +617,15 @@ func _upgrade_rows(where: String) -> void:
 		_w_rows[key] = {"row": row, "lv": lv, "btn": btn, "eff": eff}
 
 
+func _on_fill_order(i: int) -> void:
+	if GameState.fill_order(i):
+		Sfx.play("coins", 1.0, -2.0)
+		Sfx.play("confirm", 1.0, -4.0)
+		show_banner("주문 납품 완료!")
+	else:
+		Sfx.play("error", 1.0, -8.0)
+
+
 func _on_buy_press(key: String) -> void:
 	_on_buy(key)
 	_hold_key = key
@@ -662,6 +675,34 @@ func _build_merchant() -> void:
 	var bc := _button("판매용 공예품 모두 팔기", func(): GameState.sell_crafts())
 	window_body.add_child(bc)
 	_w["sellcraft"] = bc
+	# 주문 게시판
+	_sep()
+	var oh := HBoxContainer.new()
+	oh.add_theme_constant_override("separation", 6)
+	window_body.add_child(oh)
+	oh.add_child(UISkin.icon_rect("info", 22))
+	var ot := _label(Label.new(), 16, UISkin.TEXT_GOLD)
+	ot.text = "주문 게시판  (모아서 납품하면 더 비싸게)"
+	oh.add_child(ot)
+	_w["orders"] = []
+	for i in GameState.ORDER_SLOTS:
+		var row := PanelContainer.new()
+		row.add_theme_stylebox_override("panel", UISkin.card("", 8))
+		window_body.add_child(row)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		row.add_child(h)
+		var ic := UISkin.icon_rect("sack", 26)
+		h.add_child(ic)
+		var l := _label(Label.new(), 14)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		h.add_child(l)
+		var b := _button("납품", _on_fill_order.bind(i), 14)
+		_style_button(b, 14, "green")
+		b.custom_minimum_size = Vector2(80, 38)
+		h.add_child(b)
+		(_w["orders"] as Array).append({"row": row, "icon": ic, "label": l, "btn": b})
 	var _l3 := _text(13, Color(0.8, 0.75, 0.65))
 	_l3.text = "포대를 용광로에서 녹여 유리로 만들면 같은 모래라도 더 비싸게 팔 수 있어요. (용광로는 2스테이지부터 건설)"
 	_upgrade_rows("merchant")
@@ -876,6 +917,26 @@ func _refresh_window() -> void:
 					parts.append("%s %d" % [GameState.CRAFTS[id]["name"], int(GameState.crafts[id])])
 			(_w["craft_info"] as Label).text = "공예품: %s   (합계 %s)" % [", ".join(PackedStringArray(parts)) if parts.size() > 0 else "없음", GameState.fmt(GameState.sale_craft_total())]
 			(_w["sellcraft"] as Button).disabled = GameState.sale_craft_total() <= 0.0
+			var orows: Array = _w["orders"]
+			for i in orows.size():
+				var r: Dictionary = orows[i]
+				if i >= GameState.orders.size():
+					continue
+				var o: Dictionary = GameState.orders[i]
+				var waiting := float(o["wait"]) > 0.0
+				(r["icon"] as TextureRect).texture = UISkin.icon("sack" if o["kind"] == "sack" else "glass")
+				var b: Button = r["btn"]
+				if waiting:
+					(r["label"] as Label).text = "새 주문까지 %s" % GameState.fmt_time(float(o["wait"]))
+					b.text = "대기"
+					b.disabled = true
+				else:
+					var have := GameState.sacks if o["kind"] == "sack" else int(floorf(GameState.glass))
+					(r["label"] as Label).text = "%s %d개  →  %s  (×%.1f)%s\n가진 것 %d / %d" % [
+						"포대" if o["kind"] == "sack" else "유리", int(o["need"]), GameState.fmt(GameState.order_value(o)),
+						float(o["mult"]), "  + 진주 1" if bool(o["pearl"]) else "", have, int(o["need"])]
+					b.text = "납품"
+					b.disabled = not GameState.can_fill_order(i)
 		"sacks":
 			var bags := int(GameState.sack_fill / maxf(1.0, GameState.bag_size()))
 			var bag_fill := fmod(GameState.sack_fill, GameState.bag_size())
