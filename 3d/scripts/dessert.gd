@@ -219,6 +219,9 @@ func _apply_costume() -> void:
 func _on_costume_changed(target: String) -> void:
 	if target == "heroine":
 		_apply_costume()
+		var outfit: String = GameState.equipped.get("heroine", "")
+		if visible and Heroine.COSTUME_LINES.has(outfit):
+			_say(Heroine.COSTUME_LINES[outfit])
 
 
 func open() -> void:
