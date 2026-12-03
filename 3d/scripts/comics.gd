@@ -48,6 +48,8 @@ const DATA := {
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "고마워요. 당신이 쓰러져 있던 그날, 미우가 당신을 찾은 건 우연이 아니었나 봐요."},
 		{"image": "res://assets/comics/ending_2.png", "speaker": "", "text": "…그런데 이 모래, 어쩐지 달콤하다? 우리가 판 건 사막(desert)이 아니라 디저트(dessert)였다!"},
 		{"image": "res://assets/comics/ending_2.png", "speaker": "네페르", "text": "어머, 들켰네요. 사실 여긴… 설탕 사막이에요."},
+		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "에이~ 나는 진작 알았지! 그래서 모래를 그렇게 비싸게 사 준 거야. 오늘부터 내 수레는 디저트 가게!"},
+		{"image": "res://assets/events/nefer_throne.png", "speaker": "", "text": "그날 이후, 신전 옥좌 옆에는 의자가 하나 더 놓였다. …물론 미우가 먼저 차지했지만."},
 	],
 	# ── 캐릭터 이벤트 (디저트 모드 '이벤트' / 상인 수레 '이야기'에서 재생) ──
 	"ev_nefer_1": [
