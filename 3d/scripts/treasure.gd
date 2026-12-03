@@ -23,6 +23,9 @@ func setup(f: SandField3D, stage: int) -> void:
 		if c["node"]:
 			(c["node"] as Node3D).queue_free()
 	chests.clear()
+	_stage = stage
+	if _load(stage):
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var want := 0 if field.is_final else 3 + stage
@@ -47,6 +50,38 @@ func setup(f: SandField3D, stage: int) -> void:
 			continue
 		chests.append({"col": i, "layer": rng.randi_range(base + 2, field.top[i] - 3), "rarity": GameState.roll_chest(),
 			"state": 0, "node": null, "light": null, "prog": 0.0, "glint_cd": 0.0})
+
+
+# ── 저장 (산 저장과 함께 불림): 새로고침해도 상자 위치·연 상자 유지 ──
+const SAVE_PATH := "user://treasure.save"
+var _stage := 1
+
+func save_state() -> void:
+	var arr := []
+	for c in chests:
+		arr.append({"col": c["col"], "layer": c["layer"], "rarity": c["rarity"], "opened": int(c["state"]) == 2})
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"stage": _stage, "chests": arr}))
+		f.close()
+
+
+func _load(stage: int) -> bool:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return false
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return false
+	var d = JSON.parse_string(f.get_as_text())
+	if typeof(d) != TYPE_DICTIONARY or int(d.get("stage", -1)) != stage:
+		return false
+	# 산이 새로 만들어졌으면(진행 0) 저장된 상자는 버림
+	if field.sand_removed <= 0:
+		return false
+	for e in d.get("chests", []):
+		chests.append({"col": int(e["col"]), "layer": int(e["layer"]), "rarity": String(e["rarity"]),
+			"state": 2 if bool(e["opened"]) else 0, "node": null, "light": null, "prog": 0.0, "glint_cd": 0.0})
+	return true
 
 
 func _make_chest(c: Dictionary) -> void:

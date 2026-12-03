@@ -1057,6 +1057,7 @@ func _process(delta: float) -> void:
 		if _field_save_t <= 0.0:
 			_field_save_t = 10.0
 			field.save_state()
+			treasure.save_state()
 		_check_new_events(delta)
 	_update_camera(delta)
 	var mp := get_viewport().get_mouse_position()
