@@ -128,7 +128,7 @@ func _close_button(cb: Callable, tip: String) -> Button:
 	x.custom_minimum_size = Vector2(44, 40)
 	x.tooltip_text = tip
 	UISkin.button(x, "red", 14)
-	x.add_theme_constant_override("icon_max_width", 20)
+	x.add_theme_constant_override("icon_max_width", 26)
 	x.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	x.pressed.connect(cb)
 	return x
@@ -213,7 +213,7 @@ func _build_top_bar() -> void:
 	reset.tooltip_text = "처음부터 다시 하기"
 	reset.custom_minimum_size = Vector2(42, 40)
 	UISkin.button(reset, "red", 12)
-	reset.add_theme_constant_override("icon_max_width", 20)
+	reset.add_theme_constant_override("icon_max_width", 26)
 	reset.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reset.pressed.connect(func(): reset_requested.emit())
 	h.add_child(reset)
@@ -264,7 +264,7 @@ func _build_hotbar() -> void:
 		_style_button(b, 14, "pink" if id == "dessert" else "gold")
 		b.icon = UISkin.icon(e[3])
 		b.expand_icon = false
-		b.add_theme_constant_override("icon_max_width", 22)
+		b.add_theme_constant_override("icon_max_width", 28)
 		b.custom_minimum_size = Vector2(100, 44)
 		b.tooltip_text = "%s  (%s)" % [e[1], e[2]]
 		b.pressed.connect(_on_hotbar.bind(id))
@@ -340,7 +340,7 @@ func _refresh_hotbar() -> void:
 		if _hot_state.get(id, "") != kind:
 			_hot_state[id] = kind
 			_style_button(b, 14, kind)
-			b.add_theme_constant_override("icon_max_width", 22)
+			b.add_theme_constant_override("icon_max_width", 28)
 
 
 func refresh() -> void:
@@ -424,22 +424,45 @@ func set_progress(ratio: float, label: String) -> void:
 	progress_label.text = "%s  %d%%" % [label, int(ratio * 100.0)]
 
 
+var _banners: Array = []
+
 func show_banner(text: String) -> void:
-	var l := _label(Label.new(), 30, Color(1, 0.9, 0.55))
+	# 리본 위의 글자. 여러 개가 겹치면 아래로 쌓음
+	var p := PanelContainer.new()
+	var st := StyleBoxTexture.new()
+	st.texture = UISkin.tex("ribbon")
+	st.texture_margin_left = 34.0
+	st.texture_margin_right = 34.0
+	st.texture_margin_top = 14.0
+	st.texture_margin_bottom = 14.0
+	st.content_margin_left = 44.0
+	st.content_margin_right = 44.0
+	st.content_margin_top = 8.0
+	st.content_margin_bottom = 12.0
+	p.add_theme_stylebox_override("panel", st)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := _label(Label.new(), 24, Color(1, 0.93, 0.7))
 	l.text = text
-	l.add_theme_constant_override("outline_size", 10)
-	l.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0.05))
+	UISkin.outline(l, 6, Color(0.25, 0.08, 0.03, 0.95))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.position = Vector2(0, 120)
-	l.size = Vector2(1280, 60)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(l)
-	l.modulate.a = 0.0
-	var tw := l.create_tween()
-	tw.tween_property(l, "modulate:a", 1.0, 0.25)
-	tw.tween_interval(1.8)
-	tw.tween_property(l, "modulate:a", 0.0, 0.5)
-	tw.tween_callback(l.queue_free)
+	p.add_child(l)
+	add_child(p)
+	_banners = _banners.filter(func(b): return is_instance_valid(b))
+	var slot := _banners.size()
+	_banners.append(p)
+	p.reset_size()
+	var sz := p.get_combined_minimum_size()
+	p.position = Vector2(640.0 - sz.x * 0.5, 104.0 + 54.0 * slot)
+	p.pivot_offset = sz * 0.5
+	p.scale = Vector2(0.6, 0.6)
+	p.modulate.a = 0.0
+	var tw := p.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(p, "modulate:a", 1.0, 0.15)
+	tw.tween_property(p, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_interval(1.9)
+	tw.chain().tween_property(p, "modulate:a", 0.0, 0.4)
+	tw.chain().tween_callback(p.queue_free)
 
 
 # ── 상호작용 창 ─────────────────────────────────────────────
@@ -583,7 +606,7 @@ func _upgrade_rows(where: String) -> void:
 		btn.tooltip_text = "누르고 있으면 계속 사요"
 		_style_button(btn, 15, "green")
 		btn.icon = UISkin.icon("coin")
-		btn.add_theme_constant_override("icon_max_width", 18)
+		btn.add_theme_constant_override("icon_max_width", 24)
 		btn.pressed.connect(_on_buy_press.bind(key))
 		h.add_child(btn)
 		_w_rows[key] = {"row": row, "lv": lv, "btn": btn, "eff": eff}
@@ -1362,7 +1385,7 @@ func _build_ult_gauge() -> void:
 	v.add_child(ult_bar)
 	_style_button(ult_btn, 15, "red")
 	ult_btn.icon = UISkin.icon("ult")
-	ult_btn.add_theme_constant_override("icon_max_width", 20)
+	ult_btn.add_theme_constant_override("icon_max_width", 26)
 	ult_btn.custom_minimum_size = Vector2(0, 36)
 	ult_btn.pressed.connect(func(): ult_requested.emit())
 	v.add_child(ult_btn)

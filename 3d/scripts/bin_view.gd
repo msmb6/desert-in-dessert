@@ -6,6 +6,7 @@ extends Control
 signal clicked
 
 const JAR := Rect2(28, 18, 94, 150)      # 통 안쪽 영역 (이 Control 기준)
+var _frame := UISkin.window("", 0)
 const SAND := Color(0.86, 0.7, 0.47)
 const SAND_DARK := Color(0.7, 0.53, 0.33)
 const PIPE_W := 14.0                     # 파이프 굵기
@@ -104,8 +105,8 @@ func _draw() -> void:
 	draw_polyline(pts, PIPE_COLOR, PIPE_W, true)
 	draw_polyline(pts, PIPE_COLOR.lightened(0.25), 3.0, true)   # 윗쪽 반사광
 	# 통 뒷면
-	draw_rect(JAR.grow(6), Color(0.15, 0.1, 0.07, 0.85))
-	draw_rect(JAR, Color(0.25, 0.2, 0.17, 0.9))
+	draw_style_box(_frame, JAR.grow(14))
+	draw_rect(JAR, Color(0.2, 0.14, 0.1, 0.95))
 	# 모래
 	var h := JAR.size.y * r
 	var cx := JAR.position.x + JAR.size.x * 0.5
@@ -159,8 +160,12 @@ func _draw() -> void:
 		edge = Color(1, 0.95, 0.6)
 	elif full:
 		edge = Color(1, 0.3, 0.2).lerp(edge, 0.5 + 0.5 * sin(_t * 8.0))
-	draw_rect(JAR.grow(6), edge, false, 4.0)
-	draw_line(Vector2(JAR.position.x - 10, JAR.position.y - 6), Vector2(JAR.end.x + 10, JAR.position.y - 6), edge, 4.0)
+	if _holding or full:
+		draw_rect(JAR.grow(3), edge, false, 3.0)
+	# 통 위 눈금 (25%마다)
+	for k in range(1, 4):
+		var gy := JAR.end.y - JAR.size.y * k / 4.0
+		draw_line(Vector2(JAR.end.x - 10, gy), Vector2(JAR.end.x - 2, gy), Color(1, 0.9, 0.7, 0.45), 2.0)
 	# 글자
 	var cap := GameState.bin_capacity()
 	var txt := "%s / %s" % [GameState.fmt(GameState.bin), GameState.fmt(cap)]

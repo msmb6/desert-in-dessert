@@ -69,7 +69,7 @@ func _icon_btn(text: String, cb: Callable, icon_name: String, kind := "gold") ->
 
 func _style_title_btn(b: Button, kind: String) -> void:
 	UISkin.button(b, kind, int(b.get_theme_font_size("font_size")))
-	b.add_theme_constant_override("icon_max_width", 26)
+	b.add_theme_constant_override("icon_max_width", 32)
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 

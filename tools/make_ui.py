@@ -406,3 +406,25 @@ knob("knob.png")
 switch("switch_on.png", True)
 switch("switch_off.png", False)
 print("extras ok")
+
+
+# ── 알림 리본 (배너 뒤) ─────────────────────────────────────
+def ribbon(name, size=(160, 56)):
+    W, H = size[0] * SS, size[1] * SS
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    n = 16 * SS
+    body = [(0, 4 * SS), (W - 1, 4 * SS), (W - 1 - n, H // 2), (W - 1, H - 1 - 4 * SS), (0, H - 1 - 4 * SS), (n, H // 2)]
+    sh = [(x, y + 3 * SS) for x, y in body]
+    d.polygon(sh, fill=(0, 0, 0, 90))
+    d.polygon(body, fill=rgba((52, 28, 12), 235))
+    inner = [(4 * SS, 8 * SS), (W - 1 - 4 * SS, 8 * SS), (W - 1 - n - 3 * SS, H // 2), (W - 1 - 4 * SS, H - 1 - 8 * SS), (4 * SS, H - 1 - 8 * SS), (n + 3 * SS, H // 2)]
+    d.polygon(inner, fill=rgba((150, 52, 40), 240))
+    d.line([(n + 6 * SS, 11 * SS), (W - 1 - n - 6 * SS, 11 * SS)], fill=(255, 210, 150, 90), width=2 * SS)
+    d.line([(n + 6 * SS, H - 12 * SS), (W - 1 - n - 6 * SS, H - 12 * SS)], fill=(240, 182, 60, 200), width=int(1.5 * SS))
+    d.line([(n + 6 * SS, 12 * SS + 2 * SS), (W - 1 - n - 6 * SS, 12 * SS + 2 * SS)], fill=(240, 182, 60, 200), width=int(1.5 * SS))
+    save(img, name, size)
+
+
+ribbon("ribbon.png")
+print("ribbon ok")
