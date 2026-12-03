@@ -141,7 +141,8 @@ func say(text: String, secs := 3.5, emote_name := "") -> void:
 		emote.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		emote.no_depth_test = true
 		emote.render_priority = 11
-		emote.pixel_size = 0.005
+		emote.pixel_size = 0.0011
+		emote.fixed_size = true
 		add_child(emote)
 	var ep := "res://assets/emotes/emote_%s.png" % emote_name
 	emote.visible = emote_name != "" and ResourceLoader.exists(ep)
@@ -150,15 +151,18 @@ func say(text: String, secs := 3.5, emote_name := "") -> void:
 	if bubble == null:
 		bubble = Label3D.new()
 		bubble.font = FONT
-		bubble.font_size = 44
-		bubble.pixel_size = 0.006
-		bubble.outline_size = 14
+		bubble.font_size = 26
+		bubble.pixel_size = 0.0011
+		bubble.fixed_size = true
+		bubble.outline_size = 9
 		bubble.modulate = Color(1, 1, 1)
 		bubble.outline_modulate = Color(0.25, 0.15, 0.08)
 		bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		bubble.no_depth_test = true
 		bubble.render_priority = 10
-		bubble.width = 900
+		bubble.width = 520
+		bubble.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		bubble.offset = Vector2(0, 52)   # 감정 아이콘 위로
 		bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		add_child(bubble)
 	bubble.text = text
@@ -203,12 +207,13 @@ func _process(delta: float) -> void:
 	if bubble and bubble.visible:
 		_bubble_left -= delta
 		var pop: float = clampf((3.5 - _bubble_left) * 8.0, 0.0, 1.0) if _bubble_left > 3.0 else 1.0
-		bubble.position = Vector3(0, PARTNER_HEIGHT + 0.3 + sin(_t * 3.0) * 0.03, 0)
+		bubble.position = Vector3(0, PARTNER_HEIGHT + 0.1, 0)
 		bubble.scale = Vector3.ONE * (0.6 + 0.4 * pop)
 		bubble.modulate.a = clampf(_bubble_left * 2.0, 0.0, 1.0)
 		bubble.outline_modulate.a = bubble.modulate.a
 		if emote and emote.visible:
-			emote.position = Vector3(0, PARTNER_HEIGHT + 0.85 + absf(sin(_t * 6.0)) * 0.08, 0)
+			emote.position = bubble.position
+			emote.offset = Vector2(0, 22 + absf(sin(_t * 6.0)) * 6.0)
 			emote.modulate.a = bubble.modulate.a
 			emote.scale = bubble.scale
 		if _bubble_left <= 0.0:
