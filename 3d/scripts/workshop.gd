@@ -65,8 +65,8 @@ func _label(parent: Node3D, text: String, y: float) -> Label3D:
 	var l := Label3D.new()
 	l.font = FONT
 	l.text = text
-	l.font_size = 30
-	l.outline_size = 10
+	l.font_size = 24
+	l.outline_size = 8
 	l.pixel_size = 0.0011
 	l.fixed_size = true        # 카메라가 가까워도 글자가 화면을 덮지 않게 (항상 같은 크기)
 	l.modulate = Color(1, 0.96, 0.85)
@@ -91,11 +91,11 @@ func _station(kind: String, index: int, pos: Vector3, pick_size: Vector3, label_
 	ic.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	ic.no_depth_test = true
 	ic.render_priority = 5
-	ic.pixel_size = 0.0011
+	ic.pixel_size = 0.0008
 	ic.fixed_size = true
 	ic.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	ic.position = Vector3(0, label_y, 0)
-	ic.offset = Vector2(0, 42)   # 이름표 바로 위 (화면 픽셀 기준)
+	ic.offset = Vector2(0, 50)   # 이름표 바로 위 (화면 픽셀 기준)
 	root.add_child(ic)
 	icons[key] = ic
 	roots[key] = root
@@ -292,8 +292,13 @@ func _can_build_any() -> bool:
 	return false
 
 
+var labels_visible := true
+
 func _process(delta: float) -> void:
 	_t += delta
+	for k in labels:
+		(labels[k] as Label3D).visible = labels_visible
+		(icons[k] as Sprite3D).visible = labels_visible
 	# 포대자루: 완성된 포대 수만큼 보임
 	for i in sack_meshes.size():
 		(sack_meshes[i] as Node3D).visible = i < GameState.sacks
