@@ -296,8 +296,11 @@ var labels_visible := true
 
 func _process(delta: float) -> void:
 	_t += delta
+	var cam := get_viewport().get_camera_3d()
 	for k in labels:
-		(labels[k] as Label3D).visible = labels_visible
+		# 아이콘은 늘, 이름은 가까이 있거나 마우스를 올렸을 때만 (멀리서 글자가 겹치지 않게)
+		var near := cam != null and cam.global_position.distance_to((roots[k] as Node3D).global_position) < 16.0
+		(labels[k] as Label3D).visible = labels_visible and (near or k == hovered)
 		(icons[k] as Sprite3D).visible = labels_visible
 	# 포대자루: 완성된 포대 수만큼 보임
 	for i in sack_meshes.size():
