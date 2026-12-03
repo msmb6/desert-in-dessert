@@ -64,9 +64,14 @@ func _ready() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	panel.add_child(v)
+	var nh := HBoxContainer.new()
+	nh.add_theme_constant_override("separation", 10)
+	v.add_child(nh)
+	nh.add_child(UISkin.icon_rect("nefer", 48))
 	_lab(name_label, 28, Color(0.6, 0.25, 0.35))
 	name_label.text = Heroine.NAME
-	v.add_child(name_label)
+	name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	nh.add_child(name_label)
 	var title := _lab(Label.new(), 14, Color(0.5, 0.4, 0.4))
 	title.text = Heroine.TITLE
 	v.add_child(title)
