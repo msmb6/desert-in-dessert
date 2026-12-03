@@ -131,7 +131,7 @@ func _build_settings() -> void:
 	# 음량
 	var vh := HBoxContainer.new()
 	v.add_child(vh)
-	var vl := _lab("효과음 음량", 18)
+	var vl := _lab("전체 음량", 18)
 	vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vh.add_child(vl)
@@ -146,6 +146,23 @@ func _build_settings() -> void:
 	_w["vol"] = vs
 	_w["vol_l"] = _lab("", 16)
 	vh.add_child(_w["vol_l"])
+	var mh := HBoxContainer.new()
+	v.add_child(mh)
+	var ml := _lab("배경 음악", 18)
+	ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	ml.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mh.add_child(ml)
+	var ms := HSlider.new()
+	ms.min_value = 0.0
+	ms.max_value = 1.0
+	ms.step = 0.05
+	ms.custom_minimum_size = Vector2(170, 30)
+	ms.focus_mode = Control.FOCUS_NONE
+	ms.value_changed.connect(_on_music)
+	mh.add_child(ms)
+	_w["mus"] = ms
+	_w["mus_l"] = _lab("", 16)
+	mh.add_child(_w["mus_l"])
 	# 숫자 표기
 	var nh := HBoxContainer.new()
 	v.add_child(nh)
@@ -211,6 +228,8 @@ func _refresh() -> void:
 	var s := GameState.settings
 	(_w["vol"] as HSlider).set_value_no_signal(float(s.get("volume", 0.7)))
 	(_w["vol_l"] as Label).text = "  %d%%" % int(float(s.get("volume", 0.7)) * 100.0)
+	(_w["mus"] as HSlider).set_value_no_signal(float(s.get("music", 0.5)))
+	(_w["mus_l"] as Label).text = "  %d%%" % int(float(s.get("music", 0.5)) * 100.0)
 	for key in ["intro", "shadows", "fullscreen", "shake"]:
 		(_w[key] as CheckButton).set_pressed_no_signal(bool(s.get(key, key == "shake")))
 	(_w["notation"] as Button).text = "1.23e4 (과학)" if s.get("notation", "unit") == "sci" else "12.3K (단위)"
@@ -222,6 +241,11 @@ func _refresh() -> void:
 func _on_volume(x: float) -> void:
 	GameState.set_setting("volume", x)
 	Sfx.play("pop")
+	_refresh()
+
+
+func _on_music(x: float) -> void:
+	GameState.set_setting("music", x)
 	_refresh()
 
 

@@ -919,6 +919,7 @@ func _process(delta: float) -> void:
 	_cash_cd -= delta
 	_brick_sfx_cd -= delta
 	GameState.tick_ult(delta)
+	Sfx.play_music("dessert" if dessert.visible else ("pyramid" if field.is_final else "desert"))
 	if not _title:
 		GameState.add_stat("playtime", delta)
 		_update_sparkle(delta)

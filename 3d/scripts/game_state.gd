@@ -267,7 +267,7 @@ var ult_gauge: float = 0.0          # 0~1
 var ult_active: String = ""         # 지금 발동 중인 필살기
 var ult_left: float = 0.0           # 남은 시간(초)
 # 환경설정 (세이브와 따로 저장, 처음부터 해도 유지)
-var settings: Dictionary = {"intro": true, "cam_sens": 1.0, "shadows": true, "fullscreen": false, "notation": "unit", "volume": 0.7, "shake": true}
+var settings: Dictionary = {"intro": true, "cam_sens": 1.0, "shadows": true, "fullscreen": false, "notation": "unit", "volume": 0.7, "music": 0.5, "shake": true}
 static var notation := "unit"      # 숫자 표기: unit(1.2K) / sci(1.2e3)
 # 자리 비운 동안의 보상 (불러올 때 계산, 타이틀에서 게임 시작하면 보여줌)
 # 흡입 리듬(콤보): 쉬지 않고 직접 빨면 차오르고, 멈추면 천천히 줄어듦 → 직접 흡입한 모래 ×1~×2

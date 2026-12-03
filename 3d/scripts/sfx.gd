@@ -43,6 +43,13 @@ var _players: Array = []
 var _voice := 0
 var _loop := AudioStreamPlayer.new()
 var _loop_vol := 0.0
+# 배경 음악: 두 플레이어로 크로스페이드
+var _music: Array = []
+var _music_cur := 0
+var _music_name := ""
+var _music_fade := [0.0, 0.0]
+var _music_cache := {}
+var music_duck := 1.0      # 컷신 등에서 잠깐 줄이기
 var suction_on := false
 var suction_pitch := 1.0
 var _pick_cd := 0.0
@@ -83,6 +90,52 @@ func _ready() -> void:
 	apply_volume()
 
 
+## 배경 음악 바꾸기 (desert / pyramid / dessert / "" = 끄기). 같은 곡이면 그대로
+func play_music(name: String) -> void:
+	if name == _music_name:
+		return
+	_music_name = name
+	if _music.is_empty():
+		for k in 2:
+			var p := AudioStreamPlayer.new()
+			add_child(p)
+			p.volume_db = -80.0
+			_music.append(p)
+	_music_cur = 1 - _music_cur
+	var pl: AudioStreamPlayer = _music[_music_cur]
+	if name == "":
+		return
+	var path := "res://assets/music/bgm_%s.ogg" % name
+	if not _music_cache.has(name):
+		if not ResourceLoader.exists(path):
+			return
+		var st = load(path)
+		if st is AudioStreamOggVorbis:
+			(st as AudioStreamOggVorbis).loop = true
+		_music_cache[name] = st
+	pl.stream = _music_cache[name]
+	_music_fade[_music_cur] = 0.0
+	pl.volume_db = -80.0
+	pl.play()
+
+
+func _update_music(delta: float) -> void:
+	if _music.is_empty():
+		return
+	var mv := clampf(float(GameState.settings.get("music", 0.5)), 0.0, 1.0) * music_duck
+	for k in 2:
+		var pl: AudioStreamPlayer = _music[k]
+		var want := 1.0 if (k == _music_cur and _music_name != "") else 0.0
+		_music_fade[k] = move_toward(float(_music_fade[k]), want, delta / 2.0)
+		var v: float = float(_music_fade[k]) * mv * 0.55
+		if v <= 0.001:
+			if pl.playing and want == 0.0:
+				pl.stop()
+			pl.volume_db = -80.0
+		else:
+			pl.volume_db = linear_to_db(v)
+
+
 func apply_volume() -> void:
 	var v := clampf(float(GameState.settings.get("volume", 0.7)), 0.0, 1.0)
 	AudioServer.set_bus_mute(0, v <= 0.001)
@@ -120,6 +173,7 @@ func pickup(boost := 0.0) -> void:
 
 func _process(delta: float) -> void:
 	_pick_cd -= delta
+	_update_music(delta)
 	_combo_t -= delta
 	if _combo_t <= 0.0:
 		_combo = 0
