@@ -9,6 +9,8 @@ var mode := ""                  # "title" / "pause" / ""
 var root := Control.new()
 var dim := ColorRect.new()
 var title_box := VBoxContainer.new()
+var title_art := PanelContainer.new()   # 타이틀 왼쪽의 주인공 그림 (ComfyUI로 뽑은 그림)
+const TITLE_ART := "res://assets/art/explorer.png"
 var pause_box := PanelContainer.new()
 var settings_box := PanelContainer.new()
 var _settings_from := ""        # 환경설정을 어디서 열었는지 (뒤로 가기용)
@@ -83,6 +85,19 @@ func _centered(c: Control) -> void:
 
 # ── 타이틀 ────────────────────────────────────────────────
 func _build_title() -> void:
+	if ResourceLoader.exists(TITLE_ART):
+		title_art.add_theme_stylebox_override("panel", UISkin.window("", 14))
+		title_art.position = Vector2(70, 110)
+		title_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var tr := TextureRect.new()
+		tr.texture = load(TITLE_ART)
+		tr.custom_minimum_size = Vector2(300, 438)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		title_art.add_child(tr)
+		root.add_child(title_art)
+		title_art.pivot_offset = Vector2(165, 470)
 	title_box.add_theme_constant_override("separation", 14)
 	title_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_centered(title_box)
@@ -394,3 +409,13 @@ func _unhandled_input(e: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+var _art_t := 0.0
+
+func _process(delta: float) -> void:
+	title_art.visible = visible and title_box.visible and title_art.get_child_count() > 0
+	if title_art.visible:
+		_art_t += delta
+		title_art.rotation = deg_to_rad(-3.0 + sin(_art_t * 0.8) * 1.2)
+		title_art.position.y = 110.0 + sin(_art_t * 1.3) * 5.0
