@@ -16,6 +16,7 @@ const POS_PADS := [Vector3(-7.6, 0, 17.8), Vector3(-3.8, 0, 17.8), Vector3(0.0, 
 
 var stations: Array = []  # {kind, index, key, aabb} — 클릭 판정용 상자
 var hovered := ""
+const MERCHANT_FACE := "res://assets/character/merchant/face_round.png"
 var icons := {}           # "kind:index" -> Sprite3D (이름표 위 아이콘, 할 일 있으면 통통)
 var labels := {}          # "kind:index" -> Label3D
 var roots := {}           # "kind:index" -> Node3D
@@ -278,7 +279,11 @@ func _mark(on: bool) -> String:
 ## 이름표 위 아이콘: 할 일이 있으면 통통 튀고 금빛
 func _icon(key: String, icon_name: String, on: bool) -> void:
 	var ic: Sprite3D = icons[key]
-	ic.texture = UISkin.icon(icon_name)
+	if icon_name == "merchant" and ResourceLoader.exists(MERCHANT_FACE):
+		ic.texture = load(MERCHANT_FACE)      # 상인 세크메트 얼굴
+		ic.pixel_size = 0.0004
+	else:
+		ic.texture = UISkin.icon(icon_name)
 	var k := absf(sin(_t * 5.0)) if on else 0.0
 	ic.scale = Vector3.ONE * (1.0 + 0.25 * k)
 	ic.modulate = Color(1, 1, 1) if on else Color(1, 1, 1, 0.75)
