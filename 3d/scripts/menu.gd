@@ -13,6 +13,19 @@ var title_art := PanelContainer.new()   # 타이틀 왼쪽의 주인공 그림 (
 const TITLE_ART := "res://assets/art/explorer.png"
 var pause_box := PanelContainer.new()
 var settings_box := PanelContainer.new()
+var credits_box := PanelContainer.new()
+const CREDITS_TEXT := """[b]Desert in Dessert[/b]
+기획·감독: msmb6   ·   개발: Claude (Anthropic)
+엔진: Godot Engine 4.3 (MIT)
+
+[b]캐릭터 그림[/b]  ComfyUI로 직접 생성 (Illustrious-XL v2.0 + pixel-art-xl LoRA, OpenRAIL-M)
+[b]3D 모델·효과음·파티클·이모트·아이콘[/b]  Kenney (www.kenney.nl) — CC0
+   Nature Kit, Pirate Kit, Food Kit, Particle Pack, Emotes Pack, Game Icons,
+   Impact / Interface / RPG Audio, Music Jingles
+[b]UI 스킨·배경 음악[/b]  코드로 직접 그리고 합성한 오리지널 (tools/make_ui.py, make_bgm.py)
+[b]글꼴[/b]  Noto Sans KR (SIL Open Font License)
+
+자세한 목록은 각 에셋 폴더의 CREDITS.txt 에 있어요."""
 var _settings_from := ""        # 환경설정을 어디서 열었는지 (뒤로 가기용)
 var _w := {}
 
@@ -253,6 +266,9 @@ func _build_settings() -> void:
 		ch.add_child(eb)
 	_w["code_msg"] = _lab("", 14, Color(0.8, 0.95, 1))
 	v.add_child(_w["code_msg"])
+	var cr := _btn("만든 사람 · 에셋 출처", _open_credits, 16)
+	cr.custom_minimum_size = Vector2(0, 40)
+	v.add_child(cr)
 	var back := _btn("뒤로  (ESC)", _close_settings, 18)
 	back.custom_minimum_size = Vector2(0, 46)
 	v.add_child(back)
@@ -336,6 +352,7 @@ func show_title() -> void:
 	title_box.visible = true
 	pause_box.visible = false
 	settings_box.visible = false
+	credits_box.visible = false
 	_refresh()
 
 
@@ -357,6 +374,43 @@ func close_menu() -> void:
 
 func is_open() -> bool:
 	return visible
+
+
+func _build_credits() -> void:
+	credits_box.add_theme_stylebox_override("panel", UISkin.window("", 26))
+	credits_box.custom_minimum_size = Vector2(720, 0)
+	credits_box.visible = false
+	_centered(credits_box)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	credits_box.add_child(v)
+	var t := _lab("만든 사람 · 에셋 출처", 26, Color(1, 0.82, 0.45))
+	v.add_child(t)
+	var rt := RichTextLabel.new()
+	rt.bbcode_enabled = true
+	rt.fit_content = true
+	rt.text = CREDITS_TEXT
+	rt.custom_minimum_size = Vector2(680, 0)
+	rt.add_theme_color_override("default_color", Color(1, 0.95, 0.85))
+	rt.add_theme_font_size_override("normal_font_size", 15)
+	rt.add_theme_font_size_override("bold_font_size", 16)
+	rt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0))
+	v.add_child(rt)
+	var b := _btn("닫기", _close_credits, 18)
+	b.custom_minimum_size = Vector2(0, 46)
+	v.add_child(b)
+
+
+func _open_credits() -> void:
+	if credits_box.get_child_count() == 0:
+		_build_credits()
+	settings_box.visible = false
+	credits_box.visible = true
+
+
+func _close_credits() -> void:
+	credits_box.visible = false
+	settings_box.visible = true
 
 
 func _open_settings(from: String) -> void:
@@ -400,7 +454,9 @@ func _quit() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if not (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE):
 		return
-	if settings_box.visible and visible:
+	if credits_box.visible and visible:
+		_close_credits()
+	elif settings_box.visible and visible:
 		_close_settings()
 	elif mode == "pause":
 		close_menu()
