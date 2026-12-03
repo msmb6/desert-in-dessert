@@ -55,6 +55,10 @@ var _title := true     # 타이틀 화면 중 (뒤에서 산이 천천히 돌아
 # 반짝이: 가끔 모래산 표면에 나타나는 보너스. 근처를 빨아들이면 획득
 var sparkle: Node3D = null
 var treasure = preload("res://scripts/treasure.gd").new()
+var _miu_said := {}        # 한 번만 하는 대사 기록 (이번 실행 동안)
+var _miu_cd := 0.0         # 대사 사이 최소 간격
+var _miu_idle := 45.0      # 혼잣말 타이머
+var _was_full := false
 var _chest_hit = null      # 지난 프레임에 직접 빨던 지점 (보물상자 열기용)
 var _sparkle_cd := 30.0   # 첫 반짝이는 빨리
 var _sparkle_life := 0.0
@@ -373,6 +377,7 @@ func _toggle_dessert() -> void:
 
 func _on_brick_reached() -> void:
 	hud.show_banner("벽돌 층에 도달했다!")
+	miu_say("brick", "냥! 딱딱해… 벽돌이다냥. 여러 번 빨아야 깨져!", true)
 
 
 func _try_comic(id: String) -> bool:
@@ -536,6 +541,8 @@ func _on_absorbed(amount: float, at: Vector3) -> void:
 
 func _on_sold(amount: float, _kind: String) -> void:
 	_rate_window.append([_clock, amount])
+	if not _miu_said.has("sold"):
+		miu_say("sold", "모래가 돈이 됐다냥! 작업대(1)에서 청소기를 키우자!", true)
 	if _cash_cd <= 0.0:
 		_cash_cd = 0.12
 		Sfx.play("cash", randf_range(0.97, 1.05), -5.0)
@@ -592,12 +599,15 @@ func _update_goal_and_hint(delta: float) -> void:
 			var bonus := GameState.needle_bonus() * 0.04
 			GameState.add_money(bonus)
 			hud.show_banner("모래산 %d%% 치움!  돈 +%s" % [m * 10, GameState.fmt(bonus)])
+			if m == 5:
+				miu_say("half%d" % GameState.stage, "벌써 반이나 치웠다냥! 바늘 냄새가 난다냥…", true)
 			Sfx.play("chime", 1.0 + m * 0.05, -4.0)
 	# 바늘이 가까워지면 모래 틈으로 금빛이 새어 나옴
 	if _hint_cd <= 0.0 and not field.is_final and field.needle_col >= 0 and not field.needle_done:
 		_hint_cd = 0.35
 		var left := field.top[field.needle_col]
 		if left <= 10:
+			miu_say("near%d" % GameState.stage, "반짝반짝! 제단 쪽에서 금빛이 새어 나온다냥!", true)
 			var strength := 1.0 - float(left) / 10.0
 			var p := field.col_pos(field.needle_col)
 			p.y = field.surface_height(p)
@@ -740,12 +750,54 @@ func _try_collect_sparkle(at: Vector3) -> void:
 		hud.show_banner("반짝이!  돈 +%s" % GameState.fmt(gain))
 
 
+# ── 미우의 말풍선 ────────────────────────────────────────
+const MIU_IDLE := [
+	"냐아… 모래가 끝이 없다냥.",
+	"바늘은 분명 맨 아래 제단 근처에 있다냥.",
+	"꾹 누르고 있으면 리듬이 붙는다냥! 끊기지 않게!",
+	"가끔 반짝이가 나타난다냥. 놓치지 마라냥!",
+	"모래 통이 차면 왼쪽 아래 통을 눌러 비우라냥.",
+	"모래산 속엔 옛날 보물도 묻혀 있다냥…",
+	"배고프다냥. 사막 말고 디저트였으면 좋겠다냥.",
+	"네페르는 어디 있을까냥…",
+	"건설 부지(4)에 건물을 지으면 일이 편해진다냥.",
+	"필살기 게이지가 차면 R키다냥!",
+]
+
+## key가 있으면 그 대사는 한 번만. force가 아니면 간격(cd) 중엔 무시
+func miu_say(key: String, text: String, force := false) -> void:
+	if partners.is_empty() or _title or input_blocked:
+		return
+	if key != "" and _miu_said.has(key):
+		return
+	if not force and _miu_cd > 0.0:
+		return
+	if key != "":
+		_miu_said[key] = true
+	_miu_cd = 6.0
+	_miu_idle = randf_range(55.0, 95.0)
+	partners[0].say(text)
+	Sfx.play("pop", 1.5, -8.0)
+
+
+func _update_miu(delta: float) -> void:
+	_miu_cd -= delta
+	_miu_idle -= delta
+	var full: bool = economy.is_full()
+	if full and not _was_full:
+		miu_say("", "통이 꽉 찼다냥! 왼쪽 아래 모래 통을 눌러 비우라냥!", true)
+	_was_full = full
+	if _miu_idle <= 0.0:
+		miu_say("", MIU_IDLE.pick_random())
+
+
 # ── 보물상자 ──────────────────────────────────────────────
 func _on_chest_exposed(pos: Vector3) -> void:
 	Sfx.play("chest", 1.0, -2.0)
 	fx.spawn_burst(pos + Vector3(0, 0.3, 0), Color(1.0, 0.9, 0.6), 18, 4.0)
 	add_trauma(0.15)
 	hud.show_banner("보물상자가 드러났다!  근처를 빨아들여 여세요")
+	miu_say("chest_seen", "상자다냥! 그 근처를 꾹 빨아들이면 열릴 거다냥!", true)
 
 
 func _on_chest_opened(pos: Vector3, rarity: String) -> void:
@@ -762,6 +814,9 @@ func _on_chest_opened(pos: Vector3, rarity: String) -> void:
 		hit_stop(0.08)
 		if rarity == "epic":
 			_slowmo(0.8, 0.4)
+			miu_say("", "우와아… 전설 보물이다냥!! 네페르한테 자랑하자냥!", true)
+		else:
+			miu_say("", "파란빛… 희귀한 거다냥!", true)
 	var item: Dictionary = res["item"]
 	var txt := "[%s] %s" % [GameState.RARITY_NAME[rarity], item["name"]]
 	txt += "  NEW! 도감 +3%" if res["new"] else "  (중복)"
@@ -782,6 +837,7 @@ func _use_ult() -> void:
 	if id == "":
 		return
 	hud.show_banner("필살기!  %s" % GameState.SKILLS[id]["name"])
+	miu_say("ult_" + id, {"ult_storm": "모래 폭풍이다냥! 다 빨아들여라냥!", "ult_cats": "고양이 총출동이다냥! 냥냥냥!", "ult_quake": "땅이 흔들린다냥!! 모래가 와르르!"}.get(id, "필살기다냥!"), true)
 	if id == "ult_quake":
 		add_trauma(0.95)
 		Sfx.play("rumble", 0.8, 0.0)
@@ -868,6 +924,7 @@ func _process(delta: float) -> void:
 		_update_sparkle(delta)
 		_update_goal_and_hint(delta)
 		treasure.tick(delta, hit_for_chest, GameState.suction_radius(), fx)
+		_update_miu(delta)
 	_update_camera(delta)
 	var mp := get_viewport().get_mouse_position()
 	workshop.set_hover(camera.project_ray_origin(mp), camera.project_ray_normal(mp), not input_blocked)

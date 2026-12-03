@@ -25,6 +25,9 @@ var _suck_timer := 0.0
 var _t := 0.0
 var _squish := 0.0
 var _ground := 0.0
+var bubble: Label3D = null       # 말풍선 (미우만 씀)
+var _bubble_left := 0.0
+const FONT := preload("res://assets/fonts/NotoSansKR-Bold-subset.otf")
 
 
 func _ready() -> void:
@@ -129,6 +132,28 @@ func _make_outline() -> void:
 	add_child(outline)
 
 
+## 머리 위에 말풍선 띄우기
+func say(text: String, secs := 3.5) -> void:
+	if bubble == null:
+		bubble = Label3D.new()
+		bubble.font = FONT
+		bubble.font_size = 44
+		bubble.pixel_size = 0.006
+		bubble.outline_size = 14
+		bubble.modulate = Color(1, 1, 1)
+		bubble.outline_modulate = Color(0.25, 0.15, 0.08)
+		bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		bubble.no_depth_test = true
+		bubble.render_priority = 10
+		bubble.width = 900
+		bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		add_child(bubble)
+	bubble.text = text
+	bubble.visible = true
+	_bubble_left = secs
+	_squish = 1.0
+
+
 func mouth() -> Vector3:
 	return global_position + Vector3(0, PARTNER_HEIGHT * 0.35, 0)
 
@@ -162,6 +187,15 @@ func _process(delta: float) -> void:
 			_squish = 1.0
 
 	_squish = maxf(0.0, _squish - delta * 6.0)
+	if bubble and bubble.visible:
+		_bubble_left -= delta
+		var pop: float = clampf((3.5 - _bubble_left) * 8.0, 0.0, 1.0) if _bubble_left > 3.0 else 1.0
+		bubble.position = Vector3(0, PARTNER_HEIGHT + 0.45 + sin(_t * 3.0) * 0.03, 0)
+		bubble.scale = Vector3.ONE * (0.6 + 0.4 * pop)
+		bubble.modulate.a = clampf(_bubble_left * 2.0, 0.0, 1.0)
+		bubble.outline_modulate.a = bubble.modulate.a
+		if _bubble_left <= 0.0:
+			bubble.visible = false
 	var bob: float = absf(sin(_t * 10.0)) * 0.12 if moving else 0.0
 	sprite.position = Vector3(0, PARTNER_HEIGHT * 0.5 + bob, 0)
 	sprite.scale = Vector3(1.0 + _squish * 0.08, 1.0 - _squish * 0.08, 1.0)

@@ -1336,6 +1336,7 @@ func _build_goal_and_rhythm() -> void:
 
 func set_goal(text: String) -> void:
 	goal_label.text = text
+	goal_label.visible = not tree_open() and not popup_open()
 
 
 const RHYTHM_COLORS := [Color(0.85, 0.8, 0.7), Color(0.6, 0.9, 1.0), Color(0.75, 1.0, 0.5), Color(1.0, 0.6, 0.3)]
