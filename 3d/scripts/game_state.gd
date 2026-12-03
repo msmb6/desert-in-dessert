@@ -132,8 +132,85 @@ const ACHIEVEMENTS := [
 	{"id": "ult_2",     "name": "필살기 달인",    "desc": "필살기 30번 쓰기",        "stat": "ults",      "goal": 30,      "reward": {"pearls": 3, "costume": "cat_cape"}},
 	{"id": "sales_1",   "name": "큰손 상인",      "desc": "누적 판매 100K",          "stat": "sales",     "goal": 100000,  "reward": {"pearls": 3}},
 	{"id": "sparkle_1", "name": "반짝이 사냥꾼",  "desc": "반짝이 10개 줍기",        "stat": "sparkles",  "goal": 10,      "reward": {"pearls": 2}},
+	{"id": "chest_1",   "name": "첫 보물",        "desc": "보물상자 1개 열기",       "stat": "chests",    "goal": 1,       "reward": {"pearls": 1}},
+	{"id": "chest_2",   "name": "보물 사냥꾼",    "desc": "보물상자 15개 열기",      "stat": "chests",    "goal": 15,      "reward": {"pearls": 3}},
+	{"id": "dex_half",  "name": "반쯤 찬 도감",   "desc": "도감 6종 모으기",         "stat": "dex",       "goal": 6,       "reward": {"pearls": 3}},
+	{"id": "dex_full",  "name": "사막 박물관",    "desc": "도감 12종 모두 모으기",    "stat": "dex",       "goal": 12,      "reward": {"pearls": 8}},
 	{"id": "clear",     "name": "바늘 완성",      "desc": "피라미드를 다 빨아들이기", "stat": "cleared",   "goal": 1,       "reward": {"pearls": 10, "costume": "hero_gold"}},
 ]
+
+# ── 보물 도감 (보물상자에서 나옴, 처음부터 해도 유지) ─────────────
+# 모은 종류마다 모래 가치 +3% (도감 보너스)
+const DEX := [
+	{"id": "shard",   "name": "깨진 항아리 조각", "rarity": "common", "desc": "옛 오아시스 마을의 물항아리였을까."},
+	{"id": "coin",    "name": "낡은 동전",        "rarity": "common", "desc": "닳아서 누구 얼굴인지 알 수 없다."},
+	{"id": "marble",  "name": "유리구슬",         "rarity": "common", "desc": "누군가 모래로 처음 만든 유리일지도."},
+	{"id": "shell",   "name": "조개껍데기",       "rarity": "common", "desc": "사막이 옛날엔 바다였다는 증거."},
+	{"id": "bell",    "name": "낙타 방울",        "rarity": "common", "desc": "흔들면 아직도 맑게 운다."},
+	{"id": "amulet",  "name": "청금석 부적",      "rarity": "rare",   "desc": "네페르가 보면 좋아할 것 같다."},
+	{"id": "scroll",  "name": "고대 두루마리",    "rarity": "rare",   "desc": "'바늘은 네 개의 제단에…'라고 적혀 있다."},
+	{"id": "bangle",  "name": "은 팔찌",          "rarity": "rare",   "desc": "안쪽에 고양이 그림이 새겨져 있다."},
+	{"id": "rose",    "name": "사막장미 결정",    "rarity": "rare",   "desc": "모래가 꽃잎처럼 뭉쳐 굳은 돌."},
+	{"id": "mask",    "name": "태양신 가면",      "rarity": "epic",   "desc": "눈 구멍에서 희미한 금빛이 샌다."},
+	{"id": "scarab",  "name": "황금 스카라브",    "rarity": "epic",   "desc": "손바닥 위에서 따뜻하다."},
+	{"id": "glass",   "name": "별의 모래시계",    "rarity": "epic",   "desc": "모래가 위로 흐른다. …설탕 냄새가 난다?"},
+]
+const RARITY_NAME := {"common": "보통", "rare": "희귀", "epic": "전설"}
+var dex: Dictionary = {}           # 도감 id -> 모은 개수
+
+
+func roll_chest() -> String:
+	var r := randf()
+	var epic := 0.04 + 0.015 * stage
+	if r < epic:
+		return "epic"
+	if r < epic + 0.24:
+		return "rare"
+	return "common"
+
+
+func dex_count() -> int:
+	return dex.size()
+
+
+func dex_bonus() -> float:
+	return 0.03 * dex.size()
+
+
+## 상자를 열었을 때 보상. 도감 물건 하나(등급에 맞게) + 등급별 돈/포대/진주
+func open_chest(rarity: String) -> Dictionary:
+	var pool: Array = []
+	for d in DEX:
+		if d["rarity"] == rarity:
+			pool.append(d)
+	# 아직 없는 걸 조금 더 잘 나오게
+	var missing: Array = pool.filter(func(d): return not dex.has(d["id"]))
+	var pick: Dictionary = (missing if not missing.is_empty() and randf() < 0.7 else pool).pick_random()
+	var is_new := not dex.has(pick["id"])
+	dex[pick["id"]] = int(dex.get(pick["id"], 0)) + 1
+	var res := {"item": pick, "new": is_new, "money": 0.0, "sacks": 0, "pearls": 0}
+	var base := needle_bonus()
+	match rarity:
+		"common": res["money"] = base * 0.12
+		"rare":
+			res["money"] = base * 0.3
+			res["sacks"] = 5
+		"epic":
+			res["money"] = base * 0.6
+			res["sacks"] = 10
+			res["pearls"] = 1
+	if not is_new:
+		res["money"] = float(res["money"]) * 1.5   # 중복은 돈으로 더 쳐 줌
+	add_money(float(res["money"]))
+	sacks += int(res["sacks"])
+	pearls += int(res["pearls"])
+	if int(res["pearls"]) > 0:
+		pearls_changed.emit()
+	add_stat("chests", 1)
+	set_stat("dex", dex.size())
+	save_game()
+	return res
+
 
 # ── 복장 ──────────────────────────────────────────────────
 # target: heroine(디저트 캐릭터) / cat(고양이 전체). 업적으로 해금되고, 옷장에서 사막 진주로 구매해서 입힘
@@ -567,7 +644,7 @@ func pour_rate() -> float:           # 통이 비었을 때 초당 붓는 양. �
 	return 150.0 * (1.0 + 0.35 * level("pour"))
 
 func sand_price() -> float:          # 모래 1 단위 가격
-	return 0.1 * stage_value_mult() * (1.0 + 0.25 * level("price"))
+	return 0.1 * stage_value_mult() * (1.0 + 0.25 * level("price")) * (1.0 + dex_bonus())
 
 func drill_damage() -> float:
 	return 1.0 + 1.5 * level("drill")
@@ -919,6 +996,7 @@ func save_game() -> void:
 		"equipped_ult": equipped_ult,
 		"ult_gauge": ult_gauge,
 		"last_seen": Time.get_unix_time_from_system(),
+		"dex": dex,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
@@ -976,6 +1054,7 @@ func load_game() -> void:
 		equipped_ult = ""
 	ult_gauge = clampf(float(data.get("ult_gauge", 0.0)), 0.0, 1.0)
 	last_seen = float(data.get("last_seen", 0.0))
+	dex = data.get("dex", {})
 
 
 func reset_all() -> void:

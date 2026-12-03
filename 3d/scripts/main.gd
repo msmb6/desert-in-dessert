@@ -54,6 +54,8 @@ var sun := DirectionalLight3D.new()
 var _title := true     # 타이틀 화면 중 (뒤에서 산이 천천히 돌아감)
 # 반짝이: 가끔 모래산 표면에 나타나는 보너스. 근처를 빨아들이면 획득
 var sparkle: Node3D = null
+var treasure = preload("res://scripts/treasure.gd").new()
+var _chest_hit = null      # 지난 프레임에 직접 빨던 지점 (보물상자 열기용)
 var _sparkle_cd := 30.0   # 첫 반짝이는 빨리
 var _sparkle_life := 0.0
 const SPARKLE_LIFE := 25.0
@@ -193,6 +195,9 @@ func _build_world() -> void:
 		add_child(dune)
 	# 야자수·선인장·바위·옛 석상·야영지 (Kenney CC0 모델)
 	add_child(preload("res://scripts/decor.gd").new())
+	add_child(treasure)
+	treasure.exposed.connect(_on_chest_exposed)
+	treasure.opened.connect(_on_chest_opened)
 
 
 # ── 카메라 ────────────────────────────────────────────────
@@ -326,6 +331,7 @@ func start_stage() -> void:
 	fx.clear_needle()
 	field.generate(GameState.stage)
 	altar.build(GameState.stage)
+	treasure.setup(field, GameState.stage)
 	_end_intro()
 	_spawn_cats()
 	hud.refresh()
@@ -605,6 +611,10 @@ func _goal_text() -> String:
 		parts.append("피라미드 남은 돌 %d개" % field.pyr_left)
 	elif field.needle_col >= 0 and not field.needle_done:
 		parts.append("제단까지 %d층" % field.top[field.needle_col])
+	if treasure.exposed_count() > 0:
+		parts.append("드러난 보물상자를 빨아서 여세요!")
+	elif treasure.remaining() > 0:
+		parts.append("묻힌 보물 %d개" % treasure.remaining())
 	# 가장 가까운 건설 목표 하나
 	for type in GameState.BUILD_ORDER:
 		if GameState.build_unlocked(type) and not GameState.build_maxed(type) and not GameState.can_build(type):
@@ -730,6 +740,40 @@ func _try_collect_sparkle(at: Vector3) -> void:
 		hud.show_banner("반짝이!  돈 +%s" % GameState.fmt(gain))
 
 
+# ── 보물상자 ──────────────────────────────────────────────
+func _on_chest_exposed(pos: Vector3) -> void:
+	Sfx.play("chest", 1.0, -2.0)
+	fx.spawn_burst(pos + Vector3(0, 0.3, 0), Color(1.0, 0.9, 0.6), 18, 4.0)
+	add_trauma(0.15)
+	hud.show_banner("보물상자가 드러났다!  근처를 빨아들여 여세요")
+
+
+func _on_chest_opened(pos: Vector3, rarity: String) -> void:
+	var res: Dictionary = GameState.open_chest(rarity)
+	var col: Color = treasure.RARITY_COLOR[rarity]
+	fx.spawn_burst(pos + Vector3(0, 0.4, 0), col, 30 if rarity == "common" else 60, 6.0)
+	Sfx.play("coins", 1.0, -2.0)
+	if rarity == "common":
+		Sfx.play("chime", 1.2, -4.0)
+		add_trauma(0.25)
+	else:
+		Sfx.play("jingle_rare", 1.0, -1.0)
+		add_trauma(0.45)
+		hit_stop(0.08)
+		if rarity == "epic":
+			_slowmo(0.8, 0.4)
+	var item: Dictionary = res["item"]
+	var txt := "[%s] %s" % [GameState.RARITY_NAME[rarity], item["name"]]
+	txt += "  NEW! 도감 +3%" if res["new"] else "  (중복)"
+	txt += "   돈 +%s" % GameState.fmt(float(res["money"]))
+	if int(res["sacks"]) > 0:
+		txt += "  포대 +%d" % int(res["sacks"])
+	if int(res["pearls"]) > 0:
+		txt += "  진주 +%d" % int(res["pearls"])
+	hud.show_banner(txt)
+	hud.refresh()
+
+
 # ── 필살기 ────────────────────────────────────────────────
 func _use_ult() -> void:
 	if input_blocked or dessert.visible or hud.popup_open():
@@ -814,6 +858,7 @@ func _mouse_ground() -> Variant:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	var hit_for_chest = _chest_hit
 	_text_cd -= delta
 	_cash_cd -= delta
 	_brick_sfx_cd -= delta
@@ -822,6 +867,7 @@ func _process(delta: float) -> void:
 		GameState.add_stat("playtime", delta)
 		_update_sparkle(delta)
 		_update_goal_and_hint(delta)
+		treasure.tick(delta, hit_for_chest, GameState.suction_radius(), fx)
 	_update_camera(delta)
 	var mp := get_viewport().get_mouse_position()
 	workshop.set_hover(camera.project_ray_origin(mp), camera.project_ray_normal(mp), not input_blocked)
@@ -842,6 +888,7 @@ func _process(delta: float) -> void:
 		_holding = false
 	var sucking: bool = in_field and (_holding or _pending_click)
 	vacuum.active = sucking
+	_chest_hit = hit if sucking and not full else null
 	if sucking:
 		_suck_timer -= delta
 		if _suck_timer <= 0.0 or _pending_click:

@@ -1063,7 +1063,7 @@ func _build_achievements() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
 	v.add_child(head)
-	for t in [["ach", "업적"], ["wardrobe", "옷장"], ["stats", "통계"]]:
+	for t in [["ach", "업적"], ["dex", "도감"], ["wardrobe", "옷장"], ["stats", "통계"]]:
 		var tb := _button(t[1], _set_ach_tab.bind(t[0]), 18)
 		tb.custom_minimum_size = Vector2(110, 40)
 		head.add_child(tb)
@@ -1163,6 +1163,17 @@ func _refresh_achievements() -> void:
 			var btns: Array[String] = ["", "보상 받기", "받음"]
 			var btn: String = btns[st]
 			_ach_row(a["name"], String(a["desc"]) + prog, GameState.reward_text(a["reward"]), btn, st == 1, _on_claim.bind(a["id"]), st)
+	elif ach_tab == "dex":
+		var head := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
+		head.text = "모은 보물 %d / %d   ·   종류마다 모래 가치 +3%%  (지금 +%d%%)   ·   보물상자는 모래산 속에 묻혀 있어요" % [GameState.dex_count(), GameState.DEX.size(), int(round(GameState.dex_bonus() * 100.0))]
+		ach_list.add_child(head)
+		for d in GameState.DEX:
+			var have := int(GameState.dex.get(d["id"], 0))
+			var rn: String = GameState.RARITY_NAME[d["rarity"]]
+			if have > 0:
+				_ach_row(d["name"], d["desc"], "%s  ×%d" % [rn, have], "", false, Callable(), 2 if d["rarity"] == "common" else 1)
+			else:
+				_ach_row("???", "아직 못 찾았어요", rn, "", false, Callable(), 0)
 	elif ach_tab == "stats":
 		var rows := [
 			["플레이 시간", GameState.fmt_time(GameState.stat("playtime"))],
@@ -1176,6 +1187,8 @@ func _refresh_achievements() -> void:
 			["부순 벽돌", GameState.fmt(GameState.stat("bricks"))],
 			["필살기 사용", GameState.fmt(GameState.stat("ults"))],
 			["주운 반짝이", GameState.fmt(GameState.stat("sparkles"))],
+			["연 보물상자", GameState.fmt(GameState.stat("chests"))],
+			["도감", "%d / %d" % [GameState.dex_count(), GameState.DEX.size()]],
 			["누적 판매액", GameState.fmt(GameState.total_sales)],
 			["자리 비운 동안 번 돈", GameState.fmt(GameState.stat("offline_money"))],
 			["업적", "%d / %d" % [GameState.achieved.size(), GameState.ACHIEVEMENTS.size()]],
