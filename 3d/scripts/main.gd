@@ -115,7 +115,7 @@ func _on_title_start() -> void:
 	hud.visible = true
 	_set_blocked(false)
 	var off := GameState.take_offline()
-	if not off.is_empty():
+	if not off.is_empty() and float(off["secs"]) >= 300.0:   # 5분 미만이면 조용히 정산만
 		_set_blocked(true)
 		hud.show_popup("다녀오셨어요!",
 			"자리를 비운 %s 동안\n고양이들이 모래를 모아 팔고, 모래 통도 포대에 담아 뒀어요.\n돈 +%s" % [GameState.fmt_time(float(off["secs"])), GameState.fmt(float(off["money"]))],
