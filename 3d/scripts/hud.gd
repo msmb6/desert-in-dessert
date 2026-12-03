@@ -1393,7 +1393,7 @@ func _refresh_achievements() -> void:
 			h.add_child(b)
 	else:
 		var info := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
-		info.text = "복장은 업적으로 해금되고, 사막 진주로 사서 입혀요.  (지금은 임시로 색만 바뀌어요)"
+		info.text = "복장은 업적으로 해금되고, 사막 진주로 사서 입혀요.  (입으면 디저트 모드의 네페르 그림이 바뀌어요)"
 		ach_list.add_child(info)
 		for target in ["heroine", "cat"]:
 			var head := _label(Label.new(), 19, Color(1, 0.8, 0.45) if target == "cat" else Color(1, 0.65, 0.8))
