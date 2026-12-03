@@ -23,7 +23,7 @@ const DATA := {
 	],
 	"clear_1": [
 		{"image": "res://assets/comics/stage4_1.png", "speaker": "", "text": "모래산 밑바닥에서 낡은 돌 제단이 드러났다. 바늘 조각을 올리자, 제단이 금빛으로 깨어났다."},
-		{"image": "res://assets/dessert/room.png", "speaker": "", "text": "그 빛을 따라, 한 소녀가 달려왔다."},
+		{"image": "res://assets/events/nefer_main.png", "speaker": "", "text": "그 빛을 따라, 지팡이를 든 여인이 달려왔다."},
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "미우! 여기 있었구나…! 우리 아이를 돌봐 주셨군요. 저는 오아시스 신전의 견습 신관, 네페르예요."},
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "그건 '태양의 바늘' 조각이에요. 남은 조각도 모래산 밑 제단에 하나씩 잠들어 있어요. …부디 도와주시겠어요?"},
 		{"image": "res://assets/comics/stage4_2.png", "speaker": "", "text": "신전 고양이 한 마리가 더 따라나섰다! 다음 모래산 속에는 벽돌이 묻혀 있다고 한다."},
