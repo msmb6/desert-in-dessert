@@ -65,6 +65,7 @@ func _ready() -> void:
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	image.clip_contents = true
+	image.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST   # 도트 그림이 뭉개지지 않게
 	holder.add_child(image)
 
 	placeholder.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -76,13 +77,7 @@ func _ready() -> void:
 
 	# 대사 상자
 	var box := PanelContainer.new()
-	var sb2 := StyleBoxFlat.new()
-	sb2.bg_color = Color(1, 0.98, 0.92)
-	sb2.border_color = Color(0.08, 0.05, 0.04)
-	sb2.set_border_width_all(4)
-	sb2.set_corner_radius_all(14)
-	sb2.set_content_margin_all(16)
-	box.add_theme_stylebox_override("panel", sb2)
+	box.add_theme_stylebox_override("panel", UISkin.window("light", 18))
 	box.custom_minimum_size = Vector2(PANEL_SIZE.x + 16, 110)
 	vbox.add_child(box)
 
@@ -113,6 +108,10 @@ func _ready() -> void:
 	skip.offset_top = 20
 	skip.offset_bottom = 64
 	skip.focus_mode = Control.FOCUS_NONE
+	UISkin.button(skip, "gold", 16)
+	skip.icon = UISkin.icon("play")
+	skip.add_theme_constant_override("icon_max_width", 22)
+	skip.text = "건너뛰기"
 	skip.pressed.connect(_finish)
 	root.add_child(skip)
 
