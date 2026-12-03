@@ -18,6 +18,7 @@ var gift_panel := VBoxContainer.new()
 var gift_rows := {}
 var event_btn: Button
 var event_panel := VBoxContainer.new()
+var event_scroll := ScrollContainer.new()
 var fade := ColorRect.new()
 var _t := 0.0
 var _tween: Tween
@@ -99,9 +100,14 @@ func _ready() -> void:
 	gift_panel.add_child(hint)
 	event_btn = _btn("이벤트", _toggle_events)
 	v.add_child(event_btn)
-	event_panel.visible = false
 	event_panel.add_theme_constant_override("separation", 6)
-	v.add_child(event_panel)
+	event_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	event_scroll.visible = false
+	event_scroll.custom_minimum_size = Vector2(0, 230)   # 목록이 길어도 아래 대화창을 덮지 않게
+	event_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	UISkin.scroll(event_scroll)
+	event_scroll.add_child(event_panel)
+	v.add_child(event_scroll)
 	v.add_child(_btn("사막으로 돌아가기 (Q)", close))
 	_lab(status_label, 12, Color(0.5, 0.45, 0.4))
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -131,7 +137,7 @@ func _ready() -> void:
 
 
 func _toggle_events() -> void:
-	event_panel.visible = not event_panel.visible
+	event_scroll.visible = not event_scroll.visible
 	gift_panel.visible = false
 	_refresh_events()
 
@@ -140,7 +146,7 @@ func _refresh_events() -> void:
 	if event_btn:
 		var n := GameState.new_event_count()
 		event_btn.text = "이벤트" + ("  (새 이야기 %d)" % n if n > 0 else "")
-	if not event_panel.visible:
+	if not event_scroll.visible:
 		return
 	for c in event_panel.get_children():
 		c.queue_free()
@@ -260,7 +266,7 @@ func _on_talk() -> void:
 
 func _toggle_gifts() -> void:
 	gift_panel.visible = not gift_panel.visible
-	event_panel.visible = false
+	event_scroll.visible = false
 
 
 func _on_gift(id: String) -> void:
