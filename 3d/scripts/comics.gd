@@ -49,6 +49,59 @@ const DATA := {
 		{"image": "res://assets/comics/ending_2.png", "speaker": "", "text": "…그런데 이 모래, 어쩐지 달콤하다? 우리가 판 건 사막(desert)이 아니라 디저트(dessert)였다!"},
 		{"image": "res://assets/comics/ending_2.png", "speaker": "네페르", "text": "어머, 들켰네요. 사실 여긴… 설탕 사막이에요."},
 	],
+	# ── 캐릭터 이벤트 (디저트 모드 '이벤트' / 상인 수레 '이야기'에서 재생) ──
+	"ev_nefer_1": [
+		{"image": "res://assets/events/nefer_robe.png", "speaker": "", "text": "해가 진 오아시스 신전. 기둥 사이로 달빛이 길게 늘어져 있었다."},
+		{"image": "res://assets/events/nefer_robe.png", "speaker": "네페르", "text": "아, 오셨어요? 밤 기도는 늘 혼자 했는데… 누가 있으니까 덜 무섭네요."},
+		{"image": "res://assets/events/nefer_robe.png", "speaker": "네페르", "text": "바늘 조각이 하나 돌아올 때마다 감사 기도를 올려야 해요. 오늘은 당신 덕분이니까… 당신 이름도 같이 불렀어요."},
+		{"image": "res://assets/events/nefer_robe.png", "speaker": "미우", "text": "냐앙~ (네페르의 옷자락에 몸을 비빈다)"},
+		{"image": "res://assets/events/nefer_robe.png", "speaker": "네페르", "text": "후후, 미우도 고맙대요. 내일도 힘내요. 모래는 아직 산더미니까요!"},
+	],
+	"ev_nefer_2": [
+		{"image": "res://assets/events/nefer_casual.png", "speaker": "", "text": "쉬는 날. 네페르가 신관복 대신 낯선 옷을 입고 나타났다."},
+		{"image": "res://assets/events/nefer_casual.png", "speaker": "네페르", "text": "짜잔! 오아시스 너머 큰 도시에선 다들 이렇게 입는대요. 어때요, 안 어색해요?"},
+		{"image": "res://assets/events/nefer_casual.png", "speaker": "네페르", "text": "신전 밖은 처음이라 다 신기해요. 저 높은 탑들 좀 봐요! …저것도 모래로 만든 걸까요?"},
+		{"image": "res://assets/events/nefer_casual.png", "speaker": "", "text": "그녀는 노점의 단 과자를 한참 들여다보다가, 결국 두 개를 샀다."},
+		{"image": "res://assets/events/nefer_casual.png", "speaker": "네페르", "text": "하나는 당신 거예요. …아, 미우 것도 사야겠다. 삐지면 오래 가거든요."},
+	],
+	"ev_nefer_3": [
+		{"image": "res://assets/events/nefer_armor.png", "speaker": "", "text": "모래폭풍이 몰아치던 날, 작업장 근처에 모래 괴물이 나타났다!"},
+		{"image": "res://assets/events/nefer_armor.png", "speaker": "네페르", "text": "물러서세요! 신전의 수호자 갑옷은 이럴 때 입으라고 있는 거예요!"},
+		{"image": "res://assets/events/nefer_armor.png", "speaker": "", "text": "황금 갑옷이 번쩍이고, 지팡이 한 번에 모래 괴물이 흩어져 버렸다."},
+		{"image": "res://assets/events/nefer_armor.png", "speaker": "네페르", "text": "하아… 괜찮아요? 다친 데는요? …사실 실전은 처음이었어요. 다리가 아직 떨려요."},
+		{"image": "res://assets/events/nefer_armor.png", "speaker": "네페르", "text": "그래도 지켜서 다행이에요. 당신이 모은 모래도, 미우도, 그리고… 당신도요."},
+	],
+	"ev_nefer_4": [
+		{"image": "res://assets/events/nefer_throne.png", "speaker": "", "text": "신전 가장 깊은 곳. 먼지 쌓인 황금 옥좌에 네페르가 조심스럽게 앉았다."},
+		{"image": "res://assets/events/nefer_throne.png", "speaker": "네페르", "text": "옛날 이 자리에 앉았던 분은 '태양의 바늘'을 지키던 대신관이었대요. 저는… 아직 한참 멀었지만요."},
+		{"image": "res://assets/events/nefer_throne.png", "speaker": "네페르", "text": "바늘이 다 모이면 저도 정식 신관이 될 수 있을까요? 그러면 이 옥좌 옆에 당신 자리도 만들어 둘게요."},
+		{"image": "res://assets/events/nefer_throne.png", "speaker": "네페르", "text": "어, 웃지 마요! 진심이라고요… 후후."},
+		{"image": "res://assets/events/nefer_throne.png", "speaker": "미우", "text": "냥! (옥좌 위로 뛰어올라 자리를 차지해 버린다)"},
+	],
+	"ev_sek_1": [
+		{"image": "res://assets/events/sek_shy.png", "speaker": "", "text": "상인 수레 그늘에서, 베일을 쓴 여인이 턱을 괴고 이쪽을 보고 있었다."},
+		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "음~ 첫 납품 고마워. 나는 세크메트. 사막을 떠돌면서 반짝이는 걸 사고팔아."},
+		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "모래를 이렇게 열심히 모으는 사람은 처음 봐. 혹시… 모래 밑에 뭐가 있는지 알고 있는 거야?"},
+		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "후훗, 비밀이면 됐어. 대신 좋은 물건은 나한테 먼저 가져와. 값은 섭섭지 않게 쳐 줄게."},
+	],
+	"ev_sek_2": [
+		{"image": "res://assets/events/sek_spin.png", "speaker": "", "text": "다섯 번째 주문을 채우던 날, 세크메트가 갑자기 수레 위로 뛰어올랐다."},
+		{"image": "res://assets/events/sek_spin.png", "speaker": "세크메트", "text": "단골이 생기면 축하해야지! 이건 우리 동네에서 장사 잘 되라고 추는 춤이야~"},
+		{"image": "res://assets/events/sek_spin.png", "speaker": "", "text": "그녀가 빙글 돌 때마다 허리띠의 금화가 짤랑이며 햇빛을 튕겨 냈다."},
+		{"image": "res://assets/events/sek_spin.png", "speaker": "세크메트", "text": "어때, 신났지? 미우도 따라 하네! 앞으로도 잘 부탁해, 단골 손님!"},
+	],
+	"ev_sek_3": [
+		{"image": "res://assets/events/sek_wink.png", "speaker": "", "text": "저녁 무렵, 세크메트가 장부를 덮고 기지개를 켰다."},
+		{"image": "res://assets/events/sek_wink.png", "speaker": "세크메트", "text": "있잖아, 나도 원래는 어느 신전의 무희였어. 근데 춤만 추는 건 심심해서 뛰쳐나왔지."},
+		{"image": "res://assets/events/sek_wink.png", "speaker": "세크메트", "text": "네페르? 아~ 그 성실한 견습 신관. 걔한테는 비밀이야. 잔소리 들을 것 같거든."},
+		{"image": "res://assets/events/sek_wink.png", "speaker": "세크메트", "text": "(찡긋) 대신 너한테는 특별히 알려 준 거야. 고마우면 포대 하나 더 가져와~"},
+	],
+	"ev_sek_4": [
+		{"image": "res://assets/events/sek_grin.png", "speaker": "", "text": "오아시스 입구, 노을빛 아치 아래에서 세크메트가 춤을 마무리했다."},
+		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "스물다섯 번이나 거래했네. 이 정도면 친구라고 불러도 되겠지?"},
+		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "옛날 사람들은 나 같은 사자 귀를 보면 겁부터 냈대. 너는 그냥 '상인 아가씨'라고 부르더라. 그게… 좀 좋았어."},
+		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "앞으로도 모래 실컷 퍼 와! 네가 바늘을 다 찾을 때까지, 이 수레는 계속 여기 있을 테니까."},
+	],
 }
 
 

@@ -134,6 +134,7 @@ const ACHIEVEMENTS := [
 	{"id": "sparkle_1", "name": "반짝이 사냥꾼",  "desc": "반짝이 10개 줍기",        "stat": "sparkles",  "goal": 10,      "reward": {"pearls": 2}},
 	{"id": "pet_1",     "name": "골골송",        "desc": "고양이 50번 쓰다듬기",     "stat": "pets",      "goal": 50,      "reward": {"pearls": 2}},
 	{"id": "order_1",   "name": "단골 손님",      "desc": "주문 10개 납품하기",       "stat": "orders",    "goal": 10,      "reward": {"pearls": 2}},
+	{"id": "event_all", "name": "추억 수집가",    "desc": "캐릭터 이벤트 8개 모두 보기", "stat": "events", "goal": 8,     "reward": {"pearls": 5}},
 	{"id": "chest_1",   "name": "첫 보물",        "desc": "보물상자 1개 열기",       "stat": "chests",    "goal": 1,       "reward": {"pearls": 1}},
 	{"id": "chest_2",   "name": "보물 사냥꾼",    "desc": "보물상자 15개 열기",      "stat": "chests",    "goal": 15,      "reward": {"pearls": 3}},
 	{"id": "dex_half",  "name": "반쯤 찬 도감",   "desc": "도감 6종 모으기",         "stat": "dex",       "goal": 6,       "reward": {"pearls": 3}},
@@ -255,6 +256,64 @@ var affection: float = 0.0
 var affection_level: int = 0
 var last_talk: float = -9999.0     # 마지막으로 대화로 호감도를 얻은 시각 (초, 게임 시작 기준 아님: Time 기준)
 var seen_comics: Array = []
+var events_seen: Array = []        # 본 캐릭터 이벤트 (처음부터 해도 유지, 보상은 처음 한 번만)
+
+# ── 캐릭터 이벤트 (만화로 재생, 그림은 사용자 ComfyUI 그림) ───────────────
+# need: {"affection": 레벨} 또는 {"orders": 납품 수}
+const EVENTS := [
+	{"id": "ev_nefer_1", "who": "네페르",   "title": "밤의 신전",     "need": {"affection": 1}},
+	{"id": "ev_nefer_2", "who": "네페르",   "title": "도시 나들이",   "need": {"affection": 2}},
+	{"id": "ev_nefer_3", "who": "네페르",   "title": "모래의 수호자", "need": {"affection": 3}},
+	{"id": "ev_nefer_4", "who": "네페르",   "title": "옥좌의 약속",   "need": {"affection": 4}},
+	{"id": "ev_sek_1",   "who": "세크메트", "title": "떠돌이 상인",   "need": {"orders": 1}},
+	{"id": "ev_sek_2",   "who": "세크메트", "title": "금화의 춤",     "need": {"orders": 5}},
+	{"id": "ev_sek_3",   "who": "세크메트", "title": "베일 아래",     "need": {"orders": 12}},
+	{"id": "ev_sek_4",   "who": "세크메트", "title": "사자의 미소",   "need": {"orders": 25}},
+]
+
+
+func event_unlocked(e: Dictionary) -> bool:
+	var need: Dictionary = e["need"]
+	if need.has("affection"):
+		return affection_level >= int(need["affection"])
+	if need.has("orders"):
+		return stat("orders") >= float(need["orders"])
+	return true
+
+
+func event_need_text(e: Dictionary) -> String:
+	var need: Dictionary = e["need"]
+	if need.has("affection"):
+		return "호감도 Lv.%d" % int(need["affection"])
+	return "주문 납품 %d번  (%d / %d)" % [int(need["orders"]), int(stat("orders")), int(need["orders"])]
+
+
+## 볼 수 있는데 아직 안 본 이벤트 수 (who 를 주면 그 캐릭터만)
+func new_event_count(who := "") -> int:
+	var n := 0
+	for e in EVENTS:
+		if (who == "" or e["who"] == who) and event_unlocked(e) and not events_seen.has(e["id"]):
+			n += 1
+	return n
+
+
+func first_new_event(who: String) -> String:
+	for e in EVENTS:
+		if e["who"] == who and event_unlocked(e) and not events_seen.has(e["id"]):
+			return e["id"]
+	return ""
+
+
+## 이벤트를 다 보면 호출. 처음 본 거면 진주 1개
+func finish_event(id: String) -> bool:
+	if events_seen.has(id):
+		return false
+	events_seen.append(id)
+	pearls += 1
+	pearls_changed.emit()
+	add_stat("events", 1)
+	save_game()
+	return true
 var game_cleared: bool = false
 # 업적 / 진주 / 복장 (처음부터 해도 유지되는 계정 단위 기록)
 var stats: Dictionary = {}          # sand, needles, sacks, builds, glass, crafts, gifts, affection, bricks, ults, sales, cleared
@@ -1045,6 +1104,7 @@ func save_game() -> void:
 		"affection": affection,
 		"affection_level": affection_level,
 		"seen_comics": seen_comics,
+		"events_seen": events_seen,
 		"game_cleared": game_cleared,
 		"stats": stats,
 		"achieved": achieved,
@@ -1098,6 +1158,7 @@ func load_game() -> void:
 	affection = float(data.get("affection", 0.0))
 	affection_level = int(data.get("affection_level", 0))
 	seen_comics = data.get("seen_comics", [])
+	events_seen = data.get("events_seen", [])
 	game_cleared = bool(data.get("game_cleared", false))
 	stats = data.get("stats", {})
 	achieved = data.get("achieved", [])

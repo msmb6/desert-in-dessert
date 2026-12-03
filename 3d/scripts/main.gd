@@ -81,6 +81,8 @@ func _ready() -> void:
 	add_child(dessert)
 	hud.dessert_requested.connect(_toggle_dessert)
 	dessert.closed.connect(func(): hud.dessert_open = false)
+	dessert.event_requested.connect(play_event)
+	hud.event_requested.connect(play_event)
 	add_child(cutscene)
 	GameState.sold.connect(_on_sold)
 
@@ -392,7 +394,40 @@ func _try_comic(id: String) -> bool:
 	return false
 
 
+## 캐릭터 이벤트 재생 (본 것도 다시 볼 수 있음)
+func play_event(id: String) -> void:
+	if not Comics.has_comic(id) or input_blocked:
+		return
+	hud.close_window()
+	_set_blocked(true)
+	cutscene.play(id)
+
+
+var _event_cd := 0.0
+var _events_announced := {}
+
+func _check_new_events(delta: float) -> void:
+	_event_cd -= delta
+	if _event_cd > 0.0:
+		return
+	_event_cd = 1.0
+	for e in GameState.EVENTS:
+		var id: String = e["id"]
+		if not _events_announced.has(id) and GameState.event_unlocked(e) and not GameState.events_seen.has(id):
+			_events_announced[id] = true
+			var where := "상인 수레" if e["who"] == "세크메트" else "디저트 모드"
+			hud.show_banner("새 이벤트!  %s — '%s'  (%s)" % [e["who"], e["title"], where])
+			Sfx.play("jingle_love", 1.0, -4.0)
+
+
 func _on_comic_finished(id: String) -> void:
+	if id.begins_with("ev_"):
+		_set_blocked(false)
+		if GameState.finish_event(id):
+			hud.show_banner("이벤트 감상 보상: 사막 진주 +1")
+			Sfx.play("chime", 1.2, -3.0)
+		hud.refresh()
+		return
 	if not GameState.seen_comics.has(id):
 		GameState.seen_comics.append(id)
 		GameState.save_game()
@@ -979,6 +1014,7 @@ func _process(delta: float) -> void:
 		_update_goal_and_hint(delta)
 		treasure.tick(delta, hit_for_chest, GameState.suction_radius(), fx)
 		_update_miu(delta)
+		_check_new_events(delta)
 	_update_camera(delta)
 	var mp := get_viewport().get_mouse_position()
 	workshop.set_hover(camera.project_ray_origin(mp), camera.project_ray_normal(mp), not input_blocked)

@@ -9,6 +9,7 @@ signal reset_requested
 signal dessert_requested
 signal ult_requested
 signal built(pad: int)
+signal event_requested(id: String)
 
 const BinView := preload("res://scripts/bin_view.gd")
 
@@ -304,6 +305,8 @@ func _hotbar_attention(id: String) -> bool:
 		"workbench": return GameState.any_affordable("workbench")
 		"sacks": return GameState.any_affordable("sack") or (economy != null and economy.is_full())
 		"merchant":
+			if GameState.new_event_count("세크메트") > 0:
+				return true
 			for i in GameState.orders.size():
 				if GameState.can_fill_order(i):
 					return true
@@ -313,6 +316,7 @@ func _hotbar_attention(id: String) -> bool:
 				if GameState.can_build(t):
 					return true
 			return GameState.any_affordable("kiln") or GameState.any_affordable("craft")
+		"dessert": return GameState.new_event_count("네페르") > 0
 		"skill": return GameState.skill_points > 0
 		"ach": return GameState.unclaimed_count() > 0
 	return false
@@ -635,6 +639,17 @@ func _upgrade_rows(where: String) -> void:
 		_w_rows[key] = {"row": row, "lv": lv, "btn": btn, "eff": eff}
 
 
+func _on_merchant_story() -> void:
+	var id := GameState.first_new_event("세크메트")
+	if id == "":
+		# 새 이야기가 없으면 본 것 중 마지막 걸 다시
+		for e in GameState.EVENTS:
+			if e["who"] == "세크메트" and GameState.events_seen.has(e["id"]):
+				id = e["id"]
+	if id != "":
+		event_requested.emit(id)
+
+
 func _on_fill_order(i: int) -> void:
 	if GameState.fill_order(i):
 		_merchant_face("spin", "좋아 좋아~! 거래 성립! 덤으로 춤 한 번 보여 줄게!", 3.0)
@@ -716,6 +731,12 @@ func _build_merchant() -> void:
 		mv.add_child(ml)
 		_w["m_face"] = face
 		_w["m_line"] = ml
+		var sb_ := _button("이야기", _on_merchant_story, 13)
+		_style_button(sb_, 13, "pink")
+		sb_.custom_minimum_size = Vector2(0, 32)
+		sb_.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		mv.add_child(sb_)
+		_w["m_story"] = sb_
 	_w["sack_info"] = _text(16)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
@@ -978,6 +999,11 @@ func _refresh_window() -> void:
 					parts.append("%s %d" % [GameState.CRAFTS[id]["name"], int(GameState.crafts[id])])
 			(_w["craft_info"] as Label).text = "공예품: %s   (합계 %s)" % [", ".join(PackedStringArray(parts)) if parts.size() > 0 else "없음", GameState.fmt(GameState.sale_craft_total())]
 			(_w["sellcraft"] as Button).disabled = GameState.sale_craft_total() <= 0.0
+			if _w.has("m_story"):
+				var nn := GameState.new_event_count("세크메트")
+				var sbt: Button = _w["m_story"]
+				sbt.text = "새 이야기!" if nn > 0 else "이야기 다시 보기"
+				sbt.visible = nn > 0 or GameState.events_seen.any(func(x): return String(x).begins_with("ev_sek"))
 			var orows: Array = _w["orders"]
 			for i in orows.size():
 				var r: Dictionary = orows[i]

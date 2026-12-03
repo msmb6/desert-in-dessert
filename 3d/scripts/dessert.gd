@@ -3,6 +3,7 @@ extends CanvasLayer
 ## 이 화면에 있는 동안에도 사막(데저트)에서는 고양이들이 계속 일합니다.
 
 signal closed
+signal event_requested(id: String)
 
 var root := Control.new()
 var portrait := TextureRect.new()
@@ -15,6 +16,8 @@ var dialog_name := Label.new()
 var dialog_text := Label.new()
 var gift_panel := VBoxContainer.new()
 var gift_rows := {}
+var event_btn: Button
+var event_panel := VBoxContainer.new()
 var fade := ColorRect.new()
 var _t := 0.0
 var _tween: Tween
@@ -49,6 +52,7 @@ func _ready() -> void:
 	frame.add_child(portrait)
 	_apply_costume()
 	GameState.costume_changed.connect(_on_costume_changed)
+	GameState.pearls_changed.connect(_refresh_events)
 
 	# 왼쪽 패널: 이름, 호감도, 버튼
 	var panel := PanelContainer.new()
@@ -93,6 +97,11 @@ func _ready() -> void:
 	hint.text = "선물용 공예품은 공방에서 만들 수 있어요."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gift_panel.add_child(hint)
+	event_btn = _btn("이벤트", _toggle_events)
+	v.add_child(event_btn)
+	event_panel.visible = false
+	event_panel.add_theme_constant_override("separation", 6)
+	v.add_child(event_panel)
 	v.add_child(_btn("사막으로 돌아가기 (Q)", close))
 	_lab(status_label, 12, Color(0.5, 0.45, 0.4))
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -119,6 +128,42 @@ func _ready() -> void:
 	fade.color = Color(1, 0.97, 0.94, 0.0)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fade)
+
+
+func _toggle_events() -> void:
+	event_panel.visible = not event_panel.visible
+	gift_panel.visible = false
+	_refresh_events()
+
+
+func _refresh_events() -> void:
+	if event_btn:
+		var n := GameState.new_event_count()
+		event_btn.text = "이벤트" + ("  (새 이야기 %d)" % n if n > 0 else "")
+	if not event_panel.visible:
+		return
+	for c in event_panel.get_children():
+		c.queue_free()
+	for e in GameState.EVENTS:
+		var h := HBoxContainer.new()
+		event_panel.add_child(h)
+		var ok := GameState.event_unlocked(e)
+		var seen := GameState.events_seen.has(e["id"])
+		var l := _lab(Label.new(), 14, Color(0.35, 0.2, 0.25) if ok else Color(0.6, 0.5, 0.5))
+		l.text = ("%s · %s" % [e["who"], e["title"]]) if ok else ("%s · ???  (%s)" % [e["who"], GameState.event_need_text(e)])
+		if ok and not seen:
+			l.text += "  NEW"
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		h.add_child(l)
+		var b := _btn("보기" if ok else "잠김", _on_event.bind(e["id"]))
+		b.custom_minimum_size = Vector2(70, 36)
+		b.disabled = not ok
+		h.add_child(b)
+
+
+func _on_event(id: String) -> void:
+	event_requested.emit(id)
 
 
 func _sb(bg: Color, border: Color, bw: int, radius: int, margin: int) -> StyleBoxFlat:
@@ -167,6 +212,7 @@ func _on_costume_changed(target: String) -> void:
 
 func open() -> void:
 	visible = true
+	_refresh_events()
 	gift_panel.visible = false
 	_say(Heroine.pick(Heroine.GREETINGS, GameState.affection_level))
 	_flash()
@@ -214,6 +260,7 @@ func _on_talk() -> void:
 
 func _toggle_gifts() -> void:
 	gift_panel.visible = not gift_panel.visible
+	event_panel.visible = false
 
 
 func _on_gift(id: String) -> void:
@@ -241,6 +288,9 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_t += delta
+	if event_btn and int(_t * 2.0) != int((_t - delta) * 2.0):
+		var n := GameState.new_event_count()
+		event_btn.text = "이벤트" + ("  (새 이야기 %d)" % n if n > 0 else "")
 	portrait.scale = Vector2(1.0, 1.0 + sin(_t * 1.6) * 0.006)   # 숨쉬는 느낌
 	var lv := GameState.affection_level
 	var levels := GameState.AFFECTION_LEVELS
