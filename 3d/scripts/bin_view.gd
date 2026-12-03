@@ -27,7 +27,7 @@ func _ready() -> void:
 	pivot_offset = Vector2(75, 168)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tooltip_text = "누르고 있으면 통 비우기"
+	tooltip_text = "누르면 통을 비워요 (다시 누르면 멈춤)"
 	_font = get_theme_default_font()
 
 
@@ -46,16 +46,22 @@ func _pipe_points() -> PackedVector2Array:
 	return PackedVector2Array([Vector2(cx, y0 - 6.0), Vector2(cx, y0 + 12.0), Vector2(cx + 16.0, y0 + 20.0), Vector2(160.0, y0 + 20.0)])
 
 
+var _draining := false   # 한 번 누르면 다 빌 때까지 계속 비움 (다시 누르면 멈춤)
+
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		_set_holding((e as InputEventMouseButton).pressed)
+		var mb := e as InputEventMouseButton
+		if mb.pressed:
+			_draining = not _draining and GameState.bin > 0.0
+			Sfx.play("click", 1.0 if _draining else 0.8, -6.0)
+		_set_holding(mb.pressed)
 		accept_event()   # 통 위 클릭은 모래를 빨아들이지 않음
 
 
 func _set_holding(on: bool) -> void:
 	_holding = on
 	if economy:
-		economy.bin_pour = on
+		economy.bin_pour = on or _draining
 
 
 func _process(delta: float) -> void:
@@ -63,6 +69,11 @@ func _process(delta: float) -> void:
 	# 통 밖에서 버튼을 떼도 멈추게
 	if _holding and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_set_holding(false)
+	if _draining and GameState.bin <= 0.0:
+		_draining = false
+		_set_holding(_holding)
+	if economy:
+		economy.bin_pour = _holding or _draining
 	_press = lerpf(_press, 1.0 if _holding else 0.0, clampf(delta * 12.0, 0.0, 1.0))
 	scale = Vector2.ONE * (1.0 - _press * 0.03)
 	rotation = 0.0
@@ -179,7 +190,7 @@ func _draw() -> void:
 	elif pouring:
 		_center_text("비우는 중", JAR.position.y + 14, 13, Color(0.8, 0.95, 1))
 	elif r > 0.0 and r < 1.0 and (Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position())):
-		_center_text("누르고 있으면 비우기", JAR.position.y + 14, 12, Color(1, 0.95, 0.85))
+		_center_text("눌러서 비우기", JAR.position.y + 14, 12, Color(1, 0.95, 0.85))
 
 
 func _center_text(t: String, y: float, fs: int, col: Color) -> void:
