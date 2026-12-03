@@ -104,8 +104,15 @@ func _build_title() -> void:
 	_w["start"].icon = UISkin.icon("play")
 	_style_title_btn(_w["start"], "green")
 	title_box.add_child(_w["start"])
-	title_box.add_child(_icon_btn("환경설정", _open_settings.bind("title"), "settings"))
-	title_box.add_child(_icon_btn("나가기", _quit, "exit", "red"))
+	for c in [_w["start"]]:
+		(c as Control).custom_minimum_size = Vector2(340, 56)
+	for e in [["환경설정", _open_settings.bind("title"), "settings", "gold"], ["나가기", _quit, "exit", "red"]]:
+		var tb := _icon_btn(e[0], e[1], e[2], e[3])
+		tb.custom_minimum_size = Vector2(340, 52)
+		title_box.add_child(tb)
+	for c in title_box.get_children():
+		if c is Button:
+			(c as Control).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var hint := _lab("저장은 자동으로 돼요 · 게임 중 ESC: 메뉴", 14, Color(1, 0.95, 0.85, 0.85))
 	hint.add_theme_constant_override("outline_size", 6)
 	hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
