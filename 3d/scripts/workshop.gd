@@ -16,6 +16,7 @@ const POS_PADS := [Vector3(-7.6, 0, 17.8), Vector3(-3.8, 0, 17.8), Vector3(0.0, 
 
 var stations: Array = []  # {kind, index, key, aabb} — 클릭 판정용 상자
 var hovered := ""
+var icons := {}           # "kind:index" -> Sprite3D (이름표 위 아이콘, 할 일 있으면 통통)
 var labels := {}          # "kind:index" -> Label3D
 var roots := {}           # "kind:index" -> Node3D
 var sack_meshes: Array = []
@@ -64,7 +65,7 @@ func _label(parent: Node3D, text: String, y: float) -> Label3D:
 	var l := Label3D.new()
 	l.font = FONT
 	l.text = text
-	l.font_size = 44
+	l.font_size = 38
 	l.outline_size = 14
 	l.pixel_size = 0.009
 	l.modulate = Color(1, 0.96, 0.85)
@@ -85,6 +86,15 @@ func _station(kind: String, index: int, pos: Vector3, pick_size: Vector3, label_
 	stations.append({"kind": kind, "index": index, "key": key,
 		"aabb": AABB(pos + Vector3(-pick_size.x * 0.5, 0, -pick_size.z * 0.5), pick_size)})
 	labels[key] = _label(root, label_text, label_y)
+	var ic := Sprite3D.new()
+	ic.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	ic.no_depth_test = true
+	ic.render_priority = 5
+	ic.pixel_size = 0.014
+	ic.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	ic.position = Vector3(0, label_y + 0.62, 0)
+	root.add_child(ic)
+	icons[key] = ic
 	roots[key] = root
 	return root
 
@@ -140,7 +150,7 @@ func _ready() -> void:
 	var iron := _mat(Color(0.18, 0.17, 0.17), 0.4, 0.7)
 
 	# 작업대 (기본 설치)
-	var wb := _station("workbench", 0, POS_WORKBENCH, Vector3(2.4, 2.0, 1.6), "작업대\n업그레이드", 2.3)
+	var wb := _station("workbench", 0, POS_WORKBENCH, Vector3(2.4, 2.0, 1.6), "작업대", 2.3)
 	_box(wb, Vector3(2.0, 0.15, 1.0), Vector3(0, 0.9, 0), wood)
 	for x in [-0.85, 0.85]:
 		for z in [-0.4, 0.4]:
@@ -149,7 +159,7 @@ func _ready() -> void:
 	_box(wb, Vector3(0.08, 0.5, 0.08), Vector3(0.5, 1.22, 0.1), _mat(Color(0.6, 0.6, 0.65), 0.3, 0.8))
 
 	# 상인 수레 (기본 설치)
-	var mc := _station("merchant", 0, POS_MERCHANT, Vector3(2.4, 2.4, 1.6), "상인 수레\n판매", 2.7)
+	var mc := _station("merchant", 0, POS_MERCHANT, Vector3(2.4, 2.4, 1.6), "상인 수레", 2.7)
 	_box(mc, Vector3(1.8, 0.7, 1.1), Vector3(0, 0.75, 0), wood)
 	for z in [-0.6, 0.6]:
 		var w := _cyl(mc, 0.4, 0.4, 0.12, Vector3(0, 0.4, z), wood_dark)
@@ -160,7 +170,7 @@ func _ready() -> void:
 	_box(mc, Vector3(0.5, 0.35, 0.4), Vector3(0.4, 1.28, -0.1), _mat(Color(0.7, 0.85, 0.95, 1.0), 0.2))
 
 	# 포대자루 (기본 설치): 모래 통을 비워 봉투에 담고, 포대가 쌓임
-	var sp := _station("sacks", 0, POS_SACKS, Vector3(2.0, 1.8, 1.6), "포대자루\n모래 통 비우기", 2.1)
+	var sp := _station("sacks", 0, POS_SACKS, Vector3(2.0, 1.8, 1.6), "포대자루", 2.1)
 	_box(sp, Vector3(1.6, 0.12, 1.2), Vector3(0, 0.06, 0), wood_dark)
 	var burlap := _mat(Color(0.72, 0.6, 0.4), 1.0)
 	var spots := [Vector3(-0.4, 0.4, -0.25), Vector3(0.4, 0.4, -0.25), Vector3(-0.4, 0.4, 0.3), Vector3(0.4, 0.4, 0.3),
@@ -259,7 +269,17 @@ func pad_position(i: int) -> Vector3:
 
 
 func _mark(on: bool) -> String:
-	return " (!)" if on else ""
+	return ""
+
+
+## 이름표 위 아이콘: 할 일이 있으면 통통 튀고 금빛
+func _icon(key: String, icon_name: String, on: bool) -> void:
+	var ic: Sprite3D = icons[key]
+	ic.texture = UISkin.icon(icon_name)
+	var k := absf(sin(_t * 5.0)) if on else 0.0
+	ic.scale = Vector3.ONE * (1.0 + 0.25 * k)
+	ic.modulate = Color(1, 1, 1) if on else Color(1, 1, 1, 0.75)
+	(labels[key] as Label3D).modulate = Color(1, 0.85, 0.35) if (on or key == hovered) else Color(1, 0.96, 0.85)
 
 
 func _can_build_any() -> bool:
@@ -275,9 +295,10 @@ func _process(delta: float) -> void:
 	for i in sack_meshes.size():
 		(sack_meshes[i] as Node3D).visible = i < GameState.sacks
 	# 살 수 있는 업그레이드가 있으면 이름 옆에 (!) 표시
-	(labels["sacks:0"] as Label3D).text = "포대자루%s (포대 %d)\n모래 통 비우기" % [_mark(GameState.any_affordable("sack")), GameState.sacks]
-	(labels["workbench:0"] as Label3D).text = "작업대%s\n업그레이드" % _mark(GameState.any_affordable("workbench"))
-	(labels["merchant:0"] as Label3D).text = "상인 수레%s\n판매" % _mark(GameState.any_affordable("merchant"))
+	(labels["sacks:0"] as Label3D).text = "포대자루  ×%d" % GameState.sacks
+	_icon("sacks:0", "sack", GameState.any_affordable("sack"))
+	_icon("workbench:0", "workbench", GameState.any_affordable("workbench"))
+	_icon("merchant:0", "merchant", GameState.any_affordable("merchant") or GameState.sacks > 0)
 	# 건설 부지
 	for i in POS_PADS.size():
 		var k: Dictionary = GameState.pads[i]
@@ -290,8 +311,14 @@ func _process(delta: float) -> void:
 		(pad_crafts[i] as Node3D).visible = type == "craft"
 		(pad_fire_mats[i] as StandardMaterial3D).emission_energy_multiplier = (1.8 + sin(_t * 12.0 + i) * 0.6) if working else 0.3
 		var l: Label3D = labels["pad:%d" % i]
+		var pk := "pad:%d" % i
 		match type:
-			"research": l.text = "연구 책상\n스킬트리"
-			"kiln": l.text = "용광로%s%s" % [_mark(GameState.any_affordable("kiln")), " (녹이는 중)" if working else ""]
-			"craft": l.text = "공방%s%s" % [_mark(GameState.any_affordable("craft")), " (만드는 중)" if crafting else ""]
-			_: l.text = "건설하기%s" % _mark(_can_build_any())
+			"research": _icon(pk, "skill", GameState.skill_points > 0)
+			"kiln": _icon(pk, "glass", GameState.any_affordable("kiln"))
+			"craft": _icon(pk, "dessert", GameState.any_affordable("craft"))
+			_: _icon(pk, "build", _can_build_any())
+		match type:
+			"research": l.text = "연구 책상"
+			"kiln": l.text = "용광로" + ("\n녹이는 중…" if working else "")
+			"craft": l.text = "공방" + ("\n만드는 중…" if crafting else "")
+			_: l.text = "빈 부지"
