@@ -1533,8 +1533,44 @@ func _on_claim(id: String) -> void:
 		_refresh_achievements()
 
 
+var _toasts: Array = []
+
+## 오른쪽에서 미끄러져 들어오는 알림 카드 (업적·이벤트)
+func show_toast(icon_name: String, title: String, sub: String) -> void:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UISkin.card("gold", 10))
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	p.add_child(h)
+	h.add_child(UISkin.icon_rect(icon_name, 40))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	h.add_child(v)
+	var t := _label(Label.new(), 16, UISkin.TEXT_GOLD)
+	t.text = title
+	UISkin.outline(t, 4)
+	v.add_child(t)
+	var sl := _label(Label.new(), 14)
+	sl.text = sub
+	v.add_child(sl)
+	add_child(p)
+	_toasts = _toasts.filter(func(x): return is_instance_valid(x))
+	var slot := _toasts.size()
+	_toasts.append(p)
+	p.reset_size()
+	var w := p.get_combined_minimum_size().x
+	var y := 110.0 + 76.0 * slot
+	p.position = Vector2(1290.0, y)
+	var tw := p.create_tween()
+	tw.tween_property(p, "position:x", 1280.0 - w - 16.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(3.2)
+	tw.tween_property(p, "position:x", 1300.0, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_callback(p.queue_free)
+
+
 func _on_achievement(id: String) -> void:
-	show_banner("업적 달성!  '%s'  (J)" % GameState.achievement(id)["name"])
+	show_toast("ach", "업적 달성!", "'%s'  — J키에서 보상 받기" % GameState.achievement(id)["name"])
 	Sfx.play("jingle_ach", 1.0, -3.0)
 	refresh()
 	_refresh_achievements()
