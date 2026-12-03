@@ -33,6 +33,7 @@ var window := PanelContainer.new()
 var window_title := Label.new()
 var window_icon := UISkin.icon_rect("workbench", 34)
 var window_body := VBoxContainer.new()
+var window_scroll := ScrollContainer.new()   # 내용이 화면보다 길면 스크롤
 var window_kind := ""
 var window_index := 0
 var _w := {}          # 지금 열린 창의 갱신할 컨트롤들
@@ -491,7 +492,11 @@ func _build_window() -> void:
 	head.add_child(window_title)
 	head.add_child(_close_button(close_window, "닫기 (ESC)"))
 	window_body.add_theme_constant_override("separation", 8)
-	v.add_child(window_body)
+	window_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	UISkin.scroll(window_scroll)
+	v.add_child(window_scroll)
+	window_scroll.add_child(window_body)
+	window_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 func window_open() -> bool:
@@ -529,7 +534,7 @@ func open_window(kind: String, index: int) -> void:
 		"kiln": _build_kiln()
 		"craft": _build_craft()
 	window.visible = true
-	window.reset_size.call_deferred()   # 내용에 맞게 다시 계산
+	_fit_window.call_deferred()
 	_refresh_window()
 	Sfx.play("open", 1.0, -9.0)
 	# 살짝 커지면서 열림
@@ -539,6 +544,13 @@ func open_window(kind: String, index: int) -> void:
 	var tw := window.create_tween().set_parallel(true)
 	tw.tween_property(window, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(window, "modulate:a", 1.0, 0.1)
+
+
+## 창 높이를 내용에 맞추되 화면(약 560px)을 넘으면 스크롤
+func _fit_window() -> void:
+	var need := window_body.get_combined_minimum_size()
+	window_scroll.custom_minimum_size = Vector2(need.x + 16.0, minf(need.y, 540.0))
+	window.reset_size()
 
 
 func close_window() -> void:
