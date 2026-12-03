@@ -1737,7 +1737,7 @@ func show_popup(title: String, body: String, buttons: Array) -> void:
 		var btn := Button.new()
 		btn.text = b[0]
 		btn.custom_minimum_size = Vector2(160, 48)
-		_style_button(btn, 18)
+		_style_button(btn, 18, "red" if String(b[0]) in ["초기화", "삭제"] else ("gold" if String(b[0]) in ["취소", "닫기"] else "green"))
 		btn.pressed.connect(_on_popup_button.bind(b[1]))
 		popup_buttons.add_child(btn)
 	popup_root.visible = true
