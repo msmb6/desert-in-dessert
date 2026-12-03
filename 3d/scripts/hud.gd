@@ -357,6 +357,10 @@ func refresh() -> void:
 
 func _process(delta: float) -> void:
 	_update_money_counter(delta)
+	if _merchant_face_t > 0.0:
+		_merchant_face_t -= delta
+		if _merchant_face_t <= 0.0 and window.visible and window_kind == "merchant":
+			_merchant_face("shy", MERCHANT_HELLO.pick_random(), 0.0)
 	_update_rhythm()
 	_refresh_hotbar()
 	# 업그레이드 버튼을 누르고 있으면 연속 구매
@@ -397,6 +401,8 @@ func _set_pill(id: String, show: bool, text: String) -> void:
 
 func _on_sold(amount: float, _kind: String) -> void:
 	_sale_acc += amount
+	if window.visible and window_kind == "merchant" and _kind != "order" and _merchant_face_t <= 0.5:
+		_merchant_face("wink", ["고마워~ 또 와!", "음~ 좋은 모래네!", "이걸로 맛있는 거 사 먹어야지~"].pick_random())
 
 
 func _float_money(text: String) -> void:
@@ -631,6 +637,7 @@ func _upgrade_rows(where: String) -> void:
 
 func _on_fill_order(i: int) -> void:
 	if GameState.fill_order(i):
+		_merchant_face("spin", "좋아 좋아~! 거래 성립! 덤으로 춤 한 번 보여 줄게!", 3.0)
 		Sfx.play("coins", 1.0, -2.0)
 		Sfx.play("confirm", 1.0, -4.0)
 		show_banner("주문 납품 완료!")
@@ -665,8 +672,50 @@ func _build_workbench() -> void:
 	_upgrade_rows("workbench")
 
 
+const MERCHANT_IMG := "res://assets/character/merchant/%s.png"
+const MERCHANT_HELLO := ["어서 와요~ 모래는 내가 비싸게 사 줄게!", "오늘도 반짝이는 거 있어?", "주문 게시판도 봐 줘. 듬뿍 쳐 줄게!", "포대가 쌓이면 나한테 와~"]
+var _merchant_face_t := 0.0
+
+func _merchant_face(expr: String, line: String, secs := 2.5) -> void:
+	if not _w.has("m_face"):
+		return
+	var path := MERCHANT_IMG % expr
+	if ResourceLoader.exists(path):
+		(_w["m_face"] as TextureRect).texture = load(path)
+	(_w["m_line"] as Label).text = line
+	_merchant_face_t = secs
+
+
 func _build_merchant() -> void:
 	window_title.text = "상인 수레"
+	if ResourceLoader.exists(MERCHANT_IMG % "shy"):
+		var mh := HBoxContainer.new()
+		mh.add_theme_constant_override("separation", 10)
+		window_body.add_child(mh)
+		var fp := PanelContainer.new()
+		fp.add_theme_stylebox_override("panel", UISkin.card("gold", 3))
+		mh.add_child(fp)
+		var face := TextureRect.new()
+		face.custom_minimum_size = Vector2(96, 96)
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		face.texture = load(MERCHANT_IMG % "shy")
+		fp.add_child(face)
+		var mv := VBoxContainer.new()
+		mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mh.add_child(mv)
+		var mn := _label(Label.new(), 16, Color(1, 0.7, 0.55))
+		mn.text = "세크메트  (떠돌이 상인)"
+		UISkin.outline(mn, 4)
+		mv.add_child(mn)
+		var ml := _label(Label.new(), 14)
+		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ml.custom_minimum_size = Vector2(250, 0)
+		ml.text = MERCHANT_HELLO.pick_random()
+		mv.add_child(ml)
+		_w["m_face"] = face
+		_w["m_line"] = ml
 	_w["sack_info"] = _text(16)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
