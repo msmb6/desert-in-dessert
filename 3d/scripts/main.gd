@@ -60,6 +60,7 @@ var _miu_said := {}        # 한 번만 하는 대사 기록 (이번 실행 동�
 var _miu_cd := 0.0         # 대사 사이 최소 간격
 var _miu_idle := 45.0      # 혼잣말 타이머
 var _was_full := false
+var _field_save_t := 10.0
 var _chest_hit = null      # 지난 프레임에 직접 빨던 지점 (보물상자 열기용)
 var _sparkle_cd := 30.0   # 첫 반짝이는 빨리
 var _sparkle_life := 0.0
@@ -361,6 +362,9 @@ func _spawn_cats() -> void:
 func start_stage() -> void:
 	fx.clear_needle()
 	field.generate(GameState.stage)
+	var resumed: bool = field.load_state()   # 새로고침 전에 파던 산이 있으면 이어서
+	if resumed and field.progress() > 0.01:
+		hud.show_banner("파던 모래산을 이어서 진행해요  (%d%%)" % int(field.progress() * 100.0))
 	altar.build(GameState.stage)
 	treasure.setup(field, GameState.stage)
 	# 산 하나에 걸린 시간 기록용 (다시 불러와도 처음 시작한 시점 유지)
@@ -591,6 +595,7 @@ func _on_reset_requested() -> void:
 
 func _do_reset() -> void:
 	GameState.reset_all()
+	SandField3D.clear_save()
 	_set_blocked(false)
 	start_stage()
 
@@ -1044,6 +1049,10 @@ func _process(delta: float) -> void:
 		_update_goal_and_hint(delta)
 		treasure.tick(delta, hit_for_chest, GameState.suction_radius(), fx)
 		_update_miu(delta)
+		_field_save_t -= delta
+		if _field_save_t <= 0.0:
+			_field_save_t = 10.0
+			field.save_state()
 		_check_new_events(delta)
 	_update_camera(delta)
 	var mp := get_viewport().get_mouse_position()

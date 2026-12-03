@@ -270,6 +270,58 @@ func generate(s: int) -> void:
 	progress_changed.emit(progress())
 
 
+# ── 저장 / 불러오기 (새로고침해도 파던 산이 그대로 남게) ──────────────
+const SAVE_PATH := "user://field.save"
+
+func save_state() -> void:
+	var d := {
+		"stage": stage, "top": Marshalls.raw_to_base64(top.to_byte_array()),
+		"solid": Marshalls.raw_to_base64(solid.to_byte_array()),
+		"cur": Marshalls.raw_to_base64(cur.to_byte_array()),
+		"sand_total": sand_total, "sand_removed": sand_removed, "needle_col": needle_col,
+		"needle_done": needle_done, "pyr_top": pyr_top, "pyr_left": pyr_left,
+	}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(d))
+
+
+## generate(stage) 뒤에 부름. 저장된 같은 스테이지 산이 있으면 덮어씀
+func load_state() -> bool:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return false
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return false
+	var d = JSON.parse_string(f.get_as_text())
+	if typeof(d) != TYPE_DICTIONARY or int(d.get("stage", -1)) != stage:
+		return false
+	var t := Marshalls.base64_to_raw(String(d["top"])).to_int32_array()
+	var so := Marshalls.base64_to_raw(String(d["solid"])).to_int32_array()
+	var cu := Marshalls.base64_to_raw(String(d["cur"])).to_float32_array()
+	if t.size() != top.size() or so.size() != solid.size() or cu.size() != cur.size():
+		return false
+	top = t
+	solid = so
+	cur = cu
+	sand_total = int(d["sand_total"])
+	sand_removed = int(d["sand_removed"])
+	needle_col = int(d["needle_col"])
+	needle_done = bool(d["needle_done"])
+	pyr_top = int(d["pyr_top"])
+	pyr_left = int(d["pyr_left"])
+	_recalc_peak()
+	_update_all_caps()
+	chunk_dirty.fill(1)
+	progress_changed.emit(progress())
+	return true
+
+
+static func clear_save() -> void:
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(SAVE_PATH)
+
+
 func progress() -> float:
 	if is_final:
 		return 1.0 - float(pyr_left) / maxf(1.0, pyr_total)
