@@ -1,6 +1,4 @@
-heroine.png (임시 캐릭터)
-- 원본 그림: sutemo, "Female Character Sprite for Visual Novel" (https://sutemo.itch.io/female-character)
-  작가 안내: 개인·상업 프로젝트 모두 사용 가능, 크레딧 표기
-- 레이어 PNG 출처: https://github.com/PythonLimited/sutemo (저장소 라이선스 CC0)
-- 수정: 피부톤(태닝)·머리·눈 색 변경, 금 머리띠·넓은 목걸이 추가 (tools/compose_heroine_layers.py)
-나중에 직접 만든 캐릭터 그림으로 교체 예정.
+heroine.png — 사용자 ComfyUI 생성 그림 (anubis_pixel_00001_.png)
+- 설정: claude/character-art-prompts.md (Illustrious-XL v2.0 + pixel-art-xl LoRA, 둘 다 OpenRAIL-M)
+- 배경이 있는 그림이라 디저트 모드에서 금테 액자에 넣어 보여줌
+(이전 임시 그림: sutemo "Female Character Sprite for Visual Novel" 재채색 — 교체됨)

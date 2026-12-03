@@ -35,12 +35,18 @@ func _ready() -> void:
 		bg.texture = load(Heroine.BACKGROUND)
 	root.add_child(bg)
 
-	portrait.position = Vector2(690, 60)     # 상반신 그림 (880x1040 비율), 아래는 대화 상자에 살짝 가려짐
-	portrait.size = Vector2(560, 662)
-	portrait.pivot_offset = Vector2(280, 662)
+	# 초상화: 배경까지 있는 일러스트(ComfyUI)라 금테 액자에 넣어 보여줌
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", UISkin.window("pink", 12))
+	frame.position = Vector2(760, 24)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(frame)
+	portrait.custom_minimum_size = Vector2(400, 585)
+	portrait.pivot_offset = Vector2(200, 585)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	root.add_child(portrait)
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	frame.add_child(portrait)
 	_apply_costume()
 	GameState.costume_changed.connect(_on_costume_changed)
 
