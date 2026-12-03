@@ -132,6 +132,7 @@ const ACHIEVEMENTS := [
 	{"id": "ult_2",     "name": "필살기 달인",    "desc": "필살기 30번 쓰기",        "stat": "ults",      "goal": 30,      "reward": {"pearls": 3, "costume": "cat_cape"}},
 	{"id": "sales_1",   "name": "큰손 상인",      "desc": "누적 판매 100K",          "stat": "sales",     "goal": 100000,  "reward": {"pearls": 3}},
 	{"id": "sparkle_1", "name": "반짝이 사냥꾼",  "desc": "반짝이 10개 줍기",        "stat": "sparkles",  "goal": 10,      "reward": {"pearls": 2}},
+	{"id": "pet_1",     "name": "골골송",        "desc": "고양이 50번 쓰다듬기",     "stat": "pets",      "goal": 50,      "reward": {"pearls": 2}},
 	{"id": "chest_1",   "name": "첫 보물",        "desc": "보물상자 1개 열기",       "stat": "chests",    "goal": 1,       "reward": {"pearls": 1}},
 	{"id": "chest_2",   "name": "보물 사냥꾼",    "desc": "보물상자 15개 열기",      "stat": "chests",    "goal": 15,      "reward": {"pearls": 3}},
 	{"id": "dex_half",  "name": "반쯤 찬 도감",   "desc": "도감 6종 모으기",         "stat": "dex",       "goal": 6,       "reward": {"pearls": 3}},

@@ -25,6 +25,7 @@ var _suck_timer := 0.0
 var _t := 0.0
 var _squish := 0.0
 var _ground := 0.0
+var happy := 0.0                 # 쓰다듬으면 잠깐 신나서 두 배로 빨아들임
 var bubble: Label3D = null       # 말풍선 (미우만 씀)
 var _bubble_left := 0.0
 const FONT := preload("res://assets/fonts/NotoSansKR-Bold-subset.otf")
@@ -199,11 +200,12 @@ func _process(delta: float) -> void:
 	if active:
 		_suck_timer -= delta
 		if _suck_timer <= 0.0:
-			_suck_timer = GameState.partner_interval()
+			_suck_timer = GameState.partner_interval() * (0.5 if happy > 0.0 else 1.0)
 			field.suck(position, GameState.partner_radius(), GameState.partner_damage(), 1.0)
 			_squish = 1.0
 
 	_squish = maxf(0.0, _squish - delta * 6.0)
+	happy = maxf(0.0, happy - delta)
 	if bubble and bubble.visible:
 		_bubble_left -= delta
 		var pop: float = clampf((3.5 - _bubble_left) * 8.0, 0.0, 1.0) if _bubble_left > 3.0 else 1.0

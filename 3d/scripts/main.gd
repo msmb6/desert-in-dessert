@@ -774,6 +774,7 @@ const MIU_IDLE := [
 	"네페르는 어디 있을까냥…",
 	"건설 부지(4)에 건물을 지으면 일이 편해진다냥.",
 	"필살기 게이지가 차면 R키다냥!",
+	"나를 눌러서 쓰다듬어 주면 두 배로 힘낸다냥!",
 ]
 
 ## key가 있으면 그 대사는 한 번만. force가 아니면 간격(cd) 중엔 무시
@@ -892,6 +893,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton:
 		var mb := e as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed and not input_blocked and not hud.tree_open() and not dessert.visible and _try_pet(mb.position):
+				return   # 고양이를 쓰다듬었으면 흡입하지 않음
 			if mb.pressed and not input_blocked and not hud.tree_open() and not dessert.visible \
 					and workshop.click(camera.project_ray_origin(mb.position), camera.project_ray_normal(mb.position)):
 				return   # 작업장 물건을 눌렀으면 흡입하지 않음
@@ -910,6 +913,27 @@ func _unhandled_input(e: InputEvent) -> void:
 			cam_yaw -= mm.relative.x * 0.006 * float(GameState.settings.get("cam_sens", 1.0))
 	elif e is InputEventMagnifyGesture:
 		cam_dist = clampf(cam_dist / (e as InputEventMagnifyGesture).factor, CAM_DIST_MIN, CAM_DIST_MAX)
+
+
+## 고양이 쓰다듬기: 화면에서 고양이를 누르면 하트 + 8초 동안 두 배로 빨아들임
+const PET_LINES := ["냐앙~", "골골골…", "거기 좋다냥!", "더 쓰다듬어라냥!", "힘이 난다냥!", "그르릉~"]
+
+func _try_pet(screen: Vector2) -> bool:
+	for c in partners:
+		var head: Vector3 = c.global_position + Vector3(0, 0.7, 0)
+		if camera.is_position_behind(head):
+			continue
+		var sp := camera.unproject_position(head)
+		var radius := clampf(260.0 / maxf(1.0, camera.global_position.distance_to(head)), 18.0, 70.0)
+		if sp.distance_to(screen) < radius:
+			c.happy = 8.0
+			c._squish = 1.0
+			c.say(PET_LINES.pick_random(), 1.6, "hearts")
+			fx.spawn_spark(head + Vector3(0, 0.3, 0), Color(1.0, 0.55, 0.7), 8, 2.5)
+			Sfx.play("pop", randf_range(1.3, 1.6), -4.0)
+			GameState.add_stat("pets", 1)
+			return true
+	return false
 
 
 ## 마우스가 가리키는 지형 지점 (광선을 조금씩 전진시키며 지형과 만나는 곳 찾기)

@@ -1301,6 +1301,7 @@ func _refresh_achievements() -> void:
 			["필살기 사용", GameState.fmt(GameState.stat("ults"))],
 			["주운 반짝이", GameState.fmt(GameState.stat("sparkles"))],
 			["연 보물상자", GameState.fmt(GameState.stat("chests"))],
+			["고양이 쓰다듬기", GameState.fmt(GameState.stat("pets"))],
 			["도감", "%d / %d" % [GameState.dex_count(), GameState.DEX.size()]],
 			["누적 판매액", GameState.fmt(GameState.total_sales)],
 			["자리 비운 동안 번 돈", GameState.fmt(GameState.stat("offline_money"))],
