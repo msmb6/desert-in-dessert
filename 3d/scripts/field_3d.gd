@@ -588,7 +588,12 @@ func _col_color(i: int) -> Color:
 		SAND:
 			# 많이 치울수록 속의 짙은 모래가 드러나는 느낌
 			var k := clampf(progress() * 0.7 + (1.0 - float(top[i]) / maxf(1.0, depth_max)) * 0.25, 0.0, 1.0)
-			return SAND_LIGHT.lerp(SAND_DARK, k).lightened(shade[i] * 0.05)
+			var c := SAND_LIGHT.lerp(SAND_DARK, k).lightened(shade[i] * 0.05)
+			# 깊이 경도: 깊이 파 들어간 칸일수록 붉고 짙은 '다져진 모래' 색 → 왜 단단한지 눈으로 보이게
+			var hard := sand_hardness_at(i) - sand_hardness()
+			if hard > 0.0:
+				c = c.lerp(Color(0.62, 0.38, 0.22), 0.12 * hard)
+			return c
 		BRICK:
 			return BRICK_COLOR.lerp(Color(0.85, 0.7, 0.5), 0.15)
 		STONE:
