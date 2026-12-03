@@ -65,9 +65,10 @@ func _label(parent: Node3D, text: String, y: float) -> Label3D:
 	var l := Label3D.new()
 	l.font = FONT
 	l.text = text
-	l.font_size = 38
-	l.outline_size = 14
-	l.pixel_size = 0.009
+	l.font_size = 30
+	l.outline_size = 10
+	l.pixel_size = 0.0011
+	l.fixed_size = true        # 카메라가 가까워도 글자가 화면을 덮지 않게 (항상 같은 크기)
 	l.modulate = Color(1, 0.96, 0.85)
 	l.outline_modulate = Color(0.15, 0.08, 0.04, 0.9)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -90,9 +91,11 @@ func _station(kind: String, index: int, pos: Vector3, pick_size: Vector3, label_
 	ic.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	ic.no_depth_test = true
 	ic.render_priority = 5
-	ic.pixel_size = 0.014
+	ic.pixel_size = 0.0011
+	ic.fixed_size = true
 	ic.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	ic.position = Vector3(0, label_y + 0.62, 0)
+	ic.position = Vector3(0, label_y, 0)
+	ic.offset = Vector2(0, 42)   # 이름표 바로 위 (화면 픽셀 기준)
 	root.add_child(ic)
 	icons[key] = ic
 	roots[key] = root
