@@ -20,6 +20,10 @@ var event_btn: Button
 var event_panel := VBoxContainer.new()
 var event_scroll := ScrollContainer.new()
 var fade := ColorRect.new()
+var who := "nefer"                 # 지금 보고 있는 히로인 (nefer / sekhmet)
+var who_tabs := {}
+var title_label := Label.new()
+var face_icon: TextureRect
 var _t := 0.0
 var _tween: Tween
 
@@ -64,17 +68,32 @@ func _ready() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	panel.add_child(v)
+	# 히로인 고르기 (책갈피 탭)
+	var th := HBoxContainer.new()
+	th.add_theme_constant_override("separation", 4)
+	v.add_child(th)
+	for e in [["nefer", "네페르"], ["sekhmet", "세크메트"]]:
+		var tb := Button.new()
+		tb.text = e[1]
+		tb.icon = UISkin.icon(e[0])
+		tb.expand_icon = false
+		tb.add_theme_constant_override("icon_max_width", 26)
+		tb.custom_minimum_size = Vector2(150, 42)
+		tb.pressed.connect(_set_who.bind(e[0]))
+		th.add_child(tb)
+		who_tabs[e[0]] = tb
 	var nh := HBoxContainer.new()
 	nh.add_theme_constant_override("separation", 10)
 	v.add_child(nh)
-	nh.add_child(UISkin.icon_rect("nefer", 48))
+	face_icon = UISkin.icon_rect("nefer", 48)
+	nh.add_child(face_icon)
 	_lab(name_label, 28, Color(0.6, 0.25, 0.35))
 	name_label.text = Heroine.NAME
 	name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	nh.add_child(name_label)
-	var title := _lab(Label.new(), 14, Color(0.5, 0.4, 0.4))
-	title.text = Heroine.TITLE
-	v.add_child(title)
+	_lab(title_label, 14, Color(0.5, 0.4, 0.4))
+	title_label.text = Heroine.TITLE
+	v.add_child(title_label)
 	v.add_child(_lab(level_label, 18, Color(0.85, 0.3, 0.45)))
 	aff_bar.custom_minimum_size = Vector2(0, 16)
 	aff_bar.max_value = 1.0
@@ -155,13 +174,16 @@ func _refresh_events() -> void:
 		return
 	for c in event_panel.get_children():
 		c.queue_free()
+	var who_name: String = H().NAME
 	for e in GameState.EVENTS:
+		if e["who"] != who_name:
+			continue
 		var h := HBoxContainer.new()
 		event_panel.add_child(h)
 		var ok := GameState.event_unlocked(e)
 		var seen := GameState.events_seen.has(e["id"])
 		var l := _lab(Label.new(), 14, Color(0.35, 0.2, 0.25) if ok else Color(0.6, 0.5, 0.5))
-		l.text = ("%s · %s" % [e["who"], e["title"]]) if ok else ("%s · ???  (%s)" % [e["who"], GameState.event_need_text(e)])
+		l.text = String(e["title"]) if ok else ("???  (%s)" % GameState.event_need_text(e))
 		if ok and not seen:
 			l.text += "  NEW"
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -204,8 +226,48 @@ func _btn(text: String, cb: Callable) -> Button:
 	return b
 
 
+## 지금 히로인의 데이터 (Heroine / HeroineSek 둘 다 같은 이름의 상수를 가짐)
+func H():
+	return HeroineSek if who == "sekhmet" else Heroine
+
+
+func _set_who(id: String) -> void:
+	who = id
+	for k in who_tabs:
+		UISkin.tab(who_tabs[k] as Button, k == who, 16)
+		(who_tabs[k] as Button).add_theme_constant_override("icon_max_width", 26)
+	name_label.text = H().NAME
+	dialog_name.text = H().NAME
+	title_label.text = H().TITLE
+	face_icon.texture = UISkin.icon(who)
+	_apply_costume()
+	_refresh_events()
+	if visible:
+		_say(H().pick(H().GREETINGS, GameState.aff_level(who)))
+		_flash_small()
+
+
+func _flash_small() -> void:
+	fade.color.a = 0.5
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", 0.0, 0.3)
+
+
+## 세크메트 표정 바꾸기 (shy 기본 / wink 대화 / spin 선물 / grin 레벨업)
+func _sek_face(expr: String) -> void:
+	if who != "sekhmet":
+		return
+	var path: String = HeroineSek.IMG % expr
+	if ResourceLoader.exists(path):
+		portrait.texture = load(path)
+		portrait.modulate = Color(1, 1, 1)
+
+
 ## 복장: 복장 그림이 있으면 그 그림, 없으면 기본 그림에 색만 입힘 (임시)
 func _apply_costume() -> void:
+	if who == "sekhmet":
+		_sek_face("shy")
+		return
 	var img := GameState.costume_image("heroine")
 	if img != "":
 		portrait.texture = load(img)
@@ -217,7 +279,7 @@ func _apply_costume() -> void:
 
 
 func _on_costume_changed(target: String) -> void:
-	if target == "heroine":
+	if target == "heroine" and who == "nefer":
 		_apply_costume()
 		var outfit: String = GameState.equipped.get("heroine", "")
 		if visible and Heroine.COSTUME_LINES.has(outfit):
@@ -228,11 +290,10 @@ func open() -> void:
 	visible = true
 	_refresh_events()
 	gift_panel.visible = false
+	_set_who(who)
 	var outfit: String = GameState.equipped.get("heroine", "")
-	if Heroine.COSTUME_LINES.has(outfit) and randf() < 0.6:
+	if who == "nefer" and Heroine.COSTUME_LINES.has(outfit) and randf() < 0.6:
 		_say(Heroine.COSTUME_LINES[outfit])
-	else:
-		_say(Heroine.pick(Heroine.GREETINGS, GameState.affection_level))
 	_flash()
 
 
@@ -267,12 +328,13 @@ func _hop() -> void:
 func _on_talk() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - GameState.last_talk < GameState.TALK_COOLDOWN:
-		_say(Heroine.pick(Heroine.TALK_COOLDOWN_LINES, 0))
+		_say(H().pick(H().TALK_COOLDOWN_LINES, 0))
 		return
 	GameState.last_talk = now
-	var lv := GameState.affection_level
-	var line := Heroine.pick(Heroine.TALKS, lv)
-	var ups := GameState.add_affection(1.0)
+	var lv := GameState.aff_level(who)
+	var line: String = H().pick(H().TALKS, lv)
+	var ups := GameState.add_affection(1.0, who)
+	_sek_face("wink")
 	_after_affection(line, ups)
 
 
@@ -286,16 +348,19 @@ func _on_gift(id: String) -> void:
 		return
 	GameState.crafts[id] = int(GameState.crafts[id]) - 1
 	GameState.add_stat("gifts", 1)
-	var ups := GameState.add_affection(float(GameState.CRAFTS[id]["affection"]))
+	var ups := GameState.add_affection(float(GameState.CRAFTS[id]["affection"]), who)
 	_hop()
-	_after_affection(Heroine.GIFT_LINES.get(id, "고마워요!"), ups)
+	_sek_face("spin")
+	_after_affection(H().GIFT_LINES.get(id, "고마워!"), ups)
 
 
 func _after_affection(line: String, ups: int) -> void:
 	if ups > 0:
 		Sfx.play("jingle_love", 1.0, -3.0)
-		var lv := GameState.affection_level
-		var up_line: String = Heroine.LEVEL_UP_LINES[mini(lv, Heroine.LEVEL_UP_LINES.size() - 1)]
+		var lv := GameState.aff_level(who)
+		var ups_lines: Array = H().LEVEL_UP_LINES
+		var up_line: String = ups_lines[mini(lv, ups_lines.size() - 1)]
+		_sek_face("grin")
 		_say("%s\n%s   (호감도 Lv.%d! 스킬 포인트 +%d)" % [line, up_line, lv, ups])
 		_hop()
 	else:
@@ -310,14 +375,15 @@ func _process(delta: float) -> void:
 		var n := GameState.new_event_count()
 		event_btn.text = "이벤트" + ("  (새 이야기 %d)" % n if n > 0 else "")
 	portrait.scale = Vector2(1.0, 1.0 + sin(_t * 1.6) * 0.006)   # 숨쉬는 느낌
-	var lv := GameState.affection_level
+	var lv := GameState.aff_level(who)
+	var cur_aff := GameState.aff(who)
 	var levels := GameState.AFFECTION_LEVELS
 	level_label.text = "호감도 Lv.%d  %s" % [lv, "♥".repeat(mini(lv, 7)) + "♡".repeat(maxi(0, 7 - lv))]
 	if lv + 1 < levels.size():
 		var lo: float = levels[lv]
 		var hi: float = levels[lv + 1]
-		aff_bar.value = (GameState.affection - lo) / (hi - lo)
-		aff_label.text = "다음 레벨까지 %d   (레벨업마다 스킬 포인트 +1)" % int(ceil(hi - GameState.affection))
+		aff_bar.value = (cur_aff - lo) / (hi - lo)
+		aff_label.text = "다음 레벨까지 %d   (레벨업마다 스킬 포인트 +1)" % int(ceil(hi - cur_aff))
 	else:
 		aff_bar.value = 1.0
 		aff_label.text = "최고 레벨!"

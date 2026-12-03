@@ -306,8 +306,6 @@ func _hotbar_attention(id: String) -> bool:
 		"workbench": return GameState.any_affordable("workbench")
 		"sacks": return GameState.any_affordable("sack") or (economy != null and economy.is_full())
 		"merchant":
-			if GameState.new_event_count("세크메트") > 0:
-				return true
 			for i in GameState.orders.size():
 				if GameState.can_fill_order(i):
 					return true
@@ -317,7 +315,7 @@ func _hotbar_attention(id: String) -> bool:
 				if GameState.can_build(t):
 					return true
 			return GameState.any_affordable("kiln") or GameState.any_affordable("craft")
-		"dessert": return GameState.new_event_count("네페르") > 0
+		"dessert": return GameState.new_event_count() > 0
 		"skill": return GameState.skill_points > 0
 		"ach": return GameState.unclaimed_count() > 0
 	return false
@@ -365,7 +363,7 @@ func _process(delta: float) -> void:
 	if _merchant_face_t > 0.0:
 		_merchant_face_t -= delta
 		if _merchant_face_t <= 0.0 and window.visible and window_kind == "merchant":
-			_merchant_face("shy", MERCHANT_HELLO.pick_random(), 0.0)
+			_merchant_face("smile", MERCHANT_HELLO.pick_random(), 0.0)
 	_update_rhythm()
 	_refresh_hotbar()
 	# 업그레이드 버튼을 누르고 있으면 연속 구매
@@ -415,7 +413,7 @@ func _set_pill(id: String, show: bool, text: String) -> void:
 func _on_sold(amount: float, _kind: String) -> void:
 	_sale_acc += amount
 	if window.visible and window_kind == "merchant" and _kind != "order" and _merchant_face_t <= 0.5:
-		_merchant_face("wink", ["고마워~ 또 와!", "음~ 좋은 모래네!", "이걸로 맛있는 거 사 먹어야지~"].pick_random())
+		_merchant_face("laugh", ["감사합니다~ 또 오세요!", "음~ 고운 모래네요. 주판이 신나요!", "이걸로 카라반 낙타 간식 사야지~"].pick_random())
 
 
 func _float_money(text: String) -> void:
@@ -661,7 +659,7 @@ func _on_merchant_story() -> void:
 
 func _on_fill_order(i: int) -> void:
 	if GameState.fill_order(i):
-		_merchant_face("spin", "좋아 좋아~! 거래 성립! 덤으로 춤 한 번 보여 줄게!", 3.0)
+		_merchant_face("wow", "와아, 딱 맞춰 오셨네요! 거래 성립~ 이건 덤이에요!", 3.0)
 		Sfx.play("coins", 1.0, -2.0)
 		Sfx.play("confirm", 1.0, -4.0)
 		show_banner("주문 납품 완료!")
@@ -697,7 +695,8 @@ func _build_workbench() -> void:
 
 
 const MERCHANT_IMG := "res://assets/character/merchant/%s.png"
-const MERCHANT_HELLO := ["어서 와요~ 모래는 내가 비싸게 사 줄게!", "오늘도 반짝이는 거 있어?", "주문 게시판도 봐 줘. 듬뿍 쳐 줄게!", "포대가 쌓이면 나한테 와~"]
+const MERCHANT_NAME := "레일라  (사막여우 카라반 상인)"
+const MERCHANT_HELLO := ["어서 오세요~ 모래라면 레일라가 제일 비싸게 사요!", "오늘은 뭘 가져왔어요? 귀가 쫑긋하네요.", "주문 게시판도 봐 주세요. 모아 오면 듬뿍 쳐 드려요!", "포대가 쌓이면 언제든 오세요. 주판은 늘 준비돼 있어요."]
 var _merchant_face_t := 0.0
 
 func _merchant_face(expr: String, line: String, secs := 2.5) -> void:
@@ -712,7 +711,7 @@ func _merchant_face(expr: String, line: String, secs := 2.5) -> void:
 
 func _build_merchant() -> void:
 	window_title.text = "상인 수레"
-	if ResourceLoader.exists(MERCHANT_IMG % "shy"):
+	if ResourceLoader.exists(MERCHANT_IMG % "smile"):
 		var mh := HBoxContainer.new()
 		mh.add_theme_constant_override("separation", 10)
 		window_body.add_child(mh)
@@ -724,13 +723,13 @@ func _build_merchant() -> void:
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		face.texture = load(MERCHANT_IMG % "shy")
+		face.texture = load(MERCHANT_IMG % "smile")
 		fp.add_child(face)
 		var mv := VBoxContainer.new()
 		mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mh.add_child(mv)
 		var mn := _label(Label.new(), 16, Color(1, 0.7, 0.55))
-		mn.text = "세크메트  (떠돌이 상인)"
+		mn.text = MERCHANT_NAME
 		UISkin.outline(mn, 4)
 		mv.add_child(mn)
 		var ml := _label(Label.new(), 14)
@@ -740,12 +739,7 @@ func _build_merchant() -> void:
 		mv.add_child(ml)
 		_w["m_face"] = face
 		_w["m_line"] = ml
-		var sb_ := _button("이야기", _on_merchant_story, 13)
-		_style_button(sb_, 13, "pink")
-		sb_.custom_minimum_size = Vector2(0, 32)
-		sb_.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		mv.add_child(sb_)
-		_w["m_story"] = sb_
+
 	_w["sack_info"] = _text(16)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
@@ -1008,11 +1002,6 @@ func _refresh_window() -> void:
 					parts.append("%s %d" % [GameState.CRAFTS[id]["name"], int(GameState.crafts[id])])
 			(_w["craft_info"] as Label).text = "공예품: %s   (합계 %s)" % [", ".join(PackedStringArray(parts)) if parts.size() > 0 else "없음", GameState.fmt(GameState.sale_craft_total())]
 			(_w["sellcraft"] as Button).disabled = GameState.sale_craft_total() <= 0.0
-			if _w.has("m_story"):
-				var nn := GameState.new_event_count("세크메트")
-				var sbt: Button = _w["m_story"]
-				sbt.text = "새 이야기!" if nn > 0 else "이야기 다시 보기"
-				sbt.visible = nn > 0 or GameState.events_seen.any(func(x): return String(x).begins_with("ev_sek"))
 			var orows: Array = _w["orders"]
 			for i in orows.size():
 				var r: Dictionary = orows[i]

@@ -444,7 +444,7 @@ func _check_new_events(delta: float) -> void:
 		var id: String = e["id"]
 		if not _events_announced.has(id) and GameState.event_unlocked(e) and not GameState.events_seen.has(id):
 			_events_announced[id] = true
-			var where := "상인 수레" if e["who"] == "세크메트" else "디저트 모드"
+			var where := "디저트 모드"
 			hud.show_toast("nefer" if e["who"] == "네페르" else "sekhmet", "새 이벤트!", "%s — '%s'  (%s)" % [e["who"], e["title"], where])
 			Sfx.play("jingle_love", 1.0, -4.0)
 
@@ -845,9 +845,10 @@ const MIU_IDLE := [
 	"건설 부지(4)에 건물을 지으면 일이 편해진다냥.",
 	"필살기 게이지가 차면 R키다냥!",
 	"나를 눌러서 쓰다듬어 주면 두 배로 힘낸다냥!",
-	"상인 수레 주문 게시판! 모아서 납품하면 훨씬 비싸게 쳐 준다냥.",
+	"레일라 언니 주문 게시판! 모아서 납품하면 훨씬 비싸게 쳐 준다냥.",
 	"V키를 누르면 청소기를 가까이서 따라간다냥.",
-	"세크메트 언니는 단골한테 옛날 이야기를 해 준다냥…",
+	"디저트 모드엔 세크메트 언니도 있다냥. 춤 구경 가자냥!",
+	"상인 레일라 언니는 귀가 나보다 크다냥…",
 	"깊이 팔수록 모래가 단단하다냥. 업그레이드를 잊지 말라냥!",
 ]
 

@@ -280,7 +280,7 @@ func _mark(on: bool) -> String:
 func _icon(key: String, icon_name: String, on: bool) -> void:
 	var ic: Sprite3D = icons[key]
 	if icon_name == "merchant" and ResourceLoader.exists(MERCHANT_FACE):
-		ic.texture = load(MERCHANT_FACE)      # 상인 세크메트 얼굴
+		ic.texture = load(MERCHANT_FACE)      # 상인 레일라 얼굴
 		ic.pixel_size = 0.0004
 	else:
 		ic.texture = UISkin.icon(icon_name)

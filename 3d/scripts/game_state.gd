@@ -252,8 +252,10 @@ var sacks: int = 0                 # 완성된 포대 수
 var glass: float = 0.0             # 유리 개수
 var pads: Array = []               # 설치 공간별: {"type": ""/"kiln"/"craft", "queue": 대기 포대, "slots": [굽기 진행도], "craft": [만들 공예품 id...], "ct": 진행도}
 var crafts: Dictionary = {}        # 공예품 id -> 개수
-var affection: float = 0.0
+var affection: float = 0.0          # 네페르 호감도
 var affection_level: int = 0
+var sek_affection: float = 0.0      # 세크메트 호감도 (디저트 모드 두 번째 히로인)
+var sek_affection_level: int = 0
 var last_talk: float = -9999.0     # 마지막으로 대화로 호감도를 얻은 시각 (초, 게임 시작 기준 아님: Time 기준)
 var seen_comics: Array = []
 var events_seen: Array = []        # 본 캐릭터 이벤트 (처음부터 해도 유지, 보상은 처음 한 번만)
@@ -265,10 +267,10 @@ const EVENTS := [
 	{"id": "ev_nefer_2", "who": "네페르",   "title": "도시 나들이",   "need": {"affection": 2}},
 	{"id": "ev_nefer_3", "who": "네페르",   "title": "모래의 수호자", "need": {"affection": 3}},
 	{"id": "ev_nefer_4", "who": "네페르",   "title": "옥좌의 약속",   "need": {"affection": 4}},
-	{"id": "ev_sek_1",   "who": "세크메트", "title": "떠돌이 상인",   "need": {"orders": 1}},
-	{"id": "ev_sek_2",   "who": "세크메트", "title": "금화의 춤",     "need": {"orders": 5}},
-	{"id": "ev_sek_3",   "who": "세크메트", "title": "베일 아래",     "need": {"orders": 12}},
-	{"id": "ev_sek_4",   "who": "세크메트", "title": "사자의 미소",   "need": {"orders": 25}},
+	{"id": "ev_sek_1",   "who": "세크메트", "title": "떠돌이 상인",   "need": {"affection_sek": 1}},
+	{"id": "ev_sek_2",   "who": "세크메트", "title": "금화의 춤",     "need": {"affection_sek": 2}},
+	{"id": "ev_sek_3",   "who": "세크메트", "title": "베일 아래",     "need": {"affection_sek": 3}},
+	{"id": "ev_sek_4",   "who": "세크메트", "title": "사자의 미소",   "need": {"affection_sek": 4}},
 ]
 
 
@@ -276,6 +278,8 @@ func event_unlocked(e: Dictionary) -> bool:
 	var need: Dictionary = e["need"]
 	if need.has("affection"):
 		return affection_level >= int(need["affection"])
+	if need.has("affection_sek"):
+		return sek_affection_level >= int(need["affection_sek"])
 	if need.has("orders"):
 		return stat("orders") >= float(need["orders"])
 	return true
@@ -284,7 +288,9 @@ func event_unlocked(e: Dictionary) -> bool:
 func event_need_text(e: Dictionary) -> String:
 	var need: Dictionary = e["need"]
 	if need.has("affection"):
-		return "호감도 Lv.%d" % int(need["affection"])
+		return "네페르 호감도 Lv.%d" % int(need["affection"])
+	if need.has("affection_sek"):
+		return "세크메트 호감도 Lv.%d" % int(need["affection_sek"])
 	return "주문 납품 %d번  (%d / %d)" % [int(need["orders"]), int(stat("orders")), int(need["orders"])]
 
 
@@ -494,14 +500,29 @@ func sell_crafts() -> void:
 
 
 ## 호감도를 올리고, 레벨 경계를 넘으면 스킬 포인트. 오른 레벨 수를 돌려줌
-func add_affection(amount: float) -> int:
-	affection += amount
+func aff(who := "nefer") -> float:
+	return sek_affection if who == "sekhmet" else affection
+
+
+func aff_level(who := "nefer") -> int:
+	return sek_affection_level if who == "sekhmet" else affection_level
+
+
+func add_affection(amount: float, who := "nefer") -> int:
 	var ups := 0
-	while affection_level + 1 < AFFECTION_LEVELS.size() and affection >= AFFECTION_LEVELS[affection_level + 1]:
-		affection_level += 1
-		ups += 1
-		give_skill_points(1)
-	set_stat("affection", affection_level)
+	if who == "sekhmet":
+		sek_affection += amount
+		while sek_affection_level + 1 < AFFECTION_LEVELS.size() and sek_affection >= AFFECTION_LEVELS[sek_affection_level + 1]:
+			sek_affection_level += 1
+			ups += 1
+			give_skill_points(1)
+	else:
+		affection += amount
+		while affection_level + 1 < AFFECTION_LEVELS.size() and affection >= AFFECTION_LEVELS[affection_level + 1]:
+			affection_level += 1
+			ups += 1
+			give_skill_points(1)
+	set_stat("affection", maxi(affection_level, sek_affection_level))
 	save_game()
 	return ups
 
@@ -1112,6 +1133,8 @@ func save_game() -> void:
 		"crafts": crafts,
 		"affection": affection,
 		"affection_level": affection_level,
+		"sek_affection": sek_affection,
+		"sek_affection_level": sek_affection_level,
 		"seen_comics": seen_comics,
 		"events_seen": events_seen,
 		"orders": orders,
@@ -1167,6 +1190,8 @@ func load_game() -> void:
 		crafts[c] = int(cr.get(c, 0))
 	affection = float(data.get("affection", 0.0))
 	affection_level = int(data.get("affection_level", 0))
+	sek_affection = float(data.get("sek_affection", 0.0))
+	sek_affection_level = int(data.get("sek_affection_level", 0))
 	seen_comics = data.get("seen_comics", [])
 	events_seen = data.get("events_seen", [])
 	orders = data.get("orders", [])
@@ -1206,6 +1231,8 @@ func reset_all() -> void:
 		crafts[c] = 0
 	affection = 0.0
 	affection_level = 0
+	sek_affection = 0.0
+	sek_affection_level = 0
 	seen_comics = []
 	game_cleared = false
 	equipped_ult = ""
