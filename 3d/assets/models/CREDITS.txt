@@ -1,0 +1,5 @@
+3D 모델: Kenney (www.kenney.nl) — CC0 1.0 (퍼블릭 도메인)
+  Nature Kit 2.1: cactus_*, tree_palm*, rock_*, statue_*, campfire_stones, tent_detailedOpen, pot_*, log_stack, sign, grass_large
+  Pirate Kit 1.1: chest, bottle, shovel, sword_scimitar, formation_rock
+  Tower Defense Kit 1: detail_crystal*
+받은 곳: https://github.com/ETdoFresh/kenney.nl (Kenney 에셋 미러)

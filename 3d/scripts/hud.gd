@@ -226,7 +226,7 @@ func _build_hotbar() -> void:
 
 
 func _on_hotbar(id: String) -> void:
-	Sfx.play("pop", 1.2, -8.0)
+	Sfx.play("click", 1.0, -6.0)
 	match id:
 		"skill": toggle_tree()
 		"ach": toggle_achievements()
@@ -426,6 +426,7 @@ func open_window(kind: String, index: int) -> void:
 	window.visible = true
 	window.reset_size.call_deferred()   # 내용에 맞게 다시 계산
 	_refresh_window()
+	Sfx.play("open", 1.0, -9.0)
 	# 살짝 커지면서 열림
 	window.pivot_offset = Vector2(0, 0)
 	window.scale = Vector2(0.94, 0.94)
@@ -437,6 +438,8 @@ func open_window(kind: String, index: int) -> void:
 
 func close_window() -> void:
 	_stop_holds()
+	if window.visible:
+		Sfx.play("close", 1.0, -10.0)
 	window.visible = false
 	window_kind = ""
 
@@ -517,7 +520,9 @@ func _on_buy(key: String) -> void:
 	var got := GameState.buy_n(key, buy_mode)
 	if got > 0:
 		Sfx.play("pop", 1.0 + 0.04 * minf(GameState.level(key), 20.0), -2.0)
-		Sfx.play("cash", 1.3, -10.0)
+		Sfx.play("coins", 1.1, -8.0)
+	elif _hold_key == "":
+		Sfx.play("error", 1.0, -8.0)
 
 
 func _cycle_buy_mode() -> void:
@@ -663,7 +668,8 @@ func _on_build(type: String) -> void:
 		built.emit(pad)
 		window_index = -1
 		show_banner("%s 건설 완료!" % GameState.BUILDINGS[type]["name"])
-		Sfx.play("altar", 1.3, -6.0)
+		Sfx.play("build", 1.0, -2.0)
+		Sfx.play("jingle_build", 1.0, -4.0)
 		window.visible = false
 		if type != "research":
 			open_window("pad", pad)   # 지은 건물 창을 바로 열어 줌
@@ -1242,7 +1248,7 @@ func _on_claim(id: String) -> void:
 
 func _on_achievement(id: String) -> void:
 	show_banner("업적 달성!  '%s'  (J)" % GameState.achievement(id)["name"])
-	Sfx.play("chime", 1.25, -3.0)
+	Sfx.play("jingle_ach", 1.0, -3.0)
 	refresh()
 	_refresh_achievements()
 	ach_btn.pivot_offset = ach_btn.size * 0.5

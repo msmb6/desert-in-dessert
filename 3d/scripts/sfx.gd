@@ -4,6 +4,32 @@ extends Node
 ##   brick: 벽돌 깨짐 '쿵'   cash: 판매 '차랑'   chime: 반짝이·업적   altar: 제단 상승음
 ##   rumble: 대지진   suction: 흡입 바람 소리(반복)
 ## 진짜 효과음 파일이 생기면 res://assets/sfx/<이름>.wav 를 넣으면 그걸 씀
+## Kenney(CC0) 효과음은 FILES 에 이름별로 묶어 둠 (여러 개면 무작위로 골라서 덜 지겹게)
+
+const FILES := {
+	"cash": ["chipsCollide1", "chipsCollide2", "chipsCollide3", "chipsCollide4"],
+	"coins": ["handleCoins", "handleCoins2"],
+	"brick": ["impactMining_000", "impactMining_001", "impactMining_002", "impactMining_003"],
+	"build": ["impactWood_heavy_000", "impactWood_heavy_001"],
+	"glass": ["impactGlass_light_000", "impactGlass_light_001"],
+	"chest": ["metalLatch"],
+	"creak": ["creak1"],
+	"click": ["click_001", "click_002", "click_003"],
+	"select": ["select_001"],
+	"confirm": ["confirmation_001", "confirmation_002"],
+	"open": ["open_001"],
+	"close": ["close_001"],
+	"error": ["error_001"],
+	"drop": ["drop_001"],
+	"soft": ["impactSoft_medium_000"],
+	"jingle_clear": ["jingles_STEEL02"],
+	"jingle_rare": ["jingles_STEEL10"],
+	"jingle_ach": ["jingles_PIZZI10"],
+	"jingle_build": ["jingles_PIZZI04"],
+	"jingle_love": ["jingles_PIZZI06"],
+	"jingle_end": ["jingles_PIZZI16"],
+}
+var variants := {}   # 이름 -> [AudioStream...]
 
 const RATE := 22050
 const VOICES := 10
@@ -38,6 +64,14 @@ func _ready() -> void:
 		var path := "res://assets/sfx/%s.wav" % name
 		if ResourceLoader.exists(path):
 			streams[name] = load(path)
+	for name in FILES:
+		var list: Array = []
+		for f in FILES[name]:
+			var p := "res://assets/sfx/%s.ogg" % f
+			if ResourceLoader.exists(p):
+				list.append(load(p))
+		if not list.is_empty():
+			variants[name] = list
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -56,11 +90,17 @@ func apply_volume() -> void:
 
 
 func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
-	if not streams.has(name):
+	var st: AudioStream = null
+	if variants.has(name):
+		var list: Array = variants[name]
+		st = list[randi() % list.size()]
+	elif streams.has(name):
+		st = streams[name]
+	if st == null:
 		return
 	var p: AudioStreamPlayer = _players[_voice]
 	_voice = (_voice + 1) % VOICES
-	p.stream = streams[name]
+	p.stream = st
 	p.pitch_scale = clampf(pitch, 0.25, 4.0)
 	p.volume_db = vol_db
 	p.play()

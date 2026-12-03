@@ -1,0 +1,88 @@
+extends Node3D
+## 사막 꾸미기: 모래산 주변에 야자수·선인장·바위·옛 석상, 주인공의 야영지, 상인 옆 항아리
+## 모델은 Kenney(CC0) — assets/models/CREDITS.txt
+## 작업장(오른쪽 x≈18)과 건설 부지(앞쪽 z≈18)는 비워 둠
+
+const M := "res://assets/models/%s"
+
+# [모델, 위치, 크기, Y 회전(도)]
+const PROPS := [
+	# 야자수 (오아시스 느낌, 뒤쪽·왼쪽)
+	["tree_palmTall.glb", Vector3(-21, 0, -19), 4.2, 20], ["tree_palmBend.glb", Vector3(-25, 0, -13), 4.0, 140],
+	["tree_palmDetailedTall.glb", Vector3(-18.5, 0, -24), 4.4, 70], ["tree_palm.glb", Vector3(22, 0, -19), 4.0, 200],
+	["tree_palmShort.glb", Vector3(25, 0, -12), 3.6, 310], ["tree_palmDetailedShort.glb", Vector3(-24, 0, 6), 3.8, 15],
+	["tree_palmTall.glb", Vector3(-26, 0, 16), 4.3, 100], ["tree_palmBend.glb", Vector3(24, 0, 14), 3.8, 250],
+	# 선인장
+	["cactus_tall.glb", Vector3(-17.5, 0, -8), 3.4, 0], ["cactus_short.glb", Vector3(-18.5, 0, -6.5), 3.0, 60],
+	["cactus_tall.glb", Vector3(16.5, 0, -12), 3.2, 90], ["cactus_short.glb", Vector3(-16.5, 0, 13), 3.0, 30],
+	["cactus_tall.glb", Vector3(13, 0, 23), 3.6, 200], ["cactus_short.glb", Vector3(-11, 0, -21), 3.2, 120],
+	["cactus_tall.glb", Vector3(7, 0, -26), 3.4, 45], ["cactus_short.glb", Vector3(29, 0, 3), 3.0, 160],
+	["cactus_tall.glb", Vector3(-30, 0, -2), 3.6, 10], ["cactus_short.glb", Vector3(-4, 0, 27), 3.0, 80],
+	# 바위
+	["rock_largeA.glb", Vector3(-19, 0, -14), 3.0, 30], ["rock_largeB.glb", Vector3(19, 0, -9), 2.6, 120],
+	["rock_largeC.glb", Vector3(-15, 0, 19), 2.4, 200], ["rock_smallA.glb", Vector3(-16, 0, -17), 3.0, 0],
+	["rock_smallB.glb", Vector3(17, 0, 9), 3.0, 70], ["rock_smallC.glb", Vector3(-20, 0, 2), 3.0, 140],
+	["rock_smallA.glb", Vector3(11, 0, -18), 2.6, 210], ["formation_rock.gltf", Vector3(-28, 0, -26), 5.0, 30],
+	["formation_rock.gltf", Vector3(30, 0, -24), 4.5, 160],
+	# 옛 신전의 흔적 (뒤쪽)
+	["statue_head.glb", Vector3(0, 0, -27), 3.6, 0], ["statue_column.glb", Vector3(-5, 0, -24), 4.0, 0],
+	["statue_columnDamaged.glb", Vector3(5, 0, -24), 4.0, 0], ["statue_column.glb", Vector3(-9, 0, -22), 3.6, 0],
+	["statue_columnDamaged.glb", Vector3(9, 0, -22), 3.6, 40], ["statue_obelisk.glb", Vector3(-14, 0, -25), 4.5, 0],
+	["statue_obelisk.glb", Vector3(14, 0, -25), 4.5, 0], ["statue_ring.glb", Vector3(-22, 0, -4), 3.0, 80],
+	["statue_block.glb", Vector3(-6, 0, -26), 2.4, 20], ["statue_block.glb", Vector3(7, 0, -27), 2.0, 60],
+	# 주인공의 야영지 (앞쪽 왼편 — 미우가 주인공을 깨운 곳)
+	["tent_detailedOpen.glb", Vector3(-15.5, 0, 22.5), 3.4, 160], ["campfire_stones.glb", Vector3(-12.5, 0, 21), 3.0, 0],
+	["log_stack.glb", Vector3(-11, 0, 23.5), 2.6, 80], ["shovel.gltf", Vector3(-13.5, 0.05, 24.5), 2.4, 30],
+	["bottle.gltf", Vector3(-14.4, 0, 20.4), 1.6, 0],
+	# 상인 수레 옆 항아리·표지판
+	["pot_large.glb", Vector3(20.6, 0, -1.6), 2.4, 0], ["pot_small.glb", Vector3(20.4, 0, 0.4), 2.4, 40],
+	["pot_small.glb", Vector3(21.2, 0, -0.4), 2.0, 100], ["sign.glb", Vector3(-10.5, 0, 16.6), 3.0, 0],
+	["grass_large.glb", Vector3(-17, 0, -12), 3.0, 0], ["grass_large.glb", Vector3(18, 0, 6), 3.0, 50],
+	["grass_large.glb", Vector3(-23, 0, -17), 3.4, 20], ["grass_large.glb", Vector3(-24.5, 0, 12), 3.0, 90],
+]
+
+var campfire_light := OmniLight3D.new()
+var _t := 0.0
+
+
+func _ready() -> void:
+	for p in PROPS:
+		var path: String = M % p[0]
+		if not ResourceLoader.exists(path):
+			continue
+		var scene: PackedScene = load(path)
+		var inst: Node3D = scene.instantiate()
+		inst.position = p[1]
+		inst.scale = Vector3.ONE * float(p[2])
+		inst.rotation_degrees.y = float(p[3])
+		add_child(inst)
+	# 모닥불 불빛 (깜빡임)
+	campfire_light.position = Vector3(-12.5, 0.8, 21)
+	campfire_light.light_color = Color(1.0, 0.6, 0.25)
+	campfire_light.light_energy = 1.4
+	campfire_light.omni_range = 5.0
+	add_child(campfire_light)
+	var flame := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = 0.35
+	cone.height = 0.8
+	var fm := StandardMaterial3D.new()
+	fm.albedo_color = Color(1.0, 0.55, 0.15)
+	fm.emission_enabled = true
+	fm.emission = Color(1.0, 0.5, 0.1)
+	fm.emission_energy_multiplier = 3.0
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cone.material = fm
+	flame.mesh = cone
+	flame.position = Vector3(-12.5, 0.45, 21)
+	flame.name = "Flame"
+	add_child(flame)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	campfire_light.light_energy = 1.2 + sin(_t * 9.0) * 0.15 + sin(_t * 23.0) * 0.1
+	var f: Node3D = get_node_or_null("Flame")
+	if f:
+		f.scale = Vector3(1.0, 1.0 + sin(_t * 11.0) * 0.12 + sin(_t * 27.0) * 0.06, 1.0)

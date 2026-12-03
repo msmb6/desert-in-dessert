@@ -191,6 +191,8 @@ func _build_world() -> void:
 		dune.position = Vector3(cos(ang) * dist, -0.4, sin(ang) * dist)
 		dune.scale = Vector3(rng.randf_range(4, 9), rng.randf_range(0.8, 2.2), rng.randf_range(3, 6))
 		add_child(dune)
+	# 야자수·선인장·바위·옛 석상·야영지 (Kenney CC0 모델)
+	add_child(preload("res://scripts/decor.gd").new())
 
 
 # ── 카메라 ────────────────────────────────────────────────
@@ -444,7 +446,9 @@ func _altar_awaken(from: Vector3) -> void:
 	tw.tween_property(self, "cam_target", Vector3(0.0, 1.2, 0.0), 1.2).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(self, "cam_dist", 9.0, 1.2).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(self, "cam_pitch", deg_to_rad(22.0), 1.2)
-	await get_tree().create_timer(3.0).timeout
+	await get_tree().create_timer(1.6).timeout
+	Sfx.play("jingle_clear", 1.0, -2.0)
+	await get_tree().create_timer(1.4).timeout
 
 
 ## 잠깐 슬로모션 (실제 시간 기준으로 되돌림)
@@ -470,6 +474,7 @@ func _on_pyramid_destroyed() -> void:
 
 
 func _show_victory() -> void:
+	Sfx.play("jingle_end", 1.0, 0.0)
 	_set_blocked(true)
 	hud.show_popup("클리어!",
 		"피라미드를 다 빨아들이고 바늘을 완성했다!\n총 흡수한 모래: %s" % GameState.fmt(GameState.stat("sand")),
@@ -644,10 +649,6 @@ func _spawn_sparkle() -> void:
 		var p := Vector3(randf_range(-h, h), 0.0, randf_range(-h, h))
 		if field.surface_height(p) > 0.6:
 			sparkle = Node3D.new()
-			var mi := MeshInstance3D.new()
-			var m := PrismMesh.new()
-			m.size = Vector3(0.45, 0.6, 0.12)
-			mi.mesh = m
 			var mat := StandardMaterial3D.new()
 			mat.albedo_color = Color(0.75, 1.0, 1.0)
 			mat.emission_enabled = true
@@ -655,8 +656,21 @@ func _spawn_sparkle() -> void:
 			mat.emission_energy_multiplier = 3.0
 			mat.no_depth_test = true          # 모래 뒤에 있어도 보이게
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			mi.material_override = mat
-			sparkle.add_child(mi)
+			# 반짝이 = 빛나는 수정 (Kenney 모델, 없으면 기본 도형)
+			var crystal_path := "res://assets/models/detail_crystal.glb"
+			if ResourceLoader.exists(crystal_path):
+				var c: Node3D = (load(crystal_path) as PackedScene).instantiate()
+				c.scale = Vector3.ONE * 2.2
+				c.position.y = -0.35
+				_override_material(c, mat)
+				sparkle.add_child(c)
+			else:
+				var mi := MeshInstance3D.new()
+				var m := PrismMesh.new()
+				m.size = Vector3(0.45, 0.6, 0.12)
+				mi.mesh = m
+				mi.material_override = mat
+				sparkle.add_child(mi)
 			var light := OmniLight3D.new()
 			light.light_color = Color(0.6, 0.95, 1.0)
 			light.light_energy = 2.0
@@ -668,6 +682,13 @@ func _spawn_sparkle() -> void:
 			hud.show_banner("반짝이가 나타났다! 근처를 빨아들이세요")
 			Sfx.play("chime", 1.5, -6.0)
 			return
+
+
+func _override_material(n: Node, mat: Material) -> void:
+	if n is MeshInstance3D:
+		(n as MeshInstance3D).material_override = mat
+	for c in n.get_children():
+		_override_material(c, mat)
 
 
 func _clear_sparkle() -> void:

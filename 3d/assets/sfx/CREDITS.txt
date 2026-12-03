@@ -1,0 +1,5 @@
+효과음: Kenney (www.kenney.nl) — CC0 1.0 (퍼블릭 도메인)
+  Casino Audio(chips*), RPG Audio(handleCoins*, metalLatch, creak1, doorOpen_1), Impact Sounds(impact*),
+  Interface Sounds(click_*, confirmation_*, open/close/error/drop/select_*), Music Jingles(jingles_*)
+받은 곳: https://github.com/ETdoFresh/kenney.nl (Kenney 에셋 미러)
+그 밖의 효과음(흡입 바람·딩·제단 상승음·대지진)은 scripts/sfx.gd 에서 코드로 합성

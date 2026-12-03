@@ -117,6 +117,7 @@ func _update_pour(delta: float) -> void:
 		GameState.sack_fill -= size
 		GameState.sacks += 1
 		GameState.add_stat("sacks", 1)
+		Sfx.play("soft", randf_range(0.9, 1.1), -8.0)
 
 
 func _update_kilns(delta: float) -> void:
@@ -156,6 +157,7 @@ func _update_kilns(delta: float) -> void:
 				slots.remove_at(i)
 				GameState.glass += GameState.glass_per_sack()
 				GameState.add_stat("glass", GameState.glass_per_sack())
+				Sfx.play("glass", randf_range(0.95, 1.1), -6.0)
 
 
 func _update_crafts(delta: float) -> void:

@@ -229,6 +229,7 @@ func _on_gift(id: String) -> void:
 
 func _after_affection(line: String, ups: int) -> void:
 	if ups > 0:
+		Sfx.play("jingle_love", 1.0, -3.0)
 		var lv := GameState.affection_level
 		var up_line: String = Heroine.LEVEL_UP_LINES[mini(lv, Heroine.LEVEL_UP_LINES.size() - 1)]
 		_say("%s\n%s   (호감도 Lv.%d! 스킬 포인트 +%d)" % [line, up_line, lv, ups])
