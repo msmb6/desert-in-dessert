@@ -728,6 +728,7 @@ func _build_workbench() -> void:
 const MERCHANT_IMG := "res://assets/character/merchant/%s.png"
 const MERCHANT_NAME := "레일라  (사막여우 카라반 상인)"
 const MERCHANT_HELLO := ["어서 오세요~ 모래라면 레일라가 제일 비싸게 사요!", "오늘은 뭘 가져왔어요? 귀가 쫑긋하네요.", "주문 게시판도 봐 주세요. 모아 오면 듬뿍 쳐 드려요!", "포대가 쌓이면 언제든 오세요. 주판은 늘 준비돼 있어요."]
+const MERCHANT_POKE := [["wow", "꺅, 귀는 예민하다구요!"], ["laugh", "후훗, 단골손님 특별 서비스는 없어요~"], ["think", "음… 흥정하시려는 거죠? 다 보여요."], ["smile", "꼬리 만지면 수수료 받을 거예요!"]]
 var _merchant_face_t := 0.0
 
 func _merchant_face(expr: String, line: String, secs := 2.5) -> void:
@@ -756,6 +757,13 @@ func _build_merchant() -> void:
 		face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		face.texture = load(MERCHANT_IMG % "smile")
 		fp.add_child(face)
+		face.mouse_filter = Control.MOUSE_FILTER_STOP
+		face.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		face.gui_input.connect(func(e: InputEvent):
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				var pk: Array = MERCHANT_POKE.pick_random()
+				_merchant_face(pk[0], pk[1], 2.5)
+				Sfx.play("pop", randf_range(1.1, 1.3), -6.0))
 		var mv := VBoxContainer.new()
 		mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mh.add_child(mv)
