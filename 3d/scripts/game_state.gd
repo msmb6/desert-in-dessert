@@ -137,7 +137,7 @@ const ACHIEVEMENTS := [
 	{"id": "sparkle_1", "name": "반짝이 사냥꾼",  "desc": "반짝이 10개 줍기",        "stat": "sparkles",  "goal": 10,      "reward": {"pearls": 2}},
 	{"id": "pet_1",     "name": "골골송",        "desc": "고양이 50번 쓰다듬기",     "stat": "pets",      "goal": 50,      "reward": {"pearls": 2}},
 	{"id": "order_1",   "name": "단골 손님",      "desc": "주문 10개 납품하기",       "stat": "orders",    "goal": 10,      "reward": {"pearls": 2}},
-	{"id": "event_all", "name": "추억 수집가",    "desc": "캐릭터 이벤트 8개 모두 보기", "stat": "events", "goal": 8,     "reward": {"pearls": 5}},
+	{"id": "event_all", "name": "추억 수집가",    "desc": "캐릭터 이벤트 10개 모두 보기", "stat": "events", "goal": 10,     "reward": {"pearls": 5}},
 	{"id": "chest_1",   "name": "첫 보물",        "desc": "보물상자 1개 열기",       "stat": "chests",    "goal": 1,       "reward": {"pearls": 1}},
 	{"id": "chest_2",   "name": "보물 사냥꾼",    "desc": "보물상자 15개 열기",      "stat": "chests",    "goal": 15,      "reward": {"pearls": 3}},
 	{"id": "dex_half",  "name": "반쯤 찬 도감",   "desc": "도감 6종 모으기",         "stat": "dex",       "goal": 6,       "reward": {"pearls": 3}},
@@ -274,6 +274,8 @@ const EVENTS := [
 	{"id": "ev_sek_2",   "who": "세크메트", "title": "금화의 춤",     "need": {"affection_sek": 2}},
 	{"id": "ev_sek_3",   "who": "세크메트", "title": "베일 아래",     "need": {"affection_sek": 3}},
 	{"id": "ev_sek_4",   "who": "세크메트", "title": "사자의 미소",   "need": {"affection_sek": 4}},
+	{"id": "ev_leila_1", "who": "레일라",   "title": "여우의 주판",   "need": {"orders": 3}},
+	{"id": "ev_leila_2", "who": "레일라",   "title": "모닥불 장부",   "need": {"orders": 12}},
 ]
 
 
@@ -377,7 +379,7 @@ func blessing_text() -> String:
 		return ""
 	var what := "모래 값" if blessing == "nefer" else "흡입 속도"
 	var nm := "네페르" if blessing == "nefer" else "세크메트"
-	return "%s의 축복 %s +%d%% (%d:%02d)" % [nm, what, int(round(blessing_power * 100.0)), int(blessing_left()) / 60, int(blessing_left()) % 60]
+	return "%s의 축복: %s +%d%% (%d:%02d)" % [nm, what, int(round(blessing_power * 100.0)), int(blessing_left()) / 60, int(blessing_left()) % 60]
 const FRENZY_TIME := 20.0
 var last_seen: float = 0.0
 var pending_offline: Dictionary = {}   # {"secs": 초, "money": 돈}

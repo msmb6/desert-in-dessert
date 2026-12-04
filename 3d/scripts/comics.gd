@@ -101,8 +101,20 @@ const DATA := {
 	"ev_sek_4": [
 		{"image": "res://assets/events/sek_grin.png", "speaker": "", "text": "오아시스 입구, 노을빛 아치 아래에서 세크메트가 춤을 마무리했다."},
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "이렇게 매일 보러 오는 관객은 처음이야. 이 정도면 친구라고 불러도 되겠지?"},
-		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "옛날 사람들은 나 같은 사자 귀를 보면 겁부터 냈대. 너는 그냥 '상인 아가씨'라고 부르더라. 그게… 좀 좋았어."},
+		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "옛날 사람들은 나 같은 사자 귀를 보면 겁부터 냈대. 너는 그냥 '춤 잘 추는 사람'이라고 부르더라. 그게… 좀 좋았어."},
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "앞으로도 보러 와! 네가 바늘을 다 찾을 때까지, 이 카라반은 계속 여기 있을 테니까."},
+	],
+	"ev_leila_1": [
+		{"image": "res://assets/events/leila_1.png", "speaker": "", "text": "오후의 상인 수레. 레일라가 주판알을 튕기다가 귀를 쫑긋 세웠다."},
+		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "아, 단골손님! 마침 장부 정리 중이었어요. 요즘 모래 시세가 손님 덕분에 들썩들썩해요."},
+		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "다들 '모래를 누가 사?' 하고 웃었는데… 저는 알았죠. 모래는 녹이면 유리, 유리는 빚으면 보물이 되거든요."},
+		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "그러니까 앞으로도 잘 부탁해요. 사막여우는 좋은 거래처를 절대 안 놓친답니다. 후훗."},
+	],
+	"ev_leila_2": [
+		{"image": "res://assets/events/leila_2.png", "speaker": "", "text": "카라반이 멈춘 밤. 모닥불 옆에서 레일라가 차를 한 잔 건넸다."},
+		{"image": "res://assets/events/leila_2.png", "speaker": "레일라", "text": "주문 열두 번, 하나도 안 늦고 딱딱. 이런 손님은 제 장부 역사상 처음이에요."},
+		{"image": "res://assets/events/leila_2.png", "speaker": "레일라", "text": "사실 저, 어릴 때부터 지도에 없는 오아시스를 찾고 싶었어요. 그래서 상인이 됐고요. 돈을 모으면 어디든 갈 수 있으니까."},
+		{"image": "res://assets/events/leila_2.png", "speaker": "레일라", "text": "…손님이 찾는 그 바늘 끝에 뭐가 있든, 저도 같이 보고 싶네요. 그때까지 수레는 늘 열어 둘게요."},
 	],
 }
 

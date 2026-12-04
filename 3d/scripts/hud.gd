@@ -647,11 +647,11 @@ func _upgrade_rows(where: String) -> void:
 
 
 func _on_merchant_story() -> void:
-	var id := GameState.first_new_event("세크메트")
+	var id := GameState.first_new_event("레일라")
 	if id == "":
 		# 새 이야기가 없으면 본 것 중 마지막 걸 다시
 		for e in GameState.EVENTS:
-			if e["who"] == "세크메트" and GameState.events_seen.has(e["id"]):
+			if e["who"] == "레일라" and GameState.events_seen.has(e["id"]):
 				id = e["id"]
 	if id != "":
 		event_requested.emit(id)
@@ -739,6 +739,11 @@ func _build_merchant() -> void:
 		mv.add_child(ml)
 		_w["m_face"] = face
 		_w["m_line"] = ml
+		var sb := _button("레일라의 이야기", _on_merchant_story, 14)
+		_style_button(sb, 14, "pink")
+		sb.custom_minimum_size = Vector2(0, 34)
+		mv.add_child(sb)
+		_w["m_story"] = sb
 
 	_w["sack_info"] = _text(16)
 	var h := HBoxContainer.new()
@@ -985,6 +990,17 @@ func _bar() -> ProgressBar:
 func _refresh_window() -> void:
 	match window_kind:
 		"merchant":
+			if _w.has("m_story"):
+				var sb := _w["m_story"] as Button
+				var nnew := GameState.new_event_count("레일라")
+				var any_seen := GameState.events_seen.any(func(x): return str(x).begins_with("ev_leila"))
+				if nnew > 0:
+					sb.text = "레일라의 이야기  (새 이야기 %d)" % nnew
+				elif any_seen:
+					sb.text = "레일라의 이야기  (다시 보기)"
+				else:
+					sb.text = "레일라의 이야기  (주문 %d번 납품하면)" % int(GameState.EVENTS.filter(func(e): return e["who"] == "레일라")[0]["need"]["orders"])
+				sb.disabled = nnew == 0 and not any_seen
 			(_w["sack_info"] as Label).text = "모래 포대 %d개   (개당 %s)" % [GameState.sacks, GameState.fmt(GameState.sack_value())]
 			(_w["sell1"] as Button).disabled = GameState.sacks <= 0
 			(_w["sellall"] as Button).disabled = GameState.sacks <= 0

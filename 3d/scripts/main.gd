@@ -444,8 +444,9 @@ func _check_new_events(delta: float) -> void:
 		var id: String = e["id"]
 		if not _events_announced.has(id) and GameState.event_unlocked(e) and not GameState.events_seen.has(id):
 			_events_announced[id] = true
-			var where := "디저트 모드"
-			hud.show_toast("nefer" if e["who"] == "네페르" else "sekhmet", "새 이벤트!", "%s — '%s'  (%s)" % [e["who"], e["title"], where])
+			var where := "상인 수레" if e["who"] == "레일라" else "디저트 모드"
+			var ico := {"네페르": "nefer", "세크메트": "sekhmet", "레일라": "leila"}.get(e["who"], "nefer")
+			hud.show_toast(ico, "새 이벤트!", "%s — '%s'  (%s)" % [e["who"], e["title"], where])
 			Sfx.play("jingle_love", 1.0, -4.0)
 
 
