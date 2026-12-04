@@ -119,6 +119,18 @@ const DATA := {
 		{"image": "res://assets/events/leila_2.png", "speaker": "레일라", "text": "사실 저, 어릴 때부터 지도에 없는 오아시스를 찾고 싶었어요. 그래서 상인이 됐고요. 돈을 모으면 어디든 갈 수 있으니까."},
 		{"image": "res://assets/events/leila_2.png", "speaker": "레일라", "text": "…손님이 찾는 그 바늘 끝에 뭐가 있든, 저도 같이 보고 싶네요. 그때까지 수레는 늘 열어 둘게요."},
 	],
+	"ev_leila_3": [
+		{"image": "res://assets/events/leila_3.png", "speaker": "", "text": "늦은 밤, 레일라가 천막 안으로 손짓했다. 탁자 위에 누렇게 바랜 지도가 펼쳐져 있었다."},
+		{"image": "res://assets/events/leila_3.png", "speaker": "레일라", "text": "쉿, 이건 아무한테도 안 보여 준 거예요. 할머니의 할머니 때부터 내려온 카라반 지도랍니다."},
+		{"image": "res://assets/events/leila_3.png", "speaker": "레일라", "text": "여기 보세요. 네 개의 점, 그리고 가운데 커다란 삼각형… 손님이 파고 있는 모래산이랑 똑같지 않아요?"},
+		{"image": "res://assets/events/leila_3.png", "speaker": "레일라", "text": "지도 끝엔 '바늘이 모이면 길이 열린다'라고 적혀 있어요. …저, 손님이랑 같이 그 길 끝을 보고 싶어요."},
+	],
+	"ev_leila_4": [
+		{"image": "res://assets/events/leila_4.png", "speaker": "", "text": "새벽. 레일라를 따라 모래 언덕을 넘자, 믿을 수 없는 풍경이 펼쳐졌다."},
+		{"image": "res://assets/events/leila_4.png", "speaker": "레일라", "text": "찾았어요…! 지도에 없는 오아시스! 손님이 모래를 그렇게 빨아들인 덕분에 물길이 다시 열렸나 봐요!"},
+		{"image": "res://assets/events/leila_4.png", "speaker": "레일라", "text": "상인으로서 말하자면, 이 물 한 모금이면 금화 백 닢이에요. 하지만… 오늘은 공짜로 드릴게요. 우리 둘만의 비밀이니까."},
+		{"image": "res://assets/events/leila_4.png", "speaker": "레일라", "text": "고마워요, 단골손님. 제 오랜 꿈, 손님 덕분에 이뤘어요. 이제 손님 꿈도 제가 도울 차례예요!"},
+	],
 }
 
 

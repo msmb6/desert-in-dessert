@@ -142,7 +142,7 @@ const ACHIEVEMENTS := [
 	{"id": "both_love", "name": "두 마리 토끼",   "desc": "두 히로인 모두 호감도 Lv.4", "stat": "both_love", "goal": 4,      "reward": {"pearls": 5}, "hidden": true},
 	{"id": "pet_2",     "name": "고양이 집사",    "desc": "고양이 300번 쓰다듬기",    "stat": "pets",      "goal": 300,     "reward": {"pearls": 4}, "hidden": true},
 	{"id": "loop_2",    "name": "또 왔네?",       "desc": "2회차 시작하기",           "stat": "loop",      "goal": 2,       "reward": {"pearls": 5}, "hidden": true},
-	{"id": "event_all", "name": "추억 수집가",    "desc": "캐릭터 이벤트 10개 모두 보기", "stat": "events", "goal": 10,     "reward": {"pearls": 5}},
+	{"id": "event_all", "name": "추억 수집가",    "desc": "캐릭터 이벤트 12개 모두 보기", "stat": "events", "goal": 12,     "reward": {"pearls": 5}},
 	{"id": "chest_1",   "name": "첫 보물",        "desc": "보물상자 1개 열기",       "stat": "chests",    "goal": 1,       "reward": {"pearls": 1}},
 	{"id": "chest_2",   "name": "보물 사냥꾼",    "desc": "보물상자 15개 열기",      "stat": "chests",    "goal": 15,      "reward": {"pearls": 3}},
 	{"id": "dex_half",  "name": "반쯤 찬 도감",   "desc": "도감 6종 모으기",         "stat": "dex",       "goal": 6,       "reward": {"pearls": 3}},
@@ -282,6 +282,8 @@ const EVENTS := [
 	{"id": "ev_sek_4",   "who": "세크메트", "title": "사자의 미소",   "need": {"affection_sek": 4}},
 	{"id": "ev_leila_1", "who": "레일라",   "title": "여우의 주판",   "need": {"orders": 3}},
 	{"id": "ev_leila_2", "who": "레일라",   "title": "모닥불 장부",   "need": {"orders": 12}},
+	{"id": "ev_leila_3", "who": "레일라",   "title": "낡은 지도",     "need": {"orders": 25}},
+	{"id": "ev_leila_4", "who": "레일라",   "title": "지도에 없는 오아시스", "need": {"orders": 40}},
 ]
 
 
