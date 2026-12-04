@@ -254,7 +254,11 @@ func _set_who(id: String) -> void:
 	_apply_costume()
 	_refresh_events()
 	if visible:
-		_say(H().pick(H().GREETINGS, GameState.aff_level(who)))
+		var gl: String = H().pick(H().GREETINGS, GameState.aff_level(who))
+		_say(gl)
+		var gf := _guess_face(gl, "shy")
+		if gf != "shy":
+			_sek_face(gf)
 		_flash_small()
 
 
@@ -338,6 +342,22 @@ func _flash() -> void:
 	tw.tween_property(fade, "color:a", 0.0, 0.6)
 
 
+## 대사 내용으로 표정 고르기 (얼굴만 바꾼 표정 그림: shy / wink / spin(웃음) / grin)
+func _guess_face(line: String, fallback: String) -> String:
+	for k in ["부끄", "쑥스", "…", "보지 마", "비밀", "몰라"]:
+		if line.contains(k):
+			return "shy"
+	for k in ["하하", "아하하", "후훗", "최고", "좋아!", "신난"]:
+		if line.contains(k):
+			return "spin"
+	for k in ["~", "어때", "알지?", "놀리"]:
+		if line.contains(k):
+			return "wink"
+	if line.contains("!"):
+		return "grin"
+	return fallback
+
+
 func _say(text: String) -> void:
 	dialog_text.text = text
 	dialog_text.visible_ratio = 0.0
@@ -362,7 +382,7 @@ func _on_talk() -> void:
 	var lv := GameState.aff_level(who)
 	var line: String = H().pick(H().TALKS, lv)
 	var ups := GameState.add_affection(1.0, who)
-	_sek_face("wink")
+	_sek_face(_guess_face(line, "wink"))
 	var blv := GameState.aff_level(who)
 	if blv >= 1:
 		GameState.bless(who, blv)
@@ -389,8 +409,9 @@ func _on_gift(id: String) -> void:
 	var gain := float(GameState.CRAFTS[id]["affection"]) * _gift_mult(id)
 	var ups := GameState.add_affection(gain, who)
 	_hop()
-	_sek_face("spin")
-	_after_affection(H().GIFT_LINES.get(id, "고마워!"), ups)
+	var gline: String = H().GIFT_LINES.get(id, "고마워!")
+	_sek_face("spin" if _gift_mult(id) > 1.0 else _guess_face(gline, "grin"))
+	_after_affection(gline, ups)
 
 
 func _after_affection(line: String, ups: int) -> void:
