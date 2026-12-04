@@ -17,6 +17,7 @@ var dialog_text := Label.new()
 var gift_panel := VBoxContainer.new()
 var gift_rows := {}
 var event_btn: Button
+var dress_btn: Button
 var event_panel := VBoxContainer.new()
 var event_scroll := ScrollContainer.new()
 var fade := ColorRect.new()
@@ -144,6 +145,8 @@ func _ready() -> void:
 	UISkin.scroll(event_scroll)
 	event_scroll.add_child(event_panel)
 	v.add_child(event_scroll)
+	dress_btn = _btn("옷 갈아입기", _cycle_costume)
+	v.add_child(dress_btn)
 	v.add_child(_btn("사막으로 돌아가기 (Q)", close))
 	_lab(status_label, 12, Color(0.5, 0.45, 0.4))
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -257,6 +260,7 @@ func _set_who(id: String) -> void:
 		bg.texture = load(bgp)
 	_apply_costume()
 	_refresh_events()
+	_refresh_dress_btn()
 	if visible:
 		var gl: String = H().pick(H().GREETINGS, GameState.aff_level(who))
 		_say(gl)
@@ -324,6 +328,7 @@ func _apply_costume() -> void:
 
 
 func _on_costume_changed(target: String) -> void:
+	_refresh_dress_btn()
 	if (target == "heroine" and who == "nefer") or (target == "sekhmet" and who == "sekhmet"):
 		_apply_costume()
 		var outfit: String = GameState.equipped.get(target, "")
@@ -358,6 +363,39 @@ func _flash() -> void:
 
 
 var _blip_t := 0.0
+
+## 지금 히로인의 가진 옷을 차례로 입히기 (옷장까지 안 가도 되게)
+func _costume_target() -> String:
+	return "heroine" if who == "nefer" else "sekhmet"
+
+
+func _owned_for(target: String) -> Array:
+	var out: Array = []
+	for id in GameState.COSTUME_ORDER:
+		if GameState.COSTUMES[id]["target"] == target and GameState.owned_costumes.has(id):
+			out.append(id)
+	return out
+
+
+func _cycle_costume() -> void:
+	var t := _costume_target()
+	var owned := _owned_for(t)
+	if owned.size() <= 1:
+		_say("아직 다른 옷이 없어요. 업적을 달성하고 옷장에서 사 주세요!" if who == "nefer" else "갈아입을 옷이 없잖아~ 업적 깨고 옷장에서 사 줘!")
+		return
+	var cur: String = GameState.equipped.get(t, "")
+	var nxt: String = owned[(owned.find(cur) + 1) % owned.size()]
+	GameState.wear_costume(nxt)
+	Sfx.play("pop", 1.2, -4.0)
+
+
+func _refresh_dress_btn() -> void:
+	if dress_btn == null:
+		return
+	var t := _costume_target()
+	var owned := _owned_for(t)
+	var cur: String = GameState.equipped.get(t, "")
+	dress_btn.text = "옷 갈아입기  (%s · %d/%d)" % [GameState.COSTUMES[cur]["name"] if GameState.COSTUMES.has(cur) else "-", owned.find(cur) + 1, owned.size()]
 var _poke_n := 0
 var _poke_cd := 0.0
 
