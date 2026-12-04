@@ -52,6 +52,12 @@ func _apply_costume() -> void:
 	var outfit := GameState.costume_image("cat")
 	var own := PARTNER_TEXTURE_N % (index + 1)
 	var base_tint := Color(1, 1, 1)
+	# 고양이마다 따로 그린 복장 그림: assets/partner/outfits/<복장id>_<번호>.png (번호 1~4)
+	var per_cat := "res://assets/partner/outfits/%s_%d.png" % [GameState.equipped.get("cat", ""), index % 4 + 1]
+	if ResourceLoader.exists(per_cat):
+		sprite.texture = load(per_cat)
+		sprite.modulate = Color(1, 1, 1)
+		return
 	if outfit != "":
 		sprite.texture = load(outfit)
 	elif index > 0 and ResourceLoader.exists(own):

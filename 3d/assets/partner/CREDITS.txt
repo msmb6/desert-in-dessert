@@ -1,1 +1,2 @@
 partner.png, partner2~4.png — ComfyUI(Illustrious-XL + pixel-art-xl LoRA)로 생성, 배경 제거 (시드 8803~8805, 8811)
+outfits/cat_<복장>_<번호>.png — ComfyUI img2img(원래 고양이 그림, denoise 0.78, seed 8950~8965)로 생성 후 배경 제거. 이상한 결과(사람이 나온 것 등)는 제외
