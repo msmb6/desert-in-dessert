@@ -1,1 +1,2 @@
 nefer_meet.png — 디저트 방 배경(room.png) + 사용자 ComfyUI 히로인 그림(상반신 크롭) 합성
+stage1_1~3, stage4_1~2, stage7_1, stage10_1~2, ending_1~2 — ComfyUI로 생성 (Illustrious-XL v2.0 + pixel-art-xl LoRA 1.1, 1216x832, seed 7701~7710, 프롬프트는 claude/character-art-prompts.md)
