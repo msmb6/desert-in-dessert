@@ -363,7 +363,7 @@ func _process(delta: float) -> void:
 	if _merchant_face_t > 0.0:
 		_merchant_face_t -= delta
 		if _merchant_face_t <= 0.0 and window.visible and window_kind == "merchant":
-			_merchant_face("smile", MERCHANT_HELLO.pick_random(), 0.0)
+			_merchant_face(["smile", "think"].pick_random(), MERCHANT_HELLO.pick_random(), 0.0)
 	_update_rhythm()
 	_refresh_hotbar()
 	# 업그레이드 버튼을 누르고 있으면 연속 구매
