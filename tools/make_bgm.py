@@ -1,6 +1,6 @@
 """Procedural desert BGM loop (original, generated) -> wav.
 usage: python3 make_bgm.py out.wav seed variant
-variant: desert | pyramid | dessert
+variant: desert | pyramid | dessert | dance(세크메트)
 """
 import sys, numpy as np
 from scipy.signal import lfilter, butter
@@ -8,7 +8,7 @@ from scipy.signal import lfilter, butter
 SR = 44100
 out, seed, variant = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 rng = np.random.default_rng(seed)
-BPM = {"desert": 84, "pyramid": 76, "dessert": 104}[variant]
+BPM = {"desert": 84, "pyramid": 76, "dessert": 104, "dance": 112}[variant]
 BEAT = 60.0 / BPM
 BARS = 32
 N = int(BARS * 4 * BEAT * SR)
@@ -102,7 +102,8 @@ for b in range(0, BARS, 2):
 # percussion: maqsum-ish  D T . T D . T .
 pat = {"desert": [("D", 0), ("T", 1), ("T", 1.5), ("D", 2), ("T", 3)],
        "pyramid": [("D", 0), ("D", 1.5), ("T", 3)],
-       "dessert": [("D", 0), ("T", 1), ("D", 2), ("T", 2.5), ("T", 3)]}[variant]
+       "dessert": [("D", 0), ("T", 1), ("D", 2), ("T", 2.5), ("T", 3)],
+       "dance": [("D", 0), ("T", 0.75), ("T", 1.5), ("D", 2), ("T", 2.5), ("T", 3), ("T", 3.5)]}[variant]
 for b in range(BARS):
     if b < 2:   # quiet intro
         continue
@@ -130,7 +131,7 @@ def phrase(bstart, octave=12):
 motifs = {}
 for b in range(4, BARS - 2, 2):
     sec = (b // 8) % 2
-    if b % 8 in (4, 6) or variant == "dessert":
+    if b % 8 in (4, 6) or variant in ("dessert", "dance"):
         # reuse motif for repetition (memorable)
         key = (sec, b % 4)
         st = rng.bit_generator.state

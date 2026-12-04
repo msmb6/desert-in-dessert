@@ -1,3 +1,3 @@
-배경 음악 (bgm_desert / bgm_pyramid / bgm_dessert)
-- 이 게임을 위해 코드로 합성한 오리지널 음원 (tools/make_bgm.py, 시드 7)
+배경 음악 (bgm_desert / bgm_pyramid / bgm_dessert / bgm_dance)
+- 이 게임을 위해 코드로 합성한 오리지널 음원 (tools/make_bgm.py, 시드 7 / bgm_dance는 시드 777, 세크메트 탭)
 - 외부 음원/샘플 사용 없음. 자유롭게 교체 가능 — 같은 이름의 .ogg 로 덮어쓰면 됨

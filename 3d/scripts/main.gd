@@ -1053,7 +1053,7 @@ func _process(delta: float) -> void:
 	GameState.tick_ult(delta)
 	GameState.tick_orders(delta)
 	workshop.labels_visible = not _title and _intro_t < 0.0
-	Sfx.play_music("dessert" if dessert.visible else ("pyramid" if field.is_final else "desert"))
+	Sfx.play_music(("dance" if dessert.who == "sekhmet" else "dessert") if dessert.visible else ("pyramid" if field.is_final else "desert"))
 	if not _title:
 		GameState.add_stat("playtime", delta)
 		_update_sparkle(delta)
