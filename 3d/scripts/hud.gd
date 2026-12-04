@@ -1478,6 +1478,9 @@ func _refresh_achievements() -> void:
 				prog = "  (%s / %s)" % [GameState.fmt(minf(GameState.stat(a["stat"]), float(a["goal"]))), GameState.fmt(float(a["goal"]))]
 			var btns: Array[String] = ["", "보상 받기", "받음"]
 			var btn: String = btns[st]
+			if a.get("hidden", false) and st == 0:
+				_ach_row("???", "숨겨진 업적 — 이것저것 해 보면 열려요", "?", "", false, Callable(), 0)
+				continue
 			_ach_row(a["name"], String(a["desc"]) + prog, GameState.reward_text(a["reward"]), btn, st == 1, _on_claim.bind(a["id"]), st)
 	elif ach_tab == "dex":
 		var head := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))

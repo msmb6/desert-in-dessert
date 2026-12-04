@@ -580,6 +580,7 @@ func _show_victory() -> void:
 func _new_game_plus() -> void:
 	GameState.stage = 1
 	GameState.loop += 1
+	GameState.set_stat("loop", GameState.loop)
 	GameState.save_game()
 	_set_blocked(false)
 	start_stage()

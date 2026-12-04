@@ -137,6 +137,11 @@ const ACHIEVEMENTS := [
 	{"id": "sparkle_1", "name": "반짝이 사냥꾼",  "desc": "반짝이 10개 줍기",        "stat": "sparkles",  "goal": 10,      "reward": {"pearls": 2}},
 	{"id": "pet_1",     "name": "골골송",        "desc": "고양이 50번 쓰다듬기",     "stat": "pets",      "goal": 50,      "reward": {"pearls": 2}},
 	{"id": "order_1",   "name": "단골 손님",      "desc": "주문 10개 납품하기",       "stat": "orders",    "goal": 10,      "reward": {"pearls": 2}},
+	# 숨은 업적 (달성 전엔 ??? 로 보임)
+	{"id": "bless_1",   "name": "축복받은 손",    "desc": "히로인의 축복 15번 받기",  "stat": "blessings", "goal": 15,      "reward": {"pearls": 3}, "hidden": true},
+	{"id": "both_love", "name": "두 마리 토끼",   "desc": "두 히로인 모두 호감도 Lv.4", "stat": "both_love", "goal": 4,      "reward": {"pearls": 5}, "hidden": true},
+	{"id": "pet_2",     "name": "고양이 집사",    "desc": "고양이 300번 쓰다듬기",    "stat": "pets",      "goal": 300,     "reward": {"pearls": 4}, "hidden": true},
+	{"id": "loop_2",    "name": "또 왔네?",       "desc": "2회차 시작하기",           "stat": "loop",      "goal": 2,       "reward": {"pearls": 5}, "hidden": true},
 	{"id": "event_all", "name": "추억 수집가",    "desc": "캐릭터 이벤트 10개 모두 보기", "stat": "events", "goal": 10,     "reward": {"pearls": 5}},
 	{"id": "chest_1",   "name": "첫 보물",        "desc": "보물상자 1개 열기",       "stat": "chests",    "goal": 1,       "reward": {"pearls": 1}},
 	{"id": "chest_2",   "name": "보물 사냥꾼",    "desc": "보물상자 15개 열기",      "stat": "chests",    "goal": 15,      "reward": {"pearls": 3}},
@@ -372,6 +377,7 @@ func bless(who: String, lv: int) -> void:
 	blessing = who
 	blessing_power = 0.10 + 0.05 * lv
 	blessing_until = _now() + BLESS_TIME
+	add_stat("blessings", 1)
 
 ## 회차 보너스: 2회차부터 모래 값 +25%씩
 func loop_mult() -> float:
@@ -586,6 +592,7 @@ func add_affection(amount: float, who := "nefer") -> int:
 			ups += 1
 			give_skill_points(1)
 	set_stat("affection", maxi(affection_level, sek_affection_level))
+	set_stat("both_love", mini(affection_level, sek_affection_level))
 	save_game()
 	return ups
 
