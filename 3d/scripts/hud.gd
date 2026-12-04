@@ -1510,7 +1510,7 @@ func _refresh_achievements() -> void:
 	elif ach_tab == "stats":
 		var rows := [
 			["플레이 시간", GameState.fmt_time(GameState.stat("playtime"))],
-			["지금 스테이지", "%d / %d%s" % [GameState.stage, GameState.MAX_STAGE, "  (클리어함)" if GameState.game_cleared else ""]],
+			["지금 스테이지", "%d / %d%s%s" % [GameState.stage, GameState.MAX_STAGE, "  (클리어함)" if GameState.game_cleared else "", "  · %d회차" % GameState.loop if GameState.loop > 1 else ""]],
 			["빨아들인 모래", GameState.fmt(GameState.stat("sand"))],
 			["찾은 바늘 조각", GameState.fmt(GameState.stat("needles"))],
 			["만든 포대", GameState.fmt(GameState.stat("sacks"))],
@@ -1522,6 +1522,10 @@ func _refresh_achievements() -> void:
 			["주운 반짝이", GameState.fmt(GameState.stat("sparkles"))],
 			["연 보물상자", GameState.fmt(GameState.stat("chests"))],
 			["고양이 쓰다듬기", GameState.fmt(GameState.stat("pets"))],
+			["납품한 주문", GameState.fmt(GameState.stat("orders"))],
+			["받은 축복", GameState.fmt(GameState.stat("blessings"))],
+			["호감도 (네페르 / 세크메트)", "Lv.%d / Lv.%d" % [GameState.affection_level, GameState.sek_affection_level]],
+			["본 이벤트", "%d / %d" % [GameState.events_seen.size(), GameState.EVENTS.size()]],
 			["스테이지별 걸린 시간", _stage_times_text()],
 			["도감", "%d / %d" % [GameState.dex_count(), GameState.DEX.size()]],
 			["누적 판매액", GameState.fmt(GameState.total_sales)],
@@ -1541,7 +1545,7 @@ func _refresh_achievements() -> void:
 			h.add_child(b)
 	else:
 		var info := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
-		info.text = "복장은 업적으로 해금되고, 사막 진주로 사서 입혀요.  (입으면 디저트 모드의 네페르 그림이 바뀌어요)"
+		info.text = "복장은 업적으로 해금되고, 사막 진주로 사서 입혀요.  (네페르 그림 / 고양이 4마리 그림이 바뀌어요)"
 		ach_list.add_child(info)
 		for target in ["heroine", "cat"]:
 			var head := _label(Label.new(), 19, Color(1, 0.8, 0.45) if target == "cat" else Color(1, 0.65, 0.8))
