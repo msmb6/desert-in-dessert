@@ -1404,7 +1404,7 @@ func _set_ach_tab(t: String) -> void:
 	_refresh_achievements()
 
 
-func _ach_row(title: String, desc: String, right: String, btn_text: String, enabled: bool, cb: Callable, style: int) -> void:
+func _ach_row(title: String, desc: String, right: String, btn_text: String, enabled: bool, cb: Callable, style: int, thumb: Texture2D = null, thumb_tint := Color(1, 1, 1)) -> void:
 	# style: 0 잠김/진행 중, 1 받을 수 있음, 2 완료
 	var row := PanelContainer.new()
 	var kinds: Array[String] = ["dim", "gold", "green"]
@@ -1413,6 +1413,17 @@ func _ach_row(title: String, desc: String, right: String, btn_text: String, enab
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	row.add_child(h)
+	if thumb:
+		var tr := TextureRect.new()
+		tr.texture = thumb
+		tr.custom_minimum_size = Vector2(48, 48)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr.modulate = thumb_tint
+		if style == 0:
+			tr.modulate = Color(0.35, 0.33, 0.3)   # 잠긴 건 실루엣
+		h.add_child(tr)
 	var tv := VBoxContainer.new()
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tv.add_theme_constant_override("separation", 0)
@@ -1545,7 +1556,23 @@ func _refresh_achievements() -> void:
 				else:
 					desc = "업적 '%s' 보상을 받으면 해금" % GameState.costume_source(id)
 					btn = "잠김"
-				_ach_row(c["name"], desc, "", btn, enabled, cb, st)
+				var th: Texture2D = null
+				var tt := Color(1, 1, 1)
+				if target == "cat":
+					var cp := "res://assets/partner/outfits/%s_1.png" % id
+					if ResourceLoader.exists(cp):
+						th = load(cp)
+					elif ResourceLoader.exists("res://assets/partner/partner.png"):
+						th = load("res://assets/partner/partner.png")
+						tt = Color(1, 1, 1).lerp(c["tint"], 0.45)
+				else:
+					var hp := "res://assets/character/outfits/%s.png" % id
+					if ResourceLoader.exists(hp):
+						th = load(hp)
+					elif ResourceLoader.exists(Heroine.IMAGE):
+						th = load(Heroine.IMAGE)
+						tt = c["tint"]
+				_ach_row(c["name"], desc, "", btn, enabled, cb, st, th, tt)
 
 
 func _on_pearls_changed() -> void:
