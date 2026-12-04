@@ -1654,11 +1654,14 @@ const RHYTHM_COLORS := [Color(0.85, 0.8, 0.7), Color(0.6, 0.9, 1.0), Color(0.75,
 func _update_rhythm() -> void:
 	var tier := GameState.rhythm_tier()
 	var frenzy := GameState.frenzy_left > 0.0
-	rhythm_box.visible = (GameState.rhythm > 0.01 or frenzy) and not dessert_open
+	var bt := GameState.blessing_text()
+	rhythm_box.visible = (GameState.rhythm > 0.01 or frenzy or bt != "") and not dessert_open
 	rhythm_bar.value = GameState.rhythm
 	var t := "흡입 리듬 ×%s" % str(GameState.RHYTHM_MULTS[tier])
 	if frenzy:
 		t += "   모래 광풍 ×3 (%d초)" % int(ceilf(GameState.frenzy_left))
+	if bt != "":
+		t += "   ★ " + bt
 	rhythm_label.text = t
 	var col: Color = RHYTHM_COLORS[tier]
 	rhythm_label.add_theme_color_override("font_color", col)

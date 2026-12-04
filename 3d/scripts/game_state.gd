@@ -350,6 +350,34 @@ const RHYTHM_TIERS := [0.0, 0.3, 0.6, 0.95]
 const RHYTHM_MULTS := [1.0, 1.25, 1.5, 2.0]
 # 모래 광풍(반짝이 보상): 잠깐 동안 직접 흡입한 모래 ×3
 var frenzy_left: float = 0.0
+
+# ── 히로인의 축복 (디저트 모드에서 대화하면 잠깐 버프, 호감도 Lv1부터) ──
+#   네페르: 모래 값 +  /  세크메트: 흡입·고양이 속도 +
+const BLESS_TIME := 150.0
+var blessing := ""
+var blessing_until := 0.0
+var blessing_power := 0.0
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+func blessing_left() -> float:
+	return maxf(0.0, blessing_until - _now()) if blessing != "" else 0.0
+
+func bless(who: String, lv: int) -> void:
+	blessing = who
+	blessing_power = 0.10 + 0.05 * lv
+	blessing_until = _now() + BLESS_TIME
+
+func bless_mult(who: String) -> float:
+	return 1.0 + blessing_power if blessing == who and blessing_left() > 0.0 else 1.0
+
+func blessing_text() -> String:
+	if blessing_left() <= 0.0:
+		return ""
+	var what := "모래 값" if blessing == "nefer" else "흡입 속도"
+	var nm := "네페르" if blessing == "nefer" else "세크메트"
+	return "%s의 축복 %s +%d%% (%d:%02d)" % [nm, what, int(round(blessing_power * 100.0)), int(blessing_left()) / 60, int(blessing_left()) % 60]
 const FRENZY_TIME := 20.0
 var last_seen: float = 0.0
 var pending_offline: Dictionary = {}   # {"secs": 초, "money": 돈}
@@ -797,7 +825,7 @@ func suction_radius() -> float:
 	return (0.75 + 0.07 * level("radius")) * (2.5 if ult_active == "ult_storm" else 1.0)   # 월드 단위(m)
 
 func suction_interval() -> float:
-	return 1.0 / (4.5 + 0.6 * level("speed")) / (2.0 if ult_active == "ult_storm" else 1.0)
+	return 1.0 / (4.5 + 0.6 * level("speed")) / (2.0 if ult_active == "ult_storm" else 1.0) / bless_mult("sekhmet")
 
 func stage_value_mult(s: int = stage) -> float:
 	return pow(2.4, s - 1)
@@ -809,7 +837,7 @@ func pour_rate() -> float:           # 통이 비었을 때 초당 붓는 양. �
 	return 150.0 * (1.0 + 0.35 * level("pour"))
 
 func sand_price() -> float:          # 모래 1 단위 가격
-	return 0.1 * stage_value_mult() * (1.0 + 0.25 * level("price")) * (1.0 + dex_bonus())
+	return 0.1 * stage_value_mult() * (1.0 + 0.25 * level("price")) * (1.0 + dex_bonus()) * bless_mult("nefer")
 
 func drill_damage() -> float:
 	return 1.0 + 1.5 * level("drill")
@@ -821,7 +849,7 @@ func pyramid_block_hp() -> float:
 	return brick_hp(MAX_STAGE) * 0.6
 
 func partner_interval() -> float:
-	return 1.0 / (1.5 + 0.8 * level("partner")) / (3.0 if ult_active == "ult_cats" else 1.0)
+	return 1.0 / (1.5 + 0.8 * level("partner")) / (3.0 if ult_active == "ult_cats" else 1.0) / bless_mult("sekhmet")
 
 func partner_radius() -> float:
 	return 0.65 + 0.06 * level("partner")

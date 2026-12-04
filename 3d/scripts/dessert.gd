@@ -346,6 +346,10 @@ func _on_talk() -> void:
 	var line: String = H().pick(H().TALKS, lv)
 	var ups := GameState.add_affection(1.0, who)
 	_sek_face("wink")
+	var blv := GameState.aff_level(who)
+	if blv >= 1:
+		GameState.bless(who, blv)
+		line += "\n★ " + GameState.blessing_text()
 	_after_affection(line, ups)
 
 
@@ -413,3 +417,8 @@ func _process(delta: float) -> void:
 		(r["label"] as Label).text = "%s ×%d  (+%d)%s" % [c["name"], int(GameState.crafts[id]), int(float(c["affection"]) * m), tag]
 		(r["btn"] as Button).disabled = int(GameState.crafts[id]) <= 0
 	status_label.text = "사막에서는 고양이 %d마리가 계속 일하는 중 · 모래 통 %d%%" % [GameState.cat_count(), int(100.0 * GameState.bin / maxf(1.0, GameState.bin_capacity()))]
+	var bt := GameState.blessing_text()
+	if bt != "":
+		status_label.text += "\n★ " + bt
+	elif GameState.aff_level(who) < 1:
+		status_label.text += "\n호감도 Lv.1부터 대화하면 축복(잠깐 버프)을 받아요"
