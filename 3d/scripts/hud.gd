@@ -1391,7 +1391,7 @@ func _build_achievements() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
 	v.add_child(head)
-	for t in [["ach", "업적"], ["dex", "도감"], ["wardrobe", "옷장"], ["stats", "통계"]]:
+	for t in [["ach", "업적"], ["dex", "도감"], ["album", "앨범"], ["wardrobe", "옷장"], ["stats", "통계"]]:
 		var tb := _button(t[1], _set_ach_tab.bind(t[0]), 18)
 		tb.custom_minimum_size = Vector2(110, 44)
 		head.add_child(tb)
@@ -1515,6 +1515,23 @@ func _refresh_achievements() -> void:
 				_ach_row(d["name"], d["desc"], "%s  ×%d" % [rn, have], "", false, Callable(), 2 if d["rarity"] == "common" else 1)
 			else:
 				_ach_row("???", "아직 못 찾았어요", rn, "", false, Callable(), 0)
+	elif ach_tab == "album":
+		# 추억 앨범: 본 이벤트는 그림과 함께 다시 보기, 못 본 건 조건 표시
+		var head := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
+		head.text = "본 이야기 %d / %d   ·   누르면 다시 볼 수 있어요" % [GameState.events_seen.size(), GameState.EVENTS.size()]
+		ach_list.add_child(head)
+		for e in GameState.EVENTS:
+			var id: String = e["id"]
+			var seen := GameState.events_seen.has(id)
+			var th: Texture2D = null
+			if Comics.DATA.has(id) and ResourceLoader.exists(Comics.DATA[id][0]["image"]):
+				th = load(Comics.DATA[id][0]["image"])
+			if seen:
+				_ach_row("%s · %s" % [e["who"], e["title"]], "다시 보기", "", "보기", true, func(): event_requested.emit(id), 2, th)
+			elif GameState.event_unlocked(e):
+				_ach_row("%s · %s" % [e["who"], e["title"]], "새 이야기! 지금 볼 수 있어요", "", "보기", true, func(): event_requested.emit(id), 1, th)
+			else:
+				_ach_row("%s · ???" % e["who"], GameState.event_need_text(e), "", "잠김", false, Callable(), 0, th)
 	elif ach_tab == "stats":
 		var rows := [
 			["플레이 시간", GameState.fmt_time(GameState.stat("playtime"))],
