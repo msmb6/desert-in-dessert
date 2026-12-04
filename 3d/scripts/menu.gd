@@ -11,6 +11,11 @@ var dim := ColorRect.new()
 var title_box := VBoxContainer.new()
 var title_art := PanelContainer.new()   # 타이틀 왼쪽의 주인공 그림 (ComfyUI로 뽑은 그림)
 const TITLE_ART := "res://assets/art/explorer.png"
+# 타이틀 그림을 몇 초마다 바꿔 보여 줌 (주인공 → 네페르 → 세크메트 → 레일라)
+const TITLE_ARTS := ["res://assets/art/explorer.png", "res://assets/character/nefer/spin.png", "res://assets/character/sekhmet/grin.png", "res://assets/art/leila_full.png"]
+var _art_tr: TextureRect
+var _art_i := 0
+var _art_swap := 6.0
 var pause_box := PanelContainer.new()
 var settings_box := PanelContainer.new()
 var credits_box := PanelContainer.new()
@@ -109,6 +114,7 @@ func _build_title() -> void:
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		title_art.add_child(tr)
+		_art_tr = tr
 		root.add_child(title_art)
 		title_art.pivot_offset = Vector2(165, 470)
 	title_box.add_theme_constant_override("separation", 14)
@@ -475,3 +481,14 @@ func _process(delta: float) -> void:
 		_art_t += delta
 		title_art.rotation = deg_to_rad(-3.0 + sin(_art_t * 0.8) * 1.2)
 		title_art.position.y = 120.0 + sin(_art_t * 1.3) * 5.0
+		_art_swap -= delta
+		if _art_swap <= 0.0 and _art_tr:
+			_art_swap = 6.0
+			for _k in TITLE_ARTS.size():
+				_art_i = (_art_i + 1) % TITLE_ARTS.size()
+				if ResourceLoader.exists(TITLE_ARTS[_art_i]):
+					break
+			var tw := create_tween()
+			tw.tween_property(_art_tr, "modulate:a", 0.0, 0.25)
+			tw.tween_callback(func(): _art_tr.texture = load(TITLE_ARTS[_art_i]))
+			tw.tween_property(_art_tr, "modulate:a", 1.0, 0.25)
