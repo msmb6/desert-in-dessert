@@ -16,3 +16,4 @@ heroine_happy.png — anubis_pixel_00001을 img2img(denoise 0.55, seed 9302, '(h
 - heroine.png (네페르 기준 그림, title_cast2 복장·지팡이 생략): canon4_nefer seed 10903 1번째. nefer/spin·shy·wink·grin = 얼굴 상자(330,250,170,150) 인페인트 seed 11001~11004
 - outfits/hero_swim (seed 10561 1번째), hero_sleep (시스루, seed 10562 1번째) — 기준 그림과 같은 피부·머리장식으로 다시 뽑음
 - merchant/think·wow = canon_leila 얼굴 인페인트 seed 10511/10512
+- sekhmet/outfits/sek_swim·sek_sleep·sek_festival: 기준 std_sek 에서 머리 상자(370,180,300,360)만 남기고 몸만 다시 그림(denoise 0.9, seed 11102/11111/11122) — 얼굴·피부·머리 동일
