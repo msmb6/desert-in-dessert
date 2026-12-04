@@ -404,7 +404,7 @@ func deal_refresh() -> void:
 		deal_left = DEAL_PER_DAY
 
 func deal_price() -> float:
-	return floorf(1500.0 * sand_price() * float(DEAL_PER_DAY - deal_left + 1))   # 살수록 비싸짐
+	return floorf(6000.0 * sand_price() * float(DEAL_PER_DAY - deal_left + 1))   # 살수록 비싸짐
 
 func buy_deal() -> bool:
 	deal_refresh()
