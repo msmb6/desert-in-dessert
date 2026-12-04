@@ -9,6 +9,7 @@ extends RefCounted
 const NAME := "네페르"
 const TITLE := "오아시스 신전의 견습 신관"
 const IMAGE := "res://assets/character/heroine.png"
+const IMAGE_HAPPY := "res://assets/character/heroine_happy.png"   # 대화·선물 때 잠깐 (기본 복장일 때만)
 const BACKGROUND := "res://assets/dessert/room.png"
 
 ## 디저트 모드에 들어올 때 (레벨별로 하나 무작위)

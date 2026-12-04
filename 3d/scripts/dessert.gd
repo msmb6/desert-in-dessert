@@ -265,9 +265,17 @@ func _flash_small() -> void:
 
 
 ## 세크메트 표정 바꾸기 (shy 기본 / wink 대화 / spin 선물 / grin 레벨업)
+var _face_t := 0.0   # 표정이 기본으로 돌아갈 때까지 남은 시간
+
 func _sek_face(expr: String) -> void:
-	if who != "sekhmet":
+	if who == "nefer":
+		# 네페르: 기본 복장(복장 그림 없음)일 때만 웃는 얼굴 그림으로 잠깐
+		if expr != "shy" and GameState.costume_image("heroine") == "" and ResourceLoader.exists(Heroine.IMAGE_HAPPY):
+			portrait.texture = load(Heroine.IMAGE_HAPPY)
+			_face_t = 3.5
 		return
+	if expr != "shy":
+		_face_t = 4.0
 	var path: String = HeroineSek.IMG % expr
 	if ResourceLoader.exists(path):
 		portrait.texture = load(path)
@@ -400,6 +408,10 @@ func _process(delta: float) -> void:
 			var nm: String = "네페르" if k == "nefer" else "세크메트"
 			(who_tabs[k] as Button).text = nm + ("  ●" if GameState.new_event_count(nm) > 0 else "")
 	portrait.scale = Vector2(1.0, 1.0 + sin(_t * 1.6) * 0.006)   # 숨쉬는 느낌
+	if _face_t > 0.0:
+		_face_t -= delta
+		if _face_t <= 0.0:
+			_apply_costume()
 	var lv := GameState.aff_level(who)
 	var cur_aff := GameState.aff(who)
 	var levels := GameState.AFFECTION_LEVELS
