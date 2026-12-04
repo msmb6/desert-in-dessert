@@ -396,6 +396,9 @@ func _process(delta: float) -> void:
 	if event_btn and int(_t * 2.0) != int((_t - delta) * 2.0):
 		var n := GameState.new_event_count(H().NAME)
 		event_btn.text = "이벤트" + ("  (새 이야기 %d)" % n if n > 0 else "")
+		for k in who_tabs:
+			var nm: String = "네페르" if k == "nefer" else "세크메트"
+			(who_tabs[k] as Button).text = nm + ("  ●" if GameState.new_event_count(nm) > 0 else "")
 	portrait.scale = Vector2(1.0, 1.0 + sin(_t * 1.6) * 0.006)   # 숨쉬는 느낌
 	var lv := GameState.aff_level(who)
 	var cur_aff := GameState.aff(who)
