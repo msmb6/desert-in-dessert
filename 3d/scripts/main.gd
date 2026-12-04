@@ -574,11 +574,12 @@ func _show_victory() -> void:
 	await get_tree().create_timer(4.5).timeout
 	hud.show_popup("클리어!",
 		"피라미드를 다 빨아들이고 바늘을 완성했다!\n총 흡수한 모래: %s" % GameState.fmt(GameState.stat("sand")),
-		[["처음부터 (강화 유지)", _new_game_plus], ["피라미드 다시", _replay_final]])
+		[["%d회차 시작 (강화 유지, 모래 값 +25%%)" % (GameState.loop + 1), _new_game_plus], ["피라미드 다시", _replay_final]])
 
 
 func _new_game_plus() -> void:
 	GameState.stage = 1
+	GameState.loop += 1
 	GameState.save_game()
 	_set_blocked(false)
 	start_stage()

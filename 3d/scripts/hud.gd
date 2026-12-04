@@ -355,7 +355,7 @@ func _refresh_hotbar() -> void:
 
 
 func refresh() -> void:
-	stage_label.text = "%d / %d" % [GameState.stage, GameState.MAX_STAGE]
+	stage_label.text = "%d / %d" % [GameState.stage, GameState.MAX_STAGE] + ("  ·%d회차" % GameState.loop if GameState.loop > 1 else "")
 	_refresh_tree()
 	_refresh_ult()
 

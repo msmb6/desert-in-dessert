@@ -327,6 +327,7 @@ func finish_event(id: String) -> bool:
 	save_game()
 	return true
 var game_cleared: bool = false
+var loop: int = 1                   # 회차 (클리어 후 '처음부터(강화 유지)'를 고르면 +1, 회차마다 모래 값 +25%)
 # 업적 / 진주 / 복장 (처음부터 해도 유지되는 계정 단위 기록)
 var stats: Dictionary = {}          # sand, needles, sacks, builds, glass, crafts, gifts, affection, bricks, ults, sales, cleared
 var achieved: Array = []            # 달성한 업적 id
@@ -371,6 +372,11 @@ func bless(who: String, lv: int) -> void:
 	blessing = who
 	blessing_power = 0.10 + 0.05 * lv
 	blessing_until = _now() + BLESS_TIME
+
+## 회차 보너스: 2회차부터 모래 값 +25%씩
+func loop_mult() -> float:
+	return 1.0 + 0.25 * float(loop - 1)
+
 
 func bless_mult(who: String) -> float:
 	return 1.0 + blessing_power if blessing == who and blessing_left() > 0.0 else 1.0
@@ -840,7 +846,7 @@ func pour_rate() -> float:           # 통이 비었을 때 초당 붓는 양. �
 	return 150.0 * (1.0 + 0.35 * level("pour"))
 
 func sand_price() -> float:          # 모래 1 단위 가격
-	return 0.1 * stage_value_mult() * (1.0 + 0.25 * level("price")) * (1.0 + dex_bonus()) * bless_mult("nefer")
+	return 0.1 * stage_value_mult() * (1.0 + 0.25 * level("price")) * (1.0 + dex_bonus()) * bless_mult("nefer") * loop_mult()
 
 func drill_damage() -> float:
 	return 1.0 + 1.5 * level("drill")
@@ -1197,6 +1203,7 @@ func save_game() -> void:
 		"events_announced": events_announced,
 		"orders": orders,
 		"game_cleared": game_cleared,
+		"loop": loop,
 		"stats": stats,
 		"achieved": achieved,
 		"claimed": claimed,
@@ -1255,6 +1262,7 @@ func load_game() -> void:
 	events_announced = data.get("events_announced", [])
 	orders = data.get("orders", [])
 	game_cleared = bool(data.get("game_cleared", false))
+	loop = int(data.get("loop", 1))
 	stats = data.get("stats", {})
 	achieved = data.get("achieved", [])
 	claimed = data.get("claimed", [])
@@ -1294,6 +1302,7 @@ func reset_all() -> void:
 	sek_affection_level = 0
 	seen_comics = []
 	game_cleared = false
+	loop = 1
 	equipped_ult = ""
 	ult_gauge = 0.0
 	ult_active = ""
