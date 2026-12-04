@@ -674,13 +674,16 @@ func _upgrade_rows(where: String) -> void:
 		_w_rows[key] = {"row": row, "lv": lv, "btn": btn, "eff": eff}
 
 
+var _leila_replay := -1
+
 func _on_merchant_story() -> void:
 	var id := GameState.first_new_event("레일라")
 	if id == "":
-		# 새 이야기가 없으면 본 것 중 마지막 걸 다시
-		for e in GameState.EVENTS:
-			if e["who"] == "레일라" and GameState.events_seen.has(e["id"]):
-				id = e["id"]
+		# 새 이야기가 없으면 본 것들을 차례로 다시 (누를 때마다 다음 것)
+		var seen: Array = GameState.EVENTS.filter(func(e): return e["who"] == "레일라" and GameState.events_seen.has(e["id"]))
+		if not seen.is_empty():
+			_leila_replay = (_leila_replay + 1) % seen.size()
+			id = seen[_leila_replay]["id"]
 	if id != "":
 		event_requested.emit(id)
 
