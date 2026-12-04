@@ -613,6 +613,10 @@ var order_cd := 0.0
 
 
 func _new_order() -> Dictionary:
+	# 공방이 있으면 가끔 공예품 주문 (값을 더 쳐 주고 진주도 잘 나옴)
+	if building_count("craft") > 0 and randf() < 0.3:
+		var cid: String = ["bead", "bead", "bottle"].pick_random()
+		return {"kind": cid, "need": randi_range(3, 6) + stage, "mult": snappedf(randf_range(2.0, 2.6), 0.1), "pearl": randf() < 0.25, "wait": 0.0}
 	var glass_ok := kiln_count() > 0
 	var kind := "glass" if glass_ok and randf() < 0.45 else "sack"
 	var base := 3 + stage * 2
@@ -633,26 +637,54 @@ func tick_orders(delta: float) -> void:
 
 
 func order_value(o: Dictionary) -> float:
-	var unit := sack_value() if o["kind"] == "sack" else glass_price()
+	var k: String = o["kind"]
+	var unit := sack_value() if k == "sack" else (glass_price() if k == "glass" else craft_value(k))
 	return unit * int(o["need"]) * float(o["mult"])
+
+
+## 주문 물건을 지금 몇 개 가졌는지 / 이름 / 아이콘
+func order_have(o: Dictionary) -> int:
+	var k: String = o["kind"]
+	if k == "sack":
+		return sacks
+	if k == "glass":
+		return int(floorf(glass))
+	return int(crafts.get(k, 0))
+
+
+func order_name(o: Dictionary) -> String:
+	var k: String = o["kind"]
+	if k == "sack":
+		return "포대"
+	if k == "glass":
+		return "유리"
+	return String(CRAFTS[k]["name"]) if CRAFTS.has(k) else k
+
+
+func order_icon(o: Dictionary) -> String:
+	var k: String = o["kind"]
+	return "sack" if k == "sack" else ("glass" if k == "glass" else "workbench")
 
 
 func can_fill_order(i: int) -> bool:
 	if i >= orders.size() or float(orders[i]["wait"]) > 0.0:
 		return false
 	var o: Dictionary = orders[i]
-	return (sacks if o["kind"] == "sack" else int(floorf(glass))) >= int(o["need"])
+	return order_have(o) >= int(o["need"])
 
 
 func fill_order(i: int) -> bool:
 	if not can_fill_order(i):
 		return false
 	var o: Dictionary = orders[i]
+	var value := order_value(o)   # 빼기 전에 계산 (공예품 값은 개수와 무관하지만 순서 고정)
 	if o["kind"] == "sack":
 		sacks -= int(o["need"])
-	else:
+	elif o["kind"] == "glass":
 		glass -= float(o["need"])
-	add_sales(order_value(o), "order")
+	else:
+		crafts[o["kind"]] = int(crafts.get(o["kind"], 0)) - int(o["need"])
+	add_sales(value, "order")
 	if bool(o["pearl"]):
 		pearls += 1
 		pearls_changed.emit()

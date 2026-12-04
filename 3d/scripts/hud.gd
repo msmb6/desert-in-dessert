@@ -1059,16 +1059,16 @@ func _refresh_window() -> void:
 					continue
 				var o: Dictionary = GameState.orders[i]
 				var waiting := float(o["wait"]) > 0.0
-				(r["icon"] as TextureRect).texture = UISkin.icon("sack" if o["kind"] == "sack" else "glass")
+				(r["icon"] as TextureRect).texture = UISkin.icon(GameState.order_icon(o))
 				var b: Button = r["btn"]
 				if waiting:
 					(r["label"] as Label).text = "새 주문까지 %s" % GameState.fmt_time(float(o["wait"]))
 					b.text = "대기"
 					b.disabled = true
 				else:
-					var have := GameState.sacks if o["kind"] == "sack" else int(floorf(GameState.glass))
+					var have := GameState.order_have(o)
 					(r["label"] as Label).text = "%s %d개  →  %s  (×%.1f)%s\n가진 것 %d / %d" % [
-						"포대" if o["kind"] == "sack" else "유리", int(o["need"]), GameState.fmt(GameState.order_value(o)),
+						GameState.order_name(o), int(o["need"]), GameState.fmt(GameState.order_value(o)),
 						float(o["mult"]), "  + 진주 1" if bool(o["pearl"]) else "", have, int(o["need"])]
 					b.text = "납품"
 					b.disabled = not GameState.can_fill_order(i)
