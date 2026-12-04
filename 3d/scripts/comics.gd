@@ -49,9 +49,10 @@ const DATA := {
 		{"image": "res://assets/comics/ending_2.png", "speaker": "", "text": "…그런데 이 모래, 어쩐지 달콤하다? 우리가 판 건 사막(desert)이 아니라 디저트(dessert)였다!"},
 		{"image": "res://assets/comics/ending_2.png", "speaker": "네페르", "text": "어머, 들켰네요. 사실 여긴… 설탕 사막이에요."},
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "에이~ 나는 진작 알았지! 모래에서 단내가 났거든. 오늘 밤은 설탕 사막 위에서 축하 공연이야!"},
+		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "서, 설탕이라고요?! 그럼 지금까지 사 간 모래 포대… 전부 설탕 시세로 다시 계산해야 하잖아요! 후훗, 이거 대박인데요?"},
 		{"image": "res://assets/events/nefer_throne.png", "speaker": "", "text": "그날 이후, 신전 옥좌 옆에는 의자가 하나 더 놓였다. …물론 미우가 먼저 차지했지만."},
 	],
-	# ── 캐릭터 이벤트 (디저트 모드 '이벤트' / 상인 수레 '이벤트'에서 재생) ──
+	# ── 캐릭터 이벤트 (디저트 모드 '이벤트' / 상인 수레 '레일라의 이야기'에서 재생) ──
 	"ev_nefer_1": [
 		{"image": "res://assets/events/nefer_robe.png", "speaker": "", "text": "해가 진 오아시스 신전. 기둥 사이로 달빛이 길게 늘어져 있었다."},
 		{"image": "res://assets/events/nefer_robe.png", "speaker": "네페르", "text": "아, 오셨어요? 밤 기도는 늘 혼자 했는데… 누가 있으니까 덜 무섭네요."},
