@@ -13,3 +13,6 @@ heroine_happy.png — anubis_pixel_00001을 img2img(denoise 0.55, seed 9302, '(h
 기본 일러스트 통일 (2026-12-04, 사용자 결정: title_cast2 복장, 한 장의 기준 그림 + 얼굴만 바꾼 표정)
 - sekhmet/shy·wink·spin·grin: 기준 std_sek (seed 10102 1번째) → 얼굴 상자만 인페인트(denoise 0.7), 나머지 픽셀은 기준 그림 그대로
 - merchant/*: 기준 = ev_leila_1b 에서 레일라 부분을 잘라 세로로 맞춘 그림, laugh는 얼굴 인페인트. think·wow는 다시 뽑을 때까지 smile과 같음
+- heroine.png (네페르 기준 그림, title_cast2 복장·지팡이 생략): canon4_nefer seed 10903 1번째. nefer/spin·shy·wink·grin = 얼굴 상자(330,250,170,150) 인페인트 seed 11001~11004
+- outfits/hero_swim (seed 10561 1번째), hero_sleep (시스루, seed 10562 1번째) — 기준 그림과 같은 피부·머리장식으로 다시 뽑음
+- merchant/think·wow = canon_leila 얼굴 인페인트 seed 10511/10512
