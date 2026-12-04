@@ -450,8 +450,33 @@ func set_progress(ratio: float, label: String) -> void:
 var _banners: Array = []
 
 func show_banner(text: String) -> void:
-	# 리본 위의 글자. 여러 개가 겹치면 아래로 쌓음
+	# 리본 위의 글자. 여러 개가 겹치면 아래로 쌓음. 같은 글자가 이미 떠 있으면 "×2"로 합침
+	_banners = _banners.filter(func(b): return is_instance_valid(b))
+	for b in _banners:
+		var bp := b as PanelContainer
+		if bp.get_meta("base", "") == text and bp.modulate.a > 0.3:
+			var n: int = int(bp.get_meta("count", 1)) + 1
+			bp.set_meta("count", n)
+			var bl := bp.get_child(0) as Label
+			bl.text = "%s  ×%d" % [text, n]
+			bp.reset_size()
+			var bsz := bp.get_combined_minimum_size()
+			bp.position.x = 640.0 - bsz.x * 0.5
+			bp.pivot_offset = bsz * 0.5
+			var old = bp.get_meta("tw", null)
+			if old is Tween and (old as Tween).is_valid():
+				(old as Tween).kill()
+			bp.modulate.a = 1.0
+			bp.scale = Vector2(1.15, 1.15)
+			var tw2 := bp.create_tween()
+			tw2.tween_property(bp, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw2.tween_interval(1.9)
+			tw2.tween_property(bp, "modulate:a", 0.0, 0.4)
+			tw2.tween_callback(bp.queue_free)
+			bp.set_meta("tw", tw2)
+			return
 	var p := PanelContainer.new()
+	p.set_meta("base", text)
 	var st := StyleBoxTexture.new()
 	st.texture = UISkin.tex("ribbon")
 	st.texture_margin_left = 34.0
@@ -486,6 +511,7 @@ func show_banner(text: String) -> void:
 	tw.chain().tween_interval(1.9)
 	tw.chain().tween_property(p, "modulate:a", 0.0, 0.4)
 	tw.chain().tween_callback(p.queue_free)
+	p.set_meta("tw", tw)
 
 
 # ── 상호작용 창 ─────────────────────────────────────────────

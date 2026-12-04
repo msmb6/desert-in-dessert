@@ -105,7 +105,7 @@ const DATA := {
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "앞으로도 보러 와! 네가 바늘을 다 찾을 때까지, 이 카라반은 계속 여기 있을 테니까."},
 	],
 	"ev_leila_1": [
-		{"image": "res://assets/events/leila_1.png", "speaker": "", "text": "오후의 상인 수레. 레일라가 주판알을 튕기다가 귀를 쫑긋 세웠다."},
+		{"image": "res://assets/events/leila_1.png", "speaker": "", "text": "오후의 상인 수레. 금화 탑을 쌓던 레일라가 귀를 쫑긋 세웠다."},
 		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "아, 단골손님! 마침 장부 정리 중이었어요. 요즘 모래 시세가 손님 덕분에 들썩들썩해요."},
 		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "다들 '모래를 누가 사?' 하고 웃었는데… 저는 알았죠. 모래는 녹이면 유리, 유리는 빚으면 보물이 되거든요."},
 		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "그러니까 앞으로도 잘 부탁해요. 사막여우는 좋은 거래처를 절대 안 놓친답니다. 후훗."},
