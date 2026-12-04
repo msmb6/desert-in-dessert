@@ -62,6 +62,10 @@ func _ready() -> void:
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# 그림을 누르면 반응 (표정 + 짧은 대사, 호감도는 안 오름)
+	portrait.mouse_filter = Control.MOUSE_FILTER_STOP
+	portrait.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	portrait.gui_input.connect(_on_portrait_input)
 	frame.add_child(portrait)
 	_apply_costume()
 	GameState.costume_changed.connect(_on_costume_changed)
@@ -344,6 +348,26 @@ func _flash() -> void:
 	tw.tween_property(fade, "color:a", 0.0, 0.6)
 
 
+var _poke_n := 0
+var _poke_cd := 0.0
+
+func _on_portrait_input(e: InputEvent) -> void:
+	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if _poke_cd > 0.0:
+		return
+	_poke_cd = 0.6
+	var lines: Array = H().POKE_LINES
+	# 여러 번 연달아 누르면 점점 부끄러워함
+	_poke_n += 1
+	var idx := mini(_poke_n / 3, lines.size() - 1)
+	var line: String = lines[idx][randi() % lines[idx].size()]
+	_say(line)
+	_sek_face(["wink", "grin", "shy"][mini(idx, 2)])
+	_hop()
+	Sfx.play("pop", randf_range(1.0, 1.2), -6.0)
+
+
 ## 대사 내용으로 표정 고르기 (얼굴만 바꾼 표정 그림: shy / wink / spin(웃음) / grin)
 func _guess_face(line: String, fallback: String) -> String:
 	for k in ["부끄", "쑥스", "…", "보지 마", "비밀", "몰라"]:
@@ -440,6 +464,9 @@ func _process(delta: float) -> void:
 			var nm: String = "네페르" if k == "nefer" else "세크메트"
 			(who_tabs[k] as Button).text = nm + ("  ●" if GameState.new_event_count(nm) > 0 else "")
 	portrait.scale = Vector2(1.0, 1.0 + sin(_t * 1.6) * 0.006)   # 숨쉬는 느낌
+	_poke_cd = maxf(0.0, _poke_cd - delta)
+	if _poke_cd <= 0.0 and _poke_n > 0 and fmod(_t, 4.0) < delta:
+		_poke_n = maxi(0, _poke_n - 1)
 	if _face_t > 0.0:
 		_face_t -= delta
 		if _face_t <= 0.0:
