@@ -277,15 +277,24 @@ var _face_t := 0.0   # 표정이 기본으로 돌아갈 때까지 남은 시간
 
 func _sek_face(expr: String) -> void:
 	if who == "nefer":
-		# 네페르: 기본 복장일 때만 표정 그림 (기준 그림 + 얼굴만 바꾼 것)
-		if expr != "shy" and GameState.costume_image("heroine") == "":
-			var np: String = Heroine.IMG % expr
+		# 네페르: 기본 복장이면 nefer/<표정>.png, 복장이면 <복장>_<표정>.png (있을 때만)
+		if expr != "shy":
+			var nc := GameState.costume_image("heroine")
+			var np: String = (nc.trim_suffix(".png") + "_" + expr + ".png") if nc != "" else Heroine.IMG % expr
 			if ResourceLoader.exists(np):
 				portrait.texture = load(np)
 				_face_t = 3.5
 		return
-	if GameState.costume_image("sekhmet") != "":
-		return   # 복장을 입고 있으면 표정 그림 대신 복장 그림 유지
+	var sc := GameState.costume_image("sekhmet")
+	if sc != "":
+		# 복장 + 표정 그림 (머리가 기준 그림과 같아서 얼굴만 바꿔 끼운 것)
+		var sp: String = sc.trim_suffix(".png") + "_" + expr + ".png"
+		if expr != "shy" and ResourceLoader.exists(sp):
+			portrait.texture = load(sp)
+			_face_t = 4.0
+		elif expr == "shy":
+			portrait.texture = load(sc)
+		return
 	if expr != "shy":
 		_face_t = 4.0
 	var path: String = HeroineSek.IMG % expr
