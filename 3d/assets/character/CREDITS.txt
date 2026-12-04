@@ -10,3 +10,6 @@ heroine_happy.png — anubis_pixel_00001을 img2img(denoise 0.55, seed 9302, '(h
 - sekhmet/outfits/sek_modern (seed 9505 txt2img), sek_swim·sek_sleep (sekhmet_dancer_shy img2img denoise 0.82, seed 9701/9702), sek_festival (img2img 0.78, seed 9713)
 - 잠옷(시스루, 사용자 요청): hero_sleep seed 9801 txt2img 2번째, sek_sleep seed 9802 img2img 0.82 1번째 — 알몸·가슴이 드러나는 결과는 쓰지 않음
 - 노출이 심하거나 어려 보이거나 캐릭터가 달라진 결과는 버림
+기본 일러스트 통일 (2026-12-04, 사용자 결정: title_cast2 복장, 한 장의 기준 그림 + 얼굴만 바꾼 표정)
+- sekhmet/shy·wink·spin·grin: 기준 std_sek (seed 10102 1번째) → 얼굴 상자만 인페인트(denoise 0.7), 나머지 픽셀은 기준 그림 그대로
+- merchant/*: 기준 = ev_leila_1b 에서 레일라 부분을 잘라 세로로 맞춘 그림, laugh는 얼굴 인페인트. think·wow는 다시 뽑을 때까지 smile과 같음
