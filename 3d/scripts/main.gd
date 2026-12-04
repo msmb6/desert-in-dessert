@@ -1053,6 +1053,7 @@ func _process(delta: float) -> void:
 	_brick_sfx_cd -= delta
 	GameState.tick_ult(delta)
 	GameState.tick_orders(delta)
+	GameState.tick_auto_sell(delta)
 	workshop.labels_visible = not _title and _intro_t < 0.0
 	Sfx.play_music(("dance" if dessert.who == "sekhmet" else "dessert") if dessert.visible else ("pyramid" if field.is_final else "desert"))
 	if not _title:

@@ -814,6 +814,10 @@ func _build_merchant() -> void:
 	h.add_child(b2)
 	_w["sell1"] = b1
 	_w["sellall"] = b2
+	var ab := _button("", _toggle_auto_sell, 14)
+	ab.custom_minimum_size = Vector2(0, 32)
+	window_body.add_child(ab)
+	_w["autosell"] = ab
 	_w["glass_info"] = _text(16)
 	var bg := _button("유리 모두 팔기", func(): GameState.sell_glass())
 	window_body.add_child(bg)
@@ -1044,9 +1048,24 @@ func _bar() -> ProgressBar:
 	return p
 
 
+func _toggle_auto_sell() -> void:
+	if GameState.auto_sell_unlocked():
+		GameState.auto_sell = not GameState.auto_sell
+		Sfx.play("click")
+		GameState.save_game()
+
+
 func _refresh_window() -> void:
 	match window_kind:
 		"merchant":
+			if _w.has("autosell"):
+				var ab := _w["autosell"] as Button
+				if not GameState.auto_sell_unlocked():
+					ab.text = "자동 판매 계약 — 주문 %d번 납품하면 레일라가 맡아 줘요 (%d/%d)" % [GameState.AUTO_SELL_ORDERS, int(GameState.stats.get("orders", 0)), GameState.AUTO_SELL_ORDERS]
+					ab.disabled = true
+				else:
+					ab.disabled = false
+					ab.text = ("자동 판매: 켜짐 ✓  (주문용 포대 %d개는 남겨 둬요)" % GameState.sack_reserve()) if GameState.auto_sell else "자동 판매: 꺼짐  (누르면 남는 포대를 알아서 팔아 줘요)"
 			if _w.has("m_deal"):
 				GameState.deal_refresh()
 				var db := _w["m_deal"] as Button

@@ -662,6 +662,36 @@ func add_affection(amount: float, who := "nefer") -> int:
 	return ups
 
 
+# ── 레일라 자동 판매 계약: 주문 3번 납품하면 해금. 주문에 필요한 만큼은 남기고 나머지 포대를 알아서 팔아 줌 ──
+const AUTO_SELL_ORDERS := 3
+var auto_sell := false
+var _auto_sell_t := 0.0
+
+
+func auto_sell_unlocked() -> bool:
+	return int(stats.get("orders", 0)) >= AUTO_SELL_ORDERS
+
+
+func sack_reserve() -> int:
+	var r := 0
+	for o in orders:
+		if o.get("kind", "") == "sack" and float(o.get("wait", 0.0)) <= 0.0:
+			r = maxi(r, int(o["need"]))
+	return r
+
+
+func tick_auto_sell(delta: float) -> void:
+	if not auto_sell or not auto_sell_unlocked():
+		return
+	_auto_sell_t -= delta
+	if _auto_sell_t > 0.0:
+		return
+	_auto_sell_t = 3.0
+	var extra := sacks - sack_reserve()
+	if extra > 0:
+		sell_sacks(extra)
+
+
 func sell_sacks(n: int) -> void:
 	n = mini(n, sacks)
 	if n <= 0:
@@ -1319,7 +1349,7 @@ func save_game() -> void:
 		"achieved": achieved,
 		"claimed": claimed,
 		"pearls": pearls,
-		"deal_day": deal_day, "deal_left": deal_left,
+		"deal_day": deal_day, "deal_left": deal_left, "auto_sell": auto_sell,
 		"owned_costumes": owned_costumes,
 		"equipped": equipped,
 		"equipped_ult": equipped_ult,
@@ -1381,6 +1411,7 @@ func load_game() -> void:
 	pearls = int(data.get("pearls", 0))
 	deal_day = String(data.get("deal_day", ""))
 	deal_left = int(data.get("deal_left", DEAL_PER_DAY))
+	auto_sell = bool(data.get("auto_sell", false))
 	var loaded_owned: Array = data.get("owned_costumes", [])
 	owned_costumes = ["hero_default", "sek_default", "cat_default"]
 	for c in loaded_owned:
