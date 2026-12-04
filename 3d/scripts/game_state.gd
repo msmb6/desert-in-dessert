@@ -398,16 +398,24 @@ var last_seen: float = 0.0
 var pending_offline: Dictionary = {}   # {"secs": 초, "money": 돈}
 
 
+var sandbox_stage := 2       # ?sandbox&stage=4 처럼 주면 그 스테이지로 시작 (저장도 따로)
+var _sandbox_prefix := "user://sandbox_"
+
 func _detect_sandbox() -> void:
 	if OS.has_feature("web"):
 		var q = JavaScriptBridge.eval("window.location.search", true)
 		sandbox = typeof(q) == TYPE_STRING and String(q).contains("sandbox")
+		if sandbox:
+			var m := RegEx.create_from_string("stage=(\\d+)").search(String(q))
+			if m:
+				sandbox_stage = clampi(int(m.get_string(1)), 1, MAX_STAGE)
+				_sandbox_prefix = "user://sandbox%d_" % sandbox_stage
 	if sandbox:
-		SAVE_PATH = "user://sandbox_save.json"
+		SAVE_PATH = _sandbox_prefix + "save.json"
 
 
 func file_path(p: String) -> String:
-	return p.replace("user://", "user://sandbox_") if sandbox else p
+	return p.replace("user://", _sandbox_prefix) if sandbox else p
 
 
 func _ready() -> void:
@@ -421,7 +429,7 @@ func _ready() -> void:
 	var fresh_sandbox := sandbox and not FileAccess.file_exists(SAVE_PATH)
 	load_game()
 	if fresh_sandbox:
-		stage = 2
+		stage = sandbox_stage
 		money = 1e6
 		sacks = 100
 		glass = 500.0
