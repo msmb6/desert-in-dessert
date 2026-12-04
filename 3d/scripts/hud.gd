@@ -306,6 +306,8 @@ func _hotbar_attention(id: String) -> bool:
 		"workbench": return GameState.any_affordable("workbench")
 		"sacks": return GameState.any_affordable("sack") or (economy != null and economy.is_full())
 		"merchant":
+			if GameState.new_event_count("레일라") > 0:
+				return true
 			for i in GameState.orders.size():
 				if GameState.can_fill_order(i):
 					return true
@@ -315,7 +317,7 @@ func _hotbar_attention(id: String) -> bool:
 				if GameState.can_build(t):
 					return true
 			return GameState.any_affordable("kiln") or GameState.any_affordable("craft")
-		"dessert": return GameState.new_event_count() > 0
+		"dessert": return GameState.new_event_count("네페르") + GameState.new_event_count("세크메트") > 0
 		"skill": return GameState.skill_points > 0
 		"ach": return GameState.unclaimed_count() > 0
 	return false
