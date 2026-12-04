@@ -1090,7 +1090,7 @@ func costume_tint(target: String) -> Color:
 ## 복장 그림이 있으면 그 경로, 없으면 ""
 func costume_image(target: String) -> String:
 	var id: String = equipped.get(target, "")
-	var fmt_path := {"heroine": "res://assets/character/outfits/%s.png", "sekhmet": "res://assets/character/sekhmet/outfits/%s.png"}.get(target, "res://assets/partner/outfits/%s.png")
+	var fmt_path: String = {"heroine": "res://assets/character/outfits/%s.png", "sekhmet": "res://assets/character/sekhmet/outfits/%s.png"}.get(target, "res://assets/partner/outfits/%s.png")
 	var path: String = fmt_path % id
 	return path if ResourceLoader.exists(path) else ""
 
