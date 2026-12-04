@@ -357,6 +357,7 @@ func _flash() -> void:
 	tw.tween_property(fade, "color:a", 0.0, 0.6)
 
 
+var _blip_t := 0.0
 var _poke_n := 0
 var _poke_cd := 0.0
 
@@ -474,6 +475,13 @@ func _process(delta: float) -> void:
 			(who_tabs[k] as Button).text = nm + ("  ●" if GameState.new_event_count(nm) > 0 else "")
 	portrait.scale = Vector2(1.0, 1.0 + sin(_t * 1.6) * 0.006)   # 숨쉬는 느낌
 	_poke_cd = maxf(0.0, _poke_cd - delta)
+	# 대사가 써지는 동안 글자 소리 (네페르는 낮게, 세크메트는 높게)
+	if dialog_text.visible_ratio < 1.0:
+		_blip_t -= delta
+		if _blip_t <= 0.0:
+			_blip_t = 0.07
+			var base := 0.9 if who == "nefer" else 1.15
+			Sfx.play("blip", base + randf_range(-0.06, 0.06), -14.0)
 	if _poke_cd <= 0.0 and _poke_n > 0 and fmod(_t, 4.0) < delta:
 		_poke_n = maxi(0, _poke_n - 1)
 	if _face_t > 0.0:

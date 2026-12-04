@@ -66,6 +66,7 @@ func _ready() -> void:
 	streams["altar"] = _arp([523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0, 2093.0], 0.09, 1.6)
 	streams["rumble"] = _noise(1.0, 0.04, 2.5, 0.6)
 	streams["pop"] = _tone([660.0, 990.0], 0.08, 0.002, 45.0, 0.15, [1.0, 0.4])
+	streams["blip"] = _tone([520.0, 1040.0], 0.045, 0.002, 60.0, 0.0, [1.0, 0.25])   # 대사 글자 소리
 	streams["suction"] = _suction_loop()
 	for name in streams.keys():
 		var path := "res://assets/sfx/%s.wav" % name
