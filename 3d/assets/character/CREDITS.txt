@@ -17,3 +17,4 @@ heroine_happy.png — anubis_pixel_00001을 img2img(denoise 0.55, seed 9302, '(h
 - outfits/hero_swim (seed 10561 1번째), hero_sleep (시스루, seed 10562 1번째) — 기준 그림과 같은 피부·머리장식으로 다시 뽑음
 - merchant/think·wow = canon_leila 얼굴 인페인트 seed 10511/10512
 - sekhmet/outfits/sek_swim·sek_sleep·sek_festival: 기준 std_sek 에서 머리 상자(370,180,300,360)만 남기고 몸만 다시 그림(denoise 0.9, seed 11102/11111/11122) — 얼굴·피부·머리 동일
+- 눈 밑 문양 통일(사용자 요청, canon4_nefer_10902 모양 = 가로 줄 3개): tools/face_marks.py 로 네페르(빨강)·세크메트(금색) 모든 기본·표정 그림과 세크메트 복장 3장에 같은 자리·같은 모양으로 그림
