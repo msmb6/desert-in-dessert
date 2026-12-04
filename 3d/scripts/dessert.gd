@@ -534,7 +534,8 @@ func _process(delta: float) -> void:
 		var lo: float = levels[lv]
 		var hi: float = levels[lv + 1]
 		aff_bar.value = (cur_aff - lo) / (hi - lo)
-		aff_label.text = "다음 레벨까지 %d   (레벨업마다 스킬 포인트 +1)" % int(ceil(hi - cur_aff))
+		var wb := int(round(GameState.wardrobe_bonus(who) * 100.0))
+		aff_label.text = "다음 레벨까지 %d   (레벨업마다 스킬 포인트 +1)" % int(ceil(hi - cur_aff)) + ("   옷 보너스 +%d%%" % wb if wb > 0 else "")
 	else:
 		aff_bar.value = 1.0
 		aff_label.text = "최고 레벨!"
