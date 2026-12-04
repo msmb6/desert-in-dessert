@@ -44,6 +44,12 @@ func _ready() -> void:
 	if ResourceLoader.exists(Heroine.BACKGROUND):
 		bg.texture = load(Heroine.BACKGROUND)
 	root.add_child(bg)
+	# 배경을 살짝 어둡게 — 창·대사 상자가 묻히지 않게 (배경 그림이 밝고 복잡함)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.08, 0.04, 0.02, 0.32)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(dim)
 
 	# 초상화: 배경까지 있는 일러스트(ComfyUI)라 금테 액자에 넣어 보여줌
 	var frame := PanelContainer.new()
