@@ -283,7 +283,7 @@ func save_state() -> void:
 		"sand_total": sand_total, "sand_removed": sand_removed, "needle_col": needle_col,
 		"needle_done": needle_done, "pyr_top": pyr_top, "pyr_left": pyr_left,
 	}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(GameState.file_path(SAVE_PATH), FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(d))
 		f.close()
@@ -298,9 +298,9 @@ var _save_logged := false
 
 ## generate(stage) 뒤에 부름. 저장된 같은 스테이지 산이 있으면 덮어씀
 func load_state() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(GameState.file_path(SAVE_PATH)):
 		return false
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var f := FileAccess.open(GameState.file_path(SAVE_PATH), FileAccess.READ)
 	if f == null:
 		return false
 	var d = JSON.parse_string(f.get_as_text())
@@ -328,8 +328,8 @@ func load_state() -> bool:
 
 
 static func clear_save() -> void:
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(SAVE_PATH)
+	if FileAccess.file_exists(GameState.file_path(SAVE_PATH)):
+		DirAccess.remove_absolute(GameState.file_path(SAVE_PATH))
 
 
 func progress() -> float:

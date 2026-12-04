@@ -29,7 +29,10 @@ const SETTINGS_PATH := "user://settings.json"
 const OFFLINE_MAX_HOURS := 8.0     # 자리 비운 시간은 최대 이만큼만 쳐 줌
 const OFFLINE_RATE := 0.5          # 자리 비운 동안은 고양이 효율의 절반
 
-const SAVE_PATH := "user://save.json"
+const SAVE_PATH_MAIN := "user://save.json"
+## 테스트용 샌드박스: 주소에 ?sandbox 를 붙이면 따로 저장(본 세이브는 안 건드림), 2스테이지·자원 넉넉하게 시작
+var sandbox := false
+var SAVE_PATH := SAVE_PATH_MAIN
 const MAX_STAGE := 4             # 스테이지마다 모래산 밑에 제단 하나. 마지막 스테이지 = 피라미드
 const BRICK_START_STAGE := 2     # 이 스테이지부터 벽돌 층 등장
 const MAX_CATS := 4
@@ -352,14 +355,37 @@ var last_seen: float = 0.0
 var pending_offline: Dictionary = {}   # {"secs": 초, "money": 돈}
 
 
+func _detect_sandbox() -> void:
+	if OS.has_feature("web"):
+		var q = JavaScriptBridge.eval("window.location.search", true)
+		sandbox = typeof(q) == TYPE_STRING and String(q).contains("sandbox")
+	if sandbox:
+		SAVE_PATH = "user://sandbox_save.json"
+
+
+func file_path(p: String) -> String:
+	return p.replace("user://", "user://sandbox_") if sandbox else p
+
+
 func _ready() -> void:
+	_detect_sandbox()
 	for k in UPGRADES:
 		levels[k] = 0
 	_init_pads()
 	for c in CRAFTS:
 		crafts[c] = 0
 	load_settings()
+	var fresh_sandbox := sandbox and not FileAccess.file_exists(SAVE_PATH)
 	load_game()
+	if fresh_sandbox:
+		stage = 2
+		money = 1e6
+		sacks = 100
+		glass = 500.0
+		for c in CRAFTS:
+			crafts[c] = 10
+		pearls = 30
+		skill_points = 10
 	_calc_offline()
 	# 예전 세이브나 이미 넘은 기록도 업적에 반영
 	set_stat("sales", total_sales)

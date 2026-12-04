@@ -60,16 +60,16 @@ func save_state() -> void:
 	var arr := []
 	for c in chests:
 		arr.append({"col": c["col"], "layer": c["layer"], "rarity": c["rarity"], "opened": int(c["state"]) == 2})
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(GameState.file_path(SAVE_PATH), FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"stage": _stage, "chests": arr}))
 		f.close()
 
 
 func _load(stage: int) -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(GameState.file_path(SAVE_PATH)):
 		return false
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var f := FileAccess.open(GameState.file_path(SAVE_PATH), FileAccess.READ)
 	if f == null:
 		return false
 	var d = JSON.parse_string(f.get_as_text())
