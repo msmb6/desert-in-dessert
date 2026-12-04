@@ -116,38 +116,38 @@ const ACHIEVEMENTS := [
 	{"id": "sand_1",    "name": "모래 한 줌",     "desc": "모래 1,000 흡입",        "stat": "sand",      "goal": 1000,    "reward": {"money": 500, "pearls": 1}},
 	{"id": "sand_2",    "name": "모래 한 수레",   "desc": "모래 20,000 흡입",       "stat": "sand",      "goal": 20000,   "reward": {"money": 3000, "pearls": 2}},
 	{"id": "sand_3",    "name": "작은 사구",      "desc": "모래 200,000 흡입",      "stat": "sand",      "goal": 200000,  "reward": {"pearls": 3, "costume": "cat_scarf"}},
-	{"id": "sand_4",    "name": "사막 청소부",    "desc": "모래 1,000,000 흡입",    "stat": "sand",      "goal": 1000000, "reward": {"pearls": 5, "costume": "hero_night"}},
+	{"id": "sand_4",    "name": "사막 청소부",    "desc": "모래 1,000,000 흡입",    "stat": "sand",      "goal": 1000000, "reward": {"pearls": 5, "costume": "hero_modern"}},
 	{"id": "needle_1",  "name": "첫 바늘 조각",   "desc": "바늘 조각 1개 찾기",      "stat": "needles",   "goal": 1,       "reward": {"pearls": 2}},
 	{"id": "needle_4",  "name": "바늘 네 조각",   "desc": "바늘 조각 4개 찾기",      "stat": "needles",   "goal": 4,       "reward": {"pearls": 4, "costume": "cat_goggles"}},
 	{"id": "sack_1",    "name": "포대 장인",      "desc": "포대 20개 만들기",        "stat": "sacks",     "goal": 20,      "reward": {"money": 800, "pearls": 1}},
 	{"id": "sack_2",    "name": "포대 산더미",    "desc": "포대 300개 만들기",       "stat": "sacks",     "goal": 300,     "reward": {"pearls": 3}},
 	{"id": "build_1",   "name": "첫 건설",        "desc": "건물 1채 짓기",           "stat": "builds",    "goal": 1,       "reward": {"money": 300, "pearls": 1}},
-	{"id": "build_5",   "name": "사막 마을",      "desc": "건물 5채 짓기",           "stat": "builds",    "goal": 5,       "reward": {"pearls": 3, "costume": "hero_builder"}},
+	{"id": "build_5",   "name": "사막 마을",      "desc": "건물 5채 짓기",           "stat": "builds",    "goal": 5,       "reward": {"pearls": 3, "costume": "sek_modern"}},
 	{"id": "glass_1",   "name": "첫 유리",        "desc": "유리 100개 만들기",       "stat": "glass",     "goal": 100,     "reward": {"pearls": 2}},
-	{"id": "glass_2",   "name": "유리 궁전",      "desc": "유리 3,000개 만들기",     "stat": "glass",     "goal": 3000,    "reward": {"pearls": 3, "costume": "hero_glass"}},
+	{"id": "glass_2",   "name": "유리 궁전",      "desc": "유리 3,000개 만들기",     "stat": "glass",     "goal": 3000,    "reward": {"pearls": 3, "costume": "hero_sleep"}},
 	{"id": "craft_1",   "name": "공예가",         "desc": "공예품 15개 만들기",      "stat": "crafts",    "goal": 15,      "reward": {"pearls": 2}},
 	{"id": "gift_1",    "name": "첫 선물",        "desc": "선물 1번 주기",           "stat": "gifts",     "goal": 1,       "reward": {"pearls": 1}},
-	{"id": "gift_2",    "name": "선물 공세",      "desc": "선물 20번 주기",          "stat": "gifts",     "goal": 20,      "reward": {"pearls": 3, "costume": "hero_festival"}},
+	{"id": "gift_2",    "name": "선물 공세",      "desc": "선물 20번 주기",          "stat": "gifts",     "goal": 20,      "reward": {"pearls": 3, "costume": "sek_sleep"}},
 	{"id": "love_3",    "name": "가까워진 사이",  "desc": "호감도 Lv.3",             "stat": "affection", "goal": 3,       "reward": {"pearls": 2}},
-	{"id": "love_7",    "name": "특별한 사이",    "desc": "호감도 Lv.7",             "stat": "affection", "goal": 7,       "reward": {"pearls": 5, "costume": "hero_pink"}},
+	{"id": "love_7",    "name": "특별한 사이",    "desc": "호감도 Lv.7",             "stat": "affection", "goal": 7,       "reward": {"pearls": 5, "costume": "hero_swim"}},
 	{"id": "brick_1",   "name": "벽돌 부수기",    "desc": "벽돌 300개 부수기",       "stat": "bricks",    "goal": 300,     "reward": {"pearls": 2, "costume": "cat_helmet"}},
 	{"id": "ult_1",     "name": "필살!",          "desc": "필살기 1번 쓰기",         "stat": "ults",      "goal": 1,       "reward": {"pearls": 1}},
 	{"id": "ult_2",     "name": "필살기 달인",    "desc": "필살기 30번 쓰기",        "stat": "ults",      "goal": 30,      "reward": {"pearls": 3, "costume": "cat_cape"}},
 	{"id": "sales_1",   "name": "큰손 상인",      "desc": "누적 판매 100K",          "stat": "sales",     "goal": 100000,  "reward": {"pearls": 3}},
 	{"id": "sparkle_1", "name": "반짝이 사냥꾼",  "desc": "반짝이 10개 줍기",        "stat": "sparkles",  "goal": 10,      "reward": {"pearls": 2}},
 	{"id": "pet_1",     "name": "골골송",        "desc": "고양이 50번 쓰다듬기",     "stat": "pets",      "goal": 50,      "reward": {"pearls": 2}},
-	{"id": "order_1",   "name": "단골 손님",      "desc": "주문 10개 납품하기",       "stat": "orders",    "goal": 10,      "reward": {"pearls": 2}},
+	{"id": "order_1",   "name": "단골 손님",      "desc": "주문 10개 납품하기",       "stat": "orders",    "goal": 10,      "reward": {"pearls": 2, "costume": "sek_swim"}},
 	# 숨은 업적 (달성 전엔 ??? 로 보임)
 	{"id": "bless_1",   "name": "축복받은 손",    "desc": "히로인의 축복 15번 받기",  "stat": "blessings", "goal": 15,      "reward": {"pearls": 3}, "hidden": true},
 	{"id": "both_love", "name": "두 마리 토끼",   "desc": "두 히로인 모두 호감도 Lv.4", "stat": "both_love", "goal": 4,      "reward": {"pearls": 5}, "hidden": true},
 	{"id": "pet_2",     "name": "고양이 집사",    "desc": "고양이 300번 쓰다듬기",    "stat": "pets",      "goal": 300,     "reward": {"pearls": 4}, "hidden": true},
 	{"id": "loop_2",    "name": "또 왔네?",       "desc": "2회차 시작하기",           "stat": "loop",      "goal": 2,       "reward": {"pearls": 5}, "hidden": true},
-	{"id": "event_all", "name": "추억 수집가",    "desc": "캐릭터 이벤트 12개 모두 보기", "stat": "events", "goal": 12,     "reward": {"pearls": 5}},
+	{"id": "event_all", "name": "추억 수집가",    "desc": "캐릭터 이벤트 12개 모두 보기", "stat": "events", "goal": 12,     "reward": {"pearls": 5, "costume": "sek_festival"}},
 	{"id": "chest_1",   "name": "첫 보물",        "desc": "보물상자 1개 열기",       "stat": "chests",    "goal": 1,       "reward": {"pearls": 1}},
 	{"id": "chest_2",   "name": "보물 사냥꾼",    "desc": "보물상자 15개 열기",      "stat": "chests",    "goal": 15,      "reward": {"pearls": 3}},
 	{"id": "dex_half",  "name": "반쯤 찬 도감",   "desc": "도감 6종 모으기",         "stat": "dex",       "goal": 6,       "reward": {"pearls": 3}},
 	{"id": "dex_full",  "name": "사막 박물관",    "desc": "도감 12종 모두 모으기",    "stat": "dex",       "goal": 12,      "reward": {"pearls": 8}},
-	{"id": "clear",     "name": "바늘 완성",      "desc": "피라미드를 다 빨아들이기", "stat": "cleared",   "goal": 1,       "reward": {"pearls": 10, "costume": "hero_gold"}},
+	{"id": "clear",     "name": "바늘 완성",      "desc": "피라미드를 다 빨아들이기", "stat": "cleared",   "goal": 1,       "reward": {"pearls": 10, "costume": "hero_festival"}},
 ]
 
 # ── 보물 도감 (보물상자에서 나옴, 처음부터 해도 유지) ─────────────
@@ -224,24 +224,29 @@ func open_chest(rarity: String) -> Dictionary:
 
 
 # ── 복장 ──────────────────────────────────────────────────
-# target: heroine(디저트 캐릭터) / cat(고양이 전체). 업적으로 해금되고, 옷장에서 사막 진주로 구매해서 입힘
-# 복장 그림이 있으면 그림, 없으면 색(tint)만 바뀜
-#   캐릭터: assets/character/outfits/<id>.png,  고양이: assets/partner/outfits/<id>.png
+# target: heroine(네페르) / sekhmet(세크메트) / cat(고양이 전체). 업적으로 해금되고, 옷장에서 사막 진주로 구매해서 입힘
+# 히로인 복장은 겹치지 않게 카테고리로: 기본 / 수영복 / 현대복 / 잠옷 / 축제 드레스 (2026-12-04 사용자 결정)
+#   네페르: assets/character/outfits/<id>.png,  세크메트: assets/character/sekhmet/outfits/<id>.png
+#   고양이: assets/partner/outfits/<id>_<번호>.png (없으면 색만)
 const COSTUMES := {
-	"hero_default":  {"name": "기본 신관복",   "target": "heroine", "price": 0,  "tint": Color(1, 1, 1)},
-	"hero_night":    {"name": "밤의 신관복",   "target": "heroine", "price": 6,  "tint": Color(0.7, 0.75, 1.0)},
-	"hero_builder":  {"name": "외출복",        "target": "heroine", "price": 4,  "tint": Color(1.0, 0.85, 0.65)},
-	"hero_glass":    {"name": "유리 장신구",   "target": "heroine", "price": 5,  "tint": Color(0.8, 1.0, 1.0)},
-	"hero_festival": {"name": "황금 갑옷",     "target": "heroine", "price": 6,  "tint": Color(1.0, 0.8, 0.7)},
-	"hero_pink":     {"name": "연분홍 드레스", "target": "heroine", "price": 8,  "tint": Color(1.0, 0.82, 0.9)},
-	"hero_gold":     {"name": "옥좌의 예복",   "target": "heroine", "price": 12, "tint": Color(1.0, 0.92, 0.6)},
+	"hero_default":  {"name": "기본 신관복",   "target": "heroine", "price": 0, "tint": Color(1, 1, 1)},
+	"hero_swim":     {"name": "수영복",        "target": "heroine", "price": 6, "tint": Color(0.85, 0.95, 1.0)},
+	"hero_modern":   {"name": "현대복",        "target": "heroine", "price": 4, "tint": Color(1.0, 0.9, 0.75)},
+	"hero_sleep":    {"name": "잠옷",          "target": "heroine", "price": 5, "tint": Color(0.85, 0.85, 1.0)},
+	"hero_festival": {"name": "축제 드레스",   "target": "heroine", "price": 8, "tint": Color(1.0, 0.85, 0.7)},
+	"sek_default":   {"name": "기본 무희복",   "target": "sekhmet", "price": 0, "tint": Color(1, 1, 1)},
+	"sek_swim":      {"name": "수영복",        "target": "sekhmet", "price": 6, "tint": Color(1.0, 0.85, 0.8)},
+	"sek_modern":    {"name": "현대복",        "target": "sekhmet", "price": 4, "tint": Color(0.85, 0.85, 0.9)},
+	"sek_sleep":     {"name": "잠옷",          "target": "sekhmet", "price": 5, "tint": Color(0.9, 0.9, 1.0)},
+	"sek_festival":  {"name": "축제 드레스",   "target": "sekhmet", "price": 8, "tint": Color(1.0, 0.8, 0.8)},
 	"cat_default":   {"name": "맨몸",          "target": "cat", "price": 0, "tint": Color(1, 1, 1)},
 	"cat_scarf":     {"name": "모래색 스카프", "target": "cat", "price": 3, "tint": Color(1.0, 0.9, 0.7)},
 	"cat_goggles":   {"name": "모래 고글",     "target": "cat", "price": 4, "tint": Color(0.85, 0.95, 1.0)},
 	"cat_helmet":    {"name": "안전모",        "target": "cat", "price": 4, "tint": Color(1.0, 0.95, 0.55)},
 	"cat_cape":      {"name": "필살 망토",     "target": "cat", "price": 6, "tint": Color(1.0, 0.7, 0.7)},
 }
-const COSTUME_ORDER := ["hero_default", "hero_night", "hero_builder", "hero_glass", "hero_festival", "hero_pink", "hero_gold",
+const COSTUME_ORDER := ["hero_default", "hero_swim", "hero_modern", "hero_sleep", "hero_festival",
+	"sek_default", "sek_swim", "sek_modern", "sek_sleep", "sek_festival",
 	"cat_default", "cat_scarf", "cat_goggles", "cat_helmet", "cat_cape"]
 const SALES_MILESTONES := [100.0, 1000.0, 10000.0, 100000.0, 1000000.0]   # 누적 판매액 → 스킬 포인트 +1
 const NEEDLE_SKILL_POINTS := 2
@@ -340,8 +345,11 @@ var stats: Dictionary = {}          # sand, needles, sacks, builds, glass, craft
 var achieved: Array = []            # 달성한 업적 id
 var claimed: Array = []             # 보상을 받은 업적 id
 var pearls: int = 0                 # 사막 진주 (특수재화)
-var owned_costumes: Array = ["hero_default", "cat_default"]
-var equipped: Dictionary = {"heroine": "hero_default", "cat": "cat_default"}
+var owned_costumes: Array = ["hero_default", "sek_default", "cat_default"]
+var equipped: Dictionary = {"heroine": "hero_default", "sekhmet": "sek_default", "cat": "cat_default"}
+const DEFAULT_COSTUME := {"heroine": "hero_default", "sekhmet": "sek_default", "cat": "cat_default"}
+# 예전 복장 id → 새 카테고리 (예전 세이브 옮기기)
+const OLD_COSTUMES := {"hero_night": "hero_sleep", "hero_builder": "hero_modern", "hero_glass": "hero_sleep", "hero_pink": "hero_swim", "hero_gold": "hero_festival"}
 # 필살기
 var equipped_ult: String = ""
 var ult_gauge: float = 0.0          # 0~1
@@ -1013,8 +1021,7 @@ func reward_text(r: Dictionary) -> String:
 	if r.has("pearls"):
 		parts.append("진주 %d" % int(r["pearls"]))
 	if r.has("costume"):
-		var c: Dictionary = COSTUMES[r["costume"]]
-		parts.append("복장 '%s' 해금" % c["name"])
+		parts.append("복장 '%s' 해금" % costume_label(r["costume"]))
 	return ", ".join(PackedStringArray(parts))
 
 
@@ -1041,6 +1048,13 @@ func costume_unlocked(id: String) -> bool:
 		if a["reward"].get("costume", "") == id:
 			return claimed.has(a["id"])
 	return false
+
+
+## "세크메트 수영복"처럼 누구 옷인지 붙인 이름
+func costume_label(id: String) -> String:
+	var c: Dictionary = COSTUMES[id]
+	var who: String = {"heroine": "네페르", "sekhmet": "세크메트", "cat": "고양이"}.get(c["target"], "")
+	return "%s %s" % [who, c["name"]]
 
 
 func costume_source(id: String) -> String:   # 어느 업적에서 해금되는지
@@ -1076,7 +1090,8 @@ func costume_tint(target: String) -> Color:
 ## 복장 그림이 있으면 그 경로, 없으면 ""
 func costume_image(target: String) -> String:
 	var id: String = equipped.get(target, "")
-	var path := ("res://assets/character/outfits/%s.png" if target == "heroine" else "res://assets/partner/outfits/%s.png") % id
+	var fmt_path := {"heroine": "res://assets/character/outfits/%s.png", "sekhmet": "res://assets/character/sekhmet/outfits/%s.png"}.get(target, "res://assets/partner/outfits/%s.png")
+	var path: String = fmt_path % id
 	return path if ResourceLoader.exists(path) else ""
 
 
@@ -1317,11 +1332,16 @@ func load_game() -> void:
 	achieved = data.get("achieved", [])
 	claimed = data.get("claimed", [])
 	pearls = int(data.get("pearls", 0))
-	owned_costumes = data.get("owned_costumes", ["hero_default", "cat_default"])
+	var loaded_owned: Array = data.get("owned_costumes", [])
+	owned_costumes = ["hero_default", "sek_default", "cat_default"]
+	for c in loaded_owned:
+		var nc: String = OLD_COSTUMES.get(c, c)
+		if COSTUMES.has(nc) and not owned_costumes.has(nc):
+			owned_costumes.append(nc)
 	var eq: Dictionary = data.get("equipped", {})
-	for t in ["heroine", "cat"]:
-		var c: String = eq.get(t, "")
-		equipped[t] = c if COSTUMES.has(c) and owned_costumes.has(c) else ("hero_default" if t == "heroine" else "cat_default")
+	for t in DEFAULT_COSTUME:
+		var c: String = OLD_COSTUMES.get(eq.get(t, ""), eq.get(t, ""))
+		equipped[t] = c if COSTUMES.has(c) and owned_costumes.has(c) else DEFAULT_COSTUME[t]
 	equipped_ult = String(data.get("equipped_ult", ""))
 	if equipped_ult != "" and not skills.has(equipped_ult):
 		equipped_ult = ""

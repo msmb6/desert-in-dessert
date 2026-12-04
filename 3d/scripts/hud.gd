@@ -1545,11 +1545,11 @@ func _refresh_achievements() -> void:
 			h.add_child(b)
 	else:
 		var info := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
-		info.text = "복장은 업적으로 해금되고, 사막 진주로 사서 입혀요.  (네페르 그림 / 고양이 4마리 그림이 바뀌어요)"
+		info.text = "복장은 업적으로 해금되고, 사막 진주로 사서 입혀요.  (디저트 모드의 네페르·세크메트 그림, 고양이 4마리 그림이 바뀌어요)"
 		ach_list.add_child(info)
-		for target in ["heroine", "cat"]:
+		for target in ["heroine", "sekhmet", "cat"]:
 			var head := _label(Label.new(), 19, Color(1, 0.8, 0.45) if target == "cat" else Color(1, 0.65, 0.8))
-			head.text = "디저트 캐릭터" if target == "heroine" else "고양이"
+			head.text = {"heroine": "네페르", "sekhmet": "세크메트", "cat": "고양이"}[target]
 			ach_list.add_child(head)
 			for id in GameState.COSTUME_ORDER:
 				var c: Dictionary = GameState.COSTUMES[id]
@@ -1586,6 +1586,13 @@ func _refresh_achievements() -> void:
 					elif ResourceLoader.exists("res://assets/partner/partner.png"):
 						th = load("res://assets/partner/partner.png")
 						tt = Color(1, 1, 1).lerp(c["tint"], 0.45)
+				elif target == "sekhmet":
+					var sp := "res://assets/character/sekhmet/outfits/%s.png" % id
+					if ResourceLoader.exists(sp):
+						th = load(sp)
+					elif ResourceLoader.exists(HeroineSek.IMG % "shy"):
+						th = load(HeroineSek.IMG % "shy")
+						tt = c["tint"]
 				else:
 					var hp := "res://assets/character/outfits/%s.png" % id
 					if ResourceLoader.exists(hp):
@@ -1609,7 +1616,7 @@ func _on_claim(id: String) -> void:
 	if GameState.claim(id):
 		var r: Dictionary = GameState.achievement(id)["reward"]
 		if r.has("costume"):
-			show_banner("복장 '%s' 해금! 옷장에서 살 수 있어요" % GameState.COSTUMES[r["costume"]]["name"])
+			show_banner("복장 '%s' 해금! 옷장에서 살 수 있어요" % GameState.costume_label(r["costume"]))
 		refresh()
 		_refresh_achievements()
 

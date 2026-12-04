@@ -274,6 +274,8 @@ func _sek_face(expr: String) -> void:
 			portrait.texture = load(Heroine.IMAGE_HAPPY)
 			_face_t = 3.5
 		return
+	if GameState.costume_image("sekhmet") != "":
+		return   # 복장을 입고 있으면 표정 그림 대신 복장 그림 유지
 	if expr != "shy":
 		_face_t = 4.0
 	var path: String = HeroineSek.IMG % expr
@@ -285,7 +287,12 @@ func _sek_face(expr: String) -> void:
 ## 복장: 복장 그림이 있으면 그 그림, 없으면 기본 그림에 색만 입힘
 func _apply_costume() -> void:
 	if who == "sekhmet":
-		_sek_face("shy")
+		var simg := GameState.costume_image("sekhmet")
+		if simg != "":
+			portrait.texture = load(simg)
+			portrait.modulate = Color(1, 1, 1)
+		else:
+			_sek_face("shy")
 		return
 	var img := GameState.costume_image("heroine")
 	if img != "":
@@ -298,11 +305,12 @@ func _apply_costume() -> void:
 
 
 func _on_costume_changed(target: String) -> void:
-	if target == "heroine" and who == "nefer":
+	if (target == "heroine" and who == "nefer") or (target == "sekhmet" and who == "sekhmet"):
 		_apply_costume()
-		var outfit: String = GameState.equipped.get("heroine", "")
-		if visible and Heroine.COSTUME_LINES.has(outfit):
-			_say(Heroine.COSTUME_LINES[outfit])
+		var outfit: String = GameState.equipped.get(target, "")
+		var lines: Dictionary = H().COSTUME_LINES
+		if visible and lines.has(outfit):
+			_say(lines[outfit])
 
 
 func open() -> void:
@@ -310,9 +318,10 @@ func open() -> void:
 	_refresh_events()
 	gift_panel.visible = false
 	_set_who(who)
-	var outfit: String = GameState.equipped.get("heroine", "")
-	if who == "nefer" and Heroine.COSTUME_LINES.has(outfit) and randf() < 0.6:
-		_say(Heroine.COSTUME_LINES[outfit])
+	var outfit: String = GameState.equipped.get("heroine" if who == "nefer" else "sekhmet", "")
+	var clines: Dictionary = H().COSTUME_LINES
+	if clines.has(outfit) and randf() < 0.6:
+		_say(clines[outfit])
 	_flash()
 
 

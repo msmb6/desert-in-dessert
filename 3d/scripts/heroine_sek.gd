@@ -31,6 +31,14 @@ const TALKS := [
 const TALK_COOLDOWN_LINES := ["잠깐, 숨 좀 돌리고! 방금 한 바퀴 돌았단 말이야.", "후훗, 그렇게 내 얘기가 듣고 싶어? 조금만 있다가~"]
 
 ## 선물 취향 (호감도 배율)
+# 복장을 입고 있을 때 디저트 모드에 들어오면 가끔 하는 말
+const COSTUME_LINES := {
+	"sek_swim":     "오아시스 수영 대회 나갈 거야! 사자는 물 싫어한다고? 그건 편견이야~",
+	"sek_modern":   "가죽 재킷, 도시에선 이렇게 입는대. 어때, 좀 멋있지?",
+	"sek_sleep":    "하암… 춤 연습하다 그대로 잠들 뻔했어. 잠옷 차림 보면 안 되는데!",
+	"sek_festival": "축제 드레스는 춤출 때 제일 예쁘게 펄럭여. 오늘 밤 한 곡 같이 출래?",
+}
+
 const GIFT_LIKES := {"perfume": 1.5, "amulet": 1.0, "flower": 0.8}
 
 const GIFT_LINES := {

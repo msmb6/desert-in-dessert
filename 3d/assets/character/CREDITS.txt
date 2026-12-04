@@ -2,8 +2,10 @@ heroine.png — 사용자 ComfyUI 생성 그림 (anubis_pixel_00001_.png)
 - 설정: claude/character-art-prompts.md (Illustrious-XL v2.0 + pixel-art-xl LoRA, 둘 다 OpenRAIL-M)
 - 배경이 있는 그림이라 디저트 모드에서 금테 액자에 넣어 보여줌
 (이전 임시 그림: sutemo "Female Character Sprite for Visual Novel" 재채색 — 교체됨)
-outfits/ — 사용자 ComfyUI 생성 그림: hero_night=anubis_v_robe, hero_builder=anubis_v_casual, hero_festival=anubis_v_armor, hero_gold=anubis_v_throne
 merchant/ — 사용자 ComfyUI 생성 그림 merchant_f_{smile,laugh,think,wow} (레일라, 사막여우 카라반 상인; 윗부분 정사각 크롭 260px), face_round = 동그란 얼굴 아이콘
 sekhmet/ — 사용자 ComfyUI 생성 그림 sekhmet_dancer_{shy,wink,spin,grin} (디저트 모드 두 번째 히로인 표정)
 heroine_happy.png — anubis_pixel_00001을 img2img(denoise 0.55, seed 9302, '(happy, closed eyes, big smile:1.4)')로 표정만 바꾼 그림. 기본 복장에서 대화·선물 때 잠깐 보임
-outfits/hero_glass.png, hero_pink.png — anubis_pixel_00001 img2img(denoise 0.8, seed 9411/9412 batch 2번째)로 복장만 바꾼 그림
+복장 (2026-12-04 카테고리 개편: 기본 / 수영복 / 현대복 / 잠옷 / 축제 드레스) — 모두 ComfyUI 생성
+- outfits/hero_swim·hero_modern·hero_sleep (seed 9500~9502 txt2img), hero_festival (seed 9601)
+- sekhmet/outfits/sek_modern (seed 9505 txt2img), sek_swim·sek_sleep (sekhmet_dancer_shy img2img denoise 0.82, seed 9701/9702), sek_festival (img2img 0.78, seed 9713)
+- 노출이 심하거나 어려 보이거나 캐릭터가 달라진 결과는 버림
