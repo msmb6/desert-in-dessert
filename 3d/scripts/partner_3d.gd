@@ -1,5 +1,5 @@
 extends Node3D
-## 파트너 (임시 고양이) — 3D 공간에 늘 카메라를 보는 그림(Sprite3D)으로 표시
+## 파트너 고양이 — 3D 공간에 늘 카메라를 보는 그림(Sprite3D)으로 표시
 ## 스테이지를 깰 때마다 한 마리씩 늘어납니다.
 ## ▶ 이미지 교체 (투명 PNG 추천, 크기 자동 조절)
 ##   1번 고양이: assets/partner/partner.png
@@ -47,7 +47,7 @@ func _ready() -> void:
 	_make_outline()
 
 
-## 복장: 복장 그림(assets/partner/outfits/<id>.png)이 있으면 그 그림, 없으면 고양이 그림에 복장 색을 곱함 (임시)
+## 복장: 고양이별 복장 그림(outfits/<id>_<번호>.png) → 공용 그림(outfits/<id>.png) → 없으면 고양이 그림에 복장 색을 살짝
 func _apply_costume() -> void:
 	var outfit := GameState.costume_image("cat")
 	var own := PARTNER_TEXTURE_N % (index + 1)

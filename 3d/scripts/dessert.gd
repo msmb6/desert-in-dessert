@@ -282,7 +282,7 @@ func _sek_face(expr: String) -> void:
 		portrait.modulate = Color(1, 1, 1)
 
 
-## 복장: 복장 그림이 있으면 그 그림, 없으면 기본 그림에 색만 입힘 (임시)
+## 복장: 복장 그림이 있으면 그 그림, 없으면 기본 그림에 색만 입힘
 func _apply_costume() -> void:
 	if who == "sekhmet":
 		_sek_face("shy")

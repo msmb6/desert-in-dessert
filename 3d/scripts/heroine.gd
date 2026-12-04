@@ -1,6 +1,6 @@
 class_name Heroine
 extends RefCounted
-## 디저트 모드 캐릭터 데이터 (임시 캐릭터: 사막 신전의 견습 신관)
+## 디저트 모드 히로인 1 — 네페르 (오아시스 신전의 견습 신관)
 ##
 ## ▶ 그림 교체: assets/character/heroine.png 덮어쓰기 (투명 PNG, 세로로 긴 그림 권장)
 ## ▶ 배경 교체: assets/dessert/room.png (16:9)

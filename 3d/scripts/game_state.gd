@@ -225,7 +225,7 @@ func open_chest(rarity: String) -> Dictionary:
 
 # ── 복장 ──────────────────────────────────────────────────
 # target: heroine(디저트 캐릭터) / cat(고양이 전체). 업적으로 해금되고, 옷장에서 사막 진주로 구매해서 입힘
-# 임시: 그림 대신 색(tint)만 바뀜. 그림이 생기면 image 경로에 넣으면 그걸 씀
+# 복장 그림이 있으면 그림, 없으면 색(tint)만 바뀜
 #   캐릭터: assets/character/outfits/<id>.png,  고양이: assets/partner/outfits/<id>.png
 const COSTUMES := {
 	"hero_default":  {"name": "기본 신관복",   "target": "heroine", "price": 0,  "tint": Color(1, 1, 1)},
