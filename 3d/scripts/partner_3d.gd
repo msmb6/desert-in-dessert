@@ -59,7 +59,8 @@ func _apply_costume() -> void:
 	elif ResourceLoader.exists(PARTNER_TEXTURE):
 		sprite.texture = load(PARTNER_TEXTURE)
 		base_tint = TINTS[index % TINTS.size()]
-	sprite.modulate = base_tint * GameState.costume_tint("cat")
+	# 복장 그림이 없으면 색만 살짝 (진짜 도트 그림이라 색을 세게 곱하면 어색함)
+	sprite.modulate = base_tint * Color(1, 1, 1).lerp(GameState.costume_tint("cat"), 0.45)
 
 
 func _on_costume_changed(target: String) -> void:
