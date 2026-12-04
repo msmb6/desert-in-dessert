@@ -3,4 +3,5 @@ heroine.png — 사용자 ComfyUI 생성 그림 (anubis_pixel_00001_.png)
 - 배경이 있는 그림이라 디저트 모드에서 금테 액자에 넣어 보여줌
 (이전 임시 그림: sutemo "Female Character Sprite for Visual Novel" 재채색 — 교체됨)
 outfits/ — 사용자 ComfyUI 생성 그림: hero_night=anubis_v_robe, hero_builder=anubis_v_casual, hero_festival=anubis_v_armor, hero_gold=anubis_v_throne
-merchant/ — 사용자 ComfyUI 생성 그림 sekhmet_dancer_{grin,shy,spin,wink} (윗부분 정사각 크롭, 260px) — 상인 수레 창의 상인 얼굴
+merchant/ — 사용자 ComfyUI 생성 그림 merchant_f_{smile,laugh,think,wow} (레일라, 사막여우 카라반 상인; 윗부분 정사각 크롭 260px), face_round = 동그란 얼굴 아이콘
+sekhmet/ — 사용자 ComfyUI 생성 그림 sekhmet_dancer_{shy,wink,spin,grin} (디저트 모드 두 번째 히로인 표정)
