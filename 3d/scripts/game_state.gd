@@ -270,7 +270,7 @@ const EVENTS := [
 	{"id": "ev_nefer_2", "who": "네페르",   "title": "도시 나들이",   "need": {"affection": 2}},
 	{"id": "ev_nefer_3", "who": "네페르",   "title": "모래의 수호자", "need": {"affection": 3}},
 	{"id": "ev_nefer_4", "who": "네페르",   "title": "옥좌의 약속",   "need": {"affection": 4}},
-	{"id": "ev_sek_1",   "who": "세크메트", "title": "떠돌이 상인",   "need": {"affection_sek": 1}},
+	{"id": "ev_sek_1",   "who": "세크메트", "title": "카라반의 무희",   "need": {"affection_sek": 1}},
 	{"id": "ev_sek_2",   "who": "세크메트", "title": "금화의 춤",     "need": {"affection_sek": 2}},
 	{"id": "ev_sek_3",   "who": "세크메트", "title": "베일 아래",     "need": {"affection_sek": 3}},
 	{"id": "ev_sek_4",   "who": "세크메트", "title": "사자의 미소",   "need": {"affection_sek": 4}},
