@@ -1031,7 +1031,12 @@ func _refresh_window() -> void:
 				if nnew > 0:
 					sb.text = "레일라의 이야기  (새 이야기 %d)" % nnew
 				elif any_seen:
-					sb.text = "레일라의 이야기  (다시 보기)"
+					var nxt := ""
+					for e in GameState.EVENTS:
+						if e["who"] == "레일라" and not GameState.event_unlocked(e):
+							nxt = " · 다음은 주문 %d번" % int(e["need"]["orders"])
+							break
+					sb.text = "레일라의 이야기  (다시 보기%s)" % nxt
 				else:
 					sb.text = "레일라의 이야기  (주문 %d번 납품하면)" % int(GameState.EVENTS.filter(func(e): return e["who"] == "레일라")[0]["need"]["orders"])
 				sb.disabled = nnew == 0 and not any_seen
