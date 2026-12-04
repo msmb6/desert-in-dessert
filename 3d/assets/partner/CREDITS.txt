@@ -1,0 +1,1 @@
+partner.png, partner2~4.png — ComfyUI(Illustrious-XL + pixel-art-xl LoRA)로 생성, 배경 제거 (시드 8803~8805, 8811)

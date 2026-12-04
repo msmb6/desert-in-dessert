@@ -40,6 +40,7 @@ func _ready() -> void:
 	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	sprite.shaded = false
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST   # 도트 그림이 뭉개지지 않게
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	sprite.position = Vector3(0, PARTNER_HEIGHT * 0.5, 0)
 	add_child(sprite)
