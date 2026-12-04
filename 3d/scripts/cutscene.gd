@@ -205,7 +205,15 @@ func _finish() -> void:
 	finished.emit(_id)
 
 
+var _blip_t := 0.0
+
 func _process(delta: float) -> void:
 	if visible:
 		_t += delta
 		hint.modulate.a = 0.55 + 0.45 * sin(_t * 4.0)
+		if text.visible_ratio < 1.0 and speaker.visible:
+			_blip_t -= delta
+			if _blip_t <= 0.0:
+				_blip_t = 0.07
+				var pitch: float = {"네페르": 0.9, "세크메트": 1.15, "레일라": 1.3, "미우": 1.6}.get(speaker.text, 1.0)
+				Sfx.play("blip", pitch + randf_range(-0.05, 0.05), -15.0)
