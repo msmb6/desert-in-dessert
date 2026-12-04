@@ -1591,7 +1591,7 @@ func _refresh_achievements() -> void:
 			h.add_child(b)
 	else:
 		var info := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
-		info.text = "복장은 업적으로 해금되고, 사막 진주로 사서 입혀요.  (디저트 모드의 네페르·세크메트 그림, 고양이 4마리 그림이 바뀌어요)"
+		info.text = "복장은 업적으로 해금되고, 사막 진주로 사서 입혀요.  옷을 한 벌 사 줄 때마다 그 히로인 호감도가 10%% 더 잘 올라요.  (지금 네페르 +%d%% · 세크메트 +%d%%)" % [int(round(GameState.wardrobe_bonus("nefer") * 100.0)), int(round(GameState.wardrobe_bonus("sekhmet") * 100.0))]
 		ach_list.add_child(info)
 		for target in ["heroine", "sekhmet", "cat"]:
 			var head := _label(Label.new(), 19, Color(1, 0.8, 0.45) if target == "cat" else Color(1, 0.65, 0.8))

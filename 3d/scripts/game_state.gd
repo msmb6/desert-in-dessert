@@ -631,7 +631,18 @@ func aff_level(who := "nefer") -> int:
 	return sek_affection_level if who == "sekhmet" else affection_level
 
 
+## 옷을 사 줄수록 그 히로인 호감도가 더 잘 오름 (기본 옷 빼고 한 벌마다 +10%)
+func wardrobe_bonus(who: String) -> float:
+	var target := "heroine" if who == "nefer" else "sekhmet"
+	var n := 0
+	for cid in owned_costumes:
+		if COSTUMES.has(cid) and COSTUMES[cid]["target"] == target and int(COSTUMES[cid]["price"]) > 0:
+			n += 1
+	return 0.1 * n
+
+
 func add_affection(amount: float, who := "nefer") -> int:
+	amount *= 1.0 + wardrobe_bonus(who)
 	var ups := 0
 	if who == "sekhmet":
 		sek_affection += amount
