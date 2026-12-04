@@ -767,6 +767,12 @@ func _build_merchant() -> void:
 		mv.add_child(ml)
 		_w["m_face"] = face
 		_w["m_line"] = ml
+		if not GameState.seen_comics.has("leila_hello"):
+			GameState.seen_comics.append("leila_hello")
+			GameState.save_game()
+			ml.text = "처음 뵙겠어요! 사막여우 카라반의 레일라예요. 모래든 유리든 가져오시면 제가 제일 좋은 값에 사 드릴게요~"
+			face.texture = load(MERCHANT_IMG % "wow") if ResourceLoader.exists(MERCHANT_IMG % "wow") else face.texture
+			_merchant_face_t = 5.0
 		var sb := _button("레일라의 이야기", _on_merchant_story, 14)
 		_style_button(sb, 14, "pink")
 		sb.custom_minimum_size = Vector2(0, 34)
