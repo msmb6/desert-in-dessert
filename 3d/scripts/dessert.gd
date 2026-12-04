@@ -61,7 +61,7 @@ func _ready() -> void:
 
 	# 왼쪽 패널: 이름, 호감도, 버튼
 	var panel := PanelContainer.new()
-	panel.position = Vector2(40, 40)
+	panel.position = Vector2(40, 20)
 	panel.custom_minimum_size = Vector2(380, 0)
 	panel.add_theme_stylebox_override("panel", UISkin.window("pink", 22))
 	root.add_child(panel)
@@ -127,7 +127,7 @@ func _ready() -> void:
 	event_panel.add_theme_constant_override("separation", 6)
 	event_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	event_scroll.visible = false
-	event_scroll.custom_minimum_size = Vector2(0, 230)   # 목록이 길어도 아래 대화창을 덮지 않게
+	event_scroll.custom_minimum_size = Vector2(0, 180)   # 목록이 길어도 아래 대화창을 덮지 않게
 	event_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	UISkin.scroll(event_scroll)
 	event_scroll.add_child(event_panel)
@@ -139,8 +139,8 @@ func _ready() -> void:
 
 	# 대화 상자
 	var box := PanelContainer.new()
-	box.position = Vector2(40, 560)
-	box.custom_minimum_size = Vector2(1200, 130)
+	box.position = Vector2(440, 560)          # 왼쪽 패널과 나란히 (패널이 길어져도 안 겹치게)
+	box.custom_minimum_size = Vector2(800, 130)
 	box.add_theme_stylebox_override("panel", UISkin.window("pink", 24))
 	root.add_child(box)
 	var dv := VBoxContainer.new()
@@ -150,7 +150,7 @@ func _ready() -> void:
 	dv.add_child(dialog_name)
 	_lab(dialog_text, 21, Color(0.25, 0.15, 0.15))
 	dialog_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialog_text.custom_minimum_size = Vector2(1160, 0)
+	dialog_text.custom_minimum_size = Vector2(752, 0)
 	dv.add_child(dialog_text)
 
 	# 모드 전환 연출 (모래 → 설탕처럼 하얗게 번쩍)
