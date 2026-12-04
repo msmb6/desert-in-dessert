@@ -1120,3 +1120,14 @@ func _process(delta: float) -> void:
 	for e in _rate_window:
 		sum += float(e[1])
 	hud.set_rate(sum / 5.0)
+
+
+## 탭을 떠날 때 파던 산·보물상자도 바로 저장 (10초 주기를 기다리지 않음)
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+		if _title:
+			return
+		if field and is_instance_valid(field) and _intro_t < 0.0:
+			field.save_state()
+		if treasure and is_instance_valid(treasure):
+			treasure.save_state()
