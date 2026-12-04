@@ -447,6 +447,11 @@ func _ready() -> void:
 			crafts[c] = 10
 		pearls = 30
 		skill_points = 10
+	if sandbox:
+		# 테스트용: 옷은 전부 가진 상태로 (매번)
+		for cid in COSTUMES:
+			if not owned_costumes.has(cid):
+				owned_costumes.append(cid)
 	_calc_offline()
 	# 예전 세이브나 이미 넘은 기록도 업적에 반영
 	set_stat("sales", total_sales)
