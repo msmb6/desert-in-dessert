@@ -38,6 +38,9 @@ const COSTUME_LINES := {
 }
 const TALK_COOLDOWN_LINES := ["방금 얘기했잖아요. 조금 있다가 또 얘기해요.", "후후, 할 얘기가 그렇게 많아요? 잠깐만 쉬었다 해요."]
 
+## 선물 취향 (호감도 배율)
+const GIFT_LIKES := {"amulet": 1.5, "flower": 1.2, "perfume": 0.8}
+
 ## 선물 반응 (공예품 id → 대사)
 const GIFT_LINES := {
 	"flower": "유리로 만든 꽃이요? 시들지 않는 꽃이네요… 고마워요.",

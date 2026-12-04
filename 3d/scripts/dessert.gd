@@ -20,6 +20,8 @@ var event_btn: Button
 var event_panel := VBoxContainer.new()
 var event_scroll := ScrollContainer.new()
 var fade := ColorRect.new()
+var bg := TextureRect.new()
+const BG_SEK := "res://assets/dessert/tent.png"   # 세크메트: 카라반 천막
 var who := "nefer"                 # 지금 보고 있는 히로인 (nefer / sekhmet)
 var who_tabs := {}
 var title_label := Label.new()
@@ -35,10 +37,10 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(root)
 
-	var bg := TextureRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if ResourceLoader.exists(Heroine.BACKGROUND):
 		bg.texture = load(Heroine.BACKGROUND)
 	root.add_child(bg)
@@ -240,6 +242,9 @@ func _set_who(id: String) -> void:
 	dialog_name.text = H().NAME
 	title_label.text = H().TITLE
 	face_icon.texture = UISkin.icon(who)
+	var bgp: String = BG_SEK if who == "sekhmet" and ResourceLoader.exists(BG_SEK) else Heroine.BACKGROUND
+	if ResourceLoader.exists(bgp):
+		bg.texture = load(bgp)
 	_apply_costume()
 	_refresh_events()
 	if visible:
@@ -338,6 +343,12 @@ func _on_talk() -> void:
 	_after_affection(line, ups)
 
 
+## 취향: 좋아하는 선물은 호감도 ×1.5, 덜 좋아하는 건 ×0.8
+func _gift_mult(id: String) -> float:
+	var likes: Dictionary = H().GIFT_LIKES
+	return float(likes.get(id, 1.0))
+
+
 func _toggle_gifts() -> void:
 	gift_panel.visible = not gift_panel.visible
 	event_scroll.visible = false
@@ -348,7 +359,8 @@ func _on_gift(id: String) -> void:
 		return
 	GameState.crafts[id] = int(GameState.crafts[id]) - 1
 	GameState.add_stat("gifts", 1)
-	var ups := GameState.add_affection(float(GameState.CRAFTS[id]["affection"]), who)
+	var gain := float(GameState.CRAFTS[id]["affection"]) * _gift_mult(id)
+	var ups := GameState.add_affection(gain, who)
 	_hop()
 	_sek_face("spin")
 	_after_affection(H().GIFT_LINES.get(id, "고마워!"), ups)
@@ -390,6 +402,8 @@ func _process(delta: float) -> void:
 	for id in gift_rows:
 		var r: Dictionary = gift_rows[id]
 		var c: Dictionary = GameState.CRAFTS[id]
-		(r["label"] as Label).text = "%s ×%d  (+%d)" % [c["name"], int(GameState.crafts[id]), int(c["affection"])]
+		var m := _gift_mult(id)
+		var tag := "  ♥좋아함" if m > 1.0 else ("" if m >= 1.0 else "  …시큰둥")
+		(r["label"] as Label).text = "%s ×%d  (+%d)%s" % [c["name"], int(GameState.crafts[id]), int(float(c["affection"]) * m), tag]
 		(r["btn"] as Button).disabled = int(GameState.crafts[id]) <= 0
 	status_label.text = "사막에서는 고양이 %d마리가 계속 일하는 중 · 모래 통 %d%%" % [GameState.cat_count(), int(100.0 * GameState.bin / maxf(1.0, GameState.bin_capacity()))]

@@ -27,6 +27,9 @@ const TALKS := [
 
 const TALK_COOLDOWN_LINES := ["잠깐, 숨 좀 돌리고! 방금 한 바퀴 돌았단 말이야.", "후훗, 그렇게 내 얘기가 듣고 싶어? 조금만 있다가~"]
 
+## 선물 취향 (호감도 배율)
+const GIFT_LIKES := {"perfume": 1.5, "amulet": 1.0, "flower": 0.8}
+
 const GIFT_LINES := {
 	"flower": "유리 꽃? 시들지 않으니까 머리에 꽂고 춤춰도 되겠다! 고마워.",
 	"perfume": "향수병이네! 춤출 때마다 좋은 향이 퍼지겠어. 네 생각 나겠다.",
