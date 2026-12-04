@@ -447,6 +447,7 @@ func _check_new_events(delta: float) -> void:
 			if GameState.events_announced.has(id):
 				continue   # 전에 이미 알려 줌 (단축바 빨간 점으로는 계속 보임)
 			GameState.events_announced.append(id)
+			GameState.save_game()
 			var where := "상인 수레" if e["who"] == "레일라" else "디저트 모드"
 			var ico: String = {"네페르": "nefer", "세크메트": "sekhmet", "레일라": "leila"}.get(e["who"], "nefer")
 			hud.show_toast(ico, "새 이벤트!", "%s — '%s'  (%s)" % [e["who"], e["title"], where])
