@@ -2,3 +2,4 @@
 leila_1.png, leila_2.png — ComfyUI 생성 (seed 9111, 9112 각 batch 1번째). 처음 9101/9102는 어려 보여서 사용 안 함
 leila_3.png (seed 9121 batch 2번째), leila_4.png (seed 9122 batch 1번째) — ComfyUI 생성. 9121 1번째는 노출이 있어서 사용 안 함
 (2026-12-04 교체) nefer_*·sek_*: 기준 그림(표정 포함)의 머리는 그대로 두고 몸·배경만 다시 그림 (seed 12001~12004, 12011~12014) → tools/compose_event.py 로 16:9 배치. nefer_main = 기준 그림
+(2026-12-04 교체) leila_1~4: 기준 canon_leila 의 머리 그대로 + 장면별 몸·배경 (seed 12021~12023), 16:9 배치. comics/nefer_meet = 네페르 기준 그림(웃음)
