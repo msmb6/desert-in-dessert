@@ -389,6 +389,36 @@ func bless(who: String, lv: int) -> void:
 	blessing_until = _now() + BLESS_TIME
 	add_stat("blessings", 1)
 
+# ── 레일라의 오늘의 특가: 하루 3번, 돈으로 사막 진주 1개 ──
+const DEAL_PER_DAY := 3
+var deal_day := ""
+var deal_left := DEAL_PER_DAY
+
+func _today() -> String:
+	var d := Time.get_date_dict_from_system()
+	return "%04d-%02d-%02d" % [d["year"], d["month"], d["day"]]
+
+func deal_refresh() -> void:
+	if deal_day != _today():
+		deal_day = _today()
+		deal_left = DEAL_PER_DAY
+
+func deal_price() -> float:
+	return floorf(1500.0 * sand_price() * float(DEAL_PER_DAY - deal_left + 1))   # 살수록 비싸짐
+
+func buy_deal() -> bool:
+	deal_refresh()
+	if deal_left <= 0 or money < deal_price():
+		return false
+	money -= deal_price()
+	deal_left -= 1
+	pearls += 1
+	money_changed.emit(money)
+	pearls_changed.emit()
+	save_game()
+	return true
+
+
 ## 회차 보너스: 2회차부터 모래 값 +25%씩
 func loop_mult() -> float:
 	return 1.0 + 0.25 * float(loop - 1)
@@ -1278,6 +1308,7 @@ func save_game() -> void:
 		"achieved": achieved,
 		"claimed": claimed,
 		"pearls": pearls,
+		"deal_day": deal_day, "deal_left": deal_left,
 		"owned_costumes": owned_costumes,
 		"equipped": equipped,
 		"equipped_ult": equipped_ult,
@@ -1337,6 +1368,8 @@ func load_game() -> void:
 	achieved = data.get("achieved", [])
 	claimed = data.get("claimed", [])
 	pearls = int(data.get("pearls", 0))
+	deal_day = String(data.get("deal_day", ""))
+	deal_left = int(data.get("deal_left", DEAL_PER_DAY))
 	var loaded_owned: Array = data.get("owned_costumes", [])
 	owned_costumes = ["hero_default", "sek_default", "cat_default"]
 	for c in loaded_owned:

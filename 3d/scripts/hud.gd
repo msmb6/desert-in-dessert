@@ -676,6 +676,13 @@ func _upgrade_rows(where: String) -> void:
 
 var _leila_replay := -1
 
+func _on_deal() -> void:
+	if GameState.buy_deal():
+		_merchant_face("laugh", ["거래 성립! 진주는 귀한 거니까 소중히요~", "후훗, 단골손님한테만 주는 특가예요!", "오늘 장사 잘되네요~ 고마워요!"].pick_random())
+		Sfx.play("cash")
+		_refresh_window()
+
+
 func _on_merchant_story() -> void:
 	var id := GameState.first_new_event("레일라")
 	if id == "":
@@ -789,6 +796,11 @@ func _build_merchant() -> void:
 		sb.custom_minimum_size = Vector2(0, 34)
 		mv.add_child(sb)
 		_w["m_story"] = sb
+		var db := _button("오늘의 특가", _on_deal, 14)
+		_style_button(db, 14, "gold")
+		db.custom_minimum_size = Vector2(0, 34)
+		mv.add_child(db)
+		_w["m_deal"] = db
 
 	_w["sack_info"] = _text(16)
 	var h := HBoxContainer.new()
@@ -1035,6 +1047,15 @@ func _bar() -> ProgressBar:
 func _refresh_window() -> void:
 	match window_kind:
 		"merchant":
+			if _w.has("m_deal"):
+				GameState.deal_refresh()
+				var db := _w["m_deal"] as Button
+				if GameState.deal_left > 0:
+					db.text = "오늘의 특가: 사막 진주 1개 — %s  (남은 %d)" % [GameState.fmt(GameState.deal_price()), GameState.deal_left]
+					db.disabled = GameState.money < GameState.deal_price()
+				else:
+					db.text = "오늘의 특가는 다 팔렸어요 (내일 다시)"
+					db.disabled = true
 			if _w.has("m_story"):
 				var sb := _w["m_story"] as Button
 				var nnew := GameState.new_event_count("레일라")
