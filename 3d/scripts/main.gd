@@ -680,6 +680,7 @@ func _update_goal_and_hint(delta: float) -> void:
 	if _goal_cd <= 0.0:
 		_goal_cd = 0.25
 		hud.set_goal(_goal_text())
+		_update_guide()
 	# 10%마다 마일스톤: 배너 + 소리 + 작은 보너스
 	if not field.is_final and not input_blocked:
 		var m := int(field.progress() * 10.0)
@@ -704,12 +705,64 @@ func _update_goal_and_hint(delta: float) -> void:
 			altar.hint(strength)
 
 
-func _goal_text() -> String:
-	var parts: Array = []
+# ── 할 일 카드: 처음 몇 단계는 하나씩 알려 주고, 그다음엔 제단까지 남은 층 ──
+const GUIDE_STEPS := 5
+
+func _update_guide() -> void:
+	var G := GameState
+	# 통이 가득 차면 무엇보다 먼저 알려 줌
+	if economy.is_full() and not economy.pouring:
+		hud.set_guide("할 일", "모래 통이 가득 찼어요!  왼쪽 아래 모래 통을 눌러서 포대에 담으세요.", -1.0, "bin", G.stat("sacks") < 3.0)
+		return
+	var step := 0
+	var text := ""
+	var prog := -1.0
+	var target := ""
+	if G.stat("sand") < 300.0:
+		step = 1
+		text = "마우스 왼쪽 버튼을 누른 채로 모래산 위를 문질러서 모래를 빨아들이세요."
+		prog = G.stat("sand") / 300.0
+	elif G.stat("sacks") < 1.0:
+		step = 2
+		text = "왼쪽 아래 모래 통을 눌러서 모은 모래를 포대에 담으세요."
+		prog = G.sack_fill / maxf(1.0, G.sack_size())
+		target = "bin"
+	elif G.total_sales <= 0.0:
+		step = 3
+		text = "상인 수레(3)를 열고 포대를 팔아서 돈을 버세요."
+		target = "merchant"
+	elif G.level("radius") < 1:
+		step = 4
+		text = "작업대(1)에서 '흡입구 크기'를 올리세요.  돈이 모자라면 조금 더 빨아서 팔아요."
+		prog = G.money / maxf(1.0, G.upgrade_cost("radius"))
+		target = "workbench"
+	elif not G.has_building("research"):
+		step = 5
+		var cost := G.build_cost("research")
+		var have := 0.0
+		var need := 0.0
+		for m in cost:
+			need += float(cost[m])
+			have += minf(float(cost[m]), G.material_have(m))
+		text = "모래 300과 포대 2개를 모아서 건설(4)에서 '연구 책상'을 지으세요."
+		prog = have / maxf(1.0, need)
+		target = "build"
+	if step > 0:
+		hud.set_guide("할 일  %d / %d" % [step, GUIDE_STEPS], text, prog, target, true)
+		return
+	# 튜토리얼 끝: 큰 목표
 	if field.is_final:
-		parts.append("피라미드 남은 돌 %d개" % field.pyr_left)
+		hud.set_guide("목표", "피라미드를 무너뜨리세요!  남은 돌 %d개" % field.pyr_left, field.progress(), "", false)
 	elif field.needle_col >= 0 and not field.needle_done:
-		parts.append("제단까지 %d층" % field.top[field.needle_col])
+		var left := int(field.top[field.needle_col])
+		var tip := "  흡입구가 작으면 작업대(1)에서 키우세요." if G.any_affordable("workbench") else ""
+		hud.set_guide("목표  ·  스테이지 %d / %d" % [G.stage, G.MAX_STAGE], "모래산 한가운데 밑바닥의 제단까지 파 내려가세요.  남은 깊이 %d층%s" % [left, tip], field.progress(), "workbench" if tip != "" else "", false)
+	else:
+		hud.set_guide("목표", "제단에 바늘을 올렸어요!", 1.0, "", false)
+
+
+func _goal_text() -> String:
+	var parts: Array = []     # 제단·피라미드는 할 일 카드 본문에 있으니 여기선 곁가지 목표만
 	if treasure.exposed_count() > 0:
 		parts.append("드러난 보물상자를 빨아서 여세요!")
 	elif treasure.remaining() > 0:

@@ -67,6 +67,15 @@ var ult_btn := Button.new()
 # 다음 목표 / 흡입 리듬 / 굴러 올라가는 돈
 var goal_label := Label.new()
 var goal_panel := PanelContainer.new()
+# 할 일 카드 (왼쪽 위): 지금 해야 할 일 하나만 크게
+var guide_panel := PanelContainer.new()
+var guide_title := Label.new()
+var guide_text := Label.new()
+var guide_sub := Label.new()
+var guide_bar := ProgressBar.new()
+var guide_target := ""       # 반짝이게 할 단축바 버튼 id ("bin" = 모래 통)
+var guide_tutorial := false  # 튜토리얼 중이면 다른 빨간 배지는 숨김 (하나만 보이게)
+var _guide_t := 0.0
 var rhythm_box := VBoxContainer.new()
 var rhythm_label := Label.new()
 var rhythm_bar := ProgressBar.new()
@@ -91,6 +100,7 @@ func _ready() -> void:
 	_build_achievements()
 	_build_ult_gauge()
 	_build_goal_and_rhythm()
+	_build_guide()
 	_build_popup()
 	GameState.money_changed.connect(func(_v): refresh())
 	GameState.upgrades_changed.connect(refresh)
@@ -227,7 +237,7 @@ func _build_bottom() -> void:
 	bin_view.position = Vector2(24, 490)
 	add_child(bin_view)
 	var help := _label(Label.new(), 12, Color(1, 0.95, 0.85, 0.9))
-	help.text = "왼쪽 버튼: 흡입 · WASD: 카메라 · 휠: 확대 · 오른쪽 드래그: 회전 · 모래 통 누르기: 비우기 · R: 필살기 · V: 따라가기 · 고양이 누르기: 쓰다듬기 · ESC: 메뉴"
+	help.text = "왼쪽 버튼 누르고 있기: 흡입     WASD: 카메라 이동     휠: 확대·축소     오른쪽 드래그: 회전     ESC: 메뉴"
 	help.add_theme_constant_override("outline_size", 6)
 	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -341,6 +351,8 @@ func _refresh_hotbar() -> void:
 				b.visible = GameState.dessert_unlocked()
 		b.text = label
 		var badge: TextureRect = hot_badges[id]
+		if guide_tutorial:
+			on = id == guide_target     # 튜토리얼 중엔 할 일 버튼 하나만 표시
 		badge.visible = on
 		if on:
 			badge.position.x = b.size.x - 14.0
@@ -368,6 +380,7 @@ func _process(delta: float) -> void:
 			_merchant_face(["smile", "think"].pick_random(), MERCHANT_HELLO.pick_random(), 0.0)
 	_update_rhythm()
 	_refresh_hotbar()
+	_pulse_guide_target(delta)
 	# 업그레이드 버튼을 누르고 있으면 연속 구매
 	if _hold_key != "":
 		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or not window.visible:
@@ -1809,8 +1822,64 @@ func _build_goal_and_rhythm() -> void:
 
 
 func set_goal(text: String) -> void:
-	goal_label.text = text.trim_prefix("다음 목표:  ")
-	goal_panel.visible = text != "" and not tree_open() and not popup_open() and not window.visible
+	# 예전 가운데 목표 줄은 쓰지 않음 → 할 일 카드의 작은 줄로
+	goal_panel.visible = false
+	guide_sub.text = text.trim_prefix("다음 목표:  ").replace("   ·   ", "\n")
+	guide_sub.visible = guide_sub.text != "" and not guide_tutorial
+
+
+func _build_guide() -> void:
+	guide_panel.position = Vector2(14, 62)
+	guide_panel.custom_minimum_size = Vector2(360, 0)
+	guide_panel.add_theme_stylebox_override("panel", UISkin.hud_panel(10))
+	guide_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(guide_panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	guide_panel.add_child(v)
+	var th := HBoxContainer.new()
+	th.add_theme_constant_override("separation", 6)
+	v.add_child(th)
+	th.add_child(UISkin.icon_rect("flag", 20))
+	_label(guide_title, 13, Color(1.0, 0.82, 0.45))
+	UISkin.outline(guide_title, 4)
+	th.add_child(guide_title)
+	_label(guide_text, 17, Color(1, 0.97, 0.88))
+	UISkin.outline(guide_text, 5)
+	guide_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	guide_text.custom_minimum_size = Vector2(340, 0)
+	v.add_child(guide_text)
+	guide_bar.custom_minimum_size = Vector2(340, 10)
+	guide_bar.max_value = 1.0
+	guide_bar.show_percentage = false
+	UISkin.bar(guide_bar, Color(0.55, 0.9, 0.45))
+	v.add_child(guide_bar)
+	_label(guide_sub, 13, Color(1, 0.92, 0.78, 0.9))
+	UISkin.outline(guide_sub, 4)
+	guide_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	guide_sub.custom_minimum_size = Vector2(340, 0)
+	v.add_child(guide_sub)
+
+
+## main.gd가 0.25초마다 부름. title = "할 일 2/6" 같은 머리글, prog < 0 이면 막대 숨김
+func set_guide(title: String, text: String, prog: float, target: String, tutorial: bool) -> void:
+	guide_title.text = title
+	guide_text.text = text
+	guide_bar.visible = prog >= 0.0
+	guide_bar.value = clampf(prog, 0.0, 1.0)
+	guide_target = target
+	guide_tutorial = tutorial
+	guide_panel.visible = text != "" and not tree_open() and not popup_open() and not window.visible and not dessert_open
+
+
+func _pulse_guide_target(delta: float) -> void:
+	_guide_t += delta
+	var glow := 1.0 + 0.35 * (0.5 + 0.5 * sin(_guide_t * 6.0))
+	for id in hot_btns:
+		var b: Button = hot_btns[id]
+		b.modulate = Color(glow, glow, glow * 0.8) if id == guide_target else Color.WHITE
+	bin_view.modulate = Color(glow, glow, glow * 0.8) if guide_target == "bin" else Color.WHITE
 
 
 const RHYTHM_COLORS := [Color(0.85, 0.8, 0.7), Color(0.6, 0.9, 1.0), Color(0.75, 1.0, 0.5), Color(1.0, 0.6, 0.3)]
