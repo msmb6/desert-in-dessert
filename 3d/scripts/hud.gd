@@ -436,11 +436,11 @@ func _float_money(text: String) -> void:
 	l.text = text
 	l.add_theme_constant_override("outline_size", 6)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	l.position = Vector2(150, 58)
+	l.position = Vector2(335, 16)      # 돈 칸 오른쪽에서 위로 (할 일 카드를 가리지 않게)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(l)
 	var tw := l.create_tween().set_parallel(true)
-	tw.tween_property(l, "position:y", 100.0, 0.9)
+	tw.tween_property(l, "position:y", -10.0, 0.9)
 	tw.tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.3)
 	tw.chain().tween_callback(l.queue_free)
 
@@ -1073,6 +1073,7 @@ func _refresh_window() -> void:
 		"merchant":
 			if _w.has("autosell"):
 				var ab := _w["autosell"] as Button
+				ab.visible = GameState.auto_sell_unlocked() or int(GameState.stats.get("orders", 0)) > 0
 				if not GameState.auto_sell_unlocked():
 					ab.text = "자동 판매 계약 — 주문 %d번 납품하면 레일라가 맡아 줘요 (%d/%d)" % [GameState.AUTO_SELL_ORDERS, int(GameState.stats.get("orders", 0)), GameState.AUTO_SELL_ORDERS]
 					ab.disabled = true
@@ -1082,6 +1083,7 @@ func _refresh_window() -> void:
 			if _w.has("m_deal"):
 				GameState.deal_refresh()
 				var db := _w["m_deal"] as Button
+				db.visible = GameState.dessert_unlocked()   # 진주는 옷을 살 수 있을 때부터 쓸모 있음
 				if GameState.deal_left > 0:
 					db.text = "오늘의 특가: 사막 진주 1개 — %s  (남은 %d)" % [GameState.fmt(GameState.deal_price()), GameState.deal_left]
 					db.disabled = GameState.money < GameState.deal_price()
@@ -1092,6 +1094,7 @@ func _refresh_window() -> void:
 				var sb := _w["m_story"] as Button
 				var nnew := GameState.new_event_count("레일라")
 				var any_seen := GameState.events_seen.any(func(x): return str(x).begins_with("ev_leila"))
+				sb.visible = any_seen or nnew > 0
 				if nnew > 0:
 					sb.text = "레일라의 이야기  (새 이야기 %d)" % nnew
 				elif any_seen:
