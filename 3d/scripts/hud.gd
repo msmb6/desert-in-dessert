@@ -103,6 +103,7 @@ func _ready() -> void:
 	_build_guide()
 	_build_popup()
 	GameState.money_changed.connect(func(_v): refresh())
+	GameState.saved.connect(_on_saved)
 	GameState.upgrades_changed.connect(refresh)
 	GameState.skills_changed.connect(refresh)
 	GameState.sold.connect(_on_sold)
@@ -187,7 +188,8 @@ func _build_top_bar() -> void:
 	var money_pill := _pill("coin", money_label, 24)
 	money_label.custom_minimum_size = Vector2(110, 0)
 	var mh: HBoxContainer = money_pill.get_child(0)
-	_label(rate_label, 13, Color(0.75, 1.0, 0.6))
+	_label(rate_label, 14, Color(0.75, 1.0, 0.6))
+	rate_label.mouse_filter = Control.MOUSE_FILTER_STOP     # 툴팁 보이게
 	UISkin.outline(rate_label, 4)
 	rate_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mh.add_child(rate_label)
@@ -236,7 +238,7 @@ func _build_top_bar() -> void:
 func _build_bottom() -> void:
 	bin_view.position = Vector2(24, 490)
 	add_child(bin_view)
-	var help := _label(Label.new(), 12, Color(1, 0.95, 0.85, 0.9))
+	var help := _label(Label.new(), 14, Color(1, 0.95, 0.85, 0.95))
 	help.text = "왼쪽 버튼 누르고 있기: 흡입     WASD: 카메라 이동     휠: 확대·축소     오른쪽 드래그: 회전     ESC: 메뉴"
 	help.add_theme_constant_override("outline_size", 6)
 	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
@@ -285,7 +287,7 @@ func _build_hotbar() -> void:
 		hotbar.add_child(b)
 		hot_btns[id] = b
 		# 단축키 표시 (왼쪽 위 작은 글자)
-		var key := _label(Label.new(), 11, Color(1, 0.95, 0.8))
+		var key := _label(Label.new(), 12, Color(1, 0.95, 0.8))
 		key.text = e[2]
 		UISkin.outline(key, 4)
 		key.position = Vector2(5, -2)
@@ -453,8 +455,52 @@ func _on_skill_point(n: int) -> void:
 	tw.tween_property(skill_btn, "scale", Vector2.ONE, 0.2)
 
 
+var income_rate := 0.0
+var _saved_label: Label = null
+var _saved_at := -999.0
+
+## 자동 저장 표시: 오른쪽 아래에 은은하게 (너무 자주 뜨지 않게 30초에 한 번)
+func _on_saved() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _saved_at < 30.0:
+		return
+	_saved_at = now
+	if _saved_label == null:
+		_saved_label = _label(Label.new(), 13, Color(1, 0.95, 0.85))
+		UISkin.outline(_saved_label, 4)
+		_saved_label.text = "✓ 저장됨"
+		_saved_label.position = Vector2(1180, 694)
+		_saved_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_saved_label)
+	_saved_label.modulate.a = 0.0
+	var tw := _saved_label.create_tween()
+	tw.tween_property(_saved_label, "modulate:a", 0.75, 0.3)
+	tw.tween_interval(1.2)
+	tw.tween_property(_saved_label, "modulate:a", 0.0, 0.6)
+
 func set_rate(per_sec: float) -> void:
+	income_rate = per_sec
 	rate_label.text = "+%s/초" % GameState.fmt(per_sec)
+	rate_label.tooltip_text = _income_breakdown()
+
+
+## "+N/초"에 마우스를 올리면 보이는 수입 계산 근거
+func _income_breakdown() -> String:
+	var G := GameState
+	var lines := ["최근 5초 동안 판매한 돈의 초당 평균", "", "모래 1개 값  %s" % G.fmt(G.sand_price())]
+	lines.append("· 스테이지 %d  ×%s" % [G.stage, str(snappedf(G.stage_value_mult(), 0.1))])
+	if G.level("price") > 0:
+		lines.append("· 흥정 Lv.%d  ×%s" % [G.level("price"), str(snappedf(1.0 + 0.25 * G.level("price"), 0.01))])
+	if G.dex_bonus() > 0.0:
+		lines.append("· 도감 보너스  +%d%%" % int(round(G.dex_bonus() * 100.0)))
+	if G.bless_mult("nefer") > 1.0:
+		lines.append("· 네페르의 축복  ×%s" % str(snappedf(G.bless_mult("nefer"), 0.01)))
+	if G.loop > 1:
+		lines.append("· %d회차  ×%s" % [G.loop, str(snappedf(G.loop_mult(), 0.01))])
+	lines.append("")
+	lines.append("흡입 리듬 ×%s (쉬지 않고 빨면 올라가요)" % str(G.RHYTHM_MULTS[G.rhythm_tier()]))
+	lines.append("포대 1개 = 모래 %s = %s" % [G.fmt(G.sack_size()), G.fmt(G.sack_value())])
+	return "\n".join(PackedStringArray(lines))
 
 
 func set_progress(ratio: float, label: String) -> void:
@@ -670,10 +716,10 @@ func _upgrade_rows(where: String) -> void:
 		h.add_child(tv)
 		var lv := _label(Label.new(), 16)
 		tv.add_child(lv)
-		var desc := _label(Label.new(), 12, Color(0.8, 0.75, 0.65))
+		var desc := _label(Label.new(), 13, Color(0.85, 0.8, 0.7))
 		desc.text = u["desc"]
 		tv.add_child(desc)
-		var eff := _label(Label.new(), 13, Color(0.75, 1.0, 0.65))
+		var eff := _label(Label.new(), 14, Color(0.75, 1.0, 0.65))
 		tv.add_child(eff)
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(96, 42)
@@ -726,11 +772,32 @@ func _on_buy_press(key: String) -> void:
 
 func _on_buy(key: String) -> void:
 	var got := GameState.buy_n(key, buy_mode)
+	if got > 0 and _w_rows.has(key):
+		var b: Button = _w_rows[key]["btn"]
+		_float_at(b, "+%d레벨" % got if got > 1 else "레벨 업!", Color(0.7, 1.0, 0.5))
+		b.pivot_offset = b.size * 0.5
+		var tw := b.create_tween()
+		tw.tween_property(b, "scale", Vector2(1.12, 1.12), 0.06)
+		tw.tween_property(b, "scale", Vector2.ONE, 0.12)
 	if got > 0:
 		Sfx.play("pop", 1.0 + 0.04 * minf(GameState.level(key), 20.0), -2.0)
 		Sfx.play("coins", 1.1, -8.0)
 	elif _hold_key == "":
 		Sfx.play("error", 1.0, -8.0)
+
+
+## 버튼 위에서 떠오르는 작은 글자 (구매 피드백)
+func _float_at(c: Control, text: String, col: Color) -> void:
+	var l := _label(Label.new(), 16, col)
+	l.text = text
+	UISkin.outline(l, 5)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(l)
+	l.position = c.get_global_rect().position + Vector2(c.size.x * 0.5 - 30.0, -6.0)
+	var tw := l.create_tween().set_parallel(true)
+	tw.tween_property(l, "position:y", l.position.y - 34.0, 0.7).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "modulate:a", 0.0, 0.7).set_delay(0.25)
+	tw.chain().tween_callback(l.queue_free)
 
 
 func _cycle_buy_mode() -> void:
@@ -1217,11 +1284,16 @@ func _refresh_window() -> void:
 		(r["lv"] as Label).text = "%s  Lv.%d" % [GameState.UPGRADES[key]["name"], GameState.level(key)]
 		var eff_t := GameState.upgrade_preview(key)
 		if not GameState.is_maxed(key) and not GameState.can_buy(key):
-			eff_t += "   (돈 %s 부족)" % GameState.fmt(GameState.upgrade_cost(key) - GameState.money)
+			var lack := GameState.upgrade_cost(key) - GameState.money
+			if income_rate > 0.01:
+				eff_t += "   (약 %s 후)" % GameState.fmt_time(ceilf(lack / income_rate))
+			else:
+				eff_t += "   (돈 %s 부족)" % GameState.fmt(lack)
 		(r["eff"] as Label).text = eff_t
+		(r["row"] as Control).modulate = Color(1, 1, 1, 0.55) if GameState.is_maxed(key) else Color.WHITE
 		var btn: Button = r["btn"]
 		if GameState.is_maxed(key):
-			btn.text = "MAX"
+			btn.text = "최대"
 			btn.disabled = true
 		elif buy_mode == 1:
 			btn.text = GameState.fmt(GameState.upgrade_cost(key))

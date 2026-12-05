@@ -24,6 +24,7 @@ signal pearls_changed
 signal costume_changed(target: String)
 signal ult_changed
 signal settings_changed
+signal saved
 
 const SETTINGS_PATH := "user://settings.json"
 const OFFLINE_MAX_HOURS := 8.0     # 자리 비운 시간은 최대 이만큼만 쳐 줌
@@ -1368,7 +1369,7 @@ func save_game() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(data))
-
+	saved.emit()
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):

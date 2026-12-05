@@ -93,6 +93,24 @@ static func button(b: Button, kind := "gold", font_size := 15) -> void:
 		b.add_theme_color_override("font_outline_color", Color(0.15, 0.08, 0.03, 0.8))
 	b.add_theme_constant_override("h_separation", 6)
 	b.add_theme_constant_override("icon_max_width", int(font_size * 1.5))
+	juice(b)
+
+
+## 버튼 반응: 마우스를 올리면 1.05배, 누르면 0.95배 (한 버튼에 한 번만 연결)
+static func juice(b: Button) -> void:
+	if b.has_meta("juice"):
+		return
+	b.set_meta("juice", true)
+	var to := func(s: float, t: float) -> void:
+		if not b.is_inside_tree():
+			return
+		b.pivot_offset = b.size * 0.5
+		var tw := b.create_tween()
+		tw.tween_property(b, "scale", Vector2(s, s), t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	b.mouse_entered.connect(func(): if not b.disabled: to.call(1.05, 0.08))
+	b.mouse_exited.connect(func(): to.call(1.0, 0.1))
+	b.button_down.connect(func(): to.call(0.95, 0.05))
+	b.button_up.connect(func(): to.call(1.05 if b.is_hovered() else 1.0, 0.08))
 
 
 ## 탭 버튼 (창 위쪽에 붙은 책갈피 모양)
