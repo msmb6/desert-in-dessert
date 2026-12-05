@@ -882,7 +882,7 @@ func _build_sacks() -> void:
 	window_body.add_child(hold)
 	_w["sack_bar"] = _bar()
 	var _l4 := _text(13, Color(0.8, 0.75, 0.65))
-	_l4.text = "모래 통을 비우면 봉투에 담기고, 봉투 5개가 차면 포대 1개로 묶여요. 포대는 상인 수레에서 팔거나 용광로에 넣어요. 통이 무거울수록 천천히 쏟아져요."
+	_l4.text = "모래 통을 비우면 모래가 포대에 담겨요. 포대는 상인 수레에서 팔아요."
 	_upgrade_rows("sack")
 
 
@@ -1145,11 +1145,9 @@ func _refresh_window() -> void:
 					b.text = "납품"
 					b.disabled = not GameState.can_fill_order(i)
 		"sacks":
-			var bags := int(GameState.sack_fill / maxf(1.0, GameState.bag_size()))
-			var bag_fill := fmod(GameState.sack_fill, GameState.bag_size())
-			(_w["info"] as Label).text = "모래 통  %s / %s\n봉투  %d / %d개  (지금 봉투 %s / %s)\n완성된 포대  %d개" % [
-				GameState.fmt(GameState.bin), GameState.fmt(GameState.bin_capacity()), bags, GameState.BAGS_PER_BUNDLE,
-				GameState.fmt(bag_fill), GameState.fmt(GameState.bag_size()), GameState.sacks]
+			(_w["info"] as Label).text = "모래 통  %s / %s\n다음 포대  %d%%   (포대 1개 = 모래 %s)\n완성된 포대  %d개" % [
+				GameState.fmt(GameState.bin), GameState.fmt(GameState.bin_capacity()),
+				int(100.0 * GameState.sack_fill / maxf(1.0, GameState.sack_size())), GameState.fmt(GameState.sack_size()), GameState.sacks]
 			(_w["sack_bar"] as ProgressBar).value = GameState.sack_fill / maxf(1.0, GameState.sack_size())
 		"build":
 			var empty := GameState.empty_pad_count()

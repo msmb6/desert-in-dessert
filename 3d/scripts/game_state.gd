@@ -47,8 +47,8 @@ const UPGRADES := {
 	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 50.0, "growth": 1.80, "max": 20, "where": "sack", "show": "always"},
 	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 150.0, "growth": 1.90, "max": 20, "where": "workbench", "show": "always"},
 	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 300.0, "growth": 1.85, "max": 40, "where": "workbench", "show": "stage2"},
-	"pour":        {"name": "붓기 속도",   "desc": "통을 봉투에 비우는 속도 ↑",   "base_cost": 70.0, "growth": 1.80, "max": 15, "where": "sack", "show": "always"},
-	"sack":        {"name": "큰 봉투",     "desc": "봉투(포대)에 담기는 모래 ↑",   "base_cost": 100.0, "growth": 1.80, "max": 20, "where": "sack", "show": "always"},
+	"pour":        {"name": "붓기 속도",   "desc": "통을 포대에 비우는 속도 ↑",   "base_cost": 70.0, "growth": 1.80, "max": 15, "where": "sack", "show": "always"},
+	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 100.0, "growth": 1.80, "max": 20, "where": "sack", "show": "always"},
 	"price":       {"name": "흥정",       "desc": "모래 포대 판매 가격 ↑",       "base_cost": 150.0, "growth": 1.95, "max": 30, "where": "merchant", "show": "always"},
 	"glass_price": {"name": "유리 감정",   "desc": "유리 판매 가격 ↑",           "base_cost": 500.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "kiln"},
 	"kiln_speed":  {"name": "화력",       "desc": "포대가 유리가 되는 시간 ↓",   "base_cost": 300.0, "growth": 1.85, "max": 20, "where": "kiln", "show": "kiln"},
@@ -95,8 +95,8 @@ const TALK_COOLDOWN := 45.0                                     # 대화로 호�
 # branch: 줄기(열), kind: neutral(기능 해금) / direct(직접 플레이형, 손) / idle(방치형, 시계)
 const SKILLS := {
 	"compress":  {"name": "통 압축",     "desc": "모래 통 용량 ×2",                                     "cost": 1, "req": [],           "branch": 0, "kind": "neutral"},
-	"press_pack":{"name": "꾹꾹 담기",    "desc": "직접 비울 때 봉투에 1.3배로 눌러 담김",                  "cost": 2, "req": ["compress"], "branch": 0, "kind": "direct"},
-	"auto_pour": {"name": "자동 배출",    "desc": "통이 가득 차면 알아서 봉투에 천천히 비움 (속도 절반)",    "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle"},
+	"press_pack":{"name": "꾹꾹 담기",    "desc": "직접 비울 때 포대에 1.3배로 눌러 담김",                  "cost": 2, "req": ["compress"], "branch": 0, "kind": "direct"},
+	"auto_pour": {"name": "자동 배출",    "desc": "통이 가득 차면 알아서 포대에 천천히 비움 (속도 절반)",    "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle"},
 	"big_kiln":  {"name": "큰 용광로",   "desc": "용광로 하나가 포대 2개를 동시에 녹임",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
 	"bellows":   {"name": "풀무",        "desc": "용광로 창의 풀무(F키)로 온도 조절. 적정 온도면 녹는 속도 ×2", "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "direct"},
 	"auto_feed": {"name": "자동 투입",    "desc": "용광로 재고가 비면 포대자루에서 알아서 포대를 채움",      "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "idle"},
@@ -898,7 +898,7 @@ func _effect_value(key: String) -> String:
 		"partner": return "초당 %.1f회" % (1.0 / partner_interval())
 		"drill": return "피해 " + fmt(drill_damage())
 		"pour": return "초당 " + fmt(pour_rate())
-		"sack": return "봉투 " + fmt(bag_size())
+		"sack": return "포대 " + fmt(sack_size())
 		"price": return "포대 " + fmt(sack_value())
 		"glass_price": return "유리 " + fmt(glass_price())
 		"kiln_speed": return "%.1f초" % kiln_time()
