@@ -42,18 +42,18 @@ const MAX_CATS := 4
 # where: 어느 물건의 창에서 사는지 (workbench 작업대 / sack 포대자루 / merchant 상인 / kiln 용광로 / craft 공방)
 # show: "always" / "stage2" (벽돌 등장 후) / "kiln" (용광로 건설 후) / "craft" (공방 건설 후)
 const UPGRADES := {
-	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 15.0, "growth": 1.50, "max": 20, "where": "workbench", "show": "always"},
-	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 30.0, "growth": 1.60, "max": 20, "where": "workbench", "show": "always"},
-	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 20.0, "growth": 1.55, "max": 30, "where": "sack", "show": "always"},
-	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 50.0, "growth": 1.60, "max": 30, "where": "workbench", "show": "always"},
-	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 60.0, "growth": 1.62, "max": 60, "where": "workbench", "show": "stage2"},
-	"pour":        {"name": "붓기 속도",   "desc": "통을 봉투에 비우는 속도 ↑",   "base_cost": 25.0, "growth": 1.50, "max": 20, "where": "sack", "show": "always"},
-	"sack":        {"name": "큰 봉투",     "desc": "봉투(포대)에 담기는 모래 ↑",   "base_cost": 35.0, "growth": 1.55, "max": 30, "where": "sack", "show": "always"},
-	"price":       {"name": "흥정",       "desc": "모래 포대 판매 가격 ↑",       "base_cost": 40.0, "growth": 1.65, "max": 50, "where": "merchant", "show": "always"},
-	"glass_price": {"name": "유리 감정",   "desc": "유리 판매 가격 ↑",           "base_cost": 150.0, "growth": 1.70, "max": 40, "where": "merchant", "show": "kiln"},
-	"kiln_speed":  {"name": "화력",       "desc": "포대가 유리가 되는 시간 ↓",   "base_cost": 80.0, "growth": 1.60, "max": 30, "where": "kiln", "show": "kiln"},
-	"craft_speed": {"name": "손재주",     "desc": "공예품 만드는 시간 ↓",        "base_cost": 200.0, "growth": 1.60, "max": 30, "where": "craft", "show": "craft"},
-	"craft_price": {"name": "공예품 감정", "desc": "판매용 공예품 가격 ↑",         "base_cost": 300.0, "growth": 1.70, "max": 40, "where": "merchant", "show": "craft"},
+	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 60.0, "growth": 1.90, "max": 15, "where": "workbench", "show": "always"},
+	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 90.0, "growth": 1.90, "max": 15, "where": "workbench", "show": "always"},
+	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 50.0, "growth": 1.80, "max": 20, "where": "sack", "show": "always"},
+	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 150.0, "growth": 1.90, "max": 20, "where": "workbench", "show": "always"},
+	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 300.0, "growth": 1.85, "max": 40, "where": "workbench", "show": "stage2"},
+	"pour":        {"name": "붓기 속도",   "desc": "통을 봉투에 비우는 속도 ↑",   "base_cost": 70.0, "growth": 1.80, "max": 15, "where": "sack", "show": "always"},
+	"sack":        {"name": "큰 봉투",     "desc": "봉투(포대)에 담기는 모래 ↑",   "base_cost": 100.0, "growth": 1.80, "max": 20, "where": "sack", "show": "always"},
+	"price":       {"name": "흥정",       "desc": "모래 포대 판매 가격 ↑",       "base_cost": 150.0, "growth": 1.95, "max": 30, "where": "merchant", "show": "always"},
+	"glass_price": {"name": "유리 감정",   "desc": "유리 판매 가격 ↑",           "base_cost": 500.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "kiln"},
+	"kiln_speed":  {"name": "화력",       "desc": "포대가 유리가 되는 시간 ↓",   "base_cost": 300.0, "growth": 1.85, "max": 20, "where": "kiln", "show": "kiln"},
+	"craft_speed": {"name": "손재주",     "desc": "공예품 만드는 시간 ↓",        "base_cost": 800.0, "growth": 1.85, "max": 20, "where": "craft", "show": "craft"},
+	"craft_price": {"name": "공예품 감정", "desc": "판매용 공예품 가격 ↑",         "base_cost": 1200.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "craft"},
 }
 const UPGRADE_ORDER := ["radius", "speed", "bin", "partner", "drill", "pour", "sack", "price", "glass_price", "craft_price", "kiln_speed", "craft_speed"]
 
@@ -441,11 +441,19 @@ var pending_offline: Dictionary = {}   # {"secs": 초, "money": 돈}
 var sandbox_stage := 2       # ?sandbox&stage=4 처럼 주면 그 스테이지로 시작 (저장도 따로)
 var _sandbox_prefix := "user://sandbox_"
 
+var trial := false
+
+
 func _detect_sandbox() -> void:
 	if OS.has_feature("web"):
 		var q = JavaScriptBridge.eval("window.location.search", true)
 		sandbox = typeof(q) == TYPE_STRING and String(q).contains("sandbox")
-		if sandbox:
+		# ?trial = 처음부터 보통 규칙으로 하는 시험 플레이 (본 세이브와 따로, 특혜 없음)
+		if typeof(q) == TYPE_STRING and String(q).contains("trial"):
+			sandbox = true
+			trial = true
+			_sandbox_prefix = "user://trial_"
+		elif sandbox:
 			var m := RegEx.create_from_string("stage=(\\d+)").search(String(q))
 			if m:
 				sandbox_stage = clampi(int(m.get_string(1)), 1, MAX_STAGE)
@@ -466,7 +474,7 @@ func _ready() -> void:
 	for c in CRAFTS:
 		crafts[c] = 0
 	load_settings()
-	var fresh_sandbox := sandbox and not FileAccess.file_exists(SAVE_PATH)
+	var fresh_sandbox := sandbox and not trial and not FileAccess.file_exists(SAVE_PATH)
 	load_game()
 	if fresh_sandbox:
 		stage = sandbox_stage
@@ -477,7 +485,7 @@ func _ready() -> void:
 			crafts[c] = 10
 		pearls = 30
 		skill_points = 10
-	if sandbox:
+	if sandbox and not trial:
 		# 테스트용: 옷은 전부 가진 상태로 (매번)
 		for cid in COSTUMES:
 			if not owned_costumes.has(cid):
@@ -965,16 +973,16 @@ func buy_skill(id: String) -> bool:
 
 # ── 밸런스 (여기만 고치면 난이도 조절) ──────────────────────────
 func suction_radius() -> float:
-	return (0.75 + 0.07 * level("radius")) * (2.5 if ult_active == "ult_storm" else 1.0)   # 월드 단위(m)
+	return (0.75 + 0.05 * level("radius")) * (2.5 if ult_active == "ult_storm" else 1.0)   # 월드 단위(m)
 
 func suction_interval() -> float:
-	return 1.0 / (4.5 + 0.6 * level("speed")) / (2.0 if ult_active == "ult_storm" else 1.0) / bless_mult("sekhmet")
+	return 1.0 / (4.5 * (1.0 + 0.12 * level("speed"))) / (2.0 if ult_active == "ult_storm" else 1.0) / bless_mult("sekhmet")
 
 func stage_value_mult(s: int = stage) -> float:
-	return pow(2.4, s - 1)
+	return pow(2.0, s - 1)
 
 func bin_capacity() -> float:
-	return floor(500.0 * pow(1.4, level("bin")) * (2.0 if has_skill("compress") else 1.0))
+	return floor(500.0 * pow(1.35, level("bin")) * (2.0 if has_skill("compress") else 1.0))
 
 func pour_rate() -> float:           # 통이 비었을 때 초당 붓는 양. 가득 찰수록 무거워서 느려짐
 	return 150.0 * (1.0 + 0.35 * level("pour"))
@@ -992,10 +1000,10 @@ func pyramid_block_hp() -> float:
 	return brick_hp(MAX_STAGE) * 0.6
 
 func partner_interval() -> float:
-	return 1.0 / (1.5 + 0.8 * level("partner")) / (3.0 if ult_active == "ult_cats" else 1.0) / bless_mult("sekhmet")
+	return 1.0 / (1.5 * (1.0 + 0.45 * level("partner"))) / (3.0 if ult_active == "ult_cats" else 1.0) / bless_mult("sekhmet")
 
 func partner_radius() -> float:
-	return 0.65 + 0.06 * level("partner")
+	return 0.65 + 0.04 * level("partner")
 
 func partner_speed() -> float:
 	return (2.2 + 0.2 * level("partner")) * (2.0 if ult_active == "ult_cats" else 1.0)
@@ -1378,7 +1386,7 @@ func load_game() -> void:
 	stage = clampi(int(data.get("stage", 1)), 1, MAX_STAGE)
 	var lv: Dictionary = data.get("levels", {})
 	for k in UPGRADES:
-		levels[k] = int(lv.get(k, 0))
+		levels[k] = clampi(int(lv.get(k, 0)), 0, int(UPGRADES[k]["max"]))   # 밸런스 바뀌어 최대 레벨이 줄었을 때
 	skills = data.get("skills", [])
 	skill_points = int(data.get("skill_points", 0))
 	milestones_done = int(data.get("milestones_done", 0))

@@ -168,7 +168,7 @@ func top_type(i: int) -> int:
 
 func sand_hardness() -> float:
 	# 많이 치울수록(산 속 모래일수록) 단단해짐 + 스테이지 보정
-	return float(1 + int(progress() * 3.0) + 2 * (stage - 1))
+	return float(1 + int(progress() * 3.0)) * pow(1.8, stage - 1)
 
 
 ## 깊이 보정: 산 밑바닥(제단 쪽)으로 갈수록 모래가 다져져 단단함 → 제단까지 파는 데 시간이 걸리게
@@ -176,7 +176,7 @@ func sand_hardness_at(i: int) -> float:
 	# 이 칸을 처음 높이에서 얼마나 파 내려갔는지 (흘러내려 쌓인 모래는 0 쪽)
 	var depth := 1.0 - float(top[i]) / maxf(1.0, float(orig_top[i]))
 	var extra := int(clampf(depth, 0.0, 1.0) * 3.0)
-	return sand_hardness() + float(maxi(0, extra - int(progress() * 3.0)))
+	return ceilf(sand_hardness() + float(maxi(0, extra - int(progress() * 3.0))))
 
 
 func layer_max(i: int) -> float:
