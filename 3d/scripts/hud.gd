@@ -2054,7 +2054,7 @@ func _build_dock() -> void:
 		ef.clip_text = true
 		tv.add_child(ef)
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(86, 40)
+		b.custom_minimum_size = Vector2(86, 34)
 		_style_button(b, 14, "green")
 		b.icon = UISkin.icon("coin")
 		b.expand_icon = true
@@ -2228,7 +2228,7 @@ func _build_guide() -> void:
 	for i in 3:
 		var sb := Button.new()
 		sb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		sb.custom_minimum_size = Vector2(340, 32)
+		sb.custom_minimum_size = Vector2(340, 28)
 		_style_button(sb, 13, "gold")
 		sb.mouse_filter = Control.MOUSE_FILTER_STOP
 		sb.pressed.connect(func(): _on_suggestion(i))
