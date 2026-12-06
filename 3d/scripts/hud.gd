@@ -78,6 +78,10 @@ var dock_allowed := false          # 튜토리얼 초반엔 숨김
 var _dock_t := 0.0
 const DOCK_ROWS := 6
 const DOCK_ICON := {"workbench": "workbench", "sack": "sack", "merchant": "merchant", "kiln": "glass", "craft": "dessert"}
+var pointer := VBoxContainer.new()   # 튜토리얼 화살표 (누를 곳을 가리킴)
+var pointer_label := Label.new()
+var _pointer_pos := Vector2.ZERO
+var _pointer_target := ""
 var guide_panel := PanelContainer.new()
 var guide_title := Label.new()
 var guide_text := Label.new()
@@ -115,6 +119,7 @@ func _ready() -> void:
 	_build_goal_and_rhythm()
 	_build_guide()
 	_build_dock()
+	_build_pointer()
 	_build_popup()
 	GameState.money_changed.connect(func(_v): refresh())
 	GameState.saved.connect(_on_saved)
@@ -436,6 +441,7 @@ func _process(delta: float) -> void:
 	_update_rhythm()
 	_refresh_hotbar()
 	_pulse_guide_target(delta)
+	_move_pointer()
 	if tree_open() or popup_open() or window.visible:   # 덮는 창이 뜨는 즉시 숨김 (0.25초 늦게 사라지던 것)
 		guide_panel.visible = false
 		if tree_open() or popup_open():
@@ -2095,6 +2101,54 @@ func _refresh_dock() -> void:
 		b.text = GameState.fmt(GameState.upgrade_cost(k))
 		b.disabled = not can
 		row.modulate = Color.WHITE if can else Color(1, 1, 1, 0.7)
+
+
+func _build_pointer() -> void:
+	pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pointer.alignment = BoxContainer.ALIGNMENT_CENTER
+	pointer.add_theme_constant_override("separation", 0)
+	_label(pointer_label, 17, Color(1, 0.95, 0.6))
+	UISkin.pixel(pointer_label)
+	UISkin.outline(pointer_label, 6)
+	pointer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pointer.add_child(pointer_label)
+	var ar := UISkin.icon_rect("arrow_up", 48)
+	ar.flip_v = true
+	ar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pointer.add_child(ar)
+	pointer.visible = false
+	add_child(pointer)
+
+
+func set_pointer(pos: Vector2, text: String) -> void:
+	_pointer_target = ""
+	_pointer_pos = pos
+	pointer_label.text = text
+	pointer.visible = text != "" and not window.visible and not popup_open() and not tree_open()
+
+
+## 단축바 버튼이나 모래 통 위를 가리킴
+func set_pointer_target(target: String) -> void:
+	var c: Control = null
+	if target == "bin":
+		c = bin_view
+	elif hot_btns.has(target) and (hot_btns[target] as Control).visible:
+		c = hot_btns[target]
+	if c == null:
+		set_pointer(Vector2.ZERO, "")
+		return
+	var r := c.get_global_rect()
+	set_pointer(Vector2(r.get_center().x, r.position.y), "여기!" if target != "bin" else "눌러서 비우기!")
+	_pointer_target = target
+
+
+func _move_pointer() -> void:
+	if not pointer.visible:
+		return
+	pointer.reset_size()
+	var sz := pointer.get_combined_minimum_size()
+	var bob := 8.0 * absf(sin(Time.get_ticks_msec() * 0.006))
+	pointer.position = _pointer_pos - Vector2(sz.x * 0.5, sz.y + 4.0 + bob)
 
 
 func _build_guide() -> void:

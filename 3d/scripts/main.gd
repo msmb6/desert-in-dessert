@@ -705,6 +705,10 @@ func _update_goal_and_hint(delta: float) -> void:
 			altar.hint(strength)
 
 
+var _idle_t := 0.0        # 마지막으로 빨아들인 뒤 지난 시간 (막힌 사람에게만 화살표)
+var _step_t := 0.0
+var _last_step := -1
+
 # ── 할 일 카드: 처음 몇 단계는 하나씩 알려 주고, 그다음엔 제단까지 남은 층 ──
 const GUIDE_STEPS := 5
 
@@ -766,6 +770,7 @@ func _update_guide() -> void:
 	var tut_on := bool(G.settings.get("tutorial", true)) and G.stage < 2 and G.loop <= 1
 	# 통이 가득 차면 무엇보다 먼저 알려 줌
 	if economy.is_full() and not economy.pouring:
+		hud.set_pointer_target("bin")
 		hud.set_guide("미우: 할 일", "모래 통이 가득 찼어요!  왼쪽 아래 모래 통을 눌러서 포대에 담으세요.", -1.0, "bin", G.stat("sacks") < 3.0)
 		return
 	var step := 0
@@ -803,9 +808,25 @@ func _update_guide() -> void:
 		text = "모래 300과 포대 2개를 모아서 건설(4)에서 '연구 책상'을 지으세요."
 		prog = have / maxf(1.0, need)
 		target = "build"
+	if step != _last_step:
+		_last_step = step
+		_step_t = 0.0
+	_step_t += 0.25
 	if step > 0:
 		hud.set_guide("미우: 할 일  %d / %d" % [step, GUIDE_STEPS], text, prog, target, true)
+		# 막힌 사람에게만 화살표 (글보다 그림: 몇 초 동안 못 하고 있으면 누를 곳을 가리킴)
+		if step == 1 and _idle_t > 3.0:
+			var p := field.to_global(field.col_pos(36 * 72 + 36 + 6))   # 산 가운데 조금 옆 (N = 72)
+			if not camera.is_position_behind(p):
+				hud.set_pointer(camera.unproject_position(p), "여기를 누른 채로 문지르기!")
+			else:
+				hud.set_pointer(Vector2.ZERO, "")
+		elif step >= 2 and _step_t > 5.0:
+			hud.set_pointer_target(target)
+		else:
+			hud.set_pointer(Vector2.ZERO, "")
 		return
+	hud.set_pointer(Vector2.ZERO, "")
 	# 튜토리얼 끝: 큰 목표
 	if field.is_final:
 		hud.set_guide("목표", "피라미드를 무너뜨리세요!  남은 돌 %d개" % field.pyr_left, field.progress(), "", false)
@@ -1194,6 +1215,7 @@ func _process(delta: float) -> void:
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _pending_click:
 		_holding = false
 	var sucking: bool = in_field and (_holding or _pending_click)
+	_idle_t = 0.0 if sucking else _idle_t + delta
 	vacuum.active = sucking
 	_chest_hit = hit if sucking and not full else null
 	if sucking:
