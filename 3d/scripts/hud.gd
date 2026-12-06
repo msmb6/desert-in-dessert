@@ -261,6 +261,15 @@ func _build_top_bar() -> void:
 func _build_bottom() -> void:
 	bin_view.position = Vector2(24, 490)
 	add_child(bin_view)
+	var bt := _label(Label.new(), 15, UISkin.TEXT_GOLD)
+	bt.text = "모래 통"
+	UISkin.pixel(bt)
+	UISkin.outline(bt, 5)
+	bt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bt.position = Vector2(24, 468)
+	bt.size = Vector2(150, 20)
+	bt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bt)
 	var help := _label(Label.new(), 14, Color(1, 0.95, 0.85, 0.95))
 	help.text = "왼쪽 버튼 누르고 있기: 흡입     WASD: 카메라 이동     휠: 확대·축소     오른쪽 드래그: 회전     ESC: 메뉴"
 	help.add_theme_constant_override("outline_size", 6)
