@@ -605,9 +605,15 @@ func _income_breakdown() -> String:
 	return "\n".join(PackedStringArray(lines))
 
 
-func set_progress(ratio: float, label: String) -> void:
+func set_progress(ratio: float, label: String, tip := "") -> void:
 	progress.value = ratio
-	progress_label.text = "%s  %d%%" % [label, int(ratio * 100.0)]
+	progress_label.text = label if tip != "" else "%s  %d%%" % [label, int(ratio * 100.0)]
+	if tip != "":
+		var n: Node = progress
+		while n != null and not (n is PanelContainer):
+			n = n.get_parent()
+		if n != null:
+			(n as Control).tooltip_text = tip
 
 
 var _banners: Array = []

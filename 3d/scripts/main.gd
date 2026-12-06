@@ -395,6 +395,11 @@ func _continue_start() -> void:
 func _on_progress(r: float) -> void:
 	if field.is_final:
 		hud.set_progress(r, "피라미드")
+	elif field.needle_col >= 0 and not field.needle_done:
+		# 오른쪽 위도 할 일 카드와 같은 말로: "제단까지 n층" (산 치운 % 는 툴팁으로)
+		var left := int(field.top[field.needle_col])
+		var depth_r := 1.0 - float(left) / maxf(1.0, float(field.depth_max))
+		hud.set_progress(depth_r, "제단까지 %d층" % left, "모래산을 %d%% 치웠어요 — 10%%마다 보너스 돈" % int(r * 100.0))
 	else:
 		hud.set_progress(r, "모래산 치움")
 
