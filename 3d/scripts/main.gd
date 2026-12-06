@@ -728,7 +728,7 @@ func _update_altar_marker(on: bool) -> void:
 		_altar_marker.modulate = Color(1.0, 0.86, 0.35)
 		_altar_marker.outline_modulate = Color(0.25, 0.1, 0.02, 0.95)
 		add_child(_altar_marker)
-	var show := on and not field.is_final and field.needle_col >= 0 and not field.needle_done and not dessert.visible
+	var show: bool = on and not field.is_final and field.needle_col >= 0 and not field.needle_done and not dessert.visible
 	_altar_marker.visible = show
 	if not show:
 		return
