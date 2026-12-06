@@ -712,6 +712,31 @@ func _update_goal_and_hint(delta: float) -> void:
 			altar.hint(strength)
 
 
+var _altar_marker: Label3D = null
+
+## 제단 위치 표시: 산 한가운데 꼭대기 위에 "▼ 제단 n층 아래" (어디를 파야 할지 월드에서 바로)
+func _update_altar_marker(on: bool) -> void:
+	if _altar_marker == null:
+		_altar_marker = Label3D.new()
+		_altar_marker.font = preload("res://assets/fonts/Galmuri11-Bold-subset.ttf")
+		_altar_marker.font_size = 30
+		_altar_marker.outline_size = 10
+		_altar_marker.pixel_size = 0.0012
+		_altar_marker.fixed_size = true
+		_altar_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_altar_marker.no_depth_test = true
+		_altar_marker.modulate = Color(1.0, 0.86, 0.35)
+		_altar_marker.outline_modulate = Color(0.25, 0.1, 0.02, 0.95)
+		add_child(_altar_marker)
+	var show := on and not field.is_final and field.needle_col >= 0 and not field.needle_done and not dessert.visible
+	_altar_marker.visible = show
+	if not show:
+		return
+	var p := field.to_global(field.col_pos(field.needle_col))
+	var left := int(field.top[field.needle_col])
+	_altar_marker.position = p + Vector3(0, 1.6 + 0.12 * sin(_clock * 3.0), 0)
+	_altar_marker.text = "▼ 제단\n%d층 아래" % left if left > 0 else "▼ 제단!"
+
 var _idle_t := 0.0        # 마지막으로 빨아들인 뒤 지난 시간 (막힌 사람에게만 화살표)
 var _step_t := 0.0
 var _last_step := -1
@@ -820,6 +845,7 @@ func _update_guide() -> void:
 		_step_t = 0.0
 	_step_t += 0.25
 	if step > 0:
+		_update_altar_marker(false)
 		hud.set_guide("미우: 할 일  %d / %d" % [step, GUIDE_STEPS], text, prog, target, true)
 		# 막힌 사람에게만 화살표 (글보다 그림: 몇 초 동안 못 하고 있으면 누를 곳을 가리킴)
 		if step == 1 and _idle_t > 3.0:
@@ -835,6 +861,7 @@ func _update_guide() -> void:
 		return
 	hud.set_pointer(Vector2.ZERO, "")
 	# 튜토리얼 끝: 큰 목표
+	_update_altar_marker(true)
 	if field.is_final:
 		hud.set_guide("목표", "피라미드를 무너뜨리세요!  남은 돌 %d개" % field.pyr_left, field.progress(), "", false)
 	elif field.needle_col >= 0 and not field.needle_done:
