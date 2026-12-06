@@ -763,7 +763,7 @@ func _feature_tips() -> Array:
 	]
 
 
-var _tip_t := 2.0
+var _tip_t := 20.0     # 시작하고 20초 뒤부터, 한 장 보이면 45초 쉬고 (연달아 뜨지 않게)
 
 func _tip_already_used(id: String) -> bool:
 	var G := GameState
@@ -790,6 +790,7 @@ func _check_feature_tips(delta: float) -> void:
 				continue
 			GameState.tips_seen.append(t[0])
 			GameState.save_game()
+			_tip_t = 45.0
 			var target: String = t[4]
 			hud.show_popup("새 기능 · " + String(t[2]), String(t[3]), [["알겠어요", func(): pass], [String(t[5]), func(): hud._on_hotbar(target)]])
 			return
