@@ -288,6 +288,11 @@ func _icon(key: String, icon_name: String, on: bool) -> void:
 	ic.scale = Vector3.ONE * (1.0 + 0.25 * k)
 	ic.modulate = Color(1, 1, 1) if on else Color(1, 1, 1, 0.75)
 	(labels[key] as Label3D).modulate = Color(1, 0.85, 0.35) if (on or key == hovered) else Color(1, 0.96, 0.85)
+	_on[key] = on
+	# 할 게 있으면 멀리서도 이름 옆에 "!" (어디로 가야 할지 월드에서 바로 보이게)
+	var l: Label3D = labels[key]
+	var base := l.text.trim_prefix("! ")
+	l.text = ("! " + base) if on else base
 
 
 func _can_build_any() -> bool:
@@ -298,6 +303,7 @@ func _can_build_any() -> bool:
 
 
 var labels_visible := true
+var _on := {}
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -305,7 +311,7 @@ func _process(delta: float) -> void:
 	for k in labels:
 		# 아이콘은 늘, 이름은 가까이 있거나 마우스를 올렸을 때만 (멀리서 글자가 겹치지 않게)
 		var near := cam != null and cam.global_position.distance_to((roots[k] as Node3D).global_position) < 16.0
-		(labels[k] as Label3D).visible = labels_visible and (near or k == hovered)
+		(labels[k] as Label3D).visible = labels_visible and (near or k == hovered or bool(_on.get(k, false)))
 		(icons[k] as Sprite3D).visible = labels_visible
 	# 포대자루: 완성된 포대 수만큼 보임
 	for i in sack_meshes.size():
@@ -316,6 +322,7 @@ func _process(delta: float) -> void:
 	_icon("workbench:0", "workbench", GameState.any_affordable("workbench"))
 	_icon("merchant:0", "merchant", GameState.any_affordable("merchant") or GameState.sacks > 0)
 	# 건설 부지
+	var first_empty_done := false
 	for i in POS_PADS.size():
 		var k: Dictionary = GameState.pads[i]
 		var type: String = k["type"]
@@ -329,12 +336,14 @@ func _process(delta: float) -> void:
 		var l: Label3D = labels["pad:%d" % i]
 		var pk := "pad:%d" % i
 		match type:
-			"research": _icon(pk, "skill", GameState.skill_points > 0)
-			"kiln": _icon(pk, "glass", GameState.any_affordable("kiln"))
-			"craft": _icon(pk, "dessert", GameState.any_affordable("craft"))
-			_: _icon(pk, "build", _can_build_any())
-		match type:
 			"research": l.text = "연구 책상"
 			"kiln": l.text = "용광로" + ("\n녹이는 중…" if working else "")
 			"craft": l.text = "공방" + ("\n만드는 중…" if crafting else "")
 			_: l.text = "빈 부지"
+		match type:
+			"research": _icon(pk, "skill", GameState.skill_points > 0)
+			"kiln": _icon(pk, "glass", GameState.any_affordable("kiln"))
+			"craft": _icon(pk, "dessert", GameState.any_affordable("craft"))
+			_:
+				_icon(pk, "build", _can_build_any() and not first_empty_done)   # 빈 부지는 첫 칸에만 "!"
+				first_empty_done = true

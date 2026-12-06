@@ -1814,7 +1814,7 @@ func show_toast(icon_name: String, title: String, sub: String) -> void:
 	_toasts.append(p)
 	p.reset_size()
 	var w := p.get_combined_minimum_size().x
-	var y := 110.0 + 76.0 * slot
+	var y := 548.0 - 76.0 * slot     # 오른쪽 아래 (오른쪽 위는 업그레이드 상점 자리)
 	p.position = Vector2(1290.0, y)
 	var tw := p.create_tween()
 	tw.tween_property(p, "position:x", 1280.0 - w - 16.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
