@@ -273,6 +273,7 @@ var sek_affection_level: int = 0
 var last_talk: float = -9999.0     # 마지막으로 대화로 호감도를 얻은 시각 (초, 게임 시작 기준 아님: Time 기준)
 var seen_comics: Array = []
 var events_seen: Array = []        # 본 캐릭터 이벤트 (처음부터 해도 유지, 보상은 처음 한 번만)
+var tips_seen: Array = []          # 새 기능 안내 카드를 이미 본 것
 var events_announced: Array = []   # '새 이벤트!' 알림을 이미 띄운 이벤트 (새로고침할 때마다 또 뜨지 않게)
 
 # ── 캐릭터 이벤트 (만화로 재생, 그림은 사용자 ComfyUI 그림) ───────────────
@@ -1351,6 +1352,7 @@ func save_game() -> void:
 		"seen_comics": seen_comics,
 		"events_seen": events_seen,
 		"events_announced": events_announced,
+		"tips_seen": tips_seen,
 		"orders": orders,
 		"game_cleared": game_cleared,
 		"loop": loop,
@@ -1411,6 +1413,7 @@ func load_game() -> void:
 	seen_comics = data.get("seen_comics", [])
 	events_seen = data.get("events_seen", [])
 	events_announced = data.get("events_announced", [])
+	tips_seen = data.get("tips_seen", [])
 	orders = data.get("orders", [])
 	game_cleared = bool(data.get("game_cleared", false))
 	loop = int(data.get("loop", 1))

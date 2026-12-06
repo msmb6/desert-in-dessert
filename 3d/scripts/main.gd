@@ -708,7 +708,59 @@ func _update_goal_and_hint(delta: float) -> void:
 # ── 할 일 카드: 처음 몇 단계는 하나씩 알려 주고, 그다음엔 제단까지 남은 층 ──
 const GUIDE_STEPS := 5
 
+# ── 새 기능 안내 카드: 기능이 열리는 순간 한 번만 (점진적 공개) ──
+func _feature_tips() -> Array:
+	var G := GameState
+	return [
+		["orders", G.total_sales > 0.0 and G.orders.size() > 0 and G.level("radius") >= 1,
+			"주문 게시판", "상인 수레 아래쪽에 레일라의 주문이 있어요.\n포대를 정해진 만큼 모아서 납품하면 보통보다 1.6~2.2배 비싸게 팔려요.", "merchant", "주문 보러 가기"],
+		["research", G.has_building("research"),
+			"스킬트리가 열렸어요", "스킬 포인트로 영구 능력을 배워요.\n포인트는 판매액이 쌓이거나 업적·호감도로 생겨요.  (단축키 K)", "skill", "스킬트리 열기"],
+		["bricks", G.stage >= G.BRICK_START_STAGE,
+			"벽돌 층", "이번 산에는 단단한 벽돌 층이 있어요.\n벽돌은 여러 번 빨아야 깨지고, 깨지면 모래가 돼요.  작업대의 '드릴'로 더 빨리 깰 수 있어요.", "workbench", "작업대 열기"],
+		["kiln", G.build_unlocked("kiln"),
+			"용광로를 지을 수 있어요", "건설(4)에서 용광로를 지으면 포대를 녹여 유리로 만들어요.\n유리는 같은 모래로 더 비싸게 팔려요.", "build", "건설 열기"],
+		["craft", G.build_unlocked("craft"),
+			"공방을 지을 수 있어요", "공방에서 유리로 공예품을 만들어요.\n판매용은 상인에게 비싸게, 선물용은 디저트 모드에서 히로인에게.", "build", "건설 열기"],
+		["autosell", G.auto_sell_unlocked(),
+			"자동 판매 계약", "레일라가 포대 판매를 맡아 줄 수 있어요.\n상인 수레에서 켜 두면 주문에 필요한 포대만 남기고 알아서 팔아요.", "merchant", "상인 수레 열기"],
+	]
+
+
+var _tip_t := 2.0
+
+func _tip_already_used(id: String) -> bool:
+	var G := GameState
+	match id:
+		"orders": return int(G.stats.get("orders", 0)) > 0
+		"kiln": return G.kiln_count() > 0
+		"craft": return G.building_count("craft") > 0
+		"autosell": return G.auto_sell
+		"research": return G.stage >= 3
+		"bricks": return G.stage >= 3
+	return false
+
+func _check_feature_tips(delta: float) -> void:
+	_tip_t -= delta
+	if _tip_t > 0.0:
+		return
+	_tip_t = 1.0
+	if hud.popup_open() or hud.window.visible or hud.tree_open() or hud.dessert_open or hud.guide_tutorial or _title:
+		return
+	for t in _feature_tips():
+		if bool(t[1]) and not GameState.tips_seen.has(t[0]):
+			if _tip_already_used(String(t[0])):
+				GameState.tips_seen.append(t[0])     # 이미 써 본 기능은 안내 안 함
+				continue
+			GameState.tips_seen.append(t[0])
+			GameState.save_game()
+			var target: String = t[3]
+			hud.show_popup("새 기능 · " + String(t[2]), String(t[4]), [["알겠어요", func(): pass], [String(t[5]), func(): hud._on_hotbar(target)]])
+			return
+
+
 func _update_guide() -> void:
+	_check_feature_tips(0.25)
 	var G := GameState
 	hud.dock_allowed = G.total_sales > 0.0 or G.stage >= 2
 	var tut_on := bool(G.settings.get("tutorial", true)) and G.stage < 2 and G.loop <= 1
