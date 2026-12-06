@@ -834,8 +834,7 @@ func _goal_text() -> String:
 			parts.append("%s까지 %s" % [GameState.BUILDINGS[type]["name"], ", ".join(PackedStringArray(need))])
 			break
 		elif GameState.can_build(type):
-			parts.append("%s 지을 수 있어요!" % GameState.BUILDINGS[type]["name"])
-			break
+			break      # 지을 수 있으면 할 일 카드의 추천 버튼이 알려 줌
 	return "다음 목표:  " + "   ·   ".join(PackedStringArray(parts)) if parts.size() > 0 else ""
 
 

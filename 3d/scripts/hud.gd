@@ -2164,6 +2164,10 @@ func _suggestions() -> Array:
 		if G.can_fill_order(i):
 			out.append(["주문을 납품할 수 있어요 — 보통보다 비싸게 팔려요", "merchant"])
 			break
+	for t in G.BUILD_ORDER:
+		if G.can_build(t):
+			out.append(["'%s'을(를) 지을 수 있어요" % G.BUILDINGS[t]["name"], "build"])
+			break
 	var ev := G.new_event_count("레일라")
 	if ev > 0:
 		out.append(["레일라의 새 이야기가 있어요", "merchant"])
@@ -2173,10 +2177,6 @@ func _suggestions() -> Array:
 		out.append(["업적 보상 %d개를 받을 수 있어요" % G.unclaimed_count(), "ach"])
 	if G.skill_points > 0 and G.has_building("research"):
 		out.append(["스킬 포인트 %d개 — 스킬트리에서 쓰세요" % G.skill_points, "skill"])
-	for t in G.BUILD_ORDER:
-		if G.can_build(t):
-			out.append(["'%s'을(를) 지을 수 있어요" % G.BUILDINGS[t]["name"], "build"])
-			break
 	if G.sacks >= 20 and not G.auto_sell:
 		out.append(["포대가 %d개 쌓였어요 — 상인에게 파세요" % G.sacks, "merchant"])
 	return out.slice(0, 3)
