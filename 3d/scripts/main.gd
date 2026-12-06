@@ -769,6 +769,8 @@ func _feature_tips() -> Array:
 			"주문 게시판", "상인 수레 아래쪽에 레일라의 주문이 있어요.\n포대를 정해진 만큼 모아서 납품하면 보통보다 1.6~2.2배 비싸게 팔려요.", "merchant", "주문 보러 가기"],
 		["research", G.has_building("research"),
 			"스킬트리가 열렸어요", "스킬 포인트로 영구 능력을 배워요.\n포인트는 판매액이 쌓이거나 업적·호감도로 생겨요.  (단축키 K)", "skill", "스킬트리 열기"],
+		["help", G.has_building("research") and G.tips_seen.has("research"),
+			"막히면 언제든", "오른쪽 위 '?' 버튼(또는 F1)을 누르면 게임 방법과 화면 설명을 다시 볼 수 있어요.\n왼쪽 위 미우의 할 일 카드도 늘 다음 할 일을 알려 줘요.", "help", "도움말 보기"],
 		["bricks", G.stage >= G.BRICK_START_STAGE,
 			"벽돌 층", "이번 산에는 단단한 벽돌 층이 있어요.\n벽돌은 여러 번 빨아야 깨지고, 깨지면 모래가 돼요.  작업대의 '드릴'로 더 빨리 깰 수 있어요.", "workbench", "작업대 열기"],
 		["kiln", G.build_unlocked("kiln"),

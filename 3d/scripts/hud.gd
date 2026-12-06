@@ -359,6 +359,7 @@ func _on_hotbar(id: String) -> void:
 		"ach": toggle_achievements()
 		"dessert": dessert_requested.emit()
 		"build": open_window("build", -1)
+		"help": show_help()
 		_: open_window(id, 0)
 
 
