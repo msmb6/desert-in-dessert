@@ -823,7 +823,10 @@ func _update_guide() -> void:
 	# 통이 가득 차면 무엇보다 먼저 알려 줌
 	if economy.is_full() and not economy.pouring:
 		_update_altar_marker(not tut_on or G.level("radius") >= 1)
-		hud.set_pointer_target("bin")
+		if G.stat("sacks") < 10.0:     # 화살표는 처음 몇 번만 (익숙해지면 잔소리)
+			hud.set_pointer_target("bin")
+		else:
+			hud.set_pointer(Vector2.ZERO, "")
 		hud.set_guide("미우: 할 일", "모래 통이 가득 찼어요!  왼쪽 아래 모래 통을 눌러서 포대에 담으세요.", -1.0, "bin", G.stat("sacks") < 3.0)
 		return
 	var step := 0
