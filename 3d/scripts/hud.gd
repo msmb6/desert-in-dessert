@@ -539,8 +539,13 @@ func _on_saved() -> void:
 	tw.tween_interval(1.2)
 	tw.tween_property(_saved_label, "modulate:a", 0.0, 0.6)
 
+var _rate_smooth := 0.0
+
 func set_rate(per_sec: float) -> void:
-	income_rate = per_sec
+	# "약 n초 후"는 순간 수입 말고 약 40초 평균으로 (한 번 판 걸로 '5초 후'라고 속이지 않게)
+	var dt := get_process_delta_time()
+	_rate_smooth += (per_sec - _rate_smooth) * clampf(dt / 40.0, 0.0, 1.0)
+	income_rate = _rate_smooth
 	rate_label.text = "+%s/초" % GameState.fmt(per_sec)
 	rate_label.tooltip_text = _income_breakdown()
 
