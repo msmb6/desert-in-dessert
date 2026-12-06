@@ -2150,7 +2150,8 @@ func set_pointer_target(target: String) -> void:
 		set_pointer(Vector2.ZERO, "")
 		return
 	var r := c.get_global_rect()
-	set_pointer(Vector2(r.get_center().x, r.position.y), "여기!" if target != "bin" else "눌러서 비우기!")
+	var top := r.position.y - (24.0 if target == "bin" else 0.0)    # 모래 통은 이름표 위로
+	set_pointer(Vector2(r.get_center().x, top), "여기!" if target != "bin" else "눌러서 비우기!")
 	_pointer_target = target
 
 
