@@ -1713,6 +1713,10 @@ func _refresh_achievements() -> void:
 		var head := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
 		head.text = "달성 %d / %d   ·   업적과 진주, 복장은 '처음부터'를 눌러도 남아요" % [done, GameState.ACHIEVEMENTS.size()]
 		ach_list.add_child(head)
+		if GameState.unclaimed_count() > 1:
+			var all := _button("보상 모두 받기  (%d개)" % GameState.unclaimed_count(), _claim_all, 15)
+			_style_button(all, 15, "green")
+			ach_list.add_child(all)
 		# 받을 수 있는 것 → 진행 중 → 받은 것 순서
 		var order: Array = []
 		for pass_i in 3:
@@ -1864,6 +1868,17 @@ func _on_pearls_changed() -> void:
 
 func _on_costume_changed(_target: String) -> void:
 	_refresh_achievements()
+
+
+func _claim_all() -> void:
+	var n := 0
+	for id in GameState.achieved.duplicate():
+		if not GameState.claimed.has(id):
+			_on_claim(id)
+			n += 1
+	if n > 0:
+		Sfx.play("coins", 1.0, -3.0)
+		show_banner("업적 보상 %d개 받음!" % n)
 
 
 func _on_claim(id: String) -> void:
