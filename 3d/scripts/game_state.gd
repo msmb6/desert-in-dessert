@@ -71,7 +71,7 @@ const BUILDINGS := {
 		"costs": [{"bundle": 8, "glass": 15}, {"bundle": 30, "glass": 120}]},
 }
 const BUILD_ORDER := ["research", "kiln", "craft"]
-const MATERIAL_NAMES := {"sand": "모래", "bundle": "포대", "glass": "유리"}
+const MATERIAL_NAMES := {"sand": "통 속 모래", "bundle": "포대", "glass": "유리"}   # 건설엔 모래 통 안의 모래를 씀
 const BAGS_PER_BUNDLE := 5        # 봉투 5개 = 포대 1개
 const KILN_STOCK := 10            # 용광로에 채워둘 수 있는 포대 재고
 
