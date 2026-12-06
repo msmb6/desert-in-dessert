@@ -638,7 +638,7 @@ func _on_absorbed(amount: float, at: Vector3) -> void:
 func _on_sold(amount: float, _kind: String) -> void:
 	_rate_window.append([_clock, amount])
 	if not _miu_said.has("sold"):
-		miu_say("sold", "모래가 돈이 됐다냥! 작업대(1)에서 청소기를 키우자!", true)
+		miu_say("sold", "모래가 돈이 됐다냥!", true)
 	if _cash_cd <= 0.0:
 		_cash_cd = 0.12
 		Sfx.play("cash", randf_range(0.97, 1.05), -5.0)
@@ -1030,7 +1030,7 @@ func _update_miu(delta: float) -> void:
 	_miu_idle -= delta
 	var full: bool = economy.is_full()
 	if full and not _was_full:
-		miu_say("", "통이 꽉 찼다냥! 왼쪽 아래 모래 통을 눌러 비우라냥!", true)
+		miu_say("", "통이 꽉 찼다냥!", true)    # 자세한 건 할 일 카드·화살표가 알려 줌 (말풍선은 짧게)
 	_was_full = full
 	if _miu_idle <= 0.0:
 		miu_say("", MIU_IDLE.pick_random())
