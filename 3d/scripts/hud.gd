@@ -2063,9 +2063,14 @@ func _build_dock() -> void:
 	fold.pressed.connect(func():
 		dock_folded = not dock_folded
 		fold.text = "펴기" if dock_folded else "접기"
-		dock_list.visible = not dock_folded)
+		dock_list.visible = not dock_folded
+		GameState.settings["dock_folded"] = dock_folded     # 접은 상태 기억
+		GameState.save_game())
 	th.add_child(fold)
+	dock_folded = bool(GameState.settings.get("dock_folded", false))
+	fold.text = "펴기" if dock_folded else "접기"
 	dock_list.add_theme_constant_override("separation", 5)
+	dock_list.visible = not dock_folded
 	v.add_child(dock_list)
 	for i in DOCK_ROWS:
 		var row := PanelContainer.new()
