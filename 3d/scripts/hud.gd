@@ -359,12 +359,23 @@ func _hotbar_attention(id: String) -> bool:
 	return false
 
 
+var _hot_seen := {}
+
 func _refresh_hotbar() -> void:
 	for e in HOTBAR:
 		var id: String = e[0]
 		var b: Button = hot_btns[id]
 		var on := _hotbar_attention(id)
 		var label: String = e[1]
+		var G := GameState
+		var veteran := G.stage >= 2 or G.loop > 1 or not bool(G.settings.get("tutorial", true))
+		match id:
+			# 처음엔 쓸 수 있게 된 버튼만 하나씩 나타남 (점진적 공개)
+			"sacks": b.visible = veteran or G.stat("sacks") >= 1.0 or G.stat("sand") >= 300.0
+			"merchant": b.visible = veteran or G.stat("sacks") >= 1.0
+			"workbench": b.visible = veteran or G.total_sales > 0.0
+			"build": b.visible = veteran or G.level("radius") >= 1 or G.has_building("research")
+			"ach": b.visible = veteran or G.achieved.size() > 0
 		match id:
 			"skill":
 				b.visible = GameState.has_building("research")
@@ -376,6 +387,15 @@ func _refresh_hotbar() -> void:
 			"dessert":
 				b.visible = GameState.dessert_unlocked()
 		b.text = label
+		# 새로 나타난 버튼은 톡 튀어나오며 등장 + 리본 알림
+		var was: bool = _hot_seen.get(id, b.visible)
+		if b.visible and not was:
+			b.pivot_offset = b.size * 0.5
+			b.scale = Vector2(0.2, 0.2)
+			var tw := b.create_tween()
+			tw.tween_property(b, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			show_banner("새 메뉴: " + label.split(" ")[0])
+		_hot_seen[id] = b.visible
 		var badge: TextureRect = hot_badges[id]
 		if guide_tutorial:
 			on = id == guide_target     # 튜토리얼 중엔 할 일 버튼 하나만 표시
