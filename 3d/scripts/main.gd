@@ -766,7 +766,7 @@ func _update_guide() -> void:
 	var tut_on := bool(G.settings.get("tutorial", true)) and G.stage < 2 and G.loop <= 1
 	# 통이 가득 차면 무엇보다 먼저 알려 줌
 	if economy.is_full() and not economy.pouring:
-		hud.set_guide("할 일", "모래 통이 가득 찼어요!  왼쪽 아래 모래 통을 눌러서 포대에 담으세요.", -1.0, "bin", G.stat("sacks") < 3.0)
+		hud.set_guide("미우: 할 일", "모래 통이 가득 찼어요!  왼쪽 아래 모래 통을 눌러서 포대에 담으세요.", -1.0, "bin", G.stat("sacks") < 3.0)
 		return
 	var step := 0
 	var text := ""
@@ -804,7 +804,7 @@ func _update_guide() -> void:
 		prog = have / maxf(1.0, need)
 		target = "build"
 	if step > 0:
-		hud.set_guide("할 일  %d / %d" % [step, GUIDE_STEPS], text, prog, target, true)
+		hud.set_guide("미우: 할 일  %d / %d" % [step, GUIDE_STEPS], text, prog, target, true)
 		return
 	# 튜토리얼 끝: 큰 목표
 	if field.is_final:

@@ -2110,7 +2110,8 @@ func _build_guide() -> void:
 	var th := HBoxContainer.new()
 	th.add_theme_constant_override("separation", 6)
 	v.add_child(th)
-	th.add_child(UISkin.icon_rect("flag", 20))
+	th.add_child(UISkin.icon_rect("miu", 40))      # 고양이 미우가 알려 주는 느낌
+	guide_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_label(guide_title, 14, Color(1.0, 0.82, 0.45))
 	UISkin.pixel(guide_title)
 	UISkin.outline(guide_title, 4)
