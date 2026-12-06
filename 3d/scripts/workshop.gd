@@ -292,7 +292,14 @@ func _icon(key: String, icon_name: String, on: bool) -> void:
 	# 할 게 있으면 멀리서도 이름 옆에 "!" (어디로 가야 할지 월드에서 바로 보이게)
 	var l: Label3D = labels[key]
 	var base := l.text.trim_prefix("! ")
-	l.text = ("! " + base) if on else base
+	if l.text == "!":
+		base = String(l.get_meta("base", ""))
+	l.set_meta("base", base)
+	# 멀리서는 "!"만 (이름끼리 겹치지 않게), 가까이 오면 "! 이름"
+	if on and not bool(_near.get(key, true)) and key != hovered:
+		l.text = "!"
+	else:
+		l.text = ("! " + base) if on else base
 
 
 func _can_build_any() -> bool:
@@ -304,6 +311,7 @@ func _can_build_any() -> bool:
 
 var labels_visible := true
 var _on := {}
+var _near := {}
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -311,6 +319,7 @@ func _process(delta: float) -> void:
 	for k in labels:
 		# 아이콘은 늘, 이름은 가까이 있거나 마우스를 올렸을 때만 (멀리서 글자가 겹치지 않게)
 		var near := cam != null and cam.global_position.distance_to((roots[k] as Node3D).global_position) < 16.0
+		_near[k] = near
 		(labels[k] as Label3D).visible = labels_visible and (near or k == hovered or bool(_on.get(k, false)))
 		(icons[k] as Sprite3D).visible = labels_visible
 	# 포대자루: 완성된 포대 수만큼 보임
