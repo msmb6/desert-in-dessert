@@ -220,6 +220,11 @@ func _build_top_bar() -> void:
 	UISkin.outline(rate_label, 4)
 	rate_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mh.add_child(rate_label)
+	money_pill.mouse_filter = Control.MOUSE_FILTER_STOP
+	money_pill.tooltip_text = "누르면 수입 내역"
+	money_pill.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			show_popup("수입 내역", _income_breakdown(), [["닫기", func(): pass]]))
 	h.add_child(money_pill)
 	for e in [["sack", "포대 — 모래 통을 비우면 생겨요. 상인 수레에서 팔거나 주문에 납품, 용광로에 넣어요."],
 			["glass", "유리 — 용광로에서 포대를 녹여 만들어요. 포대보다 비싸게 팔리고 공방 재료가 돼요."],
