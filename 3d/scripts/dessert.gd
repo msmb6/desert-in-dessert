@@ -113,7 +113,7 @@ func _ready() -> void:
 	aff_bar.show_percentage = false
 	UISkin.bar(aff_bar, Color(0.95, 0.45, 0.6))
 	v.add_child(aff_bar)
-	v.add_child(_lab(aff_label, 13, Color(0.5, 0.4, 0.4)))
+	v.add_child(_lab(aff_label, 14, Color(0.45, 0.33, 0.33)))
 	v.add_child(_btn("대화하기", _on_talk))
 	v.add_child(_btn("선물하기", _toggle_gifts))
 	gift_panel.visible = false
@@ -148,7 +148,7 @@ func _ready() -> void:
 	dress_btn = _btn("옷 갈아입기", _cycle_costume)
 	v.add_child(dress_btn)
 	v.add_child(_btn("사막으로 돌아가기 (Q)", close))
-	_lab(status_label, 12, Color(0.5, 0.45, 0.4))
+	_lab(status_label, 13, Color(0.42, 0.36, 0.32))
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(status_label)
 
@@ -507,7 +507,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	if event_btn and int(_t * 2.0) != int((_t - delta) * 2.0):
 		var n := GameState.new_event_count(H().NAME)
-		event_btn.text = "이벤트" + ("  (새 이야기 %d)" % n if n > 0 else "")
+		event_btn.text = ("★ 이벤트  (새 이야기 %d)" % n) if n > 0 else "이벤트"
+		event_btn.modulate = Color(1.0, 1.0, 1.0) if n == 0 else Color(1.0, 0.92 + 0.08 * sin(_t * 6.0), 0.7)
 		for k in who_tabs:
 			var nm: String = "네페르" if k == "nefer" else "세크메트"
 			(who_tabs[k] as Button).text = nm + ("  ●" if GameState.new_event_count(nm) > 0 else "")
