@@ -46,6 +46,7 @@ var buy_mode := 1     # 업그레이드 한 번에 사는 양: 1 / 10 / 0(살 �
 var popup_root := Control.new()
 var popup_title := Label.new()
 var popup_body := Label.new()
+var _popup_box: PanelContainer
 var popup_buttons := HBoxContainer.new()
 
 var tree_root := Control.new()
@@ -2327,6 +2328,7 @@ func _build_popup() -> void:
 	box.custom_minimum_size = Vector2(440, 0)
 	box.add_theme_stylebox_override("panel", UISkin.window("light", 28))
 	center.add_child(box)
+	_popup_box = box
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
 	box.add_child(v)
@@ -2349,6 +2351,11 @@ func show_help() -> void:
 	t += "[ 화면 ]\n왼쪽 위 = 미우가 알려 주는 할 일과 추천 (누르면 바로 그 창)\n오른쪽 = 지금 살 수 있는 업그레이드 (싼 순서)\n아래 = 메뉴: 작업대(1) 포대자루(2) 상인(3) 건설(4) 업적(J) 스킬(K) 디저트(Q)\n건물 위 '!' = 거기서 할 게 있어요\n\n"
 	t += "[ 조작 ]\n왼쪽 버튼 누르고 있기 = 흡입,  WASD = 카메라,  휠 = 확대,  오른쪽 드래그 = 회전\nR = 필살기,  V = 청소기 따라가기,  ESC = 메뉴"
 	show_popup("도움말", t, [["닫기", func(): pass]])
+	_popup_box.custom_minimum_size = Vector2(860, 0)      # 도움말은 넓게, 왼쪽 정렬
+	popup_body.custom_minimum_size = Vector2(800, 0)
+	popup_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	popup_body.add_theme_font_size_override("font_size", 16)
+	_popup_box.reset_size()
 
 
 func show_popup(title: String, body: String, buttons: Array) -> void:
@@ -2357,6 +2364,10 @@ func show_popup(title: String, body: String, buttons: Array) -> void:
 	close_window()
 	popup_title.text = title
 	popup_body.text = body
+	_popup_box.custom_minimum_size = Vector2(440, 0)
+	popup_body.custom_minimum_size = Vector2(0, 0)
+	popup_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	popup_body.add_theme_font_size_override("font_size", 18)
 	for c in popup_buttons.get_children():
 		c.queue_free()
 	for b in buttons:
