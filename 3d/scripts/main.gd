@@ -856,7 +856,7 @@ func _update_guide() -> void:
 		for m in cost:
 			need += float(cost[m])
 			have += minf(float(cost[m]), G.material_have(m))
-		text = "모래 300과 포대 2개를 모아서 건설(4)에서 '연구 책상'을 지으세요."
+		text = "포대 2개를 모으고 모래 통에 모래 300을 채운 채로, 건설(4)에서 '연구 책상'을 지으세요."
 		prog = have / maxf(1.0, need)
 		target = "build"
 	if step != _last_step:
