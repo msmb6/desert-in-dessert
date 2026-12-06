@@ -710,6 +710,8 @@ const GUIDE_STEPS := 5
 
 func _update_guide() -> void:
 	var G := GameState
+	hud.dock_allowed = G.total_sales > 0.0 or G.stage >= 2
+	var tut_on := bool(G.settings.get("tutorial", true)) and G.stage < 2 and G.loop <= 1
 	# 통이 가득 차면 무엇보다 먼저 알려 줌
 	if economy.is_full() and not economy.pouring:
 		hud.set_guide("할 일", "모래 통이 가득 찼어요!  왼쪽 아래 모래 통을 눌러서 포대에 담으세요.", -1.0, "bin", G.stat("sacks") < 3.0)
@@ -718,7 +720,9 @@ func _update_guide() -> void:
 	var text := ""
 	var prog := -1.0
 	var target := ""
-	if G.stat("sand") < 300.0:
+	if not tut_on:
+		pass
+	elif G.stat("sand") < 300.0:
 		step = 1
 		text = "마우스 왼쪽 버튼을 누른 채로 모래산 위를 문질러서 모래를 빨아들이세요."
 		prog = G.stat("sand") / 300.0

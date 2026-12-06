@@ -68,6 +68,16 @@ var ult_btn := Button.new()
 var goal_label := Label.new()
 var goal_panel := PanelContainer.new()
 # 할 일 카드 (왼쪽 위): 지금 해야 할 일 하나만 크게
+# 오른쪽 "지금 살 수 있는 업그레이드" 상점 (창 세 개를 뒤지지 않아도 되게)
+var dock := PanelContainer.new()
+var dock_list := VBoxContainer.new()
+var dock_title := Label.new()
+var dock_rows: Array = []          # [{key, row, name, eff, btn}]
+var dock_folded := false
+var dock_allowed := false          # 튜토리얼 초반엔 숨김
+var _dock_t := 0.0
+const DOCK_ROWS := 6
+const DOCK_ICON := {"workbench": "workbench", "sack": "sack", "merchant": "merchant", "kiln": "glass", "craft": "dessert"}
 var guide_panel := PanelContainer.new()
 var guide_title := Label.new()
 var guide_text := Label.new()
@@ -101,6 +111,7 @@ func _ready() -> void:
 	_build_ult_gauge()
 	_build_goal_and_rhythm()
 	_build_guide()
+	_build_dock()
 	_build_popup()
 	GameState.money_changed.connect(func(_v): refresh())
 	GameState.saved.connect(_on_saved)
@@ -383,6 +394,10 @@ func _process(delta: float) -> void:
 	_update_rhythm()
 	_refresh_hotbar()
 	_pulse_guide_target(delta)
+	_dock_t -= delta
+	if _dock_t <= 0.0:
+		_dock_t = 0.25
+		_refresh_dock()
 	# 업그레이드 버튼을 누르고 있으면 연속 구매
 	if _hold_key != "":
 		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or not window.visible:
@@ -1899,6 +1914,119 @@ func set_goal(text: String) -> void:
 	goal_panel.visible = false
 	guide_sub.text = text.trim_prefix("다음 목표:  ").replace("   ·   ", "\n")
 	guide_sub.visible = guide_sub.text != "" and not guide_tutorial
+
+
+func _build_dock() -> void:
+	dock.position = Vector2(1280 - 14 - 310, 62)
+	dock.custom_minimum_size = Vector2(310, 0)
+	dock.add_theme_stylebox_override("panel", UISkin.hud_panel(10))
+	add_child(dock)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	dock.add_child(v)
+	var th := HBoxContainer.new()
+	th.add_theme_constant_override("separation", 6)
+	v.add_child(th)
+	th.add_child(UISkin.icon_rect("workbench", 20))
+	_label(dock_title, 15, Color(1.0, 0.82, 0.45))
+	UISkin.outline(dock_title, 4)
+	dock_title.text = "업그레이드"
+	dock_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	th.add_child(dock_title)
+	var fold := Button.new()
+	fold.text = "접기"
+	fold.custom_minimum_size = Vector2(56, 28)
+	_style_button(fold, 12, "blue")
+	fold.tooltip_text = "업그레이드 목록 접기/펴기"
+	fold.pressed.connect(func():
+		dock_folded = not dock_folded
+		fold.text = "펴기" if dock_folded else "접기"
+		dock_list.visible = not dock_folded)
+	th.add_child(fold)
+	dock_list.add_theme_constant_override("separation", 5)
+	v.add_child(dock_list)
+	for i in DOCK_ROWS:
+		var row := PanelContainer.new()
+		row.add_theme_stylebox_override("panel", UISkin.hud_panel(6))
+		dock_list.add_child(row)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 6)
+		row.add_child(h)
+		var ic := UISkin.icon_rect("workbench", 26)
+		h.add_child(ic)
+		var tv := VBoxContainer.new()
+		tv.add_theme_constant_override("separation", 0)
+		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(tv)
+		var nm := _label(Label.new(), 14, Color(1, 0.96, 0.86))
+		UISkin.outline(nm, 4)
+		tv.add_child(nm)
+		var ef := _label(Label.new(), 12, Color(0.75, 1.0, 0.65))
+		UISkin.outline(ef, 3)
+		tv.add_child(ef)
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(86, 40)
+		_style_button(b, 14, "green")
+		b.icon = UISkin.icon("coin")
+		b.expand_icon = true
+		h.add_child(b)
+		var entry := {"key": "", "row": row, "icon": ic, "name": nm, "eff": ef, "btn": b}
+		b.pressed.connect(func(): _dock_buy(entry))
+		dock_rows.append(entry)
+
+
+func _dock_buy(entry: Dictionary) -> void:
+	var key: String = entry["key"]
+	if key == "":
+		return
+	if GameState.buy_n(key, 1) > 0:
+		Sfx.play("pop", 1.0 + 0.04 * minf(GameState.level(key), 20.0), -2.0)
+		Sfx.play("coins", 1.1, -8.0)
+		_float_at(entry["btn"], "레벨 업!", Color(0.7, 1.0, 0.5))
+		_refresh_dock()
+	else:
+		Sfx.play("error", 1.0, -8.0)
+
+
+## 보이는 업그레이드 중 다 안 산 것을 싼 순서로
+func _refresh_dock() -> void:
+	var show := dock_allowed and not tree_open() and not popup_open() and not dessert_open
+	dock.visible = show
+	if not show:
+		return
+	var keys: Array = []
+	for k in GameState.UPGRADES:
+		if GameState.upgrade_visible(k) and not GameState.is_maxed(k):
+			keys.append(k)
+	keys.sort_custom(func(a, b): return GameState.upgrade_cost(a) < GameState.upgrade_cost(b))
+	var n_aff := 0
+	for k in keys:
+		if GameState.can_buy(k):
+			n_aff += 1
+	dock_title.text = "업그레이드  (지금 %d개 살 수 있어요)" % n_aff if n_aff > 0 else "업그레이드"
+	for i in DOCK_ROWS:
+		var e: Dictionary = dock_rows[i]
+		var row: Control = e["row"]
+		if i >= keys.size():
+			row.visible = false
+			e["key"] = ""
+			continue
+		var k: String = keys[i]
+		row.visible = true
+		e["key"] = k
+		var u: Dictionary = GameState.UPGRADES[k]
+		(e["icon"] as TextureRect).texture = UISkin.icon(DOCK_ICON.get(String(u["where"]), "workbench"))
+		(e["name"] as Label).text = "%s  Lv.%d" % [u["name"], GameState.level(k)]
+		var eff := GameState.upgrade_preview(k)
+		var can := GameState.can_buy(k)
+		if not can:
+			var lack := GameState.upgrade_cost(k) - GameState.money
+			eff = ("약 %s 후" % GameState.fmt_time(ceilf(lack / income_rate))) if income_rate > 0.01 else String(u["desc"])
+		(e["eff"] as Label).text = eff
+		var b: Button = e["btn"]
+		b.text = GameState.fmt(GameState.upgrade_cost(k))
+		b.disabled = not can
+		row.modulate = Color.WHITE if can else Color(1, 1, 1, 0.7)
 
 
 func _build_guide() -> void:

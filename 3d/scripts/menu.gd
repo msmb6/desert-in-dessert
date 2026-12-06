@@ -180,6 +180,7 @@ func _build_settings() -> void:
 	_w["shadows"] = _toggle_row(v, "그림자 (끄면 가벼워짐)", "shadows")
 	_w["fullscreen"] = _toggle_row(v, "전체 화면", "fullscreen")
 	_w["shake"] = _toggle_row(v, "화면 흔들림", "shake")
+	_w["tutorial"] = _toggle_row(v, "처음 하는 사람용 단계 안내", "tutorial")
 	# 음량
 	var vh := HBoxContainer.new()
 	v.add_child(vh)
@@ -297,8 +298,8 @@ func _refresh() -> void:
 	(_w["vol_l"] as Label).text = "  %d%%" % int(float(s.get("volume", 0.7)) * 100.0)
 	(_w["mus"] as HSlider).set_value_no_signal(float(s.get("music", 0.5)))
 	(_w["mus_l"] as Label).text = "  %d%%" % int(float(s.get("music", 0.5)) * 100.0)
-	for key in ["intro", "shadows", "fullscreen", "shake"]:
-		(_w[key] as CheckButton).set_pressed_no_signal(bool(s.get(key, key == "shake")))
+	for key in ["intro", "shadows", "fullscreen", "shake", "tutorial"]:
+		(_w[key] as CheckButton).set_pressed_no_signal(bool(s.get(key, key in ["shake", "tutorial"])))
 	(_w["notation"] as Button).text = "1.23e4 (과학)" if s.get("notation", "unit") == "sci" else "12.3K (단위)"
 	(_w["sens"] as HSlider).set_value_no_signal(float(s.get("cam_sens", 1.0)))
 	(_w["sens_l"] as Label).text = "  ×%.1f" % float(s.get("cam_sens", 1.0))
