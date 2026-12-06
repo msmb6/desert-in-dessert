@@ -3,7 +3,7 @@ extends Node3D
 ##
 ## 조작: 왼쪽 버튼 누르고 있기 = 흡입 / 마우스 휠 = 확대·축소 / 오른쪽 버튼 드래그 = 회전 / WASD = 카메라 이동
 
-const CAM_PITCH := deg_to_rad(28.0)   # 플레이 중 내려다보는 각도 (낮을수록 산이 높아 보임)
+const CAM_PITCH := deg_to_rad(34.0)   # 플레이 중 내려다보는 각도 (낮을수록 산이 높아 보임)
 const CAM_DIST_MIN := 5.0
 const CAM_DIST_MAX := 70.0
 const CAM_DIST_START := 19.0          # 시작 시점: 산 밑동의 건물들과 산 전체가 같이 보이게 (13은 너무 가까워 산·제단 표시가 안 보였음)
