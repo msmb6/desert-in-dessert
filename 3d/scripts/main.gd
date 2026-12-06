@@ -754,8 +754,8 @@ func _check_feature_tips(delta: float) -> void:
 				continue
 			GameState.tips_seen.append(t[0])
 			GameState.save_game()
-			var target: String = t[3]
-			hud.show_popup("새 기능 · " + String(t[2]), String(t[4]), [["알겠어요", func(): pass], [String(t[5]), func(): hud._on_hotbar(target)]])
+			var target: String = t[4]
+			hud.show_popup("새 기능 · " + String(t[2]), String(t[3]), [["알겠어요", func(): pass], [String(t[5]), func(): hud._on_hotbar(target)]])
 			return
 
 
