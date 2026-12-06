@@ -83,6 +83,9 @@ var guide_title := Label.new()
 var guide_text := Label.new()
 var guide_sub := Label.new()
 var guide_bar := ProgressBar.new()
+var guide_sugg_box := VBoxContainer.new()
+var guide_sugg_btns: Array = []
+var _sugg_t := 0.0
 var guide_target := ""       # 반짝이게 할 단축바 버튼 id ("bin" = 모래 통)
 var guide_tutorial := false  # 튜토리얼 중이면 다른 빨간 배지는 숨김 (하나만 보이게)
 var _guide_t := 0.0
@@ -334,7 +337,7 @@ func _hotbar_attention(id: String) -> bool:
 			for i in GameState.orders.size():
 				if GameState.can_fill_order(i):
 					return true
-			return GameState.sacks > 0 or GameState.glass >= 1.0 or GameState.sale_craft_total() > 0.0 or GameState.any_affordable("merchant")
+			return GameState.sacks >= 10 or GameState.glass >= 20.0 or GameState.sale_craft_total() > 0.0 or GameState.any_affordable("merchant")
 		"build":
 			for t in GameState.BUILD_ORDER:
 				if GameState.can_build(t):
@@ -394,6 +397,10 @@ func _process(delta: float) -> void:
 	_update_rhythm()
 	_refresh_hotbar()
 	_pulse_guide_target(delta)
+	_sugg_t -= delta
+	if _sugg_t <= 0.0:
+		_sugg_t = 0.5
+		_refresh_suggestions()
 	_dock_t -= delta
 	if _dock_t <= 0.0:
 		_dock_t = 0.25
@@ -2033,7 +2040,7 @@ func _build_guide() -> void:
 	guide_panel.position = Vector2(14, 62)
 	guide_panel.custom_minimum_size = Vector2(360, 0)
 	guide_panel.add_theme_stylebox_override("panel", UISkin.hud_panel(10))
-	guide_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	guide_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(guide_panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
@@ -2056,6 +2063,17 @@ func _build_guide() -> void:
 	guide_bar.show_percentage = false
 	UISkin.bar(guide_bar, Color(0.55, 0.9, 0.45))
 	v.add_child(guide_bar)
+	guide_sugg_box.add_theme_constant_override("separation", 4)
+	v.add_child(guide_sugg_box)
+	for i in 3:
+		var sb := Button.new()
+		sb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		sb.custom_minimum_size = Vector2(340, 32)
+		_style_button(sb, 13, "gold")
+		sb.mouse_filter = Control.MOUSE_FILTER_STOP
+		sb.pressed.connect(func(): _on_suggestion(i))
+		guide_sugg_box.add_child(sb)
+		guide_sugg_btns.append(sb)
 	_label(guide_sub, 13, Color(1, 0.92, 0.78, 0.9))
 	UISkin.outline(guide_sub, 4)
 	guide_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2072,6 +2090,48 @@ func set_guide(title: String, text: String, prog: float, target: String, tutoria
 	guide_target = target
 	guide_tutorial = tutorial
 	guide_panel.visible = text != "" and not tree_open() and not popup_open() and not window.visible and not dessert_open
+
+
+## 할 일 카드 아래 "추천" 버튼 (누르면 바로 그 창으로) — 업그레이드는 오른쪽 상점이 맡음
+var _suggs: Array = []
+
+func _suggestions() -> Array:
+	var G := GameState
+	var out: Array = []
+	for i in G.orders.size():
+		if G.can_fill_order(i):
+			out.append(["주문을 납품할 수 있어요 — 보통보다 비싸게 팔려요", "merchant"])
+			break
+	var ev := G.new_event_count("레일라")
+	if ev > 0:
+		out.append(["레일라의 새 이야기가 있어요", "merchant"])
+	if G.dessert_unlocked() and G.new_event_count("네페르") + G.new_event_count("세크메트") > 0:
+		out.append(["히로인의 새 이벤트가 있어요 — 디저트 모드", "dessert"])
+	if G.unclaimed_count() > 0:
+		out.append(["업적 보상 %d개를 받을 수 있어요" % G.unclaimed_count(), "ach"])
+	if G.skill_points > 0 and G.has_building("research"):
+		out.append(["스킬 포인트 %d개 — 스킬트리에서 쓰세요" % G.skill_points, "skill"])
+	for t in G.BUILD_ORDER:
+		if G.can_build(t):
+			out.append(["'%s'을(를) 지을 수 있어요" % G.BUILDINGS[t]["name"], "build"])
+			break
+	if G.sacks >= 20 and not G.auto_sell:
+		out.append(["포대가 %d개 쌓였어요 — 상인에게 파세요" % G.sacks, "merchant"])
+	return out.slice(0, 3)
+
+
+func _refresh_suggestions() -> void:
+	_suggs = [] if guide_tutorial else _suggestions()
+	for i in guide_sugg_btns.size():
+		var b: Button = guide_sugg_btns[i]
+		b.visible = i < _suggs.size()
+		if b.visible:
+			b.text = "▶ " + String(_suggs[i][0])
+
+
+func _on_suggestion(i: int) -> void:
+	if i < _suggs.size():
+		_on_hotbar(String(_suggs[i][1]))
 
 
 func _pulse_guide_target(delta: float) -> void:
