@@ -6,7 +6,7 @@ extends Node3D
 const CAM_PITCH := deg_to_rad(28.0)   # 플레이 중 내려다보는 각도 (낮을수록 산이 높아 보임)
 const CAM_DIST_MIN := 5.0
 const CAM_DIST_MAX := 70.0
-const CAM_DIST_START := 13.0          # 시작 시점: 산 밑에서 고양이들과 함께, 가까이
+const CAM_DIST_START := 19.0          # 시작 시점: 산 밑동의 건물들과 산 전체가 같이 보이게 (13은 너무 가까워 산·제단 표시가 안 보였음)
 const INTRO_TIME := 5.0               # 스테이지 시작 때 모래산을 한 바퀴 보여주는 시간(초). 클릭·키로 건너뛰기
 const CAM_FOV := 50.0
 const CAM_PAN_LIMIT := 32.0            # WASD로 움직일 수 있는 범위
