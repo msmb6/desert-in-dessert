@@ -98,6 +98,8 @@ func _ready() -> void:
 	field.sand_slid.connect(func(p): fx.spawn_debris(p + Vector3(0, 0.2, 0), SandField3D.SAND_LIGHT, 3))
 	cutscene.finished.connect(_on_comic_finished)
 	hud.reset_requested.connect(_on_reset_requested)
+	hud.menu_requested.connect(_on_menu_button)
+	menu.reset_requested.connect(_on_reset_requested)
 	hud.ult_requested.connect(_use_ult)
 	hud.built.connect(_on_built)
 	menu.start_game.connect(_on_title_start)
@@ -590,6 +592,11 @@ func _new_game_plus() -> void:
 func _replay_final() -> void:
 	_set_blocked(false)
 	start_stage()
+
+
+func _on_menu_button() -> void:
+	if not _title and not input_blocked:
+		menu.open_pause()
 
 
 func _on_reset_requested() -> void:

@@ -6,6 +6,7 @@ extends CanvasLayer
 ##   그 밖: 스킬트리(K), 팝업, 안내 문구
 
 signal reset_requested
+signal menu_requested
 signal dessert_requested
 signal ult_requested
 signal follow_toggled
@@ -251,15 +252,23 @@ func _build_top_bar() -> void:
 	progress.max_value = 1.0
 	UISkin.bar(progress, Color(1.0, 0.78, 0.35))
 	pv.add_child(progress)
+	# 오른쪽 위: 도움말 / 메뉴 (예전 '처음부터' 휴지통은 메뉴 안으로 옮김 — 실수로 누르기 쉬운 자리였음)
+	var helpb := Button.new()
+	helpb.text = "?"
+	helpb.tooltip_text = "도움말 — 게임 방법과 화면 설명 (F1)"
+	helpb.custom_minimum_size = Vector2(42, 40)
+	UISkin.button(helpb, "blue", 20)
+	helpb.pressed.connect(show_help)
+	h.add_child(helpb)
 	var reset := Button.new()
-	reset.icon = UISkin.icon("trash")
+	reset.icon = UISkin.icon("settings")
 	reset.expand_icon = true
-	reset.tooltip_text = "처음부터 다시 하기"
+	reset.tooltip_text = "메뉴 (ESC) — 환경설정, 타이틀, 처음부터"
 	reset.custom_minimum_size = Vector2(42, 40)
-	UISkin.button(reset, "red", 12)
+	UISkin.button(reset, "gold", 12)
 	reset.add_theme_constant_override("icon_max_width", 26)
 	reset.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	reset.pressed.connect(func(): reset_requested.emit())
+	reset.pressed.connect(func(): menu_requested.emit())
 	h.add_child(reset)
 
 
@@ -1560,6 +1569,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.keycode in [KEY_1, KEY_2, KEY_3, KEY_4] and not popup_open():
 			_on_hotbar(["workbench", "sacks", "merchant", "build"][e.keycode - KEY_1])
 			get_viewport().set_input_as_handled()
+		elif e.keycode == KEY_F1:
+			show_help()
 		elif e.keycode == KEY_J:
 			toggle_achievements()
 			get_viewport().set_input_as_handled()
@@ -2332,6 +2343,14 @@ func _build_popup() -> void:
 
 
 ## buttons = [["버튼 글자", Callable], ...]
+## 도움말 한 장: 핵심 순환, 화면 구역, 조작
+func show_help() -> void:
+	var t := "[ 하는 방법 ]\n모래산을 빨아들여요 → 모래 통이 차면 눌러서 포대에 담아요 → 상인 수레에서 팔아요 → 돈으로 업그레이드\n목표: 산 한가운데 밑바닥의 제단을 찾아 바늘을 올리기 (산 4개)\n\n"
+	t += "[ 화면 ]\n왼쪽 위 = 미우가 알려 주는 할 일과 추천 (누르면 바로 그 창)\n오른쪽 = 지금 살 수 있는 업그레이드 (싼 순서)\n아래 = 메뉴: 작업대(1) 포대자루(2) 상인(3) 건설(4) 업적(J) 스킬(K) 디저트(Q)\n건물 위 '!' = 거기서 할 게 있어요\n\n"
+	t += "[ 조작 ]\n왼쪽 버튼 누르고 있기 = 흡입,  WASD = 카메라,  휠 = 확대,  오른쪽 드래그 = 회전\nR = 필살기,  V = 청소기 따라가기,  ESC = 메뉴"
+	show_popup("도움말", t, [["닫기", func(): pass]])
+
+
 func show_popup(title: String, body: String, buttons: Array) -> void:
 	tree_root.visible = false
 	ach_root.visible = false

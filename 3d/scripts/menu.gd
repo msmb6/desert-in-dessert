@@ -4,6 +4,7 @@ extends CanvasLayer
 ##   ESC: 계속하기 · 환경설정 · 타이틀로 · 나가기 (게임 일시정지)
 
 signal start_game
+signal reset_requested
 
 var mode := ""                  # "title" / "pause" / ""
 var root := Control.new()
@@ -164,6 +165,7 @@ func _build_pause() -> void:
 	v.add_child(_icon_btn("계속하기  (ESC)", close_menu, "play", "green"))
 	v.add_child(_icon_btn("환경설정", _open_settings.bind("pause"), "settings"))
 	v.add_child(_icon_btn("타이틀로", _to_title, "home"))
+	v.add_child(_icon_btn("처음부터 다시 하기", _ask_reset, "trash", "red"))
 	v.add_child(_icon_btn("나가기", _quit, "exit", "red"))
 
 
@@ -361,6 +363,11 @@ func show_title() -> void:
 	settings_box.visible = false
 	credits_box.visible = false
 	_refresh()
+
+
+func _ask_reset() -> void:
+	close_menu()
+	reset_requested.emit()
 
 
 func open_pause() -> void:
