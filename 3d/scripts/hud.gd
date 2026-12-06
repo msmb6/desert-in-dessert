@@ -706,6 +706,7 @@ func open_window(kind: String, index: int) -> void:
 		"kiln": _build_kiln()
 		"craft": _build_craft()
 	window.visible = true
+	guide_panel.visible = false      # 할 일 카드는 창과 같은 자리라 바로 숨김
 	_fit_window.call_deferred()
 	_refresh_window()
 	Sfx.play("open", 1.0, -9.0)
