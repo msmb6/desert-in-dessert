@@ -436,6 +436,10 @@ func _process(delta: float) -> void:
 	_update_rhythm()
 	_refresh_hotbar()
 	_pulse_guide_target(delta)
+	if tree_open() or popup_open() or window.visible:   # 덮는 창이 뜨는 즉시 숨김 (0.25초 늦게 사라지던 것)
+		guide_panel.visible = false
+		if tree_open() or popup_open():
+			dock.visible = false
 	_sugg_t -= delta
 	if _sugg_t <= 0.0:
 		_sugg_t = 0.5
