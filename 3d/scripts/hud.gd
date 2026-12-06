@@ -2174,6 +2174,23 @@ func _move_pointer() -> void:
 	pointer.position = _pointer_pos - Vector2(sz.x * 0.5, sz.y + 4.0 + bob)
 
 
+var edge_hint := Label.new()
+
+## 화면 밖 목표(제단) 방향 표시
+func set_edge_hint(pos: Vector2, text: String) -> void:
+	if edge_hint.get_parent() == null:
+		_label(edge_hint, 16, Color(1.0, 0.86, 0.35))
+		UISkin.pixel(edge_hint)
+		UISkin.outline(edge_hint, 6)
+		edge_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(edge_hint)
+	edge_hint.text = text
+	edge_hint.visible = text != "" and not window.visible and not tree_open() and not popup_open() and not dessert_open
+	if edge_hint.visible:
+		edge_hint.reset_size()
+		edge_hint.position = pos - edge_hint.size * 0.5
+
+
 func _build_guide() -> void:
 	guide_panel.position = Vector2(14, 62)
 	guide_panel.custom_minimum_size = Vector2(360, 0)

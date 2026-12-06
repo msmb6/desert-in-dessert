@@ -731,11 +731,28 @@ func _update_altar_marker(on: bool) -> void:
 	var show: bool = on and not field.is_final and field.needle_col >= 0 and not field.needle_done and not dessert.visible
 	_altar_marker.visible = show
 	if not show:
+		hud.set_edge_hint(Vector2.ZERO, "")
 		return
 	var p := field.to_global(field.col_pos(field.needle_col))
 	var left := int(field.top[field.needle_col])
 	_altar_marker.position = p + Vector3(0, 1.6 + 0.12 * sin(_clock * 3.0), 0)
 	_altar_marker.text = "▼ 제단\n%d층 아래" % left if left > 0 else "▼ 제단!"
+	# 화면 밖이면 가장자리에 방향 표시
+	var vs := get_viewport().get_visible_rect().size
+	var behind := camera.is_position_behind(_altar_marker.global_position)
+	var sp := camera.unproject_position(_altar_marker.global_position) * (Vector2(1280, 720) / vs)
+	if behind:
+		sp = Vector2(1280.0 - sp.x, -100.0)
+	var inside := not behind and Rect2(Vector2(0, 60), Vector2(1280, 600)).has_point(sp)
+	if inside:
+		hud.set_edge_hint(Vector2.ZERO, "")
+	else:
+		var c := Vector2(640, 380)
+		var d := (sp - c)
+		var t := minf(absf(560.0 / maxf(absf(d.x), 0.01)), absf(290.0 / maxf(absf(d.y), 0.01)))
+		var ep := c + d * minf(t, 1.0)
+		var arrow := "▲" if absf(d.y) * 1.9 > absf(d.x) and d.y < 0 else ("▼" if absf(d.y) * 1.9 > absf(d.x) else ("◀" if d.x < 0 else "▶"))
+		hud.set_edge_hint(ep, "%s 제단" % arrow)
 
 var _idle_t := 0.0        # 마지막으로 빨아들인 뒤 지난 시간 (막힌 사람에게만 화살표)
 var _step_t := 0.0
