@@ -2089,6 +2089,16 @@ func _refresh_dock() -> void:
 	for k in keys:
 		if GameState.can_buy(k):
 			n_aff += 1
+	# 살 수 있는 것 + 다음 것 1개만 (HUD가 화면을 너무 차지하지 않게)
+	var shown: Array = []
+	for k in keys:
+		if GameState.can_buy(k):
+			shown.append(k)
+	for k in keys:
+		if not GameState.can_buy(k):
+			shown.append(k)
+			break
+	keys = shown
 	dock_title.text = "업그레이드 · %d개 가능" % n_aff if n_aff > 0 else "업그레이드"
 	for i in DOCK_ROWS:
 		var e: Dictionary = dock_rows[i]
