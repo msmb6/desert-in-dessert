@@ -198,7 +198,9 @@ func _build_top_bar() -> void:
 	h.add_theme_constant_override("separation", 8)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(h)
-	h.add_child(_pill("flag", stage_label, 18, UISkin.TEXT_GOLD))
+	var sp := _pill("flag", stage_label, 18, UISkin.TEXT_GOLD)
+	sp.tooltip_text = "스테이지 — 산마다 밑바닥 가운데의 제단에 바늘을 올리면 다음 산으로. 4개를 다 찾으면 엔딩"
+	h.add_child(sp)
 	var money_pill := _pill("coin", money_label, 24)
 	UISkin.pixel(money_label)
 	UISkin.pixel(stage_label)
@@ -210,7 +212,10 @@ func _build_top_bar() -> void:
 	rate_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mh.add_child(rate_label)
 	h.add_child(money_pill)
-	for e in [["sack", "포대"], ["glass", "유리"], ["dessert", "선물"], ["pearl", "사막 진주"]]:
+	for e in [["sack", "포대 — 모래 통을 비우면 생겨요. 상인 수레에서 팔거나 주문에 납품, 용광로에 넣어요."],
+			["glass", "유리 — 용광로에서 포대를 녹여 만들어요. 포대보다 비싸게 팔리고 공방 재료가 돼요."],
+			["dessert", "공예품 — 공방에서 유리로 만들어요. 판매용은 상인에게, 선물용은 히로인에게."],
+			["pearl", "사막 진주 — 업적·보물상자·오늘의 특가로 얻어요. 옷장에서 히로인 옷을 사요."]]:
 		var l := Label.new()
 		var p := _pill(e[0], l, 18)
 		p.tooltip_text = e[1]
@@ -223,6 +228,8 @@ func _build_top_bar() -> void:
 	h.add_child(spacer)
 	var pp := PanelContainer.new()
 	pp.add_theme_stylebox_override("panel", UISkin.pill())
+	pp.tooltip_text = "모래산을 얼마나 치웠는지 — 10%마다 보너스 돈"
+	pp.mouse_filter = Control.MOUSE_FILTER_STOP
 	h.add_child(pp)
 	var ph := HBoxContainer.new()
 	ph.add_theme_constant_override("separation", 6)
