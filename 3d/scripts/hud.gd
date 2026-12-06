@@ -1946,6 +1946,7 @@ func _build_dock() -> void:
 	UISkin.outline(dock_title, 4)
 	dock_title.text = "업그레이드"
 	dock_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dock_title.clip_text = true
 	th.add_child(dock_title)
 	var fold := Button.new()
 	fold.text = "접기"
@@ -1971,12 +1972,15 @@ func _build_dock() -> void:
 		var tv := VBoxContainer.new()
 		tv.add_theme_constant_override("separation", 0)
 		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tv.custom_minimum_size = Vector2(150, 0)
 		h.add_child(tv)
 		var nm := _label(Label.new(), 14, Color(1, 0.96, 0.86))
 		UISkin.outline(nm, 4)
+		nm.clip_text = true
 		tv.add_child(nm)
 		var ef := _label(Label.new(), 12, Color(0.75, 1.0, 0.65))
 		UISkin.outline(ef, 3)
+		ef.clip_text = true
 		tv.add_child(ef)
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(86, 40)
@@ -2017,7 +2021,7 @@ func _refresh_dock() -> void:
 	for k in keys:
 		if GameState.can_buy(k):
 			n_aff += 1
-	dock_title.text = "업그레이드  (지금 %d개 살 수 있어요)" % n_aff if n_aff > 0 else "업그레이드"
+	dock_title.text = "업그레이드 · %d개 가능" % n_aff if n_aff > 0 else "업그레이드"
 	for i in DOCK_ROWS:
 		var e: Dictionary = dock_rows[i]
 		var row: Control = e["row"]
