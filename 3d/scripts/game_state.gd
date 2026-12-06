@@ -444,12 +444,14 @@ var sandbox_stage := 2       # ?sandbox&stage=4 처럼 주면 그 스테이지�
 var _sandbox_prefix := "user://sandbox_"
 
 var trial := false
+var _reset_req := false
 
 
 func _detect_sandbox() -> void:
 	if OS.has_feature("web"):
 		var q = JavaScriptBridge.eval("window.location.search", true)
 		sandbox = typeof(q) == TYPE_STRING and String(q).contains("sandbox")
+		_reset_req = typeof(q) == TYPE_STRING and String(q).contains("reset")
 		# ?trial = 처음부터 보통 규칙으로 하는 시험 플레이 (본 세이브와 따로, 특혜 없음)
 		if typeof(q) == TYPE_STRING and String(q).contains("trial"):
 			sandbox = true
@@ -462,6 +464,9 @@ func _detect_sandbox() -> void:
 				_sandbox_prefix = "user://sandbox%d_" % sandbox_stage
 	if sandbox:
 		SAVE_PATH = _sandbox_prefix + "save.json"
+		# ?trial&reset = 시험 플레이 세이브를 지우고 완전히 처음부터
+		if trial and _reset_req and FileAccess.file_exists(SAVE_PATH):
+			DirAccess.remove_absolute(SAVE_PATH)
 
 
 func file_path(p: String) -> String:
