@@ -975,6 +975,7 @@ func _build_merchant() -> void:
 	oh.add_theme_constant_override("separation", 6)
 	window_body.add_child(oh)
 	oh.add_child(UISkin.icon_rect("info", 22))
+	_w["orders_head"] = oh
 	var ot := _label(Label.new(), 16, UISkin.TEXT_GOLD)
 	ot.text = "주문 게시판  (모아서 납품하면 더 비싸게)"
 	oh.add_child(ot)
@@ -1255,8 +1256,11 @@ func _refresh_window() -> void:
 			(_w["craft_info"] as Label).text = "공예품: %s   (합계 %s)" % [", ".join(PackedStringArray(parts)) if parts.size() > 0 else "없음", GameState.fmt(GameState.sale_craft_total())]
 			(_w["sellcraft"] as Button).disabled = GameState.sale_craft_total() <= 0.0
 			var orows: Array = _w["orders"]
+			var orders_on := GameState.total_sales > 0.0 or GameState.stage >= 2   # 첫 판매 뒤부터 보임
+			(_w["orders_head"] as Control).visible = orders_on
 			for i in orows.size():
 				var r: Dictionary = orows[i]
+				(r["row"] as Control).visible = orders_on
 				if i >= GameState.orders.size():
 					continue
 				var o: Dictionary = GameState.orders[i]
