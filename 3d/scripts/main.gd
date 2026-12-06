@@ -850,9 +850,10 @@ func _update_guide() -> void:
 		hud.set_guide("미우: 할 일  %d / %d" % [step, GUIDE_STEPS], text, prog, target, true)
 		# 막힌 사람에게만 화살표 (글보다 그림: 몇 초 동안 못 하고 있으면 누를 곳을 가리킴)
 		if step == 1 and _idle_t > 3.0:
-			var p := field.to_global(field.col_pos(36 * 72 + 36 + 6))   # 산 가운데 조금 옆 (N = 72)
-			if not camera.is_position_behind(p):
-				hud.set_pointer(camera.unproject_position(p), "여기를 누른 채로 문지르기!")
+			var p := field.to_global(field.col_pos((36 + 14) * 72 + 36))   # 카메라 쪽 산비탈 (N = 72)
+			var sp := camera.unproject_position(p)
+			if not camera.is_position_behind(p) and Rect2(Vector2(80, 120), Vector2(1120, 480)).has_point(sp):
+				hud.set_pointer(sp, "여기를 누른 채로 문지르기!")
 			else:
 				hud.set_pointer(Vector2.ZERO, "")
 		elif step >= 2 and _step_t > 5.0:
