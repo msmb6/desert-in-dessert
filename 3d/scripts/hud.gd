@@ -47,6 +47,8 @@ var popup_root := Control.new()
 var popup_title := Label.new()
 var popup_body := Label.new()
 var _popup_box: PanelContainer
+var _popup_loop: HBoxContainer
+const LOOP_STEPS := [["sand", "모래산 빨기"], ["sack", "통 → 포대"], ["merchant", "상인에게 팔기"], ["coin", "돈"], ["arrow_up", "업그레이드"], ["needle", "제단에 바늘"]]
 var popup_buttons := HBoxContainer.new()
 
 var tree_root := Control.new()
@@ -2363,6 +2365,29 @@ func _build_popup() -> void:
 	_label(popup_title, 30, Color(0.75, 0.35, 0.1))
 	popup_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(popup_title)
+	# 도움말용 그림 줄: 모래산 → 모래 통 → 포대 → 상인 → 업그레이드
+	_popup_loop = HBoxContainer.new()
+	_popup_loop.alignment = BoxContainer.ALIGNMENT_CENTER
+	_popup_loop.add_theme_constant_override("separation", 6)
+	for i in LOOP_STEPS.size():
+		var e: Array = LOOP_STEPS[i]
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 2)
+		var ic := UISkin.icon_rect(e[0], 48)
+		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		cv.add_child(ic)
+		var cl := _label(Label.new(), 15, Color(0.35, 0.18, 0.06))
+		cl.text = e[1]
+		cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cv.add_child(cl)
+		_popup_loop.add_child(cv)
+		if i < LOOP_STEPS.size() - 1:
+			var ar := _label(Label.new(), 26, Color(0.75, 0.45, 0.15))
+			ar.text = "→"
+			ar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			_popup_loop.add_child(ar)
+	_popup_loop.visible = false
+	v.add_child(_popup_loop)
 	_label(popup_body, 18, Color(0.2, 0.12, 0.08))
 	popup_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	popup_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2380,6 +2405,7 @@ func show_help() -> void:
 	t += "[ 조작 ]\n왼쪽 버튼 누르고 있기 = 흡입,  WASD = 카메라,  휠 = 확대,  오른쪽 드래그 = 회전\nR = 필살기,  V = 청소기 따라가기,  ESC = 메뉴"
 	show_popup("도움말", t, [["닫기", func(): pass]])
 	_popup_box.custom_minimum_size = Vector2(860, 0)      # 도움말은 넓게, 왼쪽 정렬
+	_popup_loop.visible = true
 	popup_body.custom_minimum_size = Vector2(800, 0)
 	popup_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	popup_body.add_theme_font_size_override("font_size", 16)
@@ -2393,6 +2419,7 @@ func show_popup(title: String, body: String, buttons: Array) -> void:
 	popup_title.text = title
 	popup_body.text = body
 	_popup_box.custom_minimum_size = Vector2(440, 0)
+	_popup_loop.visible = false
 	popup_body.custom_minimum_size = Vector2(0, 0)
 	popup_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	popup_body.add_theme_font_size_override("font_size", 18)
