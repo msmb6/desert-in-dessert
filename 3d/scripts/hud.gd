@@ -2065,7 +2065,7 @@ func _build_dock() -> void:
 		fold.text = "펴기" if dock_folded else "접기"
 		dock_list.visible = not dock_folded
 		GameState.settings["dock_folded"] = dock_folded     # 접은 상태 기억
-		GameState.save_game())
+		GameState.save_settings())
 	th.add_child(fold)
 	dock_folded = bool(GameState.settings.get("dock_folded", false))
 	fold.text = "펴기" if dock_folded else "접기"
