@@ -1580,6 +1580,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif e.keycode == KEY_F1:
 			show_help()
+		elif e.keycode == KEY_U and dock.visible and not window.visible and not popup_open():
+			_dock_buy(dock_rows[0])     # 맨 위(가장 싼) 업그레이드 바로 사기
 		elif e.keycode == KEY_J:
 			toggle_achievements()
 			get_viewport().set_input_as_handled()
@@ -2054,6 +2056,7 @@ func _build_dock() -> void:
 	for i in DOCK_ROWS:
 		var row := PanelContainer.new()
 		row.add_theme_stylebox_override("panel", UISkin.hud_panel(6))
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
 		dock_list.add_child(row)
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 6)
@@ -2145,6 +2148,7 @@ func _refresh_dock() -> void:
 		var b: Button = e["btn"]
 		b.text = GameState.fmt(GameState.upgrade_cost(k))
 		b.disabled = not can
+		row.tooltip_text = "%s — %s\n%s%s" % [u["name"], u["desc"], GameState.upgrade_preview(k), "\n(U키: 맨 위 업그레이드 바로 사기)" if i == 0 else ""]
 		row.modulate = Color.WHITE if can else Color(1, 1, 1, 0.7)
 
 
