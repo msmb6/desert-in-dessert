@@ -200,6 +200,8 @@ func _build_top_bar() -> void:
 	add_child(h)
 	h.add_child(_pill("flag", stage_label, 18, UISkin.TEXT_GOLD))
 	var money_pill := _pill("coin", money_label, 24)
+	UISkin.pixel(money_label)
+	UISkin.pixel(stage_label)
 	money_label.custom_minimum_size = Vector2(110, 0)
 	var mh: HBoxContainer = money_pill.get_child(0)
 	_label(rate_label, 14, Color(0.75, 1.0, 0.6))
@@ -329,20 +331,21 @@ func _on_hotbar(id: String) -> void:
 
 func _hotbar_attention(id: String) -> bool:
 	match id:
-		"workbench": return GameState.any_affordable("workbench")
-		"sacks": return GameState.any_affordable("sack") or (economy != null and economy.is_full())
+		# 업그레이드는 오른쪽 상점이 알려 주니 단축바 빨간 표시는 '해야 할 일'에만
+		"workbench": return false
+		"sacks": return economy != null and economy.is_full()
 		"merchant":
 			if GameState.new_event_count("레일라") > 0:
 				return true
 			for i in GameState.orders.size():
 				if GameState.can_fill_order(i):
 					return true
-			return GameState.sacks >= 10 or GameState.glass >= 20.0 or GameState.sale_craft_total() > 0.0 or GameState.any_affordable("merchant")
+			return GameState.sacks >= 20 and not GameState.auto_sell
 		"build":
 			for t in GameState.BUILD_ORDER:
 				if GameState.can_build(t):
 					return true
-			return GameState.any_affordable("kiln") or GameState.any_affordable("craft")
+			return false
 		"dessert": return GameState.new_event_count("네페르") + GameState.new_event_count("세크메트") > 0
 		"skill": return GameState.skill_points > 0
 		"ach": return GameState.unclaimed_count() > 0
@@ -574,6 +577,7 @@ func show_banner(text: String) -> void:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l := _label(Label.new(), 24, Color(1, 0.93, 0.7))
 	l.text = text
+	UISkin.pixel(l)
 	UISkin.outline(l, 6, Color(0.25, 0.08, 0.03, 0.95))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(l)
@@ -613,6 +617,7 @@ func _build_window() -> void:
 	window_icon.custom_minimum_size = Vector2(34, 34)
 	head.add_child(window_icon)
 	_label(window_title, 24, UISkin.TEXT_GOLD)
+	UISkin.pixel(window_title)
 	UISkin.outline(window_title, 6)
 	window_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(window_title)
@@ -1810,6 +1815,7 @@ func show_toast(icon_name: String, title: String, sub: String) -> void:
 	h.add_child(v)
 	var t := _label(Label.new(), 16, UISkin.TEXT_GOLD)
 	t.text = title
+	UISkin.pixel(t)
 	UISkin.outline(t, 4)
 	v.add_child(t)
 	var sl := _label(Label.new(), 14)
@@ -1936,6 +1942,7 @@ func _build_dock() -> void:
 	v.add_child(th)
 	th.add_child(UISkin.icon_rect("workbench", 20))
 	_label(dock_title, 15, Color(1.0, 0.82, 0.45))
+	UISkin.pixel(dock_title)
 	UISkin.outline(dock_title, 4)
 	dock_title.text = "업그레이드"
 	dock_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2050,7 +2057,8 @@ func _build_guide() -> void:
 	th.add_theme_constant_override("separation", 6)
 	v.add_child(th)
 	th.add_child(UISkin.icon_rect("flag", 20))
-	_label(guide_title, 13, Color(1.0, 0.82, 0.45))
+	_label(guide_title, 14, Color(1.0, 0.82, 0.45))
+	UISkin.pixel(guide_title)
 	UISkin.outline(guide_title, 4)
 	th.add_child(guide_title)
 	_label(guide_text, 17, Color(1, 0.97, 0.88))

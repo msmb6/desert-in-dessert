@@ -8,6 +8,12 @@ static var _tex := {}
 const TEXT_DARK := Color(0.2, 0.1, 0.03)
 const TEXT_CREAM := Color(1.0, 0.95, 0.85)
 const TEXT_GOLD := Color(1.0, 0.82, 0.45)
+const PIXEL_FONT := preload("res://assets/fonts/Galmuri11-Bold-subset.ttf")
+
+
+## 제목·리본·숫자용 픽셀 글꼴 (갈무리11, OFL). 본문은 읽기 쉬운 기본 글꼴 그대로
+static func pixel(c: Control) -> void:
+	c.add_theme_font_override("font", PIXEL_FONT)
 
 
 static func tex(name: String) -> Texture2D:
