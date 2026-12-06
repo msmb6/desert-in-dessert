@@ -2215,6 +2215,10 @@ func _update_rhythm() -> void:
 	rhythm_box.visible = (GameState.rhythm > 0.01 or frenzy or bt != "") and not dessert_open
 	rhythm_bar.value = GameState.rhythm
 	var t := "흡입 리듬 ×%s" % str(GameState.RHYTHM_MULTS[tier])
+	if tier < GameState.RHYTHM_MULTS.size() - 1:
+		t += "  (쉬지 않고 빨면 ×%s)" % str(GameState.RHYTHM_MULTS[tier + 1])
+	else:
+		t += "  최고!"
 	if frenzy:
 		t += "   모래 광풍 ×3 (%d초)" % int(ceilf(GameState.frenzy_left))
 	if bt != "":
