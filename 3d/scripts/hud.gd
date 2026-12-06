@@ -392,8 +392,16 @@ func _hotbar_attention(id: String) -> bool:
 
 
 var _hot_seen := {}
+var _new_menus: Array = []
 
 func _refresh_hotbar() -> void:
+	_new_menus.clear()
+	_refresh_hotbar_inner()
+	if not _new_menus.is_empty():     # 같이 나타난 메뉴는 리본 하나로 (알림이 우르르 쌓이지 않게)
+		show_banner("새 메뉴: " + " · ".join(PackedStringArray(_new_menus)))
+
+
+func _refresh_hotbar_inner() -> void:
 	for e in HOTBAR:
 		var id: String = e[0]
 		var b: Button = hot_btns[id]
@@ -426,7 +434,7 @@ func _refresh_hotbar() -> void:
 			b.scale = Vector2(0.2, 0.2)
 			var tw := b.create_tween()
 			tw.tween_property(b, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			show_banner("새 메뉴: " + label.split(" ")[0])
+			_new_menus.append(label.split(" ")[0])
 		_hot_seen[id] = b.visible
 		var badge: TextureRect = hot_badges[id]
 		if guide_tutorial:

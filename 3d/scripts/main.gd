@@ -862,6 +862,8 @@ func _update_guide() -> void:
 		prog = have / maxf(1.0, need)
 		target = "build"
 	if step != _last_step:
+		if step == 0 and _last_step > 0:
+			_tip_t = maxf(_tip_t, 15.0)    # 튜토리얼 끝난 순간엔 다른 알림이 많으니 안내 카드는 조금 뒤에
 		_last_step = step
 		_step_t = 0.0
 	_step_t += 0.25
