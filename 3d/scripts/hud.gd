@@ -1091,7 +1091,7 @@ func _build_build() -> void:
 				opens.add_child(ob)
 		_w["card_" + type] = {"name": name_l, "btn": btn, "mats": mats}
 	var tip := _text(12, Color(0.75, 0.7, 0.6))
-	tip.text = "모래는 모래 통에 든 모래, 포대는 포대자루에 쌓인 포대, 유리는 용광로에서 나온 유리를 써요. 작업장의 빈 부지를 눌러도 이 창이 열려요."
+	tip.text = "재료는 지금 가진 것에서 빠져요 (통 속 모래 · 포대 · 유리). 작업장의 빈 부지를 눌러도 이 창이 열려요."
 
 
 func _open_pad(i: int) -> void:
