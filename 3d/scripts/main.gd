@@ -864,6 +864,8 @@ func _feature_tips() -> Array:
 			"용광로를 지을 수 있어요", "포대를 녹여 더 비싼 유리로 만들어요.", "build", "건설 열기"],
 		["craft", G.build_unlocked("craft"),
 			"공방을 지을 수 있어요", "유리로 공예품을 만들어요. (팔거나 선물)", "build", "건설 열기"],
+		["spacelock", G.has_building("research") and G.stat("playtime") > 240.0,
+			"손 떼고 빨기", "Space를 누르면 마우스를 안 눌러도 계속 빨아요. 다시 누르면 꺼져요.", "none", "알겠어요"],
 		["quicksell", G.total_sales > 0.0 and G.has_building("research") and G.sacks >= 5,
 			"바로 팔기", "위쪽 포대 숫자를 누르면 상인 창을 열지 않고 바로 팔려요.", "none", "알겠어요"],
 		["autosell", G.auto_sell_unlocked(),
@@ -880,6 +882,7 @@ func _tip_already_used(id: String) -> bool:
 		"kiln": return G.kiln_count() > 0
 		"craft": return G.building_count("craft") > 0
 		"autosell": return G.auto_sell
+		"spacelock": return _suck_lock
 		"research": return G.stage >= 3
 		"bricks": return G.stage >= 3
 	return false
