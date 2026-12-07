@@ -1995,7 +1995,7 @@ func show_toast(icon_name: String, title: String, sub: String) -> void:
 
 
 func _on_achievement(id: String) -> void:
-	show_toast("ach", "업적 달성!", "'%s'  — J키에서 보상 받기" % GameState.achievement(id)["name"])
+	show_toast("ach", "업적 달성!", String(GameState.achievement(id)["name"]))
 	Sfx.play("jingle_ach", 1.0, -3.0)
 	refresh()
 	_refresh_achievements()
@@ -2436,7 +2436,7 @@ func _suggestions() -> Array:
 	var out: Array = []
 	for i in G.orders.size():
 		if G.can_fill_order(i):
-			out.append(["주문을 납품할 수 있어요 — 보통보다 비싸게 팔려요", "merchant"])
+			out.append(["주문 납품 가능 (더 비싸게!)", "merchant"])
 			break
 	for t in G.BUILD_ORDER:
 		if G.can_build(t):
@@ -2444,15 +2444,15 @@ func _suggestions() -> Array:
 			break
 	var ev := G.new_event_count("레일라")
 	if ev > 0:
-		out.append(["레일라의 새 이야기가 있어요", "merchant"])
+		out.append(["레일라 새 이야기", "merchant"])
 	if G.dessert_unlocked() and G.new_event_count("네페르") + G.new_event_count("세크메트") > 0:
-		out.append(["히로인의 새 이벤트가 있어요 — 디저트 모드", "dessert"])
+		out.append(["히로인 새 이벤트", "dessert"])
 	if G.unclaimed_count() > 0:
-		out.append(["업적 보상 %d개를 받을 수 있어요" % G.unclaimed_count(), "ach"])
+		out.append(["업적 보상 %d개 받기" % G.unclaimed_count(), "ach"])
 	if G.skill_points > 0 and G.has_building("research"):
-		out.append(["스킬 포인트 %d개 — 스킬트리에서 쓰세요" % G.skill_points, "skill"])
+		out.append(["스킬 포인트 %d개 쓰기" % G.skill_points, "skill"])
 	if G.sacks >= 20 and not G.auto_sell:
-		out.append(["포대가 %d개 쌓였어요 — 상인에게 파세요" % G.sacks, "merchant"])
+		out.append(["포대 %d개 팔기" % G.sacks, "merchant"])
 	return out.slice(0, 1)     # 추천은 하나만 (버튼이 여러 개면 뭘 해야 할지 오히려 헷갈림)
 
 
