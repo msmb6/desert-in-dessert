@@ -641,7 +641,7 @@ func _income_breakdown() -> String:
 	if G.loop > 1:
 		lines.append("· %d회차  ×%s" % [G.loop, str(snappedf(G.loop_mult(), 0.01))])
 	lines.append("")
-	lines.append("흡입 리듬 ×%s (쉬지 않고 빨면 올라가요)" % str(G.RHYTHM_MULTS[G.rhythm_tier()]))
+	lines.append("연속 흡입 ×%s (쉬지 않고 빨면 올라가요)" % str(G.RHYTHM_MULTS[G.rhythm_tier()]))
 	lines.append("포대 1개 = 모래 %s = %s" % [G.fmt(G.sack_size()), G.fmt(G.sack_value())])
 	return "\n".join(PackedStringArray(lines))
 
@@ -2522,7 +2522,7 @@ func _update_rhythm() -> void:
 	rhythm_box.visible = (GameState.rhythm > 0.01 or frenzy or bt != "") and not dessert_open \
 			and not (pointer.visible and _pointer_target != "bin") and not ach_root.visible and not tree_open() and not popup_open()    # 단축바를 가리키는 화살표와 겹치지 않게
 	rhythm_bar.value = GameState.rhythm
-	var t := "리듬 ×%s" % str(GameState.RHYTHM_MULTS[tier])
+	var t := "연속 흡입 ×%s" % str(GameState.RHYTHM_MULTS[tier])   # "리듬"은 무슨 뜻인지 바로 안 와닿음
 	if tier >= GameState.RHYTHM_MULTS.size() - 1:
 		t += " 최고!"
 	if suck_lock:
