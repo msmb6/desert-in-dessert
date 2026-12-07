@@ -2487,7 +2487,7 @@ func _update_rhythm() -> void:
 	var frenzy := GameState.frenzy_left > 0.0
 	var bt := GameState.blessing_text()
 	rhythm_box.visible = (GameState.rhythm > 0.01 or frenzy or bt != "") and not dessert_open \
-			and not (pointer.visible and _pointer_target != "bin")    # 단축바를 가리키는 화살표와 겹치지 않게
+			and not (pointer.visible and _pointer_target != "bin") and not ach_root.visible and not tree_open() and not popup_open()    # 단축바를 가리키는 화살표와 겹치지 않게
 	rhythm_bar.value = GameState.rhythm
 	var t := "리듬 ×%s" % str(GameState.RHYTHM_MULTS[tier])
 	if tier >= GameState.RHYTHM_MULTS.size() - 1:
