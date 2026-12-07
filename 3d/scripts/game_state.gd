@@ -479,8 +479,11 @@ func _detect_sandbox() -> void:
 	if sandbox:
 		SAVE_PATH = _sandbox_prefix + "save.json"
 		# ?trial&reset = 시험 플레이 세이브를 지우고 완전히 처음부터
-		if trial and _reset_req and FileAccess.file_exists(SAVE_PATH):
-			DirAccess.remove_absolute(SAVE_PATH)
+		# (모래산·보물 등 따로 저장된 파일까지 trial_ 로 시작하는 건 모두 지움)
+		if trial and _reset_req:
+			for f in DirAccess.get_files_at("user://"):
+				if f.begins_with("trial_"):
+					DirAccess.remove_absolute("user://" + f)
 
 
 func file_path(p: String) -> String:
