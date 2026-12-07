@@ -351,7 +351,7 @@ func _build_hotbar() -> void:
 		b.add_theme_constant_override("icon_max_width", 34)
 		b.custom_minimum_size = Vector2(64, 50)
 		b.tooltip_text = "%s  (%s)" % [e[1], e[2]]
-		b.pressed.connect(_on_hotbar.bind(id))
+		b.pressed.connect(_on_hot_btn.bind(id))
 		hotbar.add_child(b)
 		hot_btns[id] = b
 		var badge := TextureRect.new()
@@ -362,6 +362,14 @@ func _build_hotbar() -> void:
 		badge.visible = false
 		b.add_child(badge)
 		hot_badges[id] = badge
+
+
+var _hotbar_guard := 0.0
+
+func _on_hot_btn(id: String) -> void:
+	if _hotbar_guard > 0.0:
+		return
+	_on_hotbar(id)
 
 
 func _on_hotbar(id: String) -> void:
@@ -450,6 +458,7 @@ func _refresh_hotbar_inner() -> void:
 			var tw := b.create_tween()
 			tw.tween_property(b, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			_new_menus.append(String(e[1]))
+			_hotbar_guard = 0.6     # 버튼이 새로 생기면 줄이 옆으로 밀림 → 잠깐 클릭 무시 (엉뚱한 버튼 눌림 방지)
 		_hot_seen[id] = b.visible
 		var badge: TextureRect = hot_badges[id]
 		if guide_tutorial:
@@ -476,6 +485,7 @@ func refresh() -> void:
 
 func _process(delta: float) -> void:
 	_tick_banners(delta)
+	_hotbar_guard = maxf(0.0, _hotbar_guard - delta)
 	if controls_help:
 		controls_help.visible = GameState.stat("playtime") < 180.0 and GameState.stage < 2 and GameState.loop <= 1
 	_tick_tip_card(delta)
