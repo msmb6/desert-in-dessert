@@ -621,8 +621,9 @@ func _altar_awaken(from: Vector3) -> void:
 	_slowmo(1.4, 0.35)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(self, "cam_target", Vector3(0.0, 1.2, 0.0), 1.2).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(self, "cam_dist", 9.0, 1.2).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(self, "cam_pitch", deg_to_rad(22.0), 1.2)
+	# 위에서 구멍 안을 내려다보게 (낮은 각도면 카메라가 남은 모래벽 속에 들어가 화면이 갈색으로만 보였음)
+	tw.tween_property(self, "cam_dist", 16.0, 1.2).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(self, "cam_pitch", deg_to_rad(64.0), 1.2)
 	await get_tree().create_timer(1.6).timeout
 	Sfx.play("jingle_clear", 1.0, -2.0)
 	await get_tree().create_timer(1.4).timeout
