@@ -767,7 +767,15 @@ func _tick_banners(delta: float) -> void:
 		# 왼쪽에 창이 열려 있으면 리본을 창과 오른쪽 상점 사이 가운데로 (창 제목을 덮지 않게)
 		var cx := 640.0
 		if window.visible:
-			cx = (window.position.x + window.size.x + (dock.position.x if dock.visible else 1280.0)) * 0.5
+			var lx := window.position.x + window.size.x
+			var rx := dock.position.x if dock.visible else 1280.0
+			cx = (lx + rx) * 0.5
+			# 창과 상점 사이가 좁으면 글씨를 줄여서 상점을 덮지 않게
+			if p.size.x > rx - lx - 12.0 and not p.get_meta("small", false):
+				p.set_meta("small", true)
+				(p.get_child(0) as Label).add_theme_font_size_override("font_size", 17)
+				p.reset_size()
+				p.pivot_offset = p.size * 0.5
 		p.position.x = lerpf(p.position.x, cx - p.size.x * 0.5, minf(1.0, delta * 12.0))
 		if p.get_meta("leaving", false):
 			continue
