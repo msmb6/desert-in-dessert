@@ -510,9 +510,6 @@ func _process(delta: float) -> void:
 	_set_pill("glass", GameState.kiln_count() > 0 or GameState.glass > 0.0, GameState.fmt(floorf(GameState.glass)))
 	_set_pill("dessert", gifts > 0, str(gifts))
 	_set_pill("pearl", GameState.pearls > 0, str(GameState.pearls))
-	var help := get_node_or_null("Help")
-	if help:
-		help.visible = GameState.stat("playtime") < 300.0
 	_refresh_ult()
 	if window.visible:
 		_refresh_window()
