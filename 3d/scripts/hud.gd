@@ -707,6 +707,7 @@ func _tick_banners(delta: float) -> void:
 	_banners = _banners.filter(func(b): return is_instance_valid(b))
 	for b in _banners:
 		var p := b as PanelContainer
+		p.visible = not popup_open()      # 팝업 위로 리본이 겹치지 않게
 		if p.get_meta("leaving", false):
 			continue
 		var hold: float = float(p.get_meta("hold", 2.0)) - delta
@@ -2576,9 +2577,9 @@ func _build_popup() -> void:
 ## buttons = [["버튼 글자", Callable], ...]
 ## 도움말 한 장: 핵심 순환, 화면 구역, 조작
 func show_help() -> void:
-	var t := "[ 하는 방법 ]\n모래산을 빨아들여요 → 모래 통이 차면 눌러서 포대에 담아요 → 상인 수레에서 팔아요 → 돈으로 업그레이드\n목표: 산 한가운데 밑바닥의 제단을 찾아 바늘을 올리기 (산 4개)\n\n"
-	t += "[ 화면 ]\n왼쪽 위 = 미우가 알려 주는 할 일과 추천 (누르면 바로 그 창)\n오른쪽 = 지금 살 수 있는 업그레이드 (싼 순서)\n아래 = 메뉴: 작업대(1) 포대자루(2) 상인(3) 건설(4) 업적(J) 스킬(K) 디저트(Q)\n건물 위 '!' = 거기서 할 게 있어요\n\n"
-	t += "[ 조작 ]\n왼쪽 버튼 누르고 있기 = 흡입,  WASD = 카메라,  휠 = 확대,  오른쪽 드래그 = 회전\nR = 필살기,  V = 청소기 따라가기,  U = 오른쪽 맨 위 업그레이드 사기,  ESC = 메뉴"
+	var t := "목표: 산 한가운데 밑바닥의 제단 찾기 (산 4개).  위 그림 순서대로 돌아가요.\n\n"
+	t += "왼쪽 위 = 할 일     오른쪽 = 업그레이드     아래 = 상인 · 건설 · 스킬 · 업적\n건물 위 '!' = 거기서 할 게 있어요\n\n"
+	t += "마우스 누르고 있기 = 흡입     WASD = 카메라     휠 = 확대     오른쪽 드래그 = 회전\nR = 필살기     U = 맨 위 업그레이드 사기     ESC = 메뉴"
 	show_popup("도움말", t, [["닫기", func(): pass]])
 	_popup_box.custom_minimum_size = Vector2(860, 0)      # 도움말은 넓게, 왼쪽 정렬
 	_popup_loop.visible = true
