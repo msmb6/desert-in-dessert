@@ -1330,6 +1330,7 @@ func _build_kiln() -> void:
 	h.add_theme_constant_override("separation", 8)
 	window_body.add_child(h)
 	_w["stock_bar"] = _bar()
+	(_w["stock_bar"] as Control).visible = false     # 재고는 위 글자로 충분 — 이름 없는 막대 2개가 헷갈림
 	var b1 := _button("포대 1개 넣기", func(): economy.feed_kiln(window_index, 1))
 	b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b1.visible = false      # 버튼 하나만
