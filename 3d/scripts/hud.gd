@@ -96,6 +96,7 @@ var guide_bar := ProgressBar.new()
 var guide_sugg_box := VBoxContainer.new()
 var guide_sugg_btns: Array = []
 var _sugg_t := 0.0
+var guide_icon: TextureRect = null
 var guide_target := ""       # 반짝이게 할 단축바 버튼 id ("bin" = 모래 통)
 var guide_tutorial := false  # 튜토리얼 중이면 다른 빨간 배지는 숨김 (하나만 보이게)
 var _guide_t := 0.0
@@ -2406,7 +2407,8 @@ func _build_guide() -> void:
 	var th := HBoxContainer.new()
 	th.add_theme_constant_override("separation", 6)
 	v.add_child(th)
-	th.add_child(UISkin.icon_rect("miu", 40))      # 고양이 미우가 알려 주는 느낌
+	guide_icon = UISkin.icon_rect("miu", 40)      # 고양이 미우가 알려 주는 느낌 (단계마다 할 일 그림으로 바뀜)
+	th.add_child(guide_icon)
 	guide_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_label(guide_title, 14, Color(1.0, 0.82, 0.45))
 	UISkin.pixel(guide_title)
@@ -2441,8 +2443,11 @@ func _build_guide() -> void:
 
 
 ## main.gd가 0.25초마다 부름. title = "할 일 2/6" 같은 머리글, prog < 0 이면 막대 숨김
-func set_guide(title: String, text: String, prog: float, target: String, tutorial: bool) -> void:
+func set_guide(title: String, text: String, prog: float, target: String, tutorial: bool, icon := "miu") -> void:
 	guide_title.text = title
+	if guide_icon and String(guide_icon.get_meta("icon", "miu")) != icon:
+		guide_icon.set_meta("icon", icon)
+		guide_icon.texture = UISkin.icon(icon)
 	guide_text.text = text
 	guide_bar.visible = prog >= 0.0
 	guide_bar.value = clampf(prog, 0.0, 1.0)

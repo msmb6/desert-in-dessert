@@ -912,7 +912,7 @@ func _update_guide() -> void:
 			hud.set_pointer_target("bin")
 		else:
 			hud.set_pointer(Vector2.ZERO, "")
-		hud.set_guide("미우: 할 일", "모래 통이 가득! 눌러서 비우세요.", -1.0, "bin", G.stat("sacks") < 3.0 or (tut_on and not G.has_building("research")))
+		hud.set_guide("미우: 할 일", "모래 통이 가득! 눌러서 비우세요.", -1.0, "bin", G.stat("sacks") < 3.0 or (tut_on and not G.has_building("research")), "sack")
 		return
 	var step := 0
 	var text := ""
@@ -957,7 +957,7 @@ func _update_guide() -> void:
 	_step_t += 0.25
 	if step > 0:
 		_update_altar_marker(false)
-		hud.set_guide("미우: 할 일  %d / %d" % [step, GUIDE_STEPS], text, prog, target, true)
+		hud.set_guide("미우: 할 일  %d / %d" % [step, GUIDE_STEPS], text, prog, target, true, ["sand", "sack", "merchant", "arrow_up", "build"][step - 1])
 		# 막힌 사람에게만 화살표 (글보다 그림: 몇 초 동안 못 하고 있으면 누를 곳을 가리킴)
 		if step == 1 and _idle_t > 3.0:
 			var p := field.to_global(field.col_pos((36 + 14) * 72 + 36))   # 카메라 쪽 산비탈 (N = 72)
@@ -980,7 +980,7 @@ func _update_guide() -> void:
 	if field.is_final:
 		hud.set_guide("목표", "피라미드를 무너뜨리세요!  남은 돌 %d개" % field.pyr_left, field.progress(), "", false)
 	elif field.needle_col >= 0 and not field.needle_done:
-		hud.set_guide("목표  ·  스테이지 %d / %d" % [G.stage, G.MAX_STAGE], "산 한가운데를 파서 제단까지!", field.progress(), "", false)
+		hud.set_guide("목표  ·  스테이지 %d / %d" % [G.stage, G.MAX_STAGE], "산 한가운데를 파서 제단까지!", field.progress(), "", false, "needle")
 	else:
 		hud.set_guide("목표", "제단에 바늘을 올렸어요!", 1.0, "", false)
 
