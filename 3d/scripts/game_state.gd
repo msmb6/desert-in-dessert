@@ -1313,6 +1313,7 @@ func take_offline() -> Dictionary:
 		return d
 	add_money(float(d["money"]))
 	add_stat("offline_money", float(d["money"]))
+	tick_orders(float(d["secs"]))     # 자리 비운 동안 빈 주문 칸도 새 주문으로 (돌아와도 '새 주문까지 2분'이 그대로이던 것)
 	# 자리 비운 동안 고양이들이 모래 통도 포대에 담아 둠
 	if bin > 0.0:
 		sack_fill += bin
