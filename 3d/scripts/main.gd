@@ -252,7 +252,7 @@ func _build_world() -> void:
 # ── 카메라 ────────────────────────────────────────────────
 ## 시작 시점: 산 앞쪽 밑동, 고양이들이 있는 곳을 가까이서 (산을 올려다보는 방향)
 func _start_view() -> Dictionary:
-	return {"target": Vector3(0.0, 1.0, SandField3D.half() * 0.6), "yaw": 0.0, "dist": CAM_DIST_START, "pitch": CAM_PITCH}
+	return {"target": Vector3(0.0, 1.0, SandField3D.half() - 1.5), "yaw": 0.0, "dist": CAM_DIST_START, "pitch": CAM_PITCH}
 
 
 func _begin_intro() -> void:
@@ -806,7 +806,7 @@ const GUIDE_STEPS := 5
 func _feature_tips() -> Array:
 	var G := GameState
 	return [
-		["orders", G.total_sales > 0.0 and G.orders.size() > 0 and G.level("radius") >= 1,
+		["orders", G.orders.size() > 0 and ((G.total_sales > 0.0 and G.level("radius") >= 1) or G.total_sales >= 500.0),
 			"주문 게시판", "상인 수레 아래쪽에 레일라의 주문이 있어요.\n포대를 정해진 만큼 모아서 납품하면 보통보다 1.6~2.2배 비싸게 팔려요.", "merchant", "주문 보러 가기"],
 		["research", G.has_building("research"),
 			"스킬트리가 열렸어요", "스킬 포인트로 영구 능력을 배워요.\n포인트는 판매액이 쌓이거나 업적·호감도로 생겨요.  (단축키 K)", "skill", "스킬트리 열기"],
@@ -868,7 +868,7 @@ func _update_guide() -> void:
 			hud.set_pointer_target("bin")
 		else:
 			hud.set_pointer(Vector2.ZERO, "")
-		hud.set_guide("미우: 할 일", "모래 통이 가득 찼어요!  왼쪽 아래 모래 통을 눌러서 포대에 담으세요.", -1.0, "bin", G.stat("sacks") < 3.0)
+		hud.set_guide("미우: 할 일", "모래 통이 가득 찼어요!  왼쪽 아래 모래 통을 눌러서 포대에 담으세요.", -1.0, "bin", G.stat("sacks") < 3.0 or (tut_on and not G.has_building("research")))
 		return
 	var step := 0
 	var text := ""
@@ -902,7 +902,7 @@ func _update_guide() -> void:
 		for m in cost:
 			need += float(cost[m])
 			have += minf(float(cost[m]), G.material_have(m))
-		text = "포대 2개를 모으고 모래 통에 모래 300을 채운 채로, 건설(4)에서 '연구 책상'을 지으세요."
+		text = "건설(4)을 열고 '연구 책상'을 지으세요.\n재료: 포대 2개 + 모래 통 속 모래 300"
 		prog = have / maxf(1.0, need)
 		target = "build"
 	if step != _last_step:

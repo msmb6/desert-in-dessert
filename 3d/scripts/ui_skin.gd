@@ -229,3 +229,12 @@ static func scroll(sc: ScrollContainer) -> void:
 	bar.add_theme_stylebox_override("grabber_highlight", grab_hi)
 	bar.add_theme_stylebox_override("grabber_pressed", grab_hi)
 	bar.custom_minimum_size.x = 14
+
+
+## 받침에 맞는 조사 붙이기: josa("연구 책상", "을", "를") → "연구 책상을"
+static func josa(word: String, with_final: String, without_final: String) -> String:
+	if word.is_empty():
+		return word
+	var c := word.unicode_at(word.length() - 1)
+	var has_final := c >= 0xAC00 and c <= 0xD7A3 and (c - 0xAC00) % 28 != 0
+	return word + (with_final if has_final else without_final)

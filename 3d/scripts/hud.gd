@@ -459,6 +459,7 @@ func refresh() -> void:
 
 
 func _process(delta: float) -> void:
+	_tick_banners(delta)
 	_update_money_counter(delta)
 	if _merchant_face_t > 0.0:
 		_merchant_face_t -= delta
@@ -582,14 +583,15 @@ func set_rate(per_sec: float) -> void:
 	var dt := get_process_delta_time()
 	_rate_smooth += (per_sec - _rate_smooth) * clampf(dt / 40.0, 0.0, 1.0)
 	income_rate = _rate_smooth
-	rate_label.text = "+%s/초" % GameState.fmt(per_sec)
+	# 표시도 평균값으로: 팔 때만 확 튀고 평소엔 "+0/초"로 보이면 고장 난 것처럼 보임. 아직 수입이 없으면 숨김
+	rate_label.text = ("+%s/초" % GameState.fmt(_rate_smooth)) if _rate_smooth >= 1.0 else ""
 	rate_label.tooltip_text = _income_breakdown()
 
 
 ## "+N/초"에 마우스를 올리면 보이는 수입 계산 근거
 func _income_breakdown() -> String:
 	var G := GameState
-	var lines := ["최근 5초 동안 판매한 돈의 초당 평균", "", "모래 1개 값  %s" % G.fmt(G.sand_price())]
+	var lines := ["최근 판매한 돈의 초당 평균 (약 40초 기준)", "", "모래 1개 값  %s" % G.fmt(G.sand_price())]
 	lines.append("· 스테이지 %d  ×%s" % [G.stage, str(snappedf(G.stage_value_mult(), 0.1))])
 	if G.level("price") > 0:
 		lines.append("· 흥정 Lv.%d  ×%s" % [G.level("price"), str(snappedf(1.0 + 0.25 * G.level("price"), 0.01))])
@@ -618,8 +620,11 @@ func set_progress(ratio: float, label: String, tip := "") -> void:
 
 var _banners: Array = []
 
+var _banner_queue: Array = []
+
+## 화면 위 리본 알림. 한 번에 하나씩만 보여 줌 (여러 개가 한꺼번에 오면 줄 세워서 차례로 — 겹쳐 쌓이면 지저분하고 못 읽음)
+## 같은 글자가 이미 떠 있으면 "×2"로 합침
 func show_banner(text: String) -> void:
-	# 리본 위의 글자. 여러 개가 겹치면 아래로 쌓음. 같은 글자가 이미 떠 있으면 "×2"로 합침
 	_banners = _banners.filter(func(b): return is_instance_valid(b))
 	for b in _banners:
 		var bp := b as PanelContainer
@@ -632,18 +637,18 @@ func show_banner(text: String) -> void:
 			var bsz := bp.get_combined_minimum_size()
 			bp.position.x = 640.0 - bsz.x * 0.5
 			bp.pivot_offset = bsz * 0.5
-			var old = bp.get_meta("tw", null)
-			if old is Tween and (old as Tween).is_valid():
-				(old as Tween).kill()
-			bp.modulate.a = 1.0
 			bp.scale = Vector2(1.15, 1.15)
-			var tw2 := bp.create_tween()
-			tw2.tween_property(bp, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			tw2.tween_interval(1.9)
-			tw2.tween_property(bp, "modulate:a", 0.0, 0.4)
-			tw2.tween_callback(bp.queue_free)
-			bp.set_meta("tw", tw2)
+			bp.create_tween().tween_property(bp, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			bp.set_meta("hold", 1.6)
 			return
+	if _banners.size() > 0:
+		if not _banner_queue.has(text):
+			_banner_queue.append(text)
+		return
+	_spawn_banner(text)
+
+
+func _spawn_banner(text: String) -> void:
 	var p := PanelContainer.new()
 	p.set_meta("base", text)
 	var st := StyleBoxTexture.new()
@@ -665,23 +670,41 @@ func show_banner(text: String) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(l)
 	add_child(p)
-	_banners = _banners.filter(func(b): return is_instance_valid(b))
-	var slot := _banners.size()
 	_banners.append(p)
 	p.reset_size()
 	var sz := p.get_combined_minimum_size()
-	p.position = Vector2(640.0 - sz.x * 0.5, 104.0 + 54.0 * slot)
+	p.position = Vector2(640.0 - sz.x * 0.5, 104.0)
 	p.pivot_offset = sz * 0.5
 	p.scale = Vector2(0.6, 0.6)
 	p.modulate.a = 0.0
+	# 뒤에 기다리는 알림이 있으면 짧게, 없으면 넉넉히 보여 줌
+	p.set_meta("hold", 1.2 if _banner_queue.size() > 0 else 2.0)
 	var tw := p.create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(p, "modulate:a", 1.0, 0.15)
 	tw.tween_property(p, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.chain().tween_interval(1.9)
-	tw.chain().tween_property(p, "modulate:a", 0.0, 0.4)
-	tw.chain().tween_callback(p.queue_free)
-	p.set_meta("tw", tw)
+
+
+func _tick_banners(delta: float) -> void:
+	_banners = _banners.filter(func(b): return is_instance_valid(b))
+	for b in _banners:
+		var p := b as PanelContainer
+		if p.get_meta("leaving", false):
+			continue
+		var hold: float = float(p.get_meta("hold", 2.0)) - delta
+		p.set_meta("hold", hold)
+		if hold <= 0.0:
+			p.set_meta("leaving", true)
+			var tw := p.create_tween()
+			tw.tween_property(p, "modulate:a", 0.0, 0.25 if _banner_queue.size() > 0 else 0.4)
+			tw.tween_callback(_banner_done.bind(p))
+
+
+func _banner_done(p: PanelContainer) -> void:
+	_banners.erase(p)
+	p.queue_free()
+	if _banners.is_empty() and _banner_queue.size() > 0:
+		_spawn_banner(String(_banner_queue.pop_front()))
 
 
 # ── 상호작용 창 ─────────────────────────────────────────────
@@ -1304,7 +1327,8 @@ func _refresh_window() -> void:
 			(_w["craft_info"] as Label).text = "공예품: %s   (합계 %s)" % [", ".join(PackedStringArray(parts)) if parts.size() > 0 else "없음", GameState.fmt(GameState.sale_craft_total())]
 			(_w["sellcraft"] as Button).disabled = GameState.sale_craft_total() <= 0.0
 			var orows: Array = _w["orders"]
-			var orders_on := GameState.total_sales > 0.0 or GameState.stage >= 2   # 첫 판매 뒤부터 보임
+			var orders_on := (GameState.total_sales > 0.0 and GameState.level("radius") >= 1) or GameState.total_sales >= 500.0 \
+					or GameState.stage >= 2 or GameState.tips_seen.has("orders")   # 첫 판매 직후엔 숨김 (한꺼번에 너무 많이 열리지 않게) → 첫 업그레이드 뒤부터
 			(_w["orders_head"] as Control).visible = orders_on
 			for i in orows.size():
 				var r: Dictionary = orows[i]
@@ -2307,7 +2331,7 @@ func _suggestions() -> Array:
 			break
 	for t in G.BUILD_ORDER:
 		if G.can_build(t):
-			out.append(["'%s'을(를) 지을 수 있어요" % G.BUILDINGS[t]["name"], "build"])
+			out.append(["%s 지을 수 있어요" % UISkin.josa(String(G.BUILDINGS[t]["name"]), "을", "를"), "build"])
 			break
 	var ev := G.new_event_count("레일라")
 	if ev > 0:
