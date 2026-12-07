@@ -726,7 +726,7 @@ func _tick_banners(delta: float) -> void:
 	_banners = _banners.filter(func(b): return is_instance_valid(b))
 	for b in _banners:
 		var p := b as PanelContainer
-		p.visible = not popup_open()      # 팝업 위로 리본이 겹치지 않게
+		p.visible = not popup_open() and not tree_open()      # 팝업·스킬트리·업적 위로 리본이 겹치지 않게
 		if p.get_meta("leaving", false):
 			continue
 		var hold: float = float(p.get_meta("hold", 2.0)) - delta
