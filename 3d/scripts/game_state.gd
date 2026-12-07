@@ -976,10 +976,17 @@ func has_skill(id: String) -> bool:
 
 
 func skill_unlocked(id: String) -> bool:   # 선행 스킬을 다 찍었는지
+	if not skill_stage_ok(id):
+		return false
 	for r in SKILLS[id]["req"]:
 		if not has_skill(r):
 			return false
 	return true
+
+
+## 가공(용광로) 갈래는 용광로가 열리는 스테이지부터 (그 전에 찍으면 아무 효과 없는 포인트 낭비)
+func skill_stage_ok(id: String) -> bool:
+	return int(SKILLS[id]["branch"]) != 1 or stage >= int(BUILDINGS["kiln"]["unlock"]) or loop > 1
 
 
 func can_buy_skill(id: String) -> bool:

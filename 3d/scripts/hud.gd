@@ -1495,7 +1495,7 @@ func _build_skill_tree() -> void:
 	head.add_child(_label(tree_points, 20, Color(0.7, 1, 0.6)))
 	head.add_child(_close_button(toggle_tree, "닫기 (K)"))
 	var info := _label(Label.new(), 13, Color(0.8, 0.75, 0.65))
-	info.text = "스킬 포인트는 천천히 모여요: 산마다 누적 판매 목표 1점 · 제단의 바늘 2점 · 히로인 호감도 Lv2·4·6에 1점.   렌치 = 직접 플레이형 / 발바닥 = 방치형(고양이)\n필살기: 배운 것 중 하나를 장착. 직접 흡입하면 게이지가 차고, 가득 차면 R키로 발동"
+	info.text = "포인트 얻는 법: 누적 판매 목표 달성 · 제단 도착.   아이콘: 렌치 = 직접 할 때 좋아짐 / 발바닥 = 가만히 둬도 좋아짐\n필살기는 배운 것 중 하나를 장착해요. 직접 빨아들이면 게이지가 차고, 가득 차면 R키"
 	v.add_child(info)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 30)
@@ -1590,6 +1590,10 @@ func _refresh_tree() -> void:
 			btn.text = "배우기 (%d점)" % int(sk["cost"])
 			btn.disabled = not GameState.can_buy_skill(id)
 			panel.add_theme_stylebox_override("panel", UISkin.card("gold", 10))
+		elif not GameState.skill_stage_ok(id):
+			btn.text = "용광로가 생기면 (%d스테이지)" % int(GameState.BUILDINGS["kiln"]["unlock"])
+			btn.disabled = true
+			panel.add_theme_stylebox_override("panel", UISkin.card("dim", 10))
 		else:
 			btn.text = "잠김 (앞 스킬 필요)"
 			btn.disabled = true
