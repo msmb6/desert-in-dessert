@@ -1001,7 +1001,7 @@ func _update_guide() -> void:
 	# 튜토리얼 끝: 큰 목표
 	_update_altar_marker(true)
 	if field.is_final:
-		hud.set_guide("목표", "피라미드를 무너뜨리세요!  남은 돌 %d개" % field.pyr_left, field.progress(), "", false, "build")
+		hud.set_guide("목표", "피라미드를 무너뜨리세요!  %d%%" % int(field.progress() * 100.0), field.progress(), "", false, "build")
 	elif field.needle_col >= 0 and not field.needle_done:
 		hud.set_guide("목표  ·  스테이지 %d / %d" % [G.stage, G.MAX_STAGE], "산 한가운데를 파서 제단까지!", field.progress(), "", false, "needle")
 	else:
