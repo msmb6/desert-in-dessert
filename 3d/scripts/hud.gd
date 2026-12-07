@@ -516,6 +516,16 @@ func _process(delta: float) -> void:
 	if _dock_t <= 0.0:
 		_dock_t = 0.25
 		_refresh_dock()
+	# 오른쪽 상점 버튼도 누르고 있으면 연속 구매 (같은 줄을 계속)
+	if not _dock_hold.is_empty():
+		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			_dock_hold = {}
+		else:
+			_dock_hold_t -= delta
+			if _dock_hold_t <= 0.0:
+				_dock_hold_t = 0.12
+				if GameState.can_buy(String(_dock_hold.get("key", ""))):
+					_dock_buy(_dock_hold)
 	# 업그레이드 버튼을 누르고 있으면 연속 구매
 	if _hold_key != "":
 		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or not window.visible:
@@ -2211,6 +2221,7 @@ func _build_dock() -> void:
 		h.add_child(b)
 		var entry := {"key": "", "row": row, "icon": ic, "name": nm, "eff": ef, "btn": b}
 		b.pressed.connect(func(): _dock_buy(entry))
+		b.button_down.connect(_dock_hold_start.bind(entry))     # 누르고 있으면 연속 구매
 		dock_rows.append(entry)
 
 
@@ -2219,6 +2230,15 @@ func _can_sell_buy(key: String) -> bool:
 	var G := GameState
 	return G.total_sales > 0.0 and G.sacks > 0 and not G.is_maxed(key) \
 			and G.money + G.sacks * G.sack_value() >= G.upgrade_cost(key)
+
+
+var _dock_hold: Dictionary = {}
+var _dock_hold_t := 0.0
+
+func _dock_hold_start(entry: Dictionary) -> void:
+	# 누른 순간의 업그레이드로 고정 (사고 나면 줄 순서가 바뀌어 다른 걸 사게 되지 않게)
+	_dock_hold = {"key": String(entry.get("key", "")), "btn": entry["btn"]}
+	_dock_hold_t = 0.45
 
 
 func _dock_buy(entry: Dictionary) -> void:
