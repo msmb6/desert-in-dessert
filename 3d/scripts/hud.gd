@@ -1454,7 +1454,7 @@ func _refresh_window() -> void:
 			var k: Dictionary = GameState.pads[window_index]
 			var slots: Array = k["slots"]
 			var stock: int = economy.kiln_stock(window_index)
-			(_w["info"] as Label).text = "재고  %d / %d 포대   (포대자루에 포대 %d개)\n포대 1개 → 유리 %s개  (%s초)" % [
+			(_w["info"] as Label).text = "재고  %d / %d 포대   (가진 포대 %d개)\n포대 1개 → 유리 %s개  (%s초)" % [
 				stock, GameState.KILN_STOCK, GameState.sacks, GameState.fmt(GameState.glass_per_sack()), "%.1f" % GameState.kiln_time()]
 			(_w["stock_bar"] as ProgressBar).value = float(stock) / float(GameState.KILN_STOCK)
 			var bars: Array = _w["bars"]

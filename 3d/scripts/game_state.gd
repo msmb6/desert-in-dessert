@@ -100,7 +100,7 @@ const SKILLS := {
 	"auto_pour": {"name": "자동 배출",    "desc": "통이 가득 차면 알아서 포대에 비움 (직접보다 조금 느림)",    "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle"},
 	"big_kiln":  {"name": "큰 용광로",   "desc": "용광로 하나가 포대 2개를 동시에 녹임",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
 	"bellows":   {"name": "풀무",        "desc": "용광로 창의 풀무(F키)로 온도 조절. 적정 온도면 녹는 속도 ×2", "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "direct"},
-	"auto_feed": {"name": "자동 투입",    "desc": "용광로 재고가 비면 포대자루에서 알아서 포대를 채움",      "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "idle"},
+	"auto_feed": {"name": "자동 투입",    "desc": "용광로 재고가 비면 가진 포대로 알아서 채움",      "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "idle"},
 	# 필살기 가지: 배운 필살기 중 하나를 장착. 직접 흡입하면 게이지가 차고, 가득 차면 R키로 발동
 	"ult_storm": {"name": "모래 폭풍",    "desc": "10초 동안 흡입구 크기 ×2.5, 흡입 속도 ×2",               "cost": 2, "req": [],            "branch": 2, "kind": "ult", "row": 0},
 	"ult_cats":  {"name": "고양이 총출동", "desc": "15초 동안 고양이 흡입 속도 ×3, 이동 속도 ×2",           "cost": 2, "req": ["ult_storm"], "branch": 2, "kind": "ult", "row": 1},
