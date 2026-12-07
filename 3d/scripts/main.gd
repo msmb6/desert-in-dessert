@@ -790,7 +790,7 @@ func _update_goal_and_hint(delta: float) -> void:
 		var m := int(field.progress() * 10.0)
 		if m > _milestone and m < 10:
 			_milestone = m
-			var bonus := GameState.needle_bonus() * 0.04
+			var bonus := maxf(GameState.needle_bonus() * 0.04, GameState.sand_price() * GameState.sack_size() * 6.0)   # 포대 6개 값 (1.6 같은 쥐꼬리 보너스는 오히려 김빠짐)
 			GameState.add_money(bonus)
 			hud.show_banner("모래산 %d%% 치움!  돈 +%s" % [m * 10, GameState.fmt(bonus)])
 			if m == 5:
