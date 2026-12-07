@@ -149,6 +149,7 @@ func _ready() -> void:
 	dessert.closed.connect(func(): hud.dessert_open = false)
 	dessert.event_requested.connect(play_event)
 	hud.follow_toggled.connect(_toggle_follow)
+	hud.suck_lock_toggled.connect(_toggle_suck_lock)
 	hud.event_requested.connect(play_event)
 	add_child(cutscene)
 	GameState.sold.connect(_on_sold)
@@ -367,6 +368,14 @@ func _update_camera(delta: float) -> void:
 	cam_target.y = lerpf(cam_target.y, ground + 1.0, clampf(delta * 2.0, 0.0, 1.0))
 	_place_camera()
 	_apply_shake(delta)
+
+
+## Space: 마우스를 누르고 있지 않아도 커서 자리에서 계속 흡입 (손목이 아프다는 방치형 불만 — 누르고 있기 대신 켜고 끄기)
+var _suck_lock := false
+
+func _toggle_suck_lock() -> void:
+	_suck_lock = not _suck_lock
+	hud.show_banner("계속 흡입: 켜짐  (Space로 끄기)" if _suck_lock else "계속 흡입: 꺼짐")
 
 
 var _follow := false
@@ -1340,7 +1349,7 @@ func _process(delta: float) -> void:
 
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _pending_click:
 		_holding = false
-	if _test_hold:
+	if _test_hold or _suck_lock:
 		_holding = true
 	var sucking: bool = in_field and (_holding or _pending_click)
 	_idle_t = 0.0 if sucking else _idle_t + delta
