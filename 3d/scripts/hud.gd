@@ -424,7 +424,7 @@ func _refresh_hotbar_inner() -> void:
 			"workbench": b.visible = false
 			"merchant": b.visible = veteran or G.stat("sacks") >= 1.0
 			"build": b.visible = veteran or G.level("radius") >= 1 or G.has_building("research")
-			"ach": b.visible = veteran or G.achieved.size() > 0
+			"ach": b.visible = veteran or (G.achieved.size() > 0 and G.has_building("research"))   # 튜토리얼 중엔 숨김 (할 일과 상관없는 새 메뉴가 끼어들지 않게)
 		match id:
 			"skill":
 				b.visible = GameState.has_building("research")
@@ -2022,8 +2022,10 @@ func show_toast(icon_name: String, title: String, sub: String) -> void:
 
 
 func _on_achievement(id: String) -> void:
-	show_toast("ach", "업적 달성!", String(GameState.achievement(id)["name"]))
-	Sfx.play("jingle_ach", 1.0, -3.0)
+	# 튜토리얼 중엔 업적 알림을 띄우지 않음 (보상은 나중에 업적 창에서 받음)
+	if GameState.has_building("research") or GameState.stage >= 2 or GameState.loop > 1:
+		show_toast("ach", "업적 달성!", String(GameState.achievement(id)["name"]))
+		Sfx.play("jingle_ach", 1.0, -3.0)
 	refresh()
 	_refresh_achievements()
 	ach_btn.pivot_offset = ach_btn.size * 0.5
