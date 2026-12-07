@@ -95,6 +95,7 @@ func _on_test_do(args: Array) -> void:
 	var p := a.split(":")
 	match p[0]:
 		"sell": GameState.sell_sacks(GameState.sacks)
+		"tip": hud.show_tip_card("스킬트리가 열렸어요", "스킬 포인트로 영구 능력을 배워요. (K)", "스킬트리 열기", "skill")
 		"pour": hud.bin_view._draining = true
 		"buy": GameState.buy(p[1])
 		"skill": GameState.buy_skill(p[1])
@@ -829,19 +830,19 @@ func _feature_tips() -> Array:
 	var G := GameState
 	return [
 		["orders", G.orders.size() > 0 and ((G.total_sales > 0.0 and G.level("radius") >= 1) or G.total_sales >= 500.0),
-			"주문 게시판", "상인 수레 아래쪽에 레일라의 주문이 있어요.\n포대를 정해진 만큼 모아서 납품하면 보통보다 1.6~2.2배 비싸게 팔려요.", "merchant", "주문 보러 가기"],
+			"주문 게시판", "포대를 모아 납품하면 2배 가까이 비싸게 팔려요.", "merchant", "주문 보러 가기"],
 		["research", G.has_building("research"),
-			"스킬트리가 열렸어요", "스킬 포인트로 영구 능력을 배워요.\n포인트는 판매액이 쌓이거나 업적·호감도로 생겨요.  (단축키 K)", "skill", "스킬트리 열기"],
+			"스킬트리가 열렸어요", "포인트 1개를 받았어요. 능력을 하나 배워 보세요.", "skill", "스킬트리 열기"],
 		["help", G.has_building("research") and G.tips_seen.has("research"),
-			"막히면 언제든", "오른쪽 위 '?' 버튼(또는 F1)을 누르면 게임 방법과 화면 설명을 다시 볼 수 있어요.\n왼쪽 위 미우의 할 일 카드도 늘 다음 할 일을 알려 줘요.", "help", "도움말 보기"],
+			"막히면 언제든", "오른쪽 위 '?' 버튼을 누르면 게임 방법이 나와요.", "help", "도움말 보기"],
 		["bricks", G.stage >= G.BRICK_START_STAGE,
-			"벽돌 층", "이번 산에는 단단한 벽돌 층이 있어요.\n벽돌은 여러 번 빨아야 깨지고, 깨지면 모래가 돼요.  상점의 '드릴'로 더 빨리 깰 수 있어요.", "workbench", "업그레이드 보기"],
+			"벽돌 층", "벽돌은 여러 번 빨아야 깨져요. '드릴'을 올리면 빨라요.", "workbench", "업그레이드 보기"],
 		["kiln", G.build_unlocked("kiln"),
-			"용광로를 지을 수 있어요", "건설(4)에서 용광로를 지으면 포대를 녹여 유리로 만들어요.\n유리는 같은 모래로 더 비싸게 팔려요.", "build", "건설 열기"],
+			"용광로를 지을 수 있어요", "포대를 녹여 더 비싼 유리로 만들어요.", "build", "건설 열기"],
 		["craft", G.build_unlocked("craft"),
-			"공방을 지을 수 있어요", "공방에서 유리로 공예품을 만들어요.\n판매용은 상인에게 비싸게, 선물용은 디저트 모드에서 히로인에게.", "build", "건설 열기"],
+			"공방을 지을 수 있어요", "유리로 공예품을 만들어요. (팔거나 선물)", "build", "건설 열기"],
 		["autosell", G.auto_sell_unlocked(),
-			"자동 판매 계약", "레일라가 포대 판매를 맡아 줄 수 있어요.\n상인 수레에서 켜 두면 주문에 필요한 포대만 남기고 알아서 팔아요.", "merchant", "상인 수레 열기"],
+			"자동 판매 계약", "켜 두면 레일라가 포대를 알아서 팔아 줘요.", "merchant", "상인 수레 열기"],
 	]
 
 
