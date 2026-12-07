@@ -6,7 +6,7 @@ extends Node3D
 const CAM_PITCH := deg_to_rad(34.0)   # 플레이 중 내려다보는 각도 (낮을수록 산이 높아 보임)
 const CAM_DIST_MIN := 5.0
 const CAM_DIST_MAX := 70.0
-const CAM_DIST_START := 30.0          # 시작 시점: 산 전체(꼭대기·제단 표시)와 밑동 부지가 한 화면에 (19는 산이 벽처럼 화면을 막았음)
+const CAM_DIST_START := 34.0          # 시작 시점: 산 전체(꼭대기·제단 표시)와 밑동 부지가 한 화면에 (19는 산이 벽처럼 화면을 막았음)
 const INTRO_TIME := 5.0               # 스테이지 시작 때 모래산을 한 바퀴 보여주는 시간(초). 클릭·키로 건너뛰기
 const CAM_FOV := 50.0
 const CAM_PAN_LIMIT := 32.0            # WASD로 움직일 수 있는 범위
@@ -285,7 +285,10 @@ func _build_world() -> void:
 func _start_view() -> Dictionary:
 	# 뒤 스테이지 산은 더 높아서(1스테이지 약 13m) 같은 거리면 꼭대기·제단 표시가 위로 잘림 → 높이만큼 뒤로
 	var k := clampf(field.max_surface() / 13.2, 1.0, 1.5)
-	return {"target": Vector3(0.0, 1.0, SandField3D.half() * 0.55), "yaw": 0.0, "dist": CAM_DIST_START * k, "pitch": CAM_PITCH}
+	# 바라보는 점 높이를 처음부터 그 자리 모래 높이로 (안 그러면 시작 직후 카메라가 혼자 스르륵 올라가며 확대돼 보임)
+	var t := Vector3(0.0, 0.0, SandField3D.half() * 0.55)
+	t.y = (field.surface_height(t) if field.contains(t) else 0.0) + 1.0
+	return {"target": t, "yaw": 0.0, "dist": CAM_DIST_START * k, "pitch": CAM_PITCH}
 
 
 func _begin_intro() -> void:
