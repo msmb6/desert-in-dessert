@@ -81,10 +81,29 @@ func _setup_test_hook() -> void:
 	JavaScriptBridge.get_interface("window").ddInfo = _test_cb2
 	_test_cb3 = JavaScriptBridge.create_callback(func(a: Array) -> void: Engine.time_scale = float(a[0]))
 	JavaScriptBridge.get_interface("window").ddSpeed = _test_cb3
+	_test_cb4 = JavaScriptBridge.create_callback(_on_test_do)
+	JavaScriptBridge.get_interface("window").ddDo = _test_cb4
 
 
 var _test_cb2: JavaScriptObject
 var _test_cb3: JavaScriptObject
+var _test_cb4: JavaScriptObject
+
+## ddDo("sell") / ddDo("pour") / ddDo("buy:radius") / ddDo("build:research") / ddDo("skill:compress") — 보통 규칙 그대로
+func _on_test_do(args: Array) -> void:
+	var a := String(args[0])
+	var p := a.split(":")
+	match p[0]:
+		"sell": GameState.sell_sacks(GameState.sacks)
+		"pour": hud.bin_view._draining = true
+		"buy": GameState.buy(p[1])
+		"skill": GameState.buy_skill(p[1])
+		"build":
+			for i in GameState.PADS:
+				if String(GameState.pads[i]["type"]) == "":
+					GameState.build(i, p[1])
+					break
+
 
 ## ddInfo() → window.ddOut 에 현재 상태 JSON
 func _on_test_info(_args: Array) -> void:
