@@ -2150,6 +2150,7 @@ func _build_goal_and_rhythm() -> void:
 	rhythm_box.custom_minimum_size = Vector2(200, 0)
 	rhythm_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(rhythm_box)
+	rhythm_box.add_to_group("hide_on_pause")
 	_label(rhythm_label, 15, Color(1, 0.95, 0.85))
 	rhythm_label.add_theme_constant_override("outline_size", 6)
 	rhythm_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
