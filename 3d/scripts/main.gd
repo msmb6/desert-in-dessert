@@ -956,8 +956,7 @@ func _update_guide() -> void:
 	if field.is_final:
 		hud.set_guide("목표", "피라미드를 무너뜨리세요!  남은 돌 %d개" % field.pyr_left, field.progress(), "", false)
 	elif field.needle_col >= 0 and not field.needle_done:
-		var left := int(field.top[field.needle_col])
-		hud.set_guide("목표  ·  스테이지 %d / %d" % [G.stage, G.MAX_STAGE], "산 한가운데를 파서 제단까지!  ▼ %d층" % left, field.progress(), "", false)
+		hud.set_guide("목표  ·  스테이지 %d / %d" % [G.stage, G.MAX_STAGE], "산 한가운데를 파서 제단까지!", field.progress(), "", false)
 	else:
 		hud.set_guide("목표", "제단에 바늘을 올렸어요!", 1.0, "", false)
 

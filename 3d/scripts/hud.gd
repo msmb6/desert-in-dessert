@@ -1046,6 +1046,7 @@ func _build_merchant() -> void:
 	window_body.add_child(h)
 	var b1 := _button("포대 1개 팔기", func(): GameState.sell_sacks(1))
 	b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b1.visible = false      # 팔기 버튼은 하나만 (버튼이 많으면 헷갈림)
 	h.add_child(b1)
 	var b2 := _button("포대 모두 팔기", func(): GameState.sell_sacks(GameState.sacks))
 	b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1072,7 +1073,7 @@ func _build_merchant() -> void:
 	oh.add_child(UISkin.icon_rect("info", 22))
 	_w["orders_head"] = oh
 	var ot := _label(Label.new(), 16, UISkin.TEXT_GOLD)
-	ot.text = "주문 게시판  (모아서 납품하면 더 비싸게)"
+	ot.text = "주문  (모아서 납품하면 더 비싸게)"
 	oh.add_child(ot)
 	_w["orders"] = []
 	for i in GameState.ORDER_SLOTS:
