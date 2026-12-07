@@ -115,6 +115,7 @@ var _shown_money := 0.0
 var _money_pop := 0.0
 
 var _sale_acc := 0.0
+var money_pill_ref: Control = null
 var dessert_open := false   # 디저트 모드 화면이 떠 있는 동안 K 등 무시
 var _sale_cd := 0.0
 
@@ -218,6 +219,7 @@ func _build_top_bar() -> void:
 	sp.tooltip_text = "스테이지 — 산마다 밑바닥 가운데의 제단에 바늘을 올리면 다음 산으로. 4개를 다 찾으면 엔딩"
 	h.add_child(sp)
 	var money_pill := _pill("coin", money_label, 24)
+	money_pill_ref = money_pill
 	UISkin.pixel(money_label)
 	UISkin.pixel(stage_label)
 	money_label.custom_minimum_size = Vector2(110, 0)
@@ -594,7 +596,7 @@ func _float_money(text: String) -> void:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(l)
 	# 돈 칸 바로 아래에서 살짝 내려가며 사라짐 (예전 자리는 포대 칸과 겹쳤음)
-	var mr := money_pill.get_global_rect()
+	var mr: Rect2 = money_pill_ref.get_global_rect() if money_pill_ref else Rect2(14, 8, 300, 40)
 	l.position = Vector2(mr.position.x + 52.0, mr.end.y - 4.0)
 	var tw := l.create_tween().set_parallel(true)
 	tw.tween_property(l, "position:y", mr.end.y + 14.0, 0.9)
