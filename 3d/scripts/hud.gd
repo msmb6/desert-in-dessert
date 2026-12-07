@@ -2286,9 +2286,9 @@ func _build_pointer() -> void:
 	pointer.visible = false
 	add_child(pointer)
 	# 오른쪽 상점 줄은 위에서 내려 가리키면 윗줄을 가리키는 것처럼 보임 → 왼쪽에서 옆으로 가리키는 화살표
-	side_arrow = UISkin.icon_rect("arrow_up", 44)
+	side_arrow = UISkin.icon_rect("arrow_up", 52)
 	side_arrow.rotation = PI * 0.5        # 위 → 오른쪽
-	side_arrow.pivot_offset = Vector2(22, 22)
+	side_arrow.pivot_offset = Vector2(26, 26)
 	side_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	side_arrow.visible = false
 	add_child(side_arrow)
@@ -2316,7 +2316,7 @@ func set_pointer_target(target: String) -> void:
 			if String(e.get("key", "")) == target.substr(5) and (e["row"] as Control).is_visible_in_tree():
 				var rr := (e["row"] as Control).get_global_rect()
 				set_pointer(Vector2.ZERO, "")
-				_side_pos = Vector2(rr.position.x - 52.0, rr.get_center().y - 22.0)
+				_side_pos = Vector2(rr.position.x - 60.0, rr.get_center().y - 26.0)
 				side_arrow.visible = not window.visible
 				_pointer_target = target
 				return
