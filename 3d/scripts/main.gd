@@ -796,7 +796,7 @@ func _update_altar_marker(on: bool) -> void:
 	var p := field.to_global(field.col_pos(field.needle_col))
 	var left := int(field.top[field.needle_col])
 	_altar_marker.position = p + Vector3(0, 1.6 + 0.12 * sin(_clock * 3.0), 0)
-	_altar_marker.text = "▼ 제단\n%d층 아래" % left if left > 0 else "▼ 제단!"
+	_altar_marker.text = "▼ %d층" % left if left > 0 else "▼ 제단!"
 	# 화면 밖이면 가장자리에 방향 표시
 	var vs := get_viewport().get_visible_rect().size
 	var behind := camera.is_position_behind(_altar_marker.global_position)
@@ -832,7 +832,7 @@ func _feature_tips() -> Array:
 		["help", G.has_building("research") and G.tips_seen.has("research"),
 			"막히면 언제든", "오른쪽 위 '?' 버튼(또는 F1)을 누르면 게임 방법과 화면 설명을 다시 볼 수 있어요.\n왼쪽 위 미우의 할 일 카드도 늘 다음 할 일을 알려 줘요.", "help", "도움말 보기"],
 		["bricks", G.stage >= G.BRICK_START_STAGE,
-			"벽돌 층", "이번 산에는 단단한 벽돌 층이 있어요.\n벽돌은 여러 번 빨아야 깨지고, 깨지면 모래가 돼요.  작업대의 '드릴'로 더 빨리 깰 수 있어요.", "workbench", "작업대 열기"],
+			"벽돌 층", "이번 산에는 단단한 벽돌 층이 있어요.\n벽돌은 여러 번 빨아야 깨지고, 깨지면 모래가 돼요.  상점의 '드릴'로 더 빨리 깰 수 있어요.", "workbench", "업그레이드 보기"],
 		["kiln", G.build_unlocked("kiln"),
 			"용광로를 지을 수 있어요", "건설(4)에서 용광로를 지으면 포대를 녹여 유리로 만들어요.\n유리는 같은 모래로 더 비싸게 팔려요.", "build", "건설 열기"],
 		["craft", G.build_unlocked("craft"),
@@ -888,7 +888,7 @@ func _update_guide() -> void:
 			hud.set_pointer_target("bin")
 		else:
 			hud.set_pointer(Vector2.ZERO, "")
-		hud.set_guide("미우: 할 일", "모래 통이 가득 찼어요!  왼쪽 아래 모래 통을 눌러서 포대에 담으세요.", -1.0, "bin", G.stat("sacks") < 3.0 or (tut_on and not G.has_building("research")))
+		hud.set_guide("미우: 할 일", "모래 통이 가득! 눌러서 비우세요.", -1.0, "bin", G.stat("sacks") < 3.0 or (tut_on and not G.has_building("research")))
 		return
 	var step := 0
 	var text := ""
@@ -898,22 +898,22 @@ func _update_guide() -> void:
 		pass
 	elif G.stat("sand") < 300.0:
 		step = 1
-		text = "마우스 왼쪽 버튼을 누른 채로 모래산 위를 문질러서 모래를 빨아들이세요."
+		text = "마우스를 누른 채 모래산을 문질러 모래를 빨아들이세요."
 		prog = G.stat("sand") / 300.0
 	elif G.stat("sacks") < 1.0:
 		step = 2
-		text = "왼쪽 아래 모래 통을 눌러서 모은 모래를 포대에 담으세요."
+		text = "왼쪽 아래 모래 통을 눌러 포대에 담으세요."
 		prog = G.sack_fill / maxf(1.0, G.sack_size())
 		target = "bin"
 	elif G.total_sales <= 0.0:
 		step = 3
-		text = "상인 수레(3)를 열고 포대를 팔아서 돈을 버세요."
+		text = "상인 수레에서 포대를 팔아 돈을 버세요."
 		target = "merchant"
 	elif G.level("radius") < 1:
 		step = 4
-		text = "작업대(1)에서 '흡입구 크기'를 올리세요.  돈이 모자라면 조금 더 빨아서 팔아요."
+		text = "오른쪽 상점에서 '흡입구 크기'를 사세요."
 		prog = G.money / maxf(1.0, G.upgrade_cost("radius"))
-		target = "workbench"
+		target = "dock:radius"
 	elif not G.has_building("research"):
 		step = 5
 		var cost := G.build_cost("research")
@@ -922,7 +922,7 @@ func _update_guide() -> void:
 		for m in cost:
 			need += float(cost[m])
 			have += minf(float(cost[m]), G.material_have(m))
-		text = "건설(4)을 열고 '연구 책상'을 지으세요.  (재료: 포대 3개)"
+		text = "건설에서 '연구 책상'을 지으세요. (포대 3개)"
 		prog = have / maxf(1.0, need)
 		target = "build"
 	if step != _last_step:
@@ -957,7 +957,7 @@ func _update_guide() -> void:
 		hud.set_guide("목표", "피라미드를 무너뜨리세요!  남은 돌 %d개" % field.pyr_left, field.progress(), "", false)
 	elif field.needle_col >= 0 and not field.needle_done:
 		var left := int(field.top[field.needle_col])
-		hud.set_guide("목표  ·  스테이지 %d / %d" % [G.stage, G.MAX_STAGE], "모래산 한가운데를 파 내려가서 제단을 찾으세요.\n제단까지 %d층 남았어요." % left, field.progress(), "", false)
+		hud.set_guide("목표  ·  스테이지 %d / %d" % [G.stage, G.MAX_STAGE], "산 한가운데를 파서 제단까지!  ▼ %d층" % left, field.progress(), "", false)
 	else:
 		hud.set_guide("목표", "제단에 바늘을 올렸어요!", 1.0, "", false)
 
@@ -966,21 +966,7 @@ func _goal_text() -> String:
 	var parts: Array = []     # 제단·피라미드는 할 일 카드 본문에 있으니 여기선 곁가지 목표만
 	if treasure.exposed_count() > 0:
 		parts.append("드러난 보물상자를 빨아서 여세요!")
-	elif treasure.remaining() > 0:
-		parts.append("모래 속에 보물상자 %d개가 묻혀 있어요 (파다 보면 나와요)" % treasure.remaining())
-	# 가장 가까운 건설 목표 하나
-	for type in GameState.BUILD_ORDER:
-		if GameState.build_unlocked(type) and not GameState.build_maxed(type) and not GameState.can_build(type):
-			var cost := GameState.build_cost(type)
-			var need: Array = []
-			for m in cost:
-				var lack := float(cost[m]) - GameState.material_have(m)
-				if lack > 0.0:
-					need.append("%s %s" % [GameState.MATERIAL_NAMES[m], GameState.fmt(ceilf(lack))])
-			parts.append("%s까지 %s" % [GameState.BUILDINGS[type]["name"], ", ".join(PackedStringArray(need))])
-			break
-		elif GameState.can_build(type):
-			break      # 지을 수 있으면 할 일 카드의 추천 버튼이 알려 줌
+
 	return "다음 목표:  " + "   ·   ".join(PackedStringArray(parts)) if parts.size() > 0 else ""
 
 

@@ -293,6 +293,7 @@ func _build_bottom() -> void:
 	bt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bt)
 	var help := _label(Label.new(), 14, Color(1, 0.95, 0.85, 0.95))
+	controls_help = help    # 처음 3분만 보이고 사라짐 (익숙해지면 글자만 차지함. F1 도움말에 그대로 있음)
 	help.text = "왼쪽 버튼 누르고 있기: 흡입     WASD: 카메라 이동     휠: 확대·축소     오른쪽 드래그: 회전     ESC: 메뉴"
 	help.add_theme_constant_override("outline_size", 6)
 	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
@@ -334,19 +335,12 @@ func _build_hotbar() -> void:
 		_style_button(b, 14, "pink" if id == "dessert" else "gold")
 		b.icon = UISkin.icon(e[3])
 		b.expand_icon = false
-		b.add_theme_constant_override("icon_max_width", 28)
-		b.custom_minimum_size = Vector2(100, 44)
+		b.add_theme_constant_override("icon_max_width", 34)
+		b.custom_minimum_size = Vector2(64, 50)
 		b.tooltip_text = "%s  (%s)" % [e[1], e[2]]
 		b.pressed.connect(_on_hotbar.bind(id))
 		hotbar.add_child(b)
 		hot_btns[id] = b
-		# 단축키 표시 (왼쪽 위 작은 글자)
-		var key := _label(Label.new(), 12, Color(1, 0.95, 0.8))
-		key.text = e[2]
-		UISkin.outline(key, 4)
-		key.position = Vector2(5, -2)
-		key.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(key)
 		var badge := TextureRect.new()
 		badge.texture = UISkin.tex("badge")
 		badge.size = Vector2(18, 18)
@@ -393,6 +387,7 @@ func _hotbar_attention(id: String) -> bool:
 
 var _hot_seen := {}
 var _new_menus: Array = []
+var controls_help: Label = null
 
 func _refresh_hotbar() -> void:
 	_new_menus.clear()
@@ -411,9 +406,10 @@ func _refresh_hotbar_inner() -> void:
 		var veteran := G.stage >= 2 or G.loop > 1 or not bool(G.settings.get("tutorial", true))
 		match id:
 			# 처음엔 쓸 수 있게 된 버튼만 하나씩 나타남 (점진적 공개)
-			"sacks": b.visible = veteran or G.stat("sacks") >= 1.0 or G.stat("sand") >= 300.0
+			# 작업대(=오른쪽 업그레이드 상점과 같음)·포대자루(=왼쪽 아래 모래 통과 같음)는 겹쳐서 버튼에서 뺌. 단축키 1·2는 그대로
+			"sacks": b.visible = false
+			"workbench": b.visible = false
 			"merchant": b.visible = veteran or G.stat("sacks") >= 1.0
-			"workbench": b.visible = veteran or G.total_sales > 0.0
 			"build": b.visible = veteran or G.level("radius") >= 1 or G.has_building("research")
 			"ach": b.visible = veteran or G.achieved.size() > 0
 		match id:
@@ -426,7 +422,13 @@ func _refresh_hotbar_inner() -> void:
 					label = "업적 %d" % GameState.unclaimed_count()
 			"dessert":
 				b.visible = GameState.dessert_unlocked()
-		b.text = label
+		# 글자 없이 아이콘만 (이름은 마우스를 올리면). 스킬 포인트·업적 보상 개수만 숫자로
+		var num := ""
+		if id == "skill" and GameState.skill_points > 0:
+			num = str(GameState.skill_points)
+		elif id == "ach" and GameState.unclaimed_count() > 0:
+			num = str(GameState.unclaimed_count())
+		b.text = num
 		# 새로 나타난 버튼은 톡 튀어나오며 등장 + 리본 알림
 		var was: bool = _hot_seen.get(id, b.visible)
 		if b.visible and not was:
@@ -434,7 +436,7 @@ func _refresh_hotbar_inner() -> void:
 			b.scale = Vector2(0.2, 0.2)
 			var tw := b.create_tween()
 			tw.tween_property(b, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			_new_menus.append(label.split(" ")[0])
+			_new_menus.append(String(e[1]))
 		_hot_seen[id] = b.visible
 		var badge: TextureRect = hot_badges[id]
 		if guide_tutorial:
@@ -448,8 +450,8 @@ func _refresh_hotbar_inner() -> void:
 		var kind := "pink" if id == "dessert" else ("blue" if open else "gold")
 		if _hot_state.get(id, "") != kind:
 			_hot_state[id] = kind
-			_style_button(b, 14, kind)
-			b.add_theme_constant_override("icon_max_width", 28)
+			_style_button(b, 16, kind)
+			b.add_theme_constant_override("icon_max_width", 34)
 
 
 func refresh() -> void:
@@ -460,6 +462,8 @@ func refresh() -> void:
 
 func _process(delta: float) -> void:
 	_tick_banners(delta)
+	if controls_help:
+		controls_help.visible = GameState.stat("playtime") < 180.0 and GameState.stage < 2 and GameState.loop <= 1
 	_tick_tip_card(delta)
 	_update_money_counter(delta)
 	if _merchant_face_t > 0.0:
@@ -799,10 +803,15 @@ func open_window(kind: String, index: int) -> void:
 	tw.tween_property(window, "modulate:a", 1.0, 0.1)
 
 
+func _toggle_drain() -> void:
+	bin_view._draining = not bin_view._draining and GameState.bin > 0.0
+	Sfx.play("click", 1.0 if bin_view._draining else 0.8, -6.0)
+
+
 ## 창 높이를 내용에 맞추되 화면(약 560px)을 넘으면 스크롤
 func _fit_window() -> void:
 	var need := window_body.get_combined_minimum_size()
-	window_scroll.custom_minimum_size = Vector2(need.x + 16.0, minf(need.y, 540.0))
+	window_scroll.custom_minimum_size = Vector2(need.x + 16.0, minf(need.y, 440.0))   # 창 아래가 단축바(y≈640)를 덮지 않게
 	window.reset_size()
 
 
@@ -1017,7 +1026,7 @@ func _build_merchant() -> void:
 		if not GameState.seen_comics.has("leila_hello"):
 			GameState.seen_comics.append("leila_hello")
 			GameState.save_game()
-			ml.text = "처음 뵙겠어요! 사막여우 카라반의 레일라예요. 모래든 유리든 가져오시면 제가 제일 좋은 값에 사 드릴게요~"
+			ml.text = "어서 오세요! 포대는 제가 사 드릴게요~"
 			face.texture = load(MERCHANT_IMG % "wow") if ResourceLoader.exists(MERCHANT_IMG % "wow") else face.texture
 			_merchant_face_t = 5.0
 		var sb := _button("레일라의 이야기", _on_merchant_story, 14)
@@ -1085,21 +1094,22 @@ func _build_merchant() -> void:
 		orh.add_child(b)
 		(_w["orders"] as Array).append({"row": row, "icon": ic, "label": l, "btn": b})
 	var _l3 := _text(13, Color(0.8, 0.75, 0.65))
-	_l3.text = "포대를 용광로에서 녹여 유리로 만들면 같은 모래라도 더 비싸게 팔 수 있어요. (용광로는 2스테이지부터 건설)"
+	_l3.visible = false    # 긴 설명 문장은 뺌 (글자가 너무 많다는 피드백)
 	_upgrade_rows("merchant")
 
 
 func _build_sacks() -> void:
 	window_title.text = "포대자루"
 	_w["info"] = _text(16)
-	var hold := _button("누르고 있으면 통 비우기  (E)", Callable(), 17)
+	# 왼쪽 아래 모래 통과 똑같이: 한 번 누르면 다 빌 때까지 비움 (한쪽은 '누르고 있기', 한쪽은 '한 번 누르기'면 헷갈림)
+	var hold := _button("통 비우기", _toggle_drain, 17)
 	hold.custom_minimum_size = Vector2(0, 54)
-	hold.button_down.connect(func(): economy.manual_pour = true)
-	hold.button_up.connect(func(): economy.manual_pour = false)
+	hold.tooltip_text = "한 번 누르면 통이 빌 때까지 포대에 담아요. 다시 누르면 멈춤. (E키를 누르고 있어도 돼요)"
 	window_body.add_child(hold)
+	_w["drain_btn"] = hold
 	_w["sack_bar"] = _bar()
 	var _l4 := _text(13, Color(0.8, 0.75, 0.65))
-	_l4.text = "모래 통을 비우면 모래가 포대에 담겨요. 포대는 상인 수레에서 팔아요."
+	_l4.visible = false
 	_upgrade_rows("sack")
 
 
@@ -1143,7 +1153,7 @@ func _build_build() -> void:
 				opens.add_child(ob)
 		_w["card_" + type] = {"name": name_l, "btn": btn, "mats": mats}
 	var tip := _text(12, Color(0.75, 0.7, 0.6))
-	tip.text = "재료는 지금 가진 것에서 빠져요 (포대 · 유리). 작업장의 빈 부지를 눌러도 이 창이 열려요."
+	tip.visible = false
 
 
 func _open_pad(i: int) -> void:
@@ -1264,7 +1274,7 @@ func _build_kiln() -> void:
 		hb.button_up.connect(func(): economy.bellows_held = false)
 		window_body.add_child(hb)
 	var _l6 := _text(13, Color(0.8, 0.75, 0.65))
-	_l6.text = "포대를 재고로 채워 두면 하나씩 녹아 유리가 돼요. 유리는 상인 수레에서 팔아요."
+	_l6.visible = false
 	_upgrade_rows("kiln")
 
 
@@ -1366,10 +1376,11 @@ func _refresh_window() -> void:
 					b.text = "납품"
 					b.disabled = not GameState.can_fill_order(i)
 		"sacks":
-			(_w["info"] as Label).text = "모래 통  %s / %s\n다음 포대  %d%%   (포대 1개 = 모래 %s)\n완성된 포대  %d개" % [
-				GameState.fmt(GameState.bin), GameState.fmt(GameState.bin_capacity()),
-				int(100.0 * GameState.sack_fill / maxf(1.0, GameState.sack_size())), GameState.fmt(GameState.sack_size()), GameState.sacks]
+			(_w["info"] as Label).text = "모래 통  %s / %s\n포대  %d개" % [
+				GameState.fmt(GameState.bin), GameState.fmt(GameState.bin_capacity()), GameState.sacks]
 			(_w["sack_bar"] as ProgressBar).value = GameState.sack_fill / maxf(1.0, GameState.sack_size())
+			if _w.has("drain_btn"):
+				(_w["drain_btn"] as Button).text = "비우는 중…  (누르면 멈춤)" if bin_view._draining else ("통 비우기" if GameState.bin > 0.0 else "통이 비어 있어요")
 		"build":
 			var empty := GameState.empty_pad_count()
 			var where := ""
@@ -1495,7 +1506,7 @@ func _build_skill_tree() -> void:
 	head.add_child(_label(tree_points, 20, Color(0.7, 1, 0.6)))
 	head.add_child(_close_button(toggle_tree, "닫기 (K)"))
 	var info := _label(Label.new(), 13, Color(0.8, 0.75, 0.65))
-	info.text = "포인트 얻는 법: 누적 판매 목표 달성 · 제단 도착.   아이콘: 렌치 = 직접 할 때 좋아짐 / 발바닥 = 가만히 둬도 좋아짐\n필살기는 배운 것 중 하나를 장착해요. 직접 빨아들이면 게이지가 차고, 가득 차면 R키"
+	info.text = "포인트는 판매 목표 · 제단 도착으로 얻어요.   필살기는 R키"
 	v.add_child(info)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 30)
@@ -1766,7 +1777,7 @@ func _refresh_achievements() -> void:
 	if ach_tab == "ach":
 		var done := GameState.achieved.size()
 		var head := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
-		head.text = "달성 %d / %d   ·   업적과 진주, 복장은 '처음부터'를 눌러도 남아요" % [done, GameState.ACHIEVEMENTS.size()]
+		head.text = "달성 %d / %d" % [done, GameState.ACHIEVEMENTS.size()]
 		ach_list.add_child(head)
 		if GameState.unclaimed_count() > 1:
 			var all := _button("보상 모두 받기  (%d개)" % GameState.unclaimed_count(), _claim_all, 15)
@@ -1794,7 +1805,7 @@ func _refresh_achievements() -> void:
 			_ach_row(a["name"], String(a["desc"]) + prog, GameState.reward_text(a["reward"]), btn, st == 1, _on_claim.bind(a["id"]), st)
 	elif ach_tab == "dex":
 		var head := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
-		head.text = "모은 보물 %d / %d   ·   종류마다 모래 가치 +3%%  (지금 +%d%%)   ·   보물상자는 모래산 속에 묻혀 있어요" % [GameState.dex_count(), GameState.DEX.size(), int(round(GameState.dex_bonus() * 100.0))]
+		head.text = "모은 보물 %d / %d   ·   모래 가치 +%d%%" % [GameState.dex_count(), GameState.DEX.size(), int(round(GameState.dex_bonus() * 100.0))]
 		ach_list.add_child(head)
 		for d in GameState.DEX:
 			var have := int(GameState.dex.get(d["id"], 0))
@@ -1858,7 +1869,7 @@ func _refresh_achievements() -> void:
 			h.add_child(b)
 	else:
 		var info := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
-		info.text = "복장은 업적으로 해금되고, 사막 진주로 사서 입혀요.  옷을 한 벌 사 줄 때마다 그 히로인 호감도가 10%% 더 잘 올라요.  (지금 네페르 +%d%% · 세크메트 +%d%%)" % [int(round(GameState.wardrobe_bonus("nefer") * 100.0)), int(round(GameState.wardrobe_bonus("sekhmet") * 100.0))]
+		info.text = "옷 한 벌마다 호감도 +10%%   (네페르 +%d%% · 세크메트 +%d%%)" % [int(round(GameState.wardrobe_bonus("nefer") * 100.0)), int(round(GameState.wardrobe_bonus("sekhmet") * 100.0))]
 		ach_list.add_child(info)
 		for target in ["heroine", "sekhmet", "cat"]:
 			var head := _label(Label.new(), 19, Color(1, 0.8, 0.45) if target == "cat" else Color(1, 0.65, 0.8))
@@ -2238,6 +2249,10 @@ func set_pointer_target(target: String) -> void:
 	var c: Control = null
 	if target == "bin":
 		c = bin_view
+	elif target.begins_with("dock:"):
+		for e in dock_rows:
+			if String(e.get("key", "")) == target.substr(5) and (e["row"] as Control).is_visible_in_tree():
+				c = e["btn"]
 	elif hot_btns.has(target) and (hot_btns[target] as Control).visible:
 		c = hot_btns[target]
 	if c == null:
@@ -2437,7 +2452,7 @@ func _suggestions() -> Array:
 		out.append(["스킬 포인트 %d개 — 스킬트리에서 쓰세요" % G.skill_points, "skill"])
 	if G.sacks >= 20 and not G.auto_sell:
 		out.append(["포대가 %d개 쌓였어요 — 상인에게 파세요" % G.sacks, "merchant"])
-	return out.slice(0, 3)
+	return out.slice(0, 1)     # 추천은 하나만 (버튼이 여러 개면 뭘 해야 할지 오히려 헷갈림)
 
 
 func _refresh_suggestions() -> void:
@@ -2471,11 +2486,9 @@ func _update_rhythm() -> void:
 	var bt := GameState.blessing_text()
 	rhythm_box.visible = (GameState.rhythm > 0.01 or frenzy or bt != "") and not dessert_open
 	rhythm_bar.value = GameState.rhythm
-	var t := "흡입 리듬 ×%s" % str(GameState.RHYTHM_MULTS[tier])
-	if tier < GameState.RHYTHM_MULTS.size() - 1:
-		t += "  (쉬지 않고 빨면 ×%s)" % str(GameState.RHYTHM_MULTS[tier + 1])
-	else:
-		t += "  최고!"
+	var t := "리듬 ×%s" % str(GameState.RHYTHM_MULTS[tier])
+	if tier >= GameState.RHYTHM_MULTS.size() - 1:
+		t += " 최고!"
 	if frenzy:
 		t += "   모래 광풍 ×3 (%d초)" % int(ceilf(GameState.frenzy_left))
 	if bt != "":
