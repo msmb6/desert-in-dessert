@@ -601,9 +601,8 @@ func _wait_hint(cost: float) -> String:
 	var stock := G.sacks * G.sack_value()
 	if stock >= lack and G.sacks > 0:
 		return "포대를 팔면 살 수 있어요"
-	lack -= stock
 	if income_rate > 0.01:
-		return "약 %s 후" % G.fmt_time(ceilf(lack / income_rate))
+		return "약 %s 후" % G.fmt_time(ceilf((lack - stock) / income_rate))
 	return "돈 %s 부족" % G.fmt(lack)
 
 
@@ -2196,7 +2195,7 @@ func _refresh_dock() -> void:
 			shown.append(k)
 			break
 	keys = shown
-	dock_title.text = "업그레이드 · %d개 가능" % n_aff if n_aff > 0 else "업그레이드"
+	dock_title.text = "업그레이드"
 	for i in DOCK_ROWS:
 		var e: Dictionary = dock_rows[i]
 		var row: Control = e["row"]
@@ -2486,7 +2485,8 @@ func _update_rhythm() -> void:
 	var tier := GameState.rhythm_tier()
 	var frenzy := GameState.frenzy_left > 0.0
 	var bt := GameState.blessing_text()
-	rhythm_box.visible = (GameState.rhythm > 0.01 or frenzy or bt != "") and not dessert_open
+	rhythm_box.visible = (GameState.rhythm > 0.01 or frenzy or bt != "") and not dessert_open \
+			and not (pointer.visible and _pointer_target != "bin")    # 단축바를 가리키는 화살표와 겹치지 않게
 	rhythm_bar.value = GameState.rhythm
 	var t := "리듬 ×%s" % str(GameState.RHYTHM_MULTS[tier])
 	if tier >= GameState.RHYTHM_MULTS.size() - 1:
