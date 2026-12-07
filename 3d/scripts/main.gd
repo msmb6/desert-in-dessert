@@ -592,7 +592,7 @@ func _on_needle_found(at: Vector3) -> void:
 		GameState.give_skill_points(sp)
 	GameState.save_game()
 	hud.show_popup("제단이 깨어났다!",
-		"바늘 조각을 제단에 올렸다 (스테이지 %d 클리어)\n보너스 돈 +%s\n스킬 포인트 +%d" % [GameState.stage, GameState.fmt(bonus), sp],
+		"스테이지 %d 클리어!\n돈 +%s     스킬 포인트 +%d" % [GameState.stage, GameState.fmt(bonus), sp],
 		[["계속 ▶", _after_needle_popup]])
 
 
