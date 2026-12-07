@@ -86,6 +86,8 @@ const DOCK_ROWS := 4         # 한 번에 고를 것이 너무 많으면 헷갈�
 const UPGRADE_ICON := {"radius": "sand", "partner": "cat", "price": "coin", "drill": "build", "bin": "sack", "sack": "sack",
 	"glass_price": "glass", "kiln_speed": "glass", "craft_price": "dessert", "craft_speed": "dessert"}   # 업그레이드마다 그림으로 구분
 const DOCK_ICON := {"workbench": "workbench", "sack": "sack", "merchant": "merchant", "kiln": "glass", "craft": "dessert"}
+var side_arrow: TextureRect = null
+var _side_pos := Vector2.ZERO
 var pointer := VBoxContainer.new()   # 튜토리얼 화살표 (누를 곳을 가리킴)
 var pointer_label := Label.new()
 var _pointer_pos := Vector2.ZERO
@@ -2261,10 +2263,19 @@ func _build_pointer() -> void:
 	pointer.add_child(ar)
 	pointer.visible = false
 	add_child(pointer)
+	# 오른쪽 상점 줄은 위에서 내려 가리키면 윗줄을 가리키는 것처럼 보임 → 왼쪽에서 옆으로 가리키는 화살표
+	side_arrow = UISkin.icon_rect("arrow_up", 44)
+	side_arrow.rotation = PI * 0.5        # 위 → 오른쪽
+	side_arrow.pivot_offset = Vector2(22, 22)
+	side_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	side_arrow.visible = false
+	add_child(side_arrow)
 
 
 func set_pointer(pos: Vector2, text: String) -> void:
 	_pointer_target = ""
+	if side_arrow:
+		side_arrow.visible = false
 	_pointer_pos = pos
 	pointer_label.text = text
 	pointer.visible = text != "" and not window.visible and not popup_open() and not tree_open()
@@ -2281,7 +2292,12 @@ func set_pointer_target(target: String) -> void:
 	elif target.begins_with("dock:"):
 		for e in dock_rows:
 			if String(e.get("key", "")) == target.substr(5) and (e["row"] as Control).is_visible_in_tree():
-				c = e["btn"]
+				var rr := (e["row"] as Control).get_global_rect()
+				set_pointer(Vector2.ZERO, "")
+				_side_pos = Vector2(rr.position.x - 52.0, rr.get_center().y - 22.0)
+				side_arrow.visible = not window.visible
+				_pointer_target = target
+				return
 	elif hot_btns.has(target) and (hot_btns[target] as Control).visible:
 		c = hot_btns[target]
 	if c == null:
@@ -2294,6 +2310,8 @@ func set_pointer_target(target: String) -> void:
 
 
 func _move_pointer() -> void:
+	if side_arrow and side_arrow.visible:
+		side_arrow.position = _side_pos + Vector2(-8.0 * absf(sin(Time.get_ticks_msec() * 0.006)), 0)
 	if not pointer.visible:
 		return
 	pointer.reset_size()
