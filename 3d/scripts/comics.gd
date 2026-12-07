@@ -29,7 +29,7 @@ const DATA := {
 		{"image": "res://assets/comics/stage4_2.png", "speaker": "", "text": "신전 고양이 한 마리가 더 따라나섰다! 다음 모래산 속에는 벽돌이 묻혀 있다고 한다."},
 	],
 	"dessert_unlock": [
-		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "힘들 땐 언제든 신전에 들러 쉬어 가요. 미우도 기다릴 거예요. (Q키 또는 위쪽 버튼: 디저트 모드)"},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "힘들 땐 언제든 신전에 들러 쉬어 가요. 미우도 기다릴 거예요. (Q키 또는 아래 분홍 버튼)"},
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "자주 얘기하다 보면… 제가 작은 축복을 걸어 드릴 수도 있어요. 모래가 조금 더 값지게 보이는 축복이요."},
 		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "어머, 새 손님? 신전 옆 카라반 천막에도 들러. 춤 구경은 공짜야~ (디저트 모드 '세크메트' 탭)"},
 	],
