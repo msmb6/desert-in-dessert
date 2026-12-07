@@ -744,6 +744,7 @@ func _spawn_banner(text: String) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(l)
 	add_child(p)
+	p.add_to_group("hide_on_pause")      # 일시정지 메뉴 위로 리본이 멈춘 채 비치지 않게 (다시 시작하면 _tick_banners가 되살림)
 	_banners.append(p)
 	p.reset_size()
 	var sz := p.get_combined_minimum_size()
