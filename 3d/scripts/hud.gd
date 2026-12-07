@@ -589,6 +589,20 @@ func set_rate(per_sec: float) -> void:
 	rate_label.tooltip_text = _income_breakdown()
 
 
+## 아직 못 사는 업그레이드에 붙는 안내. 가진 포대를 팔면 살 수 있으면 그렇게 알려 줌
+## (수동 판매라 수입이 들쭉날쭉해서 "약 12분 후"처럼 겁주는 숫자가 나오던 문제)
+func _wait_hint(cost: float) -> String:
+	var G := GameState
+	var lack := cost - G.money
+	var stock := G.sacks * G.sack_value()
+	if stock >= lack and G.sacks > 0:
+		return "포대를 팔면 살 수 있어요"
+	lack -= stock
+	if income_rate > 0.01:
+		return "약 %s 후" % G.fmt_time(ceilf(lack / income_rate))
+	return "돈 %s 부족" % G.fmt(lack)
+
+
 ## "+N/초"에 마우스를 올리면 보이는 수입 계산 근거
 func _income_breakdown() -> String:
 	var G := GameState
@@ -1424,11 +1438,7 @@ func _refresh_window() -> void:
 		(r["lv"] as Label).text = "%s  Lv.%d" % [GameState.UPGRADES[key]["name"], GameState.level(key)]
 		var eff_t := GameState.upgrade_preview(key)
 		if not GameState.is_maxed(key) and not GameState.can_buy(key):
-			var lack := GameState.upgrade_cost(key) - GameState.money
-			if income_rate > 0.01:
-				eff_t += "   (약 %s 후)" % GameState.fmt_time(ceilf(lack / income_rate))
-			else:
-				eff_t += "   (돈 %s 부족)" % GameState.fmt(lack)
+			eff_t += "   (%s)" % _wait_hint(GameState.upgrade_cost(key))
 		(r["eff"] as Label).text = eff_t
 		(r["row"] as Control).modulate = Color(1, 1, 1, 0.55) if GameState.is_maxed(key) else Color.WHITE
 		var btn: Button = r["btn"]
@@ -2186,8 +2196,7 @@ func _refresh_dock() -> void:
 		var eff := GameState.upgrade_preview(k)
 		var can := GameState.can_buy(k)
 		if not can:
-			var lack := GameState.upgrade_cost(k) - GameState.money
-			eff = ("약 %s 후" % GameState.fmt_time(ceilf(lack / income_rate))) if income_rate > 0.01 else String(u["desc"])
+			eff = _wait_hint(GameState.upgrade_cost(k))
 		(e["eff"] as Label).text = eff
 		var b: Button = e["btn"]
 		b.text = GameState.fmt(GameState.upgrade_cost(k))
