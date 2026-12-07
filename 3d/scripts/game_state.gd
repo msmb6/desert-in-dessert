@@ -1008,7 +1008,7 @@ func stage_value_mult(s: int = stage) -> float:
 	return pow(2.0, s - 1)
 
 func bin_capacity() -> float:
-	return floor(500.0 * pow(1.35, level("bin")) * (2.0 if has_skill("compress") else 1.0))
+	return floor(1500.0 * pow(1.35, level("bin")) * (2.0 if has_skill("compress") else 1.0))
 
 func pour_rate() -> float:           # 통이 비었을 때 초당 붓는 양. 가득 찰수록 무거워서 느려짐
 	return 150.0 * (1.0 + 0.35 * level("pour"))
