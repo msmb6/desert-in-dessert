@@ -91,8 +91,14 @@ func _process(delta: float) -> void:
 		bin_full_changed.emit(full)
 
 
+## 튜토리얼이 끝나면(연구 책상) 통이 가득 찰 때 고양이가 아주 천천히라도 비워 줌 — 통을 누르는 잔일이 한참 이어지지 않게.
+## '자동 배출' 스킬은 그 속도를 두 배 넘게 올림
+func _base_auto_pour() -> bool:
+	return GameState.has_building("research") or GameState.stage >= 2 or GameState.loop > 1
+
+
 func _update_pour(delta: float) -> void:
-	if GameState.has_skill("auto_pour"):
+	if GameState.has_skill("auto_pour") or _base_auto_pour():
 		if is_full():
 			auto_pouring = true
 		elif GameState.bin <= 0.0:
@@ -107,7 +113,7 @@ func _update_pour(delta: float) -> void:
 	# 무거울수록(가득 찰수록) 천천히 쏟아짐
 	var rate := GameState.pour_rate() * (0.45 + 0.55 * (1.0 - fill_ratio()))
 	if not manual:
-		rate *= 0.65   # 자동 붓기는 직접보다 조금 느림
+		rate *= 0.65 if GameState.has_skill("auto_pour") else 0.3   # 자동은 직접보다 느림 (스킬 없으면 아주 천천히)
 	var amount := minf(GameState.bin, rate * delta)
 	GameState.bin -= amount
 	var packed: float = amount * (1.3 if (manual and GameState.has_skill("press_pack")) else 1.0)

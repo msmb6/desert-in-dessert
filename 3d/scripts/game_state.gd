@@ -97,7 +97,7 @@ const TALK_COOLDOWN := 45.0                                     # 대화로 호�
 const SKILLS := {
 	"compress":  {"name": "통 압축",     "desc": "모래 통 용량 ×2",                                     "cost": 1, "req": [],           "branch": 0, "kind": "neutral"},
 	"press_pack":{"name": "꾹꾹 담기",    "desc": "직접 비울 때 포대에 1.3배로 눌러 담김",                  "cost": 2, "req": ["compress"], "branch": 0, "kind": "direct"},
-	"auto_pour": {"name": "자동 배출",    "desc": "통이 가득 차면 알아서 포대에 비움 (직접보다 조금 느림)",    "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle"},
+	"auto_pour": {"name": "자동 배출",    "desc": "통이 가득 차면 알아서 비우는 속도 ×2 (스킬이 없으면 아주 천천히)",    "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle"},
 	"big_kiln":  {"name": "큰 용광로",   "desc": "용광로 하나가 포대 2개를 동시에 녹임",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
 	"bellows":   {"name": "풀무",        "desc": "용광로 창의 풀무(F키)로 온도 조절. 적정 온도면 녹는 속도 ×2", "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "direct"},
 	"auto_feed": {"name": "자동 투입",    "desc": "용광로 재고가 비면 가진 포대로 알아서 채움",      "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "idle"},
