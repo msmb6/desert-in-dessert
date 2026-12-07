@@ -841,6 +841,8 @@ func _update_altar_marker(on: bool) -> void:
 	if behind:
 		sp = Vector2(1280.0 - sp.x, -100.0)
 	var inside := not behind and Rect2(Vector2(0, 20), Vector2(1280, 680)).has_point(sp)
+	# 배너가 위쪽 가운데에 떠 있으면 글자끼리 겹치지 않게 잠깐 흐리게
+	_altar_marker.transparency = 0.8 if (hud._banners.size() > 0 and sp.y < 190.0) else 0.0
 	_altar_marker.visible = inside      # 화면 안이면 월드 글자, 밖이면 가장자리 화살표 — 둘이 동시에 뜨지 않게
 	if inside:
 		hud.set_edge_hint(Vector2.ZERO, "")
