@@ -741,6 +741,11 @@ func _tick_banners(delta: float) -> void:
 	for b in _banners:
 		var p := b as PanelContainer
 		p.visible = not popup_open() and not tree_open()      # 팝업·스킬트리·업적 위로 리본이 겹치지 않게
+		# 왼쪽에 창이 열려 있으면 리본을 창과 오른쪽 상점 사이 가운데로 (창 제목을 덮지 않게)
+		var cx := 640.0
+		if window.visible:
+			cx = (window.position.x + window.size.x + (dock.position.x if dock.visible else 1280.0)) * 0.5
+		p.position.x = lerpf(p.position.x, cx - p.size.x * 0.5, minf(1.0, delta * 12.0))
 		if p.get_meta("leaving", false):
 			continue
 		var hold: float = float(p.get_meta("hold", 2.0)) - delta
