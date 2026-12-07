@@ -965,7 +965,7 @@ func _update_guide() -> void:
 	_step_t += 0.25
 	if step > 0:
 		_update_altar_marker(false)
-		hud.set_guide("미우: 할 일  %d / %d" % [step, GUIDE_STEPS], text, prog, target, true, ["sand", "sack", "merchant", "arrow_up", "build"][step - 1])
+		hud.set_guide("미우: 할 일  %d / %d" % [step, GUIDE_STEPS], text, prog, target, true, ["mouse", "sack", "merchant", "arrow_up", "build"][step - 1])
 		# 막힌 사람에게만 화살표 (글보다 그림: 몇 초 동안 못 하고 있으면 누를 곳을 가리킴)
 		if step == 1 and _idle_t > 3.0:
 			var p := field.to_global(field.col_pos((36 + 14) * 72 + 36))   # 카메라 쪽 산비탈 (N = 72)
