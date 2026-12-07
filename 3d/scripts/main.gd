@@ -95,6 +95,14 @@ func _on_test_do(args: Array) -> void:
 	var p := a.split(":")
 	match p[0]:
 		"sell": GameState.sell_sacks(GameState.sacks)
+		"ok":
+			if hud.popup_open():
+				var last: Button = null
+				for c in hud.popup_buttons.get_children():
+					if not c.is_queued_for_deletion():
+						last = c
+				if last:
+					last.pressed.emit()
 		"tip": hud.show_tip_card("스킬트리가 열렸어요", "스킬 포인트로 영구 능력을 배워요. (K)", "스킬트리 열기", "skill")
 		"pour": hud.bin_view._draining = true
 		"buy": GameState.buy(p[1])
