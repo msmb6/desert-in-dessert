@@ -535,6 +535,9 @@ func _process(delta: float) -> void:
 		if GameState.CRAFTS[id]["kind"] == "gift":
 			gifts += int(GameState.crafts[id])
 	_set_pill("sack", GameState.sacks > 0 or GameState.stat("sacks") > 0.0, str(GameState.sacks))
+	# 포대가 많이 쌓이면 숫자를 금색으로 (깜빡이지 않고, "눌러서 팔 수 있음"을 은근히)
+	var sl: Label = stock_pills["sack"][1]
+	sl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35) if GameState.sacks >= 10 and GameState.total_sales > 0.0 else Color(1, 0.96, 0.88))
 	_set_pill("glass", GameState.kiln_count() > 0 or GameState.glass > 0.0, GameState.fmt(floorf(GameState.glass)))
 	_set_pill("dessert", gifts > 0, str(gifts))
 	_set_pill("pearl", GameState.pearls > 0, str(GameState.pearls))
