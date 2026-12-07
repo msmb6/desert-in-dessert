@@ -1130,6 +1130,7 @@ func _build_merchant() -> void:
 	_w["sellcraft"] = bc
 	# 주문 게시판
 	_sep()
+	_w["orders_sep"] = window_body.get_child(window_body.get_child_count() - 1)
 	var oh := HBoxContainer.new()
 	oh.add_theme_constant_override("separation", 6)
 	window_body.add_child(oh)
@@ -1420,6 +1421,7 @@ func _refresh_window() -> void:
 			var orders_on := (GameState.total_sales > 0.0 and GameState.level("radius") >= 1) or GameState.total_sales >= 500.0 \
 					or GameState.stage >= 2 or GameState.tips_seen.has("orders")   # 첫 판매 직후엔 숨김 (한꺼번에 너무 많이 열리지 않게) → 첫 업그레이드 뒤부터
 			(_w["orders_head"] as Control).visible = orders_on
+			(_w["orders_sep"] as Control).visible = orders_on
 			for i in orows.size():
 				var r: Dictionary = orows[i]
 				(r["row"] as Control).visible = orders_on
@@ -2360,6 +2362,22 @@ func set_pointer(pos: Vector2, text: String) -> void:
 ## 단축바 버튼이나 모래 통 위를 가리킴
 func set_pointer_target(target: String) -> void:
 	var c: Control = null
+	# 창을 이미 열었으면 창 안에서 누를 버튼을 가리킴 (튜토리얼: 상인 → 팔기, 건설 → 연구 책상)
+	if window.visible and not popup_open() and not tree_open():
+		var wb: Control = null
+		if target == "merchant" and window_kind == "merchant" and _w.has("sellall"):
+			wb = _w["sellall"]
+		elif target == "build" and window_kind == "build" and _w.has("card_research"):
+			wb = (_w["card_research"] as Dictionary)["btn"]
+		if wb != null and wb.is_visible_in_tree() and not (wb as Button).disabled:
+			var wr := wb.get_global_rect()
+			_pointer_target = target
+			if side_arrow:
+				side_arrow.visible = false
+			_pointer_pos = Vector2(wr.get_center().x, wr.position.y)
+			pointer_label.text = "여기!"
+			pointer.visible = true
+			return
 	if (window.visible and target == "bin") or tree_open() or popup_open() or dessert_open:
 		set_pointer(Vector2.ZERO, "")     # 창이 모래 통을 덮고 있으면 화살표가 창 위에 떠 버림
 		return

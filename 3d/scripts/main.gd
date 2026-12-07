@@ -992,7 +992,7 @@ func _update_guide() -> void:
 				hud.set_pointer(sp, "여기를 누른 채로 문지르기!")
 			else:
 				hud.set_pointer(Vector2.ZERO, "")
-		elif step >= 2 and _step_t > 5.0:
+		elif step >= 2 and (_step_t > 5.0 or hud.window.visible):
 			hud.set_pointer_target(target)
 		else:
 			hud.set_pointer(Vector2.ZERO, "")
