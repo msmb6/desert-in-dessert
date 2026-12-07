@@ -1460,7 +1460,7 @@ func _build_skill_tree() -> void:
 	head.add_child(_label(tree_points, 20, Color(0.7, 1, 0.6)))
 	head.add_child(_close_button(toggle_tree, "닫기 (K)"))
 	var info := _label(Label.new(), 13, Color(0.8, 0.75, 0.65))
-	info.text = "스킬 포인트: 판매 누적 마일스톤(100, 1K, 10K…)마다 1점, 바늘 조각 2점, 호감도 레벨업 1점.   렌치 = 직접 플레이형 / 발바닥 = 방치형(고양이)\n필살기: 배운 것 중 하나를 장착. 직접 흡입하면 게이지가 차고, 가득 차면 R키로 발동"
+	info.text = "스킬 포인트는 천천히 모여요: 산마다 누적 판매 목표 1점 · 제단의 바늘 2점 · 히로인 호감도 Lv2·4·6에 1점.   렌치 = 직접 플레이형 / 발바닥 = 방치형(고양이)\n필살기: 배운 것 중 하나를 장착. 직접 흡입하면 게이지가 차고, 가득 차면 R키로 발동"
 	v.add_child(info)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 30)
@@ -1537,7 +1537,7 @@ func _make_skill_node(id: String) -> Control:
 
 
 func _refresh_tree() -> void:
-	tree_points.text = "남은 포인트 %d" % GameState.skill_points
+	tree_points.text = "남은 포인트 %d   (%s)" % [GameState.skill_points, GameState.next_sp_hint()]
 	for id in tree_nodes:
 		var n: Dictionary = tree_nodes[id]
 		var sk: Dictionary = GameState.SKILLS[id]

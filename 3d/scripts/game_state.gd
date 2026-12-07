@@ -249,8 +249,22 @@ const COSTUMES := {
 const COSTUME_ORDER := ["hero_default", "hero_swim", "hero_modern", "hero_sleep", "hero_festival",
 	"sek_default", "sek_swim", "sek_modern", "sek_sleep", "sek_festival",
 	"cat_default", "cat_scarf", "cat_goggles", "cat_helmet", "cat_cape"]
-const SALES_MILESTONES := [100.0, 1000.0, 10000.0, 100000.0, 1000000.0]   # 누적 판매액 → 스킬 포인트 +1
+# 스킬 포인트 (2026-12-08 재설계: 처음 몇 분에 몰리던 것 → 산마다 4~5점, 총 18점 ≈ 스킬 전체 17점)
+#   연구 책상 첫 건설 +1 / 판매 마일스톤 4개(각 산 중간쯤) / 바늘 1~3번째 +2, 마지막 +1 / 호감도 Lv2·4·6 에서만 +1
+const SALES_MILESTONES := [8000.0, 70000.0, 350000.0, 1300000.0]   # 누적 판매액 → 스킬 포인트 +1 (시뮬 기준 약 8·26·43·61분)
+const AFFECTION_SP_LEVELS := [2, 4, 6]
+var research_sp_given := false
 const NEEDLE_SKILL_POINTS := 2
+
+func needle_skill_points() -> int:
+	return NEEDLE_SKILL_POINTS if stage < MAX_STAGE else 1
+
+
+## 다음 스킬 포인트가 어디서 오는지 (스킬트리 머리글용)
+func next_sp_hint() -> String:
+	if milestones_done < SALES_MILESTONES.size():
+		return "다음 포인트: 누적 판매 %s / %s" % [fmt(total_sales), fmt(SALES_MILESTONES[milestones_done])]
+	return "다음 포인트: 제단의 바늘, 히로인 호감도 Lv2·4·6"
 const SAND_PER_GLASS := 10.0
 
 var money: float = 0.0
@@ -600,6 +614,9 @@ func build(pad: int, type: String) -> bool:
 			"glass": glass -= float(cost[m])
 	pads[pad]["type"] = type
 	add_stat("builds", 1)
+	if type == "research" and not research_sp_given:
+		research_sp_given = true
+		give_skill_points(1)      # 스킬트리를 연 순간 하나는 찍어 볼 수 있게
 	upgrades_changed.emit()
 	skills_changed.emit()
 	save_game()
@@ -664,13 +681,15 @@ func add_affection(amount: float, who := "nefer") -> int:
 		while sek_affection_level + 1 < AFFECTION_LEVELS.size() and sek_affection >= AFFECTION_LEVELS[sek_affection_level + 1]:
 			sek_affection_level += 1
 			ups += 1
-			give_skill_points(1)
+			if AFFECTION_SP_LEVELS.has(sek_affection_level):
+				give_skill_points(1)
 	else:
 		affection += amount
 		while affection_level + 1 < AFFECTION_LEVELS.size() and affection >= AFFECTION_LEVELS[affection_level + 1]:
 			affection_level += 1
 			ups += 1
-			give_skill_points(1)
+			if AFFECTION_SP_LEVELS.has(affection_level):
+				give_skill_points(1)
 	set_stat("affection", maxi(affection_level, sek_affection_level))
 	set_stat("both_love", mini(affection_level, sek_affection_level))
 	save_game()
@@ -1361,6 +1380,7 @@ func save_game() -> void:
 		"orders": orders,
 		"game_cleared": game_cleared,
 		"loop": loop,
+		"research_sp_given": research_sp_given,
 		"stats": stats,
 		"achieved": achieved,
 		"claimed": claimed,
@@ -1422,6 +1442,7 @@ func load_game() -> void:
 	orders = data.get("orders", [])
 	game_cleared = bool(data.get("game_cleared", false))
 	loop = int(data.get("loop", 1))
+	research_sp_given = bool(data.get("research_sp_given", has_building("research")))
 	stats = data.get("stats", {})
 	achieved = data.get("achieved", [])
 	claimed = data.get("claimed", [])
@@ -1456,6 +1477,7 @@ func reset_all() -> void:
 	skills = []
 	skill_points = 0
 	milestones_done = 0
+	research_sp_given = false
 	bin = 0.0
 	sack_fill = 0.0
 	sacks = 0
