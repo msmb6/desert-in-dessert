@@ -1445,7 +1445,9 @@ func _refresh_window() -> void:
 					(r["label"] as Label).text = "새 주문까지 %s" % GameState.fmt_time(float(o["wait"]))
 					b.text = "대기"
 					b.disabled = true
+					b.modulate.a = 0.0        # 누를 수 없는 '대기' 버튼은 안 보이게 (버튼 줄이기) — 자리는 유지해서 줄이 흔들리지 않게
 				else:
+					b.modulate.a = 1.0
 					var have := GameState.order_have(o)
 					# "가진 것 96 / 7"처럼 보이면 헷갈림 → 다 모았으면 "납품할 수 있어요"
 					var prog_t := "납품할 수 있어요" if have >= int(o["need"]) else "모은 것 %d / %d" % [have, int(o["need"])]
