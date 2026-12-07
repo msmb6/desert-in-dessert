@@ -2186,10 +2186,21 @@ func _build_dock() -> void:
 		dock_rows.append(entry)
 
 
+## 돈은 모자라도 가진 포대를 팔면 살 수 있는지 (첫 판매는 튜토리얼대로 상인 수레에서)
+func _can_sell_buy(key: String) -> bool:
+	var G := GameState
+	return G.total_sales > 0.0 and G.sacks > 0 and not G.is_maxed(key) \
+			and G.money + G.sacks * G.sack_value() >= G.upgrade_cost(key)
+
+
 func _dock_buy(entry: Dictionary) -> void:
 	var key: String = entry["key"]
 	if key == "":
 		return
+	if not GameState.can_buy(key) and _can_sell_buy(key):
+		# 모자란 만큼만 포대를 팔고 바로 삼 (창을 열고 닫는 수고 덜기, 남은 포대는 그대로)
+		var need := int(ceilf((GameState.upgrade_cost(key) - GameState.money) / maxf(0.01, GameState.sack_value())))
+		GameState.sell_sacks(need)
 	if GameState.buy_n(key, 1) > 0:
 		Sfx.play("pop", 1.0 + 0.04 * minf(GameState.level(key), 20.0), -2.0)
 		Sfx.play("coins", 1.1, -8.0)
@@ -2246,12 +2257,15 @@ func _refresh_dock() -> void:
 		(e["name"] as Label).text = "%s  Lv.%d" % [u["name"], GameState.level(k)]
 		var eff := GameState.upgrade_preview(k)
 		var can := GameState.can_buy(k)
-		if not can:
+		var sell_buy := not can and _can_sell_buy(k)
+		if sell_buy:
+			eff = "누르면 포대를 팔아서 바로 사요"
+		elif not can:
 			eff = _wait_hint(GameState.upgrade_cost(k))
 		(e["eff"] as Label).text = eff
 		var b: Button = e["btn"]
 		b.text = GameState.fmt(GameState.upgrade_cost(k))
-		b.disabled = not can
+		b.disabled = not (can or sell_buy)
 		row.tooltip_text = "%s — %s\n%s%s" % [u["name"], u["desc"], GameState.upgrade_preview(k), "\n(U키: 맨 위 업그레이드 바로 사기)" if i == 0 else ""]
 		row.modulate = Color.WHITE if can else Color(1, 1, 1, 0.7)
 
