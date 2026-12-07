@@ -112,7 +112,9 @@ func _on_test_info(_args: Array) -> void:
 		lv[id] = GameState.level(id)
 	var d := {"money": GameState.money, "sales": GameState.total_sales, "bin": GameState.bin, "cap": GameState.bin_capacity(),
 		"sacks": GameState.sacks, "glass": GameState.glass, "stage": GameState.stage, "sp": GameState.skill_points,
-		"play": GameState.stat("playtime"), "lv": lv, "guide": hud.guide_text.text if hud.guide_text else ""}
+		"play": GameState.stat("playtime"), "lv": lv, "guide": hud.guide_text.text if hud.guide_text else "",
+		"tips": GameState.tips_seen, "tip_t": _tip_t, "tipcard": hud.tip_card != null and is_instance_valid(hud.tip_card),
+		"tipvis": hud.tip_card.visible if hud.tip_card != null and is_instance_valid(hud.tip_card) else false}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
 
 
