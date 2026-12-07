@@ -175,6 +175,10 @@ func _ready() -> void:
 	_title = true
 	hud.visible = false
 	_set_blocked(true)
+	# 제단 보상을 받고 '계속'을 누르기 전에 창을 닫았으면 → 다음 산으로 넘어간 상태로 이어서 (같은 산을 다시 파지 않게)
+	if GameState.stage < GameState.MAX_STAGE and GameState.stat("needle_paid_%d_%d" % [GameState.stage, GameState.loop]) > 0.0:
+		GameState.stage += 1
+		GameState.save_game()
 	start_stage()
 	menu.show_title()
 
