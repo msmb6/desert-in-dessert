@@ -536,7 +536,7 @@ func _process(delta: float) -> void:
 		var hi: float = levels[lv + 1]
 		aff_bar.value = (cur_aff - lo) / (hi - lo)
 		var wb := int(round(GameState.wardrobe_bonus(who) * 100.0))
-		aff_label.text = "다음 레벨까지 %d   (레벨업마다 스킬 포인트 +1)" % int(ceil(hi - cur_aff)) + ("   옷 보너스 +%d%%" % wb if wb > 0 else "")
+		aff_label.text = "다음 레벨까지 %d" % int(ceil(hi - cur_aff)) + ("   옷 보너스 +%d%%" % wb if wb > 0 else "")
 	else:
 		aff_bar.value = 1.0
 		aff_label.text = "최고 레벨!"
@@ -547,13 +547,11 @@ func _process(delta: float) -> void:
 		var tag := "  ♥좋아함" if m > 1.0 else ("" if m >= 1.0 else "  …시큰둥")
 		(r["label"] as Label).text = "%s ×%d  (+%d)%s" % [c["name"], int(GameState.crafts[id]), int(float(c["affection"]) * m), tag]
 		(r["btn"] as Button).disabled = int(GameState.crafts[id]) <= 0
-	status_label.text = "사막에서는 고양이 %d마리가 계속 일하는 중 · 모래 통 %d%%" % [GameState.cat_count(), int(100.0 * GameState.bin / maxf(1.0, GameState.bin_capacity()))]
-	status_label.text += "\n단축키  T 대화 · G 선물 · E 이벤트 · C 옷 · Tab 캐릭터"
+	status_label.text = "고양이 %d마리 일하는 중 · 모래 통 %d%%" % [GameState.cat_count(), int(100.0 * GameState.bin / maxf(1.0, GameState.bin_capacity()))]
+	status_label.tooltip_text = "단축키  T 대화 · G 선물 · E 이벤트 · C 옷 · Tab 캐릭터\n호감도 Lv.1부터 대화하면 축복(잠깐 버프)을 받아요"
 	var bt := GameState.blessing_text()
 	if bt != "":
 		status_label.text += "\n★ " + bt
-	elif GameState.aff_level(who) < 1:
-		status_label.text += "\n호감도 Lv.1부터 대화하면 축복(잠깐 버프)을 받아요"
 
 
 ## 단축키: T 대화 / G 선물 목록 / E 이벤트 / C 옷 갈아입기 / Tab 히로인 바꾸기
