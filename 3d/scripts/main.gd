@@ -122,7 +122,7 @@ func _on_test_info(_args: Array) -> void:
 	var d := {"money": GameState.money, "sales": GameState.total_sales, "bin": GameState.bin, "cap": GameState.bin_capacity(),
 		"sacks": GameState.sacks, "glass": GameState.glass, "stage": GameState.stage, "sp": GameState.skill_points,
 		"play": GameState.stat("playtime"), "lv": lv, "guide": hud.guide_text.text if hud.guide_text else "",
-		"tips": GameState.tips_seen, "tip_t": _tip_t, "tipcard": hud.tip_card != null and is_instance_valid(hud.tip_card),
+		"peak": field.max_surface(), "tips": GameState.tips_seen, "tip_t": _tip_t, "tipcard": hud.tip_card != null and is_instance_valid(hud.tip_card),
 		"tipvis": hud.tip_card.visible if hud.tip_card != null and is_instance_valid(hud.tip_card) else false}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
 
@@ -283,7 +283,9 @@ func _build_world() -> void:
 # ── 카메라 ────────────────────────────────────────────────
 ## 시작 시점: 산 앞쪽 밑동, 고양이들이 있는 곳을 가까이서 (산을 올려다보는 방향)
 func _start_view() -> Dictionary:
-	return {"target": Vector3(0.0, 1.0, SandField3D.half() * 0.55), "yaw": 0.0, "dist": CAM_DIST_START, "pitch": CAM_PITCH}
+	# 뒤 스테이지 산은 더 높아서(1스테이지 약 13m) 같은 거리면 꼭대기·제단 표시가 위로 잘림 → 높이만큼 뒤로
+	var k := clampf(field.max_surface() / 13.2, 1.0, 1.5)
+	return {"target": Vector3(0.0, 1.0, SandField3D.half() * 0.55), "yaw": 0.0, "dist": CAM_DIST_START * k, "pitch": CAM_PITCH}
 
 
 func _begin_intro() -> void:
