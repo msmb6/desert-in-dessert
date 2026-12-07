@@ -598,8 +598,12 @@ func _float_money(text: String) -> void:
 	# 돈 칸 바로 아래에서 살짝 내려가며 사라짐 (예전 자리는 포대 칸과 겹쳤음)
 	var mr: Rect2 = money_pill_ref.get_global_rect() if money_pill_ref else Rect2(14, 8, 300, 40)
 	l.position = Vector2(mr.position.x + 52.0, mr.end.y - 4.0)
+	var to_y := mr.end.y + 14.0
+	if window.visible:     # 왼쪽 창이 열려 있으면 창 제목 위로 겹치지 않게 돈 칸 안쪽에서 위로 사라짐
+		l.position = Vector2(mr.end.x - 70.0, mr.position.y + 2.0)
+		to_y = mr.position.y - 14.0
 	var tw := l.create_tween().set_parallel(true)
-	tw.tween_property(l, "position:y", mr.end.y + 14.0, 0.9)
+	tw.tween_property(l, "position:y", to_y, 0.9)
 	tw.tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.3)
 	tw.chain().tween_callback(l.queue_free)
 
