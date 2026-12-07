@@ -575,11 +575,17 @@ func _set_blocked(b: bool) -> void:
 func _on_needle_found(at: Vector3) -> void:
 	_set_blocked(true)
 	await _altar_awaken(at)
-	GameState.add_stat("needles", 1)
-	var bonus := GameState.needle_bonus()
-	GameState.add_money(bonus)
-	var sp := GameState.needle_skill_points()
-	GameState.give_skill_points(sp)
+	# 보상 팝업에서 '계속'을 누르기 전에 새로고침하면 보상을 또 받던 것 → 이 산의 보상은 한 번만
+	var paid_key := "needle_paid_%d_%d" % [GameState.stage, GameState.loop]
+	var bonus := 0.0
+	var sp := 0
+	if GameState.stat(paid_key) <= 0.0:
+		GameState.add_stat(paid_key, 1)
+		GameState.add_stat("needles", 1)
+		bonus = GameState.needle_bonus()
+		GameState.add_money(bonus)
+		sp = GameState.needle_skill_points()
+		GameState.give_skill_points(sp)
 	GameState.save_game()
 	hud.show_popup("제단이 깨어났다!",
 		"바늘 조각을 제단에 올렸다 (스테이지 %d 클리어)\n보너스 돈 +%s\n스킬 포인트 +%d" % [GameState.stage, GameState.fmt(bonus), sp],
