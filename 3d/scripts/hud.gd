@@ -2031,7 +2031,7 @@ func _on_claim(id: String) -> void:
 	if GameState.claim(id):
 		var r: Dictionary = GameState.achievement(id)["reward"]
 		if r.has("costume"):
-			show_banner("복장 '%s' 해금! 옷장에서 살 수 있어요" % GameState.costume_label(r["costume"]))
+			show_banner("복장 '%s' 해금!" % GameState.costume_label(r["costume"]))
 		refresh()
 		_refresh_achievements()
 

@@ -450,7 +450,7 @@ func start_stage() -> void:
 	field.generate(GameState.stage)
 	var resumed: bool = field.load_state()   # 새로고침 전에 파던 산이 있으면 이어서
 	if resumed and field.progress() > 0.01:
-		hud.show_banner("파던 모래산을 이어서 진행해요  (%d%%)" % int(field.progress() * 100.0))
+		hud.show_banner("이어서 진행  (%d%%)" % int(field.progress() * 100.0))
 	altar.build(GameState.stage)
 	treasure.setup(field, GameState.stage)
 	# 산 하나에 걸린 시간 기록용 (다시 불러와도 처음 시작한 시점 유지)
@@ -1073,7 +1073,7 @@ func _spawn_sparkle() -> void:
 			sparkle.position = Vector3(p.x, field.surface_height(p) + 0.45, p.z)
 			add_child(sparkle)
 			_sparkle_life = SPARKLE_LIFE
-			hud.show_banner("반짝이가 나타났다! 근처를 빨아들이세요")
+			hud.show_banner("반짝이 등장!  근처를 빨아들여요")
 			Sfx.play("chime", 1.5, -6.0)
 			return
 
@@ -1191,7 +1191,7 @@ func _on_chest_exposed(pos: Vector3) -> void:
 	Sfx.play("chest", 1.0, -2.0)
 	fx.spawn_burst(pos + Vector3(0, 0.3, 0), Color(1.0, 0.9, 0.6), 18, 4.0)
 	add_trauma(0.15)
-	hud.show_banner("보물상자가 드러났다!  근처를 빨아들여 여세요")
+	hud.show_banner("보물상자 등장!  근처를 빨아들여요")
 	miu_say("chest_seen", "상자다냥! 그 근처를 꾹 빨아들이면 열릴 거다냥!", true)
 
 
