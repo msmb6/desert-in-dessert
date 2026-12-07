@@ -2219,11 +2219,17 @@ func _refresh_dock() -> void:
 	for k in keys:
 		if GameState.can_buy(k):
 			shown.append(k)
+	var extra := 2 if shown.size() < 2 else 1      # 살 게 없을 땐 다음 것 2개까지 (앞으로 뭘 살지 보이게)
 	for k in keys:
-		if not GameState.can_buy(k):
+		if not GameState.can_buy(k) and extra > 0:
 			shown.append(k)
-			break
-	keys = shown
+			extra -= 1
+	# 튜토리얼이 가리키는 업그레이드는 돈이 모자라도 꼭 보이게 (안 보이면 "어디서 사요?"가 됨)
+	if guide_target.begins_with("dock:"):
+		var want := guide_target.substr(5)
+		if keys.has(want) and not shown.has(want):
+			shown.push_front(want)
+	keys = shown.slice(0, DOCK_ROWS)
 	dock_title.text = "업그레이드"
 	for i in DOCK_ROWS:
 		var e: Dictionary = dock_rows[i]
