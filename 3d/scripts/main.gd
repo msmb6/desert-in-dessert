@@ -902,7 +902,7 @@ func _check_feature_tips(delta: float) -> void:
 				continue
 			GameState.tips_seen.append(t[0])
 			GameState.save_game()
-			_tip_t = 45.0
+			_tip_t = 70.0   # 안내 카드끼리 간격 (연달아 뜨면 잔소리)
 			var target: String = t[4]
 			hud.show_tip_card(String(t[2]), String(t[3]), String(t[5]), target)
 			return
