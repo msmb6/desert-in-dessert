@@ -602,7 +602,9 @@ func _wait_hint(cost: float) -> String:
 	if stock >= lack and G.sacks > 0:
 		return "포대를 팔면 살 수 있어요"
 	if income_rate > 0.01:
-		return "약 %s 후" % G.fmt_time(ceilf((lack - stock) / income_rate))
+		var eta := ceilf((lack - stock) / income_rate)
+		if eta <= 600.0:      # 10분이 넘는 예상은 겁만 줌 (수동 판매라 들쭉날쭉하기도 함) → 모자란 돈으로
+			return "약 %s 후" % G.fmt_time(eta)
 	return "돈 %s 부족" % G.fmt(lack)
 
 
