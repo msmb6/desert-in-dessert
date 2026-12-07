@@ -454,7 +454,8 @@ func _refresh_hotbar_inner() -> void:
 		if on:
 			badge.position.x = b.size.x - 14.0
 			badge.pivot_offset = Vector2(9, 9)
-			badge.scale = Vector2.ONE * (1.0 + 0.12 * absf(sin(Time.get_ticks_msec() * 0.006)))
+			# 깜빡이는 표시가 여러 개면 정신없음 → 튜토리얼 대상 하나만 통통, 나머지는 가만히
+			badge.scale = Vector2.ONE * ((1.0 + 0.12 * absf(sin(Time.get_ticks_msec() * 0.006))) if guide_tutorial else 1.0)
 		var open: bool = (window.visible and window_kind == id) or (id == "skill" and tree_root.visible) or (id == "ach" and ach_root.visible)
 		var kind := "pink" if id == "dessert" else ("blue" if open else "gold")
 		if _hot_state.get(id, "") != kind:
