@@ -309,7 +309,7 @@ func _build_bottom() -> void:
 	add_child(bt)
 	var help := _label(Label.new(), 14, Color(1, 0.95, 0.85, 0.95))
 	controls_help = help    # 처음 3분만 보이고 사라짐 (익숙해지면 글자만 차지함. F1 도움말에 그대로 있음)
-	help.text = "왼쪽 버튼 누르고 있기: 흡입  (Space: 손 떼고 계속 흡입)     WASD: 카메라 이동     휠: 확대·축소     오른쪽 드래그: 회전     ESC: 메뉴"
+	help.text = "누르고 있기: 흡입   ·   Space: 계속 흡입   ·   WASD: 이동   ·   휠: 확대   ·   우클릭 드래그: 회전"
 	help.add_theme_constant_override("outline_size", 6)
 	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
