@@ -914,7 +914,9 @@ func _update_guide() -> void:
 	hud.dock_allowed = G.total_sales > 0.0 or G.stage >= 2
 	var tut_on := bool(G.settings.get("tutorial", true)) and G.stage < 2 and G.loop <= 1
 	# 통이 가득 차면 무엇보다 먼저 알려 줌
-	if economy.is_full() and not economy.pouring:
+	# (단, 통 비우기를 이미 배운 튜토리얼 3~5단계에선 단계 안내를 덮지 않음 — 모래 통 안에 "가득 참!"이 따로 보임)
+	var learning := tut_on and G.stat("sacks") >= 1.0 and not G.has_building("research")
+	if economy.is_full() and not economy.pouring and not learning:
 		_update_altar_marker(not tut_on or G.level("radius") >= 1)
 		if G.stat("sacks") < 10.0:     # 화살표는 처음 몇 번만 (익숙해지면 잔소리)
 			hud.set_pointer_target("bin")
