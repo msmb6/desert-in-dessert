@@ -1259,8 +1259,9 @@ func _build_kiln() -> void:
 	_w["stock_bar"] = _bar()
 	var b1 := _button("포대 1개 넣기", func(): economy.feed_kiln(window_index, 1))
 	b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b1.visible = false      # 버튼 하나만
 	h.add_child(b1)
-	var b2 := _button("재고 가득 채우기", func(): economy.feed_kiln(window_index, GameState.KILN_STOCK))
+	var b2 := _button("포대 채우기", func(): economy.feed_kiln(window_index, GameState.KILN_STOCK))
 	b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(b2)
 	_w["feed1"] = b1

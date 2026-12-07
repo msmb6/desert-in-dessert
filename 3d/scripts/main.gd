@@ -803,7 +803,8 @@ func _update_altar_marker(on: bool) -> void:
 	var sp := camera.unproject_position(_altar_marker.global_position) * (Vector2(1280, 720) / vs)
 	if behind:
 		sp = Vector2(1280.0 - sp.x, -100.0)
-	var inside := not behind and Rect2(Vector2(0, 60), Vector2(1280, 600)).has_point(sp)
+	var inside := not behind and Rect2(Vector2(0, 20), Vector2(1280, 680)).has_point(sp)
+	_altar_marker.visible = inside      # 화면 안이면 월드 글자, 밖이면 가장자리 화살표 — 둘이 동시에 뜨지 않게
 	if inside:
 		hud.set_edge_hint(Vector2.ZERO, "")
 	else:
