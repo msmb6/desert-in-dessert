@@ -2309,6 +2309,7 @@ func _build_pointer() -> void:
 	ar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	pointer.add_child(ar)
 	pointer.visible = false
+	pointer.add_to_group("hide_on_pause")
 	add_child(pointer)
 	# 오른쪽 상점 줄은 위에서 내려 가리키면 윗줄을 가리키는 것처럼 보임 → 왼쪽에서 옆으로 가리키는 화살표
 	side_arrow = UISkin.icon_rect("arrow_up", 52)
@@ -2316,6 +2317,7 @@ func _build_pointer() -> void:
 	side_arrow.pivot_offset = Vector2(26, 26)
 	side_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	side_arrow.visible = false
+	side_arrow.add_to_group("hide_on_pause")
 	add_child(side_arrow)
 
 
@@ -2357,6 +2359,11 @@ func set_pointer_target(target: String) -> void:
 
 
 func _move_pointer() -> void:
+	if get_tree().paused:      # 일시정지 메뉴 위로 화살표가 비치지 않게
+		pointer.visible = false
+		if side_arrow:
+			side_arrow.visible = false
+		return
 	if side_arrow and side_arrow.visible:
 		side_arrow.position = _side_pos + Vector2(-8.0 * absf(sin(Time.get_ticks_msec() * 0.006)), 0)
 	if not pointer.visible:

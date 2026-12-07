@@ -378,6 +378,8 @@ func open_pause() -> void:
 	pause_box.visible = true
 	settings_box.visible = false
 	get_tree().paused = true
+	for n in get_tree().get_nodes_in_group("hide_on_pause"):     # 튜토리얼 화살표가 메뉴 위로 비치지 않게
+		(n as CanvasItem).visible = false
 
 
 func close_menu() -> void:
