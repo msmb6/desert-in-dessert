@@ -6,7 +6,7 @@ extends Node3D
 const CAM_PITCH := deg_to_rad(34.0)   # 플레이 중 내려다보는 각도 (낮을수록 산이 높아 보임)
 const CAM_DIST_MIN := 5.0
 const CAM_DIST_MAX := 70.0
-const CAM_DIST_START := 28.0          # 시작 시점: 산 전체(꼭대기·제단 표시)와 밑동 부지가 한 화면에 (19는 산이 벽처럼 화면을 막았음)
+const CAM_DIST_START := 30.0          # 시작 시점: 산 전체(꼭대기·제단 표시)와 밑동 부지가 한 화면에 (19는 산이 벽처럼 화면을 막았음)
 const INTRO_TIME := 5.0               # 스테이지 시작 때 모래산을 한 바퀴 보여주는 시간(초). 클릭·키로 건너뛰기
 const CAM_FOV := 50.0
 const CAM_PAN_LIMIT := 32.0            # WASD로 움직일 수 있는 범위
@@ -252,7 +252,7 @@ func _build_world() -> void:
 # ── 카메라 ────────────────────────────────────────────────
 ## 시작 시점: 산 앞쪽 밑동, 고양이들이 있는 곳을 가까이서 (산을 올려다보는 방향)
 func _start_view() -> Dictionary:
-	return {"target": Vector3(0.0, 1.0, SandField3D.half() - 1.5), "yaw": 0.0, "dist": CAM_DIST_START, "pitch": CAM_PITCH}
+	return {"target": Vector3(0.0, 1.0, SandField3D.half() * 0.55), "yaw": 0.0, "dist": CAM_DIST_START, "pitch": CAM_PITCH}
 
 
 func _begin_intro() -> void:
@@ -903,7 +903,7 @@ func _update_guide() -> void:
 		for m in cost:
 			need += float(cost[m])
 			have += minf(float(cost[m]), G.material_have(m))
-		text = "건설(4)을 열고 '연구 책상'을 지으세요.\n재료: 포대 2개 + 모래 통 속 모래 300"
+		text = "건설(4)을 열고 '연구 책상'을 지으세요.  (재료: 포대 3개)"
 		prog = have / maxf(1.0, need)
 		target = "build"
 	if step != _last_step:

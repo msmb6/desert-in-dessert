@@ -64,9 +64,9 @@ const UPGRADE_ORDER := ["radius", "speed", "bin", "partner", "drill", "pour", "s
 const PADS := 5                                   # 건설 부지 수
 const BUILDINGS := {
 	"research": {"name": "연구 책상", "desc": "스킬트리를 열 수 있어요. (K키)", "unlock": 1, "max": 1,
-		"costs": [{"sand": 300, "bundle": 2}]},
+		"costs": [{"bundle": 3}]},   # 통 속 모래를 재료로 쓰면 "통을 비우라"는 습관과 부딪혀서 헷갈림 → 포대만
 	"kiln": {"name": "용광로", "desc": "모래 포대를 녹여 유리를 만들어요.", "unlock": 2, "max": 3,
-		"costs": [{"sand": 400, "bundle": 4}, {"sand": 1500, "bundle": 12}, {"bundle": 40, "glass": 60}]},
+		"costs": [{"bundle": 6}, {"bundle": 18}, {"bundle": 40, "glass": 60}]},
 	"craft": {"name": "공방", "desc": "유리로 공예품을 만들어요. 판매용은 상인에게, 선물용은 디저트 모드에서.", "unlock": 3, "max": 2,
 		"costs": [{"bundle": 8, "glass": 15}, {"bundle": 30, "glass": 120}]},
 }
