@@ -2581,11 +2581,11 @@ func _suggestions() -> Array:
 	if G.dessert_unlocked() and G.new_event_count("네페르") + G.new_event_count("세크메트") > 0:
 		out.append(["히로인 새 이벤트", "dessert"])
 	if G.unclaimed_count() > 0:
-		out.append(["업적 보상 %d개 받기" % G.unclaimed_count(), "ach"])
+		out.append(["업적 보상 %d개 받기" % G.unclaimed_count(), "claim_ach"])
 	if G.skill_points > 0 and G.has_building("research"):
 		out.append(["스킬 포인트 %d개 쓰기" % G.skill_points, "skill"])
 	if G.sacks >= 20 and not G.auto_sell:
-		out.append(["포대 %d개 팔기" % G.sacks, "merchant"])
+		out.append(["포대 %d개 팔기" % G.sacks, "sell_sacks"])
 	return out.slice(0, 1)     # 추천은 하나만 (버튼이 여러 개면 뭘 해야 할지 오히려 헷갈림)
 
 
@@ -2600,7 +2600,13 @@ func _refresh_suggestions() -> void:
 
 func _on_suggestion(i: int) -> void:
 	if i < _suggs.size():
-		_on_hotbar(String(_suggs[i][1]))
+		var t := String(_suggs[i][1])
+		if t == "claim_ach":
+			_claim_all()      # 업적 창을 열고 받고 닫을 필요 없이 바로 받기
+		elif t == "sell_sacks":
+			GameState.sell_sacks(GameState.sacks)     # 상인 창을 열 필요 없이 바로 팔기
+		else:
+			_on_hotbar(t)
 
 
 func _pulse_guide_target(delta: float) -> void:
