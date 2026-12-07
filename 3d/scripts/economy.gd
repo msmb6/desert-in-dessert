@@ -107,7 +107,7 @@ func _update_pour(delta: float) -> void:
 	# 무거울수록(가득 찰수록) 천천히 쏟아짐
 	var rate := GameState.pour_rate() * (0.45 + 0.55 * (1.0 - fill_ratio()))
 	if not manual:
-		rate *= 0.5
+		rate *= 0.65   # 자동 붓기는 직접보다 조금 느림
 	var amount := minf(GameState.bin, rate * delta)
 	GameState.bin -= amount
 	var packed: float = amount * (1.3 if (manual and GameState.has_skill("press_pack")) else 1.0)
