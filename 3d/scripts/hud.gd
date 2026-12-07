@@ -365,6 +365,7 @@ func _build_hotbar() -> void:
 
 
 var _hotbar_guard := 0.0
+var _hot_name_t := {}
 
 func _on_hot_btn(id: String) -> void:
 	if _hotbar_guard > 0.0:
@@ -449,7 +450,9 @@ func _refresh_hotbar_inner() -> void:
 			num = str(GameState.skill_points)
 		elif id == "ach" and GameState.unclaimed_count() > 0:
 			num = str(GameState.unclaimed_count())
-		b.text = num
+		# 새로 생긴 버튼은 처음 40초 동안만 이름을 같이 보여 줌 (아이콘만으론 뭔지 모를 수 있음)
+		var nt: float = float(_hot_name_t.get(id, 0.0))
+		b.text = (String(e[1]) + ("  " + num if num != "" else "")) if nt > 0.0 else num
 		# 새로 나타난 버튼은 톡 튀어나오며 등장 + 리본 알림
 		var was: bool = _hot_seen.get(id, b.visible)
 		if b.visible and not was:
@@ -458,7 +461,8 @@ func _refresh_hotbar_inner() -> void:
 			var tw := b.create_tween()
 			tw.tween_property(b, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			_new_menus.append(String(e[1]))
-			_hotbar_guard = 0.6     # 버튼이 새로 생기면 줄이 옆으로 밀림 → 잠깐 클릭 무시 (엉뚱한 버튼 눌림 방지)
+			_hotbar_guard = 0.6
+			_hot_name_t[id] = 40.0     # 버튼이 새로 생기면 줄이 옆으로 밀림 → 잠깐 클릭 무시 (엉뚱한 버튼 눌림 방지)
 		_hot_seen[id] = b.visible
 		var badge: TextureRect = hot_badges[id]
 		if guide_tutorial:
@@ -486,6 +490,8 @@ func refresh() -> void:
 func _process(delta: float) -> void:
 	_tick_banners(delta)
 	_hotbar_guard = maxf(0.0, _hotbar_guard - delta)
+	for k in _hot_name_t.keys():
+		_hot_name_t[k] = maxf(0.0, float(_hot_name_t[k]) - delta)
 	if controls_help:
 		controls_help.visible = GameState.stat("playtime") < 180.0 and GameState.stage < 2 and GameState.loop <= 1
 	_tick_tip_card(delta)
