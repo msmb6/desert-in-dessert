@@ -952,6 +952,8 @@ func _on_buy_press(key: String) -> void:
 
 
 func _on_buy(key: String) -> void:
+	if buy_mode == 1 and not GameState.can_buy(key) and _can_sell_buy(key):     # 상점과 같게: 모자란 만큼 포대를 팔고 삼
+		GameState.sell_sacks(int(ceilf((GameState.upgrade_cost(key) - GameState.money) / maxf(0.01, GameState.sack_value()))))
 	var got := GameState.buy_n(key, buy_mode)
 	if got > 0 and _w_rows.has(key):
 		var b: Button = _w_rows[key]["btn"]
@@ -1474,7 +1476,7 @@ func _refresh_window() -> void:
 		(r["lv"] as Label).text = "%s  Lv.%d" % [GameState.UPGRADES[key]["name"], GameState.level(key)]
 		var eff_t := GameState.upgrade_preview(key)
 		if not GameState.is_maxed(key) and not GameState.can_buy(key):
-			eff_t += "   (%s)" % _wait_hint(GameState.upgrade_cost(key))
+			eff_t += "   (%s)" % ("누르면 포대를 팔아서 사요" if buy_mode == 1 and _can_sell_buy(key) else _wait_hint(GameState.upgrade_cost(key)))
 		(r["eff"] as Label).text = eff_t
 		(r["row"] as Control).modulate = Color(1, 1, 1, 0.55) if GameState.is_maxed(key) else Color.WHITE
 		var btn: Button = r["btn"]
@@ -1483,7 +1485,7 @@ func _refresh_window() -> void:
 			btn.disabled = true
 		elif buy_mode == 1:
 			btn.text = GameState.fmt(GameState.upgrade_cost(key))
-			btn.disabled = not GameState.can_buy(key)
+			btn.disabled = not (GameState.can_buy(key) or _can_sell_buy(key))
 		elif buy_mode == 10:
 			var left := int(GameState.UPGRADES[key]["max"]) - GameState.level(key)
 			var n := mini(10, left)
