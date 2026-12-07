@@ -11,6 +11,7 @@ signal dessert_requested
 signal ult_requested
 signal follow_toggled
 signal suck_lock_toggled
+var suck_lock := false     # main.gd가 알려 줌 (리듬 막대에 표시)
 signal built(pad: int)
 signal event_requested(id: String)
 
@@ -2499,6 +2500,8 @@ func _update_rhythm() -> void:
 	var t := "리듬 ×%s" % str(GameState.RHYTHM_MULTS[tier])
 	if tier >= GameState.RHYTHM_MULTS.size() - 1:
 		t += " 최고!"
+	if suck_lock:
+		t += "   · 계속 흡입 (Space)"
 	if frenzy:
 		t += "   모래 광풍 ×3 (%d초)" % int(ceilf(GameState.frenzy_left))
 	if bt != "":

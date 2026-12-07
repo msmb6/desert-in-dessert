@@ -375,6 +375,7 @@ var _suck_lock := false
 
 func _toggle_suck_lock() -> void:
 	_suck_lock = not _suck_lock
+	hud.suck_lock = _suck_lock
 	hud.show_banner("계속 흡입: 켜짐  (Space로 끄기)" if _suck_lock else "계속 흡입: 꺼짐")
 
 
