@@ -461,7 +461,7 @@ func start_stage() -> void:
 	_spawn_cats()
 	hud.refresh()
 	_intro_pending = true
-	_milestone = 0
+	_milestone = mini(int(field.progress() * 10.0), 9)   # 이어서 하면 이미 지난 10% 보너스를 다시 주지 않게 (새로고침마다 돈이 생기던 것)
 	_clear_sparkle()
 	if _title:
 		return   # 타이틀에서 '게임 시작'을 누르면 이어서
