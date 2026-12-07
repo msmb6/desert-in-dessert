@@ -237,6 +237,12 @@ func _build_top_bar() -> void:
 		p.tooltip_text = e[1]
 		h.add_child(p)
 		stock_pills[e[0]] = [p, l]
+		if e[0] == "sack":
+			# 포대 숫자를 누르면 바로 모두 팔기 (팔 때마다 상인 창 열기 → 팔기 → 닫기 세 번 누르던 것)
+			p.mouse_filter = Control.MOUSE_FILTER_STOP
+			p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			p.tooltip_text = "누르면 포대 모두 팔기"
+			p.gui_input.connect(_on_sack_pill_input)
 	stock_label.visible = false
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -521,6 +527,16 @@ func _stage_times_text() -> String:
 		var t := GameState.stat("stage_time_%d" % k)
 		parts.append(GameState.fmt_time(t) if t > 0.0 else "-")
 	return " / ".join(parts)
+
+
+func _on_sack_pill_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		if GameState.sacks > 0 and GameState.total_sales > 0.0:     # 첫 판매는 상인 수레에서 (튜토리얼)
+			GameState.sell_sacks(GameState.sacks)
+			var pp: Control = stock_pills["sack"][0]
+			pp.pivot_offset = pp.size * 0.5
+			pp.scale = Vector2(1.15, 1.15)
+			pp.create_tween().tween_property(pp, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _set_pill(id: String, show: bool, text: String) -> void:
@@ -2347,7 +2363,8 @@ func show_tip_card(title: String, body: String, btn_text: String, target: String
 
 func _on_tip_card_btn(target: String) -> void:
 	_close_tip_card()
-	_on_hotbar(target)
+	if target != "none":
+		_on_hotbar(target)
 
 
 func _close_tip_card() -> void:

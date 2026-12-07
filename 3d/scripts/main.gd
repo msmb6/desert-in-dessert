@@ -859,6 +859,8 @@ func _feature_tips() -> Array:
 			"용광로를 지을 수 있어요", "포대를 녹여 더 비싼 유리로 만들어요.", "build", "건설 열기"],
 		["craft", G.build_unlocked("craft"),
 			"공방을 지을 수 있어요", "유리로 공예품을 만들어요. (팔거나 선물)", "build", "건설 열기"],
+		["quicksell", G.total_sales > 0.0 and G.has_building("research") and G.sacks >= 5,
+			"바로 팔기", "위쪽 포대 숫자를 누르면 상인 창을 열지 않고 바로 팔려요.", "none", "알겠어요"],
 		["autosell", G.auto_sell_unlocked(),
 			"자동 판매 계약", "켜 두면 레일라가 포대를 알아서 팔아 줘요.", "merchant", "상인 수레 열기"],
 	]
