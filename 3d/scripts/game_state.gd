@@ -1071,8 +1071,8 @@ func glass_per_sack() -> float:
 func glass_price() -> float:         # 유리 하나 판매가 (같은 양의 모래보다 1.7배)
 	return SAND_PER_GLASS * sand_price() * 1.7 * (1.0 + 0.2 * level("glass_price"))
 
-func needle_bonus() -> float:
-	return 400.0 * sand_price()
+func needle_bonus() -> float:          # 포대 40개 값 (예전 400모래 = 포대 1.6개 값이라 "돈 +40"처럼 김빠지게 작았음)
+	return sand_price() * sack_size() * 40.0
 
 
 # ── 흡입 리듬 / 광풍 ────────────────────────────────────────
