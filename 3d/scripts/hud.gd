@@ -83,6 +83,8 @@ var dock_folded := false
 var dock_allowed := false          # 튜토리얼 초반엔 숨김
 var _dock_t := 0.0
 const DOCK_ROWS := 4         # 한 번에 고를 것이 너무 많으면 헷갈림 → 싼 순서로 4개까지
+const UPGRADE_ICON := {"radius": "sand", "partner": "cat", "price": "coin", "drill": "build", "bin": "sack", "sack": "sack",
+	"glass_price": "glass", "kiln_speed": "glass", "craft_price": "dessert", "craft_speed": "dessert"}   # 업그레이드마다 그림으로 구분
 const DOCK_ICON := {"workbench": "workbench", "sack": "sack", "merchant": "merchant", "kiln": "glass", "craft": "dessert"}
 var pointer := VBoxContainer.new()   # 튜토리얼 화살표 (누를 곳을 가리킴)
 var pointer_label := Label.new()
@@ -2230,7 +2232,7 @@ func _refresh_dock() -> void:
 		row.visible = true
 		e["key"] = k
 		var u: Dictionary = GameState.UPGRADES[k]
-		(e["icon"] as TextureRect).texture = UISkin.icon(DOCK_ICON.get(String(u["where"]), "workbench"))
+		(e["icon"] as TextureRect).texture = UISkin.icon(UPGRADE_ICON.get(k, DOCK_ICON.get(String(u["where"]), "workbench")))
 		(e["name"] as Label).text = "%s  Lv.%d" % [u["name"], GameState.level(k)]
 		var eff := GameState.upgrade_preview(k)
 		var can := GameState.can_buy(k)
