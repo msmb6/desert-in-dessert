@@ -967,7 +967,7 @@ func _goal_text() -> String:
 	if treasure.exposed_count() > 0:
 		parts.append("드러난 보물상자를 빨아서 여세요!")
 	elif treasure.remaining() > 0:
-		parts.append("묻힌 보물 %d개" % treasure.remaining())
+		parts.append("모래 속에 보물상자 %d개가 묻혀 있어요 (파다 보면 나와요)" % treasure.remaining())
 	# 가장 가까운 건설 목표 하나
 	for type in GameState.BUILD_ORDER:
 		if GameState.build_unlocked(type) and not GameState.build_maxed(type) and not GameState.can_build(type):
