@@ -841,7 +841,8 @@ func _check_feature_tips(delta: float) -> void:
 	if _tip_t > 0.0:
 		return
 	_tip_t = 1.0
-	if hud.popup_open() or hud.window.visible or hud.tree_open() or hud.dessert_open or hud.guide_tutorial or _title:
+	if hud.popup_open() or hud.window.visible or hud.tree_open() or hud.dessert_open or hud.guide_tutorial or _title \
+			or (hud.tip_card != null and is_instance_valid(hud.tip_card)):
 		return
 	for t in _feature_tips():
 		if bool(t[1]) and not GameState.tips_seen.has(t[0]):
@@ -852,7 +853,7 @@ func _check_feature_tips(delta: float) -> void:
 			GameState.save_game()
 			_tip_t = 45.0
 			var target: String = t[4]
-			hud.show_popup("새 기능 · " + String(t[2]), String(t[3]), [["알겠어요", func(): pass], [String(t[5]), func(): hud._on_hotbar(target)]])
+			hud.show_tip_card(String(t[2]), String(t[3]), String(t[5]), target)
 			return
 
 

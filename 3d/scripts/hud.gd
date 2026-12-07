@@ -460,6 +460,7 @@ func refresh() -> void:
 
 func _process(delta: float) -> void:
 	_tick_banners(delta)
+	_tick_tip_card(delta)
 	_update_money_counter(delta)
 	if _merchant_face_t > 0.0:
 		_merchant_face_t -= delta
@@ -2259,6 +2260,85 @@ func set_edge_hint(pos: Vector2, text: String) -> void:
 	if edge_hint.visible:
 		edge_hint.reset_size()
 		edge_hint.position = pos - edge_hint.size * 0.5
+
+
+# ── 새 기능 카드: 화면 가운데를 막는 팝업 대신 할 일 카드 아래에 작게 (플레이를 끊지 않음) ──
+var tip_card: PanelContainer = null
+var _tip_card_t := 0.0
+
+func show_tip_card(title: String, body: String, btn_text: String, target: String) -> void:
+	if tip_card and is_instance_valid(tip_card):
+		tip_card.queue_free()
+	tip_card = PanelContainer.new()
+	tip_card.custom_minimum_size = Vector2(360, 0)
+	tip_card.add_theme_stylebox_override("panel", UISkin.hud_panel(10))
+	tip_card.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(tip_card)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	tip_card.add_child(v)
+	var th := HBoxContainer.new()
+	v.add_child(th)
+	var tl := _label(Label.new(), 15, Color(1.0, 0.82, 0.45))
+	tl.text = "★ 새 기능 · " + title
+	UISkin.pixel(tl)
+	UISkin.outline(tl, 4)
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	th.add_child(tl)
+	var x := Button.new()
+	x.text = "×"
+	x.flat = true
+	x.custom_minimum_size = Vector2(28, 24)
+	x.tooltip_text = "닫기"
+	x.pressed.connect(_close_tip_card)
+	th.add_child(x)
+	var bl := _label(Label.new(), 14, Color(1, 0.97, 0.88))
+	bl.text = body
+	UISkin.outline(bl, 4)
+	bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bl.custom_minimum_size = Vector2(340, 0)
+	v.add_child(bl)
+	var b := Button.new()
+	b.text = btn_text
+	b.custom_minimum_size = Vector2(340, 30)
+	_style_button(b, 14, "gold")
+	b.pressed.connect(_on_tip_card_btn.bind(target))
+	v.add_child(b)
+	_tip_card_t = 25.0
+	tip_card.modulate.a = 0.0
+	tip_card.create_tween().tween_property(tip_card, "modulate:a", 1.0, 0.2)
+	_place_tip_card()
+
+
+func _on_tip_card_btn(target: String) -> void:
+	_close_tip_card()
+	_on_hotbar(target)
+
+
+func _close_tip_card() -> void:
+	if tip_card and is_instance_valid(tip_card):
+		tip_card.queue_free()
+	tip_card = null
+
+
+func _place_tip_card() -> void:
+	if tip_card == null or not is_instance_valid(tip_card):
+		return
+	var y := 62.0
+	if guide_panel.visible:
+		y = guide_panel.position.y + guide_panel.size.y + 8.0
+	tip_card.position = Vector2(14, y)
+	tip_card.visible = not window.visible and not tree_open() and not popup_open() and not dessert_open
+
+
+func _tick_tip_card(delta: float) -> void:
+	if tip_card == null or not is_instance_valid(tip_card):
+		return
+	_place_tip_card()
+	if tip_card.visible:
+		_tip_card_t -= delta
+		if _tip_card_t <= 0.0:
+			_close_tip_card()
 
 
 func _build_guide() -> void:
