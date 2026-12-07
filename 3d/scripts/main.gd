@@ -6,7 +6,7 @@ extends Node3D
 const CAM_PITCH := deg_to_rad(34.0)   # 플레이 중 내려다보는 각도 (낮을수록 산이 높아 보임)
 const CAM_DIST_MIN := 5.0
 const CAM_DIST_MAX := 70.0
-const CAM_DIST_START := 26.0          # 시작 시점: 산 전체(꼭대기·제단 표시)와 밑동 부지가 한 화면에 (19는 산이 벽처럼 화면을 막았음)
+const CAM_DIST_START := 28.0          # 시작 시점: 산 전체(꼭대기·제단 표시)와 밑동 부지가 한 화면에 (19는 산이 벽처럼 화면을 막았음)
 const INTRO_TIME := 5.0               # 스테이지 시작 때 모래산을 한 바퀴 보여주는 시간(초). 클릭·키로 건너뛰기
 const CAM_FOV := 50.0
 const CAM_PAN_LIMIT := 32.0            # WASD로 움직일 수 있는 범위
@@ -67,7 +67,39 @@ var _sparkle_life := 0.0
 const SPARKLE_LIFE := 25.0
 
 
+## 테스트용(?trial 주소에서만): 브라우저 콘솔에서 ddHold(true)를 부르면 산을 빙빙 돌며 계속 흡입
+var _test_hold := false
+var _test_t := 0.0
+var _test_cb: JavaScriptObject
+
+func _setup_test_hook() -> void:
+	if not (GameState.trial and OS.has_feature("web")):
+		return
+	_test_cb = JavaScriptBridge.create_callback(_on_test_hold)
+	JavaScriptBridge.get_interface("window").ddHold = _test_cb
+	_test_cb2 = JavaScriptBridge.create_callback(_on_test_info)
+	JavaScriptBridge.get_interface("window").ddInfo = _test_cb2
+
+
+var _test_cb2: JavaScriptObject
+
+## ddInfo() → window.ddOut 에 현재 상태 JSON
+func _on_test_info(_args: Array) -> void:
+	var lv := {}
+	for id in GameState.UPGRADES.keys():
+		lv[id] = GameState.level(id)
+	var d := {"money": GameState.money, "sales": GameState.total_sales, "bin": GameState.bin, "cap": GameState.bin_capacity(),
+		"sacks": GameState.sacks, "glass": GameState.glass, "stage": GameState.stage, "sp": GameState.skill_points,
+		"play": GameState.stat("playtime"), "lv": lv, "guide": hud.guide_text.text if hud.guide_text else ""}
+	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
+
+
+func _on_test_hold(args: Array) -> void:
+	_test_hold = bool(args[0]) if args.size() > 0 else not _test_hold
+
+
 func _ready() -> void:
+	_setup_test_hook()
 	_build_world()
 	add_child(field)
 	add_child(altar)
@@ -217,7 +249,7 @@ func _build_world() -> void:
 # ── 카메라 ────────────────────────────────────────────────
 ## 시작 시점: 산 앞쪽 밑동, 고양이들이 있는 곳을 가까이서 (산을 올려다보는 방향)
 func _start_view() -> Dictionary:
-	return {"target": Vector3(0.0, 1.0, SandField3D.half() * 0.5), "yaw": 0.0, "dist": CAM_DIST_START, "pitch": CAM_PITCH}
+	return {"target": Vector3(0.0, 1.0, SandField3D.half() * 0.6), "yaw": 0.0, "dist": CAM_DIST_START, "pitch": CAM_PITCH}
 
 
 func _begin_intro() -> void:
@@ -1270,6 +1302,10 @@ func _process(delta: float) -> void:
 	var mp := get_viewport().get_mouse_position()
 	workshop.set_hover(camera.project_ray_origin(mp), camera.project_ray_normal(mp), not input_blocked)
 	var hit = _mouse_ground()
+	if _test_hold:
+		_test_t += delta
+		var r := 1.0 + 3.0 * (0.5 + 0.5 * sin(_test_t * 0.37))
+		hit = Vector3(cos(_test_t * 1.3) * r, 0.0, sin(_test_t * 1.3) * r)
 	var in_field: bool = hit != null and field.contains(hit) and not input_blocked and not hud.tree_open() and not dessert.visible and _intro_t < 0.0
 	var full: bool = economy.is_full()
 	# E = 포대자루 창에서 통 비우기, F = 용광로 창에서 풀무질
@@ -1284,6 +1320,8 @@ func _process(delta: float) -> void:
 
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _pending_click:
 		_holding = false
+	if _test_hold:
+		_holding = true
 	var sucking: bool = in_field and (_holding or _pending_click)
 	_idle_t = 0.0 if sucking else _idle_t + delta
 	vacuum.active = sucking
