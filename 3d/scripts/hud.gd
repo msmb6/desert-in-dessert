@@ -1731,7 +1731,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.keycode == KEY_V:
 			follow_toggled.emit()
 			get_viewport().set_input_as_handled()
-		elif e.keycode == KEY_SPACE and not window.visible and not popup_open() and not tree_open() and not dessert_open:
+		elif e.keycode == KEY_SPACE and not popup_open() and not tree_open() and not dessert_open:   # 버튼은 포커스를 안 받으니 창이 열려 있어도 안전
 			suck_lock_toggled.emit()
 			get_viewport().set_input_as_handled()
 		elif e.keycode == KEY_ESCAPE and (window.visible or tree_root.visible or ach_root.visible or popup_open()):
