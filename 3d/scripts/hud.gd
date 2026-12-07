@@ -2273,6 +2273,9 @@ func set_pointer(pos: Vector2, text: String) -> void:
 ## 단축바 버튼이나 모래 통 위를 가리킴
 func set_pointer_target(target: String) -> void:
 	var c: Control = null
+	if (window.visible and target == "bin") or tree_open() or popup_open() or dessert_open:
+		set_pointer(Vector2.ZERO, "")     # 창이 모래 통을 덮고 있으면 화살표가 창 위에 떠 버림
+		return
 	if target == "bin":
 		c = bin_view
 	elif target.begins_with("dock:"):
