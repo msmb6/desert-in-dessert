@@ -1397,9 +1397,11 @@ func _refresh_window() -> void:
 					b.disabled = true
 				else:
 					var have := GameState.order_have(o)
-					(r["label"] as Label).text = "%s %d개  →  %s  (×%.1f)%s\n가진 것 %d / %d" % [
+					# "가진 것 96 / 7"처럼 보이면 헷갈림 → 다 모았으면 "납품할 수 있어요"
+					var prog_t := "납품할 수 있어요" if have >= int(o["need"]) else "모은 것 %d / %d" % [have, int(o["need"])]
+					(r["label"] as Label).text = "%s %d개  →  %s  (×%.1f)%s\n%s" % [
 						GameState.order_name(o), int(o["need"]), GameState.fmt(GameState.order_value(o)),
-						float(o["mult"]), "  + 진주 1" if bool(o["pearl"]) else "", have, int(o["need"])]
+						float(o["mult"]), "  + 진주 1" if bool(o["pearl"]) else "", prog_t]
 					b.text = "납품"
 					b.disabled = not GameState.can_fill_order(i)
 		"sacks":
