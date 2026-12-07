@@ -1367,11 +1367,11 @@ func _refresh_window() -> void:
 				var ab := _w["autosell"] as Button
 				ab.visible = GameState.auto_sell_unlocked() or int(GameState.stats.get("orders", 0)) > 0
 				if not GameState.auto_sell_unlocked():
-					ab.text = "자동 판매 계약 — 주문 %d번 납품하면 레일라가 맡아 줘요 (%d/%d)" % [GameState.AUTO_SELL_ORDERS, int(GameState.stats.get("orders", 0)), GameState.AUTO_SELL_ORDERS]
+					ab.text = "자동 판매: 주문 %d번 납품하면 열려요 (%d/%d)" % [GameState.AUTO_SELL_ORDERS, int(GameState.stats.get("orders", 0)), GameState.AUTO_SELL_ORDERS]
 					ab.disabled = true
 				else:
 					ab.disabled = false
-					ab.text = ("자동 판매: 켜짐 ✓  (주문용 포대 %d개는 남겨 둬요)" % GameState.sack_reserve()) if GameState.auto_sell else "자동 판매: 꺼짐  (누르면 남는 포대를 알아서 팔아 줘요)"
+					ab.text = ("자동 판매: 켜짐  (주문용 %d개는 남김)" % GameState.sack_reserve()) if GameState.auto_sell else "자동 판매: 꺼짐  (누르면 켜기)"
 			if _w.has("m_deal"):
 				GameState.deal_refresh()
 				var db := _w["m_deal"] as Button
