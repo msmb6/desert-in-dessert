@@ -1530,7 +1530,7 @@ func _build_skill_tree() -> void:
 	info.text = "포인트는 판매 목표 · 제단 도착으로 얻어요.   필살기는 R키"
 	v.add_child(info)
 	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 30)
+	cols.add_theme_constant_override("separation", 16)   # 화면(1280)을 넘어 오른쪽이 잘리던 것
 	v.add_child(cols)
 	for b in GameState.BRANCH_NAMES.size():
 		var col := VBoxContainer.new()
@@ -1571,7 +1571,7 @@ func _draw_tree_link(c: Control) -> void:
 func _make_skill_node(id: String) -> Control:
 	var sk: Dictionary = GameState.SKILLS[id]
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(185, 150)
+	panel.custom_minimum_size = Vector2(172, 150)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	panel.add_child(v)
@@ -1587,7 +1587,7 @@ func _make_skill_node(id: String) -> Control:
 	var desc := _label(Label.new(), 13, Color(0.85, 0.8, 0.7))
 	desc.text = sk["desc"]
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size = Vector2(165, 0)
+	desc.custom_minimum_size = Vector2(152, 0)
 	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(desc)
 	var btn := Button.new()
@@ -1623,11 +1623,11 @@ func _refresh_tree() -> void:
 			btn.disabled = not GameState.can_buy_skill(id)
 			panel.add_theme_stylebox_override("panel", UISkin.card("gold", 10))
 		elif not GameState.skill_stage_ok(id):
-			btn.text = "용광로가 생기면 (%d스테이지)" % int(GameState.BUILDINGS["kiln"]["unlock"])
+			btn.text = "%d스테이지부터" % int(GameState.BUILDINGS["kiln"]["unlock"])
 			btn.disabled = true
 			panel.add_theme_stylebox_override("panel", UISkin.card("dim", 10))
 		else:
-			btn.text = "잠김 (앞 스킬 필요)"
+			btn.text = "잠김 (위 스킬 먼저)"
 			btn.disabled = true
 			panel.add_theme_stylebox_override("panel", UISkin.card("dim", 10))
 
