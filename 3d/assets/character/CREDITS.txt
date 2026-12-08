@@ -20,3 +20,10 @@ heroine_happy.png — anubis_pixel_00001을 img2img(denoise 0.55, seed 9302, '(h
 - 눈 밑 문양 통일(사용자 요청, canon4_nefer_10902 모양 = 가로 줄 3개): tools/face_marks.py 로 네페르(빨강)·세크메트(금색) 모든 기본·표정 그림과 세크메트 복장 3장에 같은 자리·같은 모양으로 그림
 - outfits/hero_swim·hero_sleep: 기준 머리 고정 몸 인페인트(seed 12101/12111) + 표정 조합 _spin/_wink/_grin
 - 현대복·축제(네페르), 현대복(세크메트) 표정 조합: 얼굴 상자 인페인트(seed 12201~12209) + face_marks 로 문양 다시 그림
+
+(2026-12-09) 캐릭터 그림 전체 교체 — arca-dot 레시피 (WAI-Nsfw-Illustrious-17 + pixel-art-xl LoRA 1.0 + PerfectPixel 도트 정리), 사용자 선택 기준 그림에서 파생
+- 네페르 기준 = v_nefer_robe_00001 (heroine.png), 세크메트 기준 = v_sek_veil_00001, 레일라 기준 = cand_leila_00001 (art/leila_full.png)
+- 표정(heroine_happy, nefer/*, sekhmet/*, merchant/*, 복장 _grin/_spin/_wink) = 얼굴 상자만 인페인트(denoise 0.65) 후 페더 마스크로 합성
+- 복장(outfits/hero_*, sekhmet/outfits/sek_*) = 얼굴만 고정하고 머리·몸·배경을 다시 그림(denoise 0.9) → 전체 0.3으로 이음새 정리 → PerfectPixel
+- face_round.png 두 개 = 기준 그림 얼굴을 원형으로 자르고 금테 (tools/remake_apply.py)
+- 노출이 심하거나 어려 보이거나 다른 사람처럼 나온 결과는 쓰지 않음
