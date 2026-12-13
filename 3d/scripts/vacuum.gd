@@ -164,7 +164,7 @@ func _process(delta: float) -> void:
 	head.position.x = sin(_t * 70.0) * 0.015 if active else 0.0
 	# 업그레이드가 눈에 보이게: 흡입구 레벨만큼 노즐이 커지고, 레벨 합에 따라 색이 구리·은·금으로
 	var lv := GameState.level("radius") + GameState.level("speed")
-	var tier := 3 if lv >= 30 else (2 if lv >= 18 else (1 if lv >= 8 else 0))
+	var tier := 3 if lv >= 15 else (2 if lv >= 10 else (1 if lv >= 5 else 0))   # 느려진 밸런스에 맞춰 (구리·은·금이 실제로 보이게)
 	if tier != _tier:
 		_tier = tier
 		body_mat.albedo_color = TIER_COLORS[tier]
