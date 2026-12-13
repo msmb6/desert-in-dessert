@@ -5,6 +5,7 @@ extends CanvasLayer
 
 signal start_game
 signal reset_requested
+signal help_requested
 
 var mode := ""                  # "title" / "pause" / ""
 var root := Control.new()
@@ -163,6 +164,7 @@ func _build_pause() -> void:
 	pause_box.add_child(v)
 	v.add_child(_lab("일시정지", 34, Color(1, 0.8, 0.45)))
 	v.add_child(_icon_btn("계속하기  (ESC)", close_menu, "play", "green"))
+	v.add_child(_icon_btn("도움말  (F1)", _on_help, "info", "blue"))
 	v.add_child(_icon_btn("환경설정", _open_settings.bind("pause"), "settings"))
 	v.add_child(_icon_btn("타이틀로", _to_title, "home"))
 	v.add_child(_icon_btn("처음부터 다시 하기", _ask_reset, "trash", "red"))
@@ -380,6 +382,11 @@ func open_pause() -> void:
 	get_tree().paused = true
 	for n in get_tree().get_nodes_in_group("hide_on_pause"):     # 튜토리얼 화살표가 메뉴 위로 비치지 않게
 		(n as CanvasItem).visible = false
+
+
+func _on_help() -> void:
+	close_menu()
+	help_requested.emit()
 
 
 func close_menu() -> void:

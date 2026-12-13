@@ -192,6 +192,7 @@ func _ready() -> void:
 	hud.reset_requested.connect(_on_reset_requested)
 	hud.menu_requested.connect(_on_menu_button)
 	menu.reset_requested.connect(_on_reset_requested)
+	menu.help_requested.connect(hud.show_help)
 	hud.ult_requested.connect(_use_ult)
 	GameState.milestone_reached.connect(_on_milestone)
 	hud.tool_requested.connect(set_tool)
@@ -1149,7 +1150,7 @@ func _update_guide() -> void:
 	_step_t += 0.25
 	if step > 0:
 		_update_altar_marker(false)
-		hud.set_guide("미우: 할 일  %d / %d" % [step, GUIDE_STEPS], text, prog, target, true, ["mouse", "sack", "merchant", "arrow_up", "build"][step - 1])
+		hud.set_guide("할 일 %d / %d" % [step, GUIDE_STEPS], text, prog, target, true, ["mouse", "sack", "merchant", "arrow_up", "build"][step - 1])
 		# 막힌 사람에게만 화살표 (글보다 그림: 몇 초 동안 못 하고 있으면 누를 곳을 가리킴)
 		if step == 1 and _idle_t > 3.0:
 			var p := field.to_global(field.col_pos((36 + 14) * 72 + 36))   # 카메라 쪽 산비탈 (N = 72)
@@ -1170,11 +1171,19 @@ func _update_guide() -> void:
 	# 튜토리얼 끝: 큰 목표
 	_update_altar_marker(true)
 	if field.is_final:
-		hud.set_guide("목표", "피라미드를 무너뜨리세요!  %d%%" % int(field.progress() * 100.0), field.progress(), "", false, "build")
+		hud.set_guide(_stage_title(), "피라미드 무너뜨리기  %d%%" % int(field.progress() * 100.0), field.progress(), "", false, "build")
 	elif field.needle_col >= 0 and not field.needle_done:
-		hud.set_guide("목표  ·  스테이지 %d / %d" % [G.stage, G.MAX_STAGE], "산 한가운데를 파서 제단까지!", 1.0 - float(field.top[field.needle_col]) / maxf(1.0, float(field.depth_max)), "", false, "needle")   # 오른쪽 위 '제단까지 n층' 막대와 같은 값
+		hud.set_guide(_stage_title(), "가운데를 파서 제단까지!", 1.0 - float(field.top[field.needle_col]) / maxf(1.0, float(field.depth_max)), "", false, "needle")   # 오른쪽 위 '제단까지 n층' 막대와 같은 값
 	else:
-		hud.set_guide("목표", "제단에 바늘을 올렸어요!", 1.0, "", false)
+		hud.set_guide(_stage_title(), "제단에 바늘을 올렸어요!", 1.0, "", false)
+
+
+## 할 일 카드 머리글: 위쪽 스테이지 칸을 빼고 여기로 (12/14)
+func _stage_title() -> String:
+	var t := "스테이지 %d / %d" % [GameState.stage, GameState.MAX_STAGE]
+	if GameState.loop > 1:
+		t += "  ·  %d회차" % GameState.loop
+	return t
 
 
 func _goal_text() -> String:

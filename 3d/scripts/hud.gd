@@ -82,7 +82,7 @@ var dock_rows: Array = []          # [{key, row, name, eff, btn}]
 var dock_folded := false
 var dock_allowed := false          # 튜토리얼 초반엔 숨김
 var _dock_t := 0.0
-const DOCK_ROWS := 4         # 한 번에 고를 것이 너무 많으면 헷갈림 → 싼 순서로 4개까지
+const DOCK_ROWS := 3         # 한 번에 고를 것이 너무 많으면 헷갈림 → 싼 순서로 3개까지 (12/14 4 → 3)
 const UPGRADE_ICON := {"shovel": "tool_shovel", "radius": "sand", "partner": "cat", "price": "coin", "drill": "build", "bin": "sack", "sack": "sack",
 	"glass_price": "glass", "kiln_speed": "glass", "craft_price": "dessert", "craft_speed": "dessert"}   # 업그레이드마다 그림으로 구분
 const DOCK_ICON := {"workbench": "workbench", "sack": "sack", "merchant": "merchant", "kiln": "glass", "craft": "dessert"}
@@ -215,9 +215,7 @@ func _build_top_bar() -> void:
 	h.add_theme_constant_override("separation", 8)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(h)
-	var sp := _pill("flag", stage_label, 18, UISkin.TEXT_GOLD)
-	sp.tooltip_text = "스테이지 — 산마다 밑바닥 가운데의 제단에 바늘을 올리면 다음 산으로. 4개를 다 찾으면 엔딩"
-	h.add_child(sp)
+	# 스테이지 칸은 뺌 — 할 일 카드 머리글("스테이지 n / 4")과 겹쳤음 (12/14 "UI 최대한 줄여")
 	var money_pill := _pill("coin", money_label, 24)
 	money_pill_ref = money_pill
 	UISkin.pixel(money_label)
@@ -259,6 +257,7 @@ func _build_top_bar() -> void:
 	pp.add_theme_stylebox_override("panel", UISkin.pill())
 	pp.tooltip_text = "모래산을 얼마나 치웠는지 — 10%마다 보너스 돈"
 	pp.mouse_filter = Control.MOUSE_FILTER_STOP
+	pp.visible = false    # '제단까지 n층'은 할 일 카드 막대 + 산 위 ▼ 표시와 같은 정보라 뺌
 	h.add_child(pp)
 	var ph := HBoxContainer.new()
 	ph.add_theme_constant_override("separation", 6)
@@ -282,6 +281,7 @@ func _build_top_bar() -> void:
 	helpb.custom_minimum_size = Vector2(42, 40)
 	UISkin.button(helpb, "blue", 20)
 	helpb.pressed.connect(show_help)
+	helpb.visible = false   # 도움말은 F1 / 메뉴(ESC) 안으로
 	h.add_child(helpb)
 	var reset := Button.new()
 	reset.icon = UISkin.icon("settings")
@@ -307,6 +307,8 @@ func _build_bottom() -> void:
 	bt.position = Vector2(24, 468)
 	bt.size = Vector2(150, 20)
 	bt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bt.visible = false     # 통 그림만으로 충분 (이름은 마우스를 올리면)
+	bin_view.tooltip_text = "모래 통 — 가득 차면 눌러서 포대에 담아요"
 	add_child(bt)
 	var help := _label(Label.new(), 14, Color(1, 0.95, 0.85, 0.95))
 	controls_help = help    # 처음 3분만 보이고 사라짐 (익숙해지면 글자만 차지함. F1 도움말에 그대로 있음)
@@ -2113,13 +2115,13 @@ func _build_tool_bar() -> void:
 	add_child(tool_bar)
 	for e in [["vacuum", "Z  청소기", "tool_vacuum"], ["shovel", "X  삽", "tool_shovel"], ["drill", "C  드릴", "tool_drill"]]:
 		var b := Button.new()
-		b.text = e[1]
+		b.text = String(e[1]).substr(0, 1)    # 그림 + 단축키 글자만 (이름은 툴팁)
 		var ip := "res://assets/ui/icons/%s.png" % e[2]
 		if ResourceLoader.exists(ip):
 			b.icon = load(ip)
 			b.expand_icon = true
 		b.add_theme_constant_override("icon_max_width", 30)
-		b.custom_minimum_size = Vector2(118, 44)
+		b.custom_minimum_size = Vector2(64, 44)
 		b.tooltip_text = {"vacuum": "청소기: 누르고 있으면 넓게 빨아들임 (돈이 잘 벌림)", "shovel": "삽: 누를 때마다 좁고 깊게 팜 (제단까지 길 내기)", "drill": "드릴: 벽돌·돌을 빠르게 부숨 (모래는 거의 안 나옴)"}[e[0]]
 		UISkin.button(b, "gold", 14)
 		b.pressed.connect(func(): tool_requested.emit(e[0]))
@@ -2576,19 +2578,19 @@ func _build_dock() -> void:
 	dock_title.clip_text = true
 	th.add_child(dock_title)
 	var fold := Button.new()
-	fold.text = "접기"
-	fold.custom_minimum_size = Vector2(56, 28)
+	fold.text = "▲"
+	fold.custom_minimum_size = Vector2(32, 28)
 	_style_button(fold, 12, "blue")
 	fold.tooltip_text = "업그레이드 목록 접기/펴기"
 	fold.pressed.connect(func():
 		dock_folded = not dock_folded
-		fold.text = "펴기" if dock_folded else "접기"
+		fold.text = "▼" if dock_folded else "▲"
 		dock_list.visible = not dock_folded
 		GameState.settings["dock_folded"] = dock_folded     # 접은 상태 기억
 		GameState.save_settings())
 	th.add_child(fold)
 	dock_folded = bool(GameState.settings.get("dock_folded", false))
-	fold.text = "펴기" if dock_folded else "접기"
+	fold.text = "▼" if dock_folded else "▲"
 	dock_list.add_theme_constant_override("separation", 5)
 	dock_list.visible = not dock_folded
 	v.add_child(dock_list)
@@ -3047,13 +3049,13 @@ func _update_rhythm() -> void:
 	rhythm_box.visible = (GameState.rhythm > 0.01 or frenzy or bt != "") and not dessert_open \
 			and not (pointer.visible and _pointer_target != "bin") and not ach_root.visible and not tree_open() and not popup_open()    # 단축바를 가리키는 화살표와 겹치지 않게
 	rhythm_bar.value = GameState.rhythm
-	var t := "연속 흡입 ×%s" % str(GameState.RHYTHM_MULTS[tier])   # "리듬"은 무슨 뜻인지 바로 안 와닿음
+	var t := "연속 ×%s" % str(GameState.RHYTHM_MULTS[tier])   # 짧게 (12/14 UI 줄이기)
 	if tier >= GameState.RHYTHM_MULTS.size() - 1:
-		t += " 최고!"
+		t += "!"
 	if suck_lock:
-		t += "   · 계속 흡입 (Space)"
+		t += "  · 자동"
 	if frenzy:
-		t += "   모래 광풍 ×3 (%d초)" % int(ceilf(GameState.frenzy_left))
+		t += "  광풍 ×3 %d초" % int(ceilf(GameState.frenzy_left))
 	if bt != "":
 		t += "   ★ " + bt
 	rhythm_label.text = t
