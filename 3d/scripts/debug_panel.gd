@@ -14,13 +14,13 @@ func _ready() -> void:
 	toggle_btn = Button.new()
 	toggle_btn.text = "디버그 (F1)"
 	UISkin.button(toggle_btn, "pink", 13)
-	toggle_btn.position = Vector2(570, 8)     # 위쪽 가운데 (왼쪽 위 HUD·디저트 탭과 안 겹치게)
+	toggle_btn.position = Vector2(690, 8)     # 위쪽 가운데 (왼쪽 위 HUD·디저트 탭과 안 겹치게)
 	toggle_btn.pressed.connect(_toggle)
 	add_child(toggle_btn)
 
 	panel = PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", UISkin.window("", 16.0))
-	panel.position = Vector2(500, 52)
+	panel.position = Vector2(600, 52)
 	panel.visible = false
 	add_child(panel)
 	var v := VBoxContainer.new()
@@ -98,11 +98,13 @@ func _process(_d: float) -> void:
 
 
 func _go_stage(s: int) -> void:
+	panel.visible = false      # 이동한 화면을 가리지 않게
 	if main and main.has_method("debug_go_stage"):
 		main.debug_go_stage(s)
 
 
 func _open_dessert(who: String) -> void:
+	panel.visible = false
 	if main and main.has_method("debug_open_dessert"):
 		main.debug_open_dessert(who)
 
