@@ -120,12 +120,17 @@ func _on_test_do(args: Array) -> void:
 				GameState.upgrades_changed.emit()
 		"digc":    # 제단 바로 위를 지금 도구로 한 번 (파고들기 테스트)
 			var at := field.col_pos(field.needle_col)
+			var gap := GameState.suction_interval()
 			if tool == "shovel":
 				_shovel_dig(at)
+				gap = GameState.shovel_cooldown()
 			elif tool == "drill":
 				_drill(at)
+				gap = 0.12
 			else:
 				_vacuum_suck(at)
+			for f in int(gap * 60.0):   # 60fps에서 다음 한 번까지 흘러내림을 그대로 돌려 봄 (창이 숨겨져 프레임이 적어도 정확하게)
+				field._process(1.0 / 60.0)
 		"buy": GameState.buy(p[1])
 		"skill": GameState.buy_skill(p[1])
 		"build":
