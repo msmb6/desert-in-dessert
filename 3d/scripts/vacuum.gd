@@ -197,7 +197,7 @@ func _process(delta: float) -> void:
 			var off: Vector3 = nozzle_offsets[k]
 			var p := Vector3(position.x + off.x, ground_y + 0.03, position.z + off.z)
 			r2.global_position = p
-			r2.scale = Vector3(r, 1.0, r)
+			r2.scale = Vector3(r * 0.75, 1.0, r * 0.75)
 			r2.rotation.y = -ring.rotation.y
 			h2.global_position = p + Vector3(0, 0.3 + (sin(_t * 60.0 + k) * 0.01 if active else 0.0), 0)
 			h2.scale = Vector3(0.6, 0.6, 0.6) * s

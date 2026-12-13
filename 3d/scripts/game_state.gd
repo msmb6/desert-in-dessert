@@ -44,7 +44,7 @@ const MAX_CATS := 4
 # where: 어느 물건의 창에서 사는지 (workbench 작업대 / sack 포대자루 / merchant 상인 / kiln 용광로 / craft 공방)
 # show: "always" / "stage2" (벽돌 등장 후) / "kiln" (용광로 건설 후) / "craft" (공방 건설 후)
 const UPGRADES := {
-	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 180.0, "growth": 2.20, "max": 15, "where": "workbench", "show": "always"},
+	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 300.0, "growth": 2.35, "max": 15, "where": "workbench", "show": "always"},
 	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 360.0, "growth": 2.20, "max": 15, "where": "workbench", "show": "always"},
 	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 200.0, "growth": 2.10, "max": 20, "where": "sack", "show": "always"},
 	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 600.0, "growth": 2.20, "max": 20, "where": "workbench", "show": "always"},

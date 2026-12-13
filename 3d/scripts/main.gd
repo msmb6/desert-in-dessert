@@ -466,7 +466,7 @@ func _vacuum_suck(hit: Vector3) -> void:
 		right = right.normalized() * r * 1.9
 		offs = [right] if n == 2 else [right, -right]
 		for o in offs:
-			field.suck(hit + o, r, GameState.drill_damage(), mult)
+			field.suck(hit + o, r * 0.75, GameState.drill_damage(), mult)   # 곁 노즐은 조금 작게
 	vacuum.nozzle_offsets = offs
 	if turbo:
 		fx.spawn_puff(Vector3(hit.x, field.surface_height(hit) + 0.2, hit.z), SandField3D.SAND_LIGHT, 6, r * 1.8)
