@@ -68,6 +68,8 @@ func _ready() -> void:
 	streams["pop"] = _tone([660.0, 990.0], 0.08, 0.002, 45.0, 0.15, [1.0, 0.4])
 	streams["blip"] = _tone([520.0, 1040.0], 0.045, 0.002, 60.0, 0.0, [1.0, 0.25])   # 대사 글자 소리
 	streams["suction"] = _suction_loop()
+	streams["dig"] = _dig()
+	streams["drill"] = _drill_buzz()
 	for name in streams.keys():
 		var path := "res://assets/sfx/%s.wav" % name
 		if ResourceLoader.exists(path):
@@ -236,6 +238,36 @@ func _thud() -> AudioStreamWAV:
 		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.25)
 		var crack := lp * exp(-t * 60.0) * 0.9             # 처음 '착' 하는 부서짐
 		s[i] = (sin(phase) * exp(-t * 14.0) + crack) * 0.6
+	return _wav(s)
+
+
+## 삽: 모래에 '푹' 꽂히는 소리 (낮은 쿵 + 서걱이는 잡음)
+func _dig() -> AudioStreamWAV:
+	var n := int(RATE * 0.2)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	var lp := 0.0
+	var phase := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		phase += TAU * lerpf(110.0, 60.0, minf(1.0, t / 0.08)) / RATE
+		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.35)
+		var scrape := lp * minf(1.0, t / 0.01) * exp(-t * 16.0) * 1.6
+		s[i] = (sin(phase) * exp(-t * 22.0) * 0.7 + scrape) * 0.5
+	return _wav(s)
+
+
+## 드릴: 짧은 '드르륵' (톱니파 + 덜컥거림)
+func _drill_buzz() -> AudioStreamWAV:
+	var n := int(RATE * 0.14)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var saw := fmod(t * 190.0, 1.0) * 2.0 - 1.0
+		var rattle := 0.6 + 0.4 * signf(sin(TAU * 38.0 * t))
+		var env := minf(1.0, t / 0.008) * minf(1.0, (0.14 - t) / 0.03)
+		s[i] = (saw * 0.5 + randf_range(-1.0, 1.0) * 0.25) * rattle * env * 0.35
 	return _wav(s)
 
 
