@@ -113,6 +113,15 @@ func _on_test_do(args: Array) -> void:
 				_shovel_dig(at)
 			else:
 				_vacuum_suck(at)
+		"stage": debug_go_stage(int(p[1]))
+		"digc":    # 제단 바로 위를 지금 도구로 한 번 (파고들기 테스트)
+			var at := field.col_pos(field.needle_col)
+			if tool == "shovel":
+				_shovel_dig(at)
+			elif tool == "drill":
+				_drill(at)
+			else:
+				_vacuum_suck(at)
 		"buy": GameState.buy(p[1])
 		"skill": GameState.buy_skill(p[1])
 		"build":
@@ -130,7 +139,7 @@ func _on_test_info(_args: Array) -> void:
 	var d := {"money": GameState.money, "sales": GameState.total_sales, "bin": GameState.bin, "cap": GameState.bin_capacity(),
 		"sacks": GameState.sacks, "glass": GameState.glass, "stage": GameState.stage, "sp": GameState.skill_points,
 		"play": GameState.stat("playtime"), "lv": lv, "guide": hud.guide_text.text if hud.guide_text else "",
-		"peak": field.max_surface(), "tips": GameState.tips_seen, "tip_t": _tip_t, "tipcard": hud.tip_card != null and is_instance_valid(hud.tip_card),
+		"peak": field.max_surface(), "altar_left": field.top[field.needle_col] if field.needle_col >= 0 else -1, "tips": GameState.tips_seen, "tip_t": _tip_t, "tipcard": hud.tip_card != null and is_instance_valid(hud.tip_card),
 		"tipvis": hud.tip_card.visible if hud.tip_card != null and is_instance_valid(hud.tip_card) else false}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
 
