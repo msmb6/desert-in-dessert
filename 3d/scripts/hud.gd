@@ -2077,6 +2077,12 @@ func toggle_achievements() -> void:
 	_refresh_achievements()
 
 
+## 업적 줄 왼쪽 그림 (무슨 업적인지 글 읽기 전에 보이게)
+const ACH_ICON := {"sand": "sand", "needles": "needle", "sacks": "sack", "builds": "build", "glass": "glass",
+	"affection": "nefer", "both_love": "sekhmet", "blessings": "nefer", "gifts": "dessert", "events": "leila",
+	"orders": "merchant", "sales": "coin", "chests": "ach", "dex": "ach", "bricks": "build", "crafts": "glass",
+	"pets": "miu", "ults": "ult", "sparkles": "skill", "loop": "flag", "cleared": "flag"}
+
 func _set_ach_tab(t: String) -> void:
 	ach_tab = t
 	_refresh_achievements()
@@ -2163,7 +2169,7 @@ func _refresh_achievements() -> void:
 			if a.get("hidden", false) and st == 0:
 				_ach_row("???", "숨겨진 업적 — 이것저것 해 보면 열려요", "?", "", false, Callable(), 0)
 				continue
-			_ach_row(a["name"], String(a["desc"]) + prog, GameState.reward_text(a["reward"]), btn, st == 1, _on_claim.bind(a["id"]), st)
+			_ach_row(a["name"], String(a["desc"]) + prog, GameState.reward_text(a["reward"]), btn, st == 1, _on_claim.bind(a["id"]), st, UISkin.icon(ACH_ICON.get(String(a["stat"]), "medal")))
 	elif ach_tab == "dex":
 		var head := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
 		head.text = "모은 보물 %d / %d   ·   모래 가치 +%d%%" % [GameState.dex_count(), GameState.DEX.size(), int(round(GameState.dex_bonus() * 100.0))]
