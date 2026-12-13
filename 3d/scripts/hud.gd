@@ -1989,7 +1989,7 @@ func _refresh_tree() -> void:
 			btn.disabled = true
 			panel.add_theme_stylebox_override("panel", UISkin.card("dim", 10))
 		else:
-			btn.text = "잠김 (위 스킬 먼저)"
+			btn.text = "잠김"; btn.tooltip_text = "위 스킬을 먼저 배워요"
 			btn.disabled = true
 			panel.add_theme_stylebox_override("panel", UISkin.card("dim", 10))
 
