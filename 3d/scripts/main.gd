@@ -480,7 +480,7 @@ func _shovel_dig(hit: Vector3) -> void:
 
 
 func _on_milestone(key: String, lv: int, title: String, desc: String) -> void:
-	var icon: String = {"radius": "sand", "speed": "ult", "partner": "cat", "shovel": "build"}.get(key, "arrow_up")
+	var icon: String = {"radius": "tool_vacuum", "speed": "ult", "partner": "cat", "shovel": "tool_shovel"}.get(key, "arrow_up")
 	hud.show_item_card(UISkin.icon(icon), "Lv.%d  %s!" % [lv, title], desc, Color(1.0, 0.85, 0.35))
 	Sfx.play("jingle_build", 1.0, -2.0)
 	add_trauma(0.2)
@@ -494,7 +494,7 @@ func _check_shovel_unlock() -> void:
 	if field.progress() >= GameState.SHOVEL_UNLOCK_PROGRESS or GameState.stage >= 2:
 		GameState.shovel_unlocked = true
 		GameState.save_game()
-		hud.show_item_card(UISkin.icon("build"), "새 도구: 삽!", "X = 삽 (좁고 깊게, 벽돌에 강함) · Z = 청소기", Color(1.0, 0.85, 0.35))
+		hud.show_item_card(UISkin.icon("tool_shovel"), "새 도구: 삽!", "X = 삽 (좁고 깊게, 벽돌에 강함) · Z = 청소기", Color(1.0, 0.85, 0.35))
 		miu_say("shovel", "모래 속에서 삽을 찾았다냥! 제단까지 깊게 팔 때 좋다냥!", true)
 		Sfx.play("jingle_rare", 1.0, -2.0)
 		hud.set_tool(tool)

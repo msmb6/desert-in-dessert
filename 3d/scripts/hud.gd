@@ -83,7 +83,7 @@ var dock_folded := false
 var dock_allowed := false          # 튜토리얼 초반엔 숨김
 var _dock_t := 0.0
 const DOCK_ROWS := 4         # 한 번에 고를 것이 너무 많으면 헷갈림 → 싼 순서로 4개까지
-const UPGRADE_ICON := {"shovel": "build", "radius": "sand", "partner": "cat", "price": "coin", "drill": "build", "bin": "sack", "sack": "sack",
+const UPGRADE_ICON := {"shovel": "tool_shovel", "radius": "sand", "partner": "cat", "price": "coin", "drill": "build", "bin": "sack", "sack": "sack",
 	"glass_price": "glass", "kiln_speed": "glass", "craft_price": "dessert", "craft_speed": "dessert"}   # 업그레이드마다 그림으로 구분
 const DOCK_ICON := {"workbench": "workbench", "sack": "sack", "merchant": "merchant", "kiln": "glass", "craft": "dessert"}
 var side_arrow: TextureRect = null
