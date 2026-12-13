@@ -1144,16 +1144,17 @@ func _build_merchant_right(right: VBoxContainer) -> void:
 		_merchant_face_t = 5.0
 	# 흥정 막대 (흥정하기를 누르면 나타남: 움직이는 바늘을 초록 칸에서 멈추기)
 	var hb := Control.new()
-	hb.custom_minimum_size = Vector2(354, 26)
+	hb.size = Vector2(334, 26)
+	hb.position = Vector2(10, 232)       # 그림 아래쪽 위에 겹쳐서 (나타날 때 버튼이 밀려 내려가지 않게)
 	hb.visible = false
 	hb.mouse_filter = Control.MOUSE_FILTER_STOP
 	hb.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			_on_haggle())
-	right.add_child(hb)
+	face.add_child(hb)
 	var bgc := ColorRect.new()
-	bgc.color = Color(0.25, 0.14, 0.08)
-	bgc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bgc.color = Color(0.25, 0.14, 0.08, 0.92)
+	bgc.size = Vector2(334, 26)
 	bgc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_child(bgc)
 	var good := ColorRect.new()
@@ -1254,7 +1255,7 @@ func _on_haggle() -> void:
 		_haggle_zone = randf_range(0.25, 0.8)
 		var bar: Control = _w["hg_bar"]
 		bar.visible = true
-		var w := 354.0
+		var w := 334.0
 		(_w["hg_good"] as ColorRect).position = Vector2((_haggle_zone - 0.11) * w, 0)
 		(_w["hg_good"] as ColorRect).size = Vector2(0.22 * w, 26)
 		(_w["hg_best"] as ColorRect).position = Vector2((_haggle_zone - 0.035) * w, 0)
@@ -1293,7 +1294,7 @@ func _tick_haggle(delta: float) -> void:
 	elif _haggle_x <= 0.0:
 		_haggle_x = 0.0
 		_haggle_dir = 1.0
-	(_w["hg_needle"] as ColorRect).position = Vector2(_haggle_x * 354.0 - 2.0, -4.0)
+	(_w["hg_needle"] as ColorRect).position = Vector2(_haggle_x * 334.0 - 2.0, -4.0)
 
 
 func _build_merchant_left() -> void:
@@ -1904,9 +1905,11 @@ func tree_open() -> bool:   # 화면을 덮는 창(스킬트리·업적)이 떠 
 	return tree_root.visible or ach_root.visible
 
 
+var input_blocked := false
+
 func _unhandled_input(e: InputEvent) -> void:
-	if not visible:
-		return   # 타이틀 화면 중
+	if not visible or input_blocked:
+		return   # 타이틀 화면·만화·연출 중
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_Q and GameState.dessert_unlocked() and not popup_open():
 			dessert_requested.emit()
@@ -1919,7 +1922,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.keycode in [KEY_1, KEY_2, KEY_3, KEY_4] and not popup_open():
 			_on_hotbar(["workbench", "sacks", "merchant", "build"][e.keycode - KEY_1])
 			get_viewport().set_input_as_handled()
-		elif e.keycode == KEY_F1:
+		elif e.keycode == KEY_F1 and not GameState.debug:    # 디버그 모드에선 F1 = 디버그 패널
 			show_help()
 		elif e.keycode == KEY_U and dock.visible and not window.visible and not popup_open():
 			_dock_buy(dock_rows[0])     # 맨 위(가장 싼) 업그레이드 바로 사기

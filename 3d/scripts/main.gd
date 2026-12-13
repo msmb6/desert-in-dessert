@@ -599,6 +599,7 @@ func _on_comic_finished(id: String) -> void:
 
 func _set_blocked(b: bool) -> void:
 	input_blocked = b
+	hud.input_blocked = b      # 만화·연출 중엔 단축키(3=상인 등)로 창이 뒤에서 열리지 않게
 	for c in partners:
 		c.active = not b
 	_holding = false
