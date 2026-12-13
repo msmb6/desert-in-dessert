@@ -98,6 +98,7 @@ func _ready() -> void:
 	var nh := HBoxContainer.new()
 	nh.add_theme_constant_override("separation", 10)
 	v.add_child(nh)
+	nh.visible = false      # 이름은 위 탭에 이미 있음 (12/14 UI 줄이기)
 	face_icon = UISkin.icon_rect("nefer", 48)
 	nh.add_child(face_icon)
 	_lab(name_label, 28, Color(0.6, 0.25, 0.35))
@@ -106,6 +107,7 @@ func _ready() -> void:
 	nh.add_child(name_label)
 	_lab(title_label, 14, Color(0.5, 0.4, 0.4))
 	title_label.text = Heroine.TITLE
+	title_label.visible = false
 	v.add_child(title_label)
 	v.add_child(_lab(level_label, 18, Color(0.85, 0.3, 0.45)))
 	aff_bar.custom_minimum_size = Vector2(0, 16)
@@ -157,7 +159,7 @@ func _ready() -> void:
 	v.add_child(event_scroll)
 	dress_btn = _btn("옷 갈아입기", _cycle_costume)
 	v.add_child(dress_btn)
-	v.add_child(_btn("사막으로 돌아가기 (Q)", close))
+	v.add_child(_btn("사막으로 (Q)", close))
 	_lab(status_label, 13, Color(0.42, 0.36, 0.32))
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(status_label)
@@ -194,7 +196,7 @@ func _toggle_events() -> void:
 func _refresh_events() -> void:
 	if event_btn:
 		var n := GameState.new_event_count(H().NAME)
-		event_btn.text = "이벤트" + ("  (새 이야기 %d)" % n if n > 0 else "")
+		event_btn.text = "이벤트" + ("  ★%d" % n if n > 0 else "")
 	if not event_scroll.visible:
 		return
 	for c in event_panel.get_children():
@@ -405,7 +407,8 @@ func _refresh_dress_btn() -> void:
 	var t := _costume_target()
 	var owned := _owned_for(t)
 	var cur: String = GameState.equipped.get(t, "")
-	dress_btn.text = "옷 갈아입기  (%s · %d/%d)" % [GameState.COSTUMES[cur]["name"] if GameState.COSTUMES.has(cur) else "-", owned.find(cur) + 1, owned.size()]
+	dress_btn.text = "옷 갈아입기  %d/%d" % [owned.find(cur) + 1, owned.size()]
+	dress_btn.tooltip_text = GameState.COSTUMES[cur]["name"] if GameState.COSTUMES.has(cur) else ""
 var _poke_n := 0
 var _poke_cd := 0.0
 
@@ -517,7 +520,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	if event_btn and int(_t * 2.0) != int((_t - delta) * 2.0):
 		var n := GameState.new_event_count(H().NAME)
-		event_btn.text = ("★ 이벤트  (새 이야기 %d)" % n) if n > 0 else "이벤트"
+		event_btn.text = ("이벤트  ★%d" % n) if n > 0 else "이벤트"
 		event_btn.modulate = Color(1.0, 1.0, 1.0) if n == 0 else Color(1.0, 0.92 + 0.08 * sin(_t * 6.0), 0.7)
 		for k in who_tabs:
 			var nm: String = "네페르" if k == "nefer" else "세크메트"
@@ -546,7 +549,8 @@ func _process(delta: float) -> void:
 		var hi: float = levels[lv + 1]
 		aff_bar.value = (cur_aff - lo) / (hi - lo)
 		var wb := int(round(GameState.wardrobe_bonus(who) * 100.0))
-		aff_label.text = "다음 레벨까지 호감 %d" % int(ceil(hi - cur_aff)) + ("   옷 보너스 +%d%%" % wb if wb > 0 else "")
+		aff_label.text = "다음 하트까지 %d" % int(ceil(hi - cur_aff))
+		aff_label.tooltip_text = "옷 보너스 +%d%% (옷을 살수록 호감이 더 잘 올라요)" % wb if wb > 0 else ""
 	else:
 		aff_bar.value = 1.0
 		aff_label.text = "최고 레벨!"
@@ -557,11 +561,11 @@ func _process(delta: float) -> void:
 		var tag := "  ♥좋아함" if m > 1.0 else ("" if m >= 1.0 else "  …시큰둥")
 		(r["label"] as Label).text = "%s ×%d  (+%d)%s" % [c["name"], int(GameState.crafts[id]), int(float(c["affection"]) * m), tag]
 		(r["btn"] as Button).disabled = int(GameState.crafts[id]) <= 0
-	status_label.text = "고양이 %d마리 일하는 중 · 모래 통 %d%%" % [GameState.cat_count(), int(100.0 * GameState.bin / maxf(1.0, GameState.bin_capacity()))]
+	status_label.text = ""     # 고양이·통 상태 줄은 뺌 (축복이 있을 때만 한 줄)
 	status_label.tooltip_text = "단축키  T 대화 · G 선물 · E 이벤트 · C 옷 · Tab 캐릭터\n호감도 Lv.1부터 대화하면 축복(잠깐 버프)을 받아요"
 	var bt := GameState.blessing_text()
 	if bt != "":
-		status_label.text += "\n★ " + bt
+		status_label.text = "★ " + bt
 
 
 ## 단축키: T 대화 / G 선물 목록 / E 이벤트 / C 옷 갈아입기 / Tab 히로인 바꾸기
