@@ -2702,6 +2702,9 @@ func _refresh_dock() -> void:
 		var u: Dictionary = GameState.UPGRADES[k]
 		(e["icon"] as TextureRect).texture = UISkin.icon(UPGRADE_ICON.get(k, DOCK_ICON.get(String(u["where"]), "workbench")))
 		(e["name"] as Label).text = "%s  Lv.%d" % [u["name"], GameState.level(k)]
+		var msn0 := GameState.milestone_next(k)
+		var ms_soon := not msn0.is_empty() and int(msn0[0]) == GameState.level(k) + 1
+		(e["name"] as Label).add_theme_color_override("font_color", Color(1.0, 0.85, 0.35) if ms_soon else Color(1, 0.95, 0.85))   # 다음 레벨이 단계면 금색
 		var eff := GameState.upgrade_preview(k)
 		var can := GameState.can_buy(k)
 		var sell_buy := not can and _can_sell_buy(k)
