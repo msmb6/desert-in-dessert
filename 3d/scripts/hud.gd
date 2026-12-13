@@ -1314,7 +1314,12 @@ func _tick_haggle(delta: float) -> void:
 	elif _haggle_x <= 0.0:
 		_haggle_x = 0.0
 		_haggle_dir = 1.0
-	(_w["hg_needle"] as ColorRect).position = Vector2(_haggle_x * 334.0 - 2.0, -4.0)
+	var nd := _w["hg_needle"] as ColorRect
+	nd.position = Vector2(_haggle_x * 334.0 - 2.0, -4.0)
+	# 바늘이 칸 안에 들어오면 색이 바뀜 (언제 눌러야 하는지 눈으로 바로)
+	var d := absf(_haggle_x - _haggle_zone)
+	nd.color = Color(1.0, 0.9, 0.3) if d <= 0.035 else (Color(0.6, 1.0, 0.5) if d <= 0.11 else Color(1, 1, 1))
+	nd.size = Vector2(6, 38) if d <= 0.11 else Vector2(4, 34)
 
 
 func _build_merchant_left() -> void:
