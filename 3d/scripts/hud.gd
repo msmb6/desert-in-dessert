@@ -1650,11 +1650,12 @@ func _refresh_window() -> void:
 				var ab := _w["autosell"] as Button
 				ab.visible = GameState.auto_sell_unlocked() or int(GameState.stats.get("orders", 0)) > 0
 				if not GameState.auto_sell_unlocked():
-					ab.text = "자동 판매: 주문 %d번 납품하면 열려요 (%d/%d)" % [GameState.AUTO_SELL_ORDERS, int(GameState.stats.get("orders", 0)), GameState.AUTO_SELL_ORDERS]
+					ab.text = "자동 판매 (주문 %d / %d번 뒤)" % [int(GameState.stats.get("orders", 0)), GameState.AUTO_SELL_ORDERS]
 					ab.disabled = true
 				else:
 					ab.disabled = false
-					ab.text = ("자동 판매: 켜짐  (주문용 %d개는 남김)" % GameState.sack_reserve()) if GameState.auto_sell else "자동 판매: 꺼짐  (누르면 켜기)"
+					ab.text = "자동 판매 켜짐" if GameState.auto_sell else "자동 판매 꺼짐"
+					ab.tooltip_text = "켜 두면 주문용 %d개만 남기고 알아서 팔아요" % GameState.sack_reserve()
 			if _w.has("hg_btn"):
 				var hgb := _w["hg_btn"] as Button
 				# 튜토리얼(첫 판매·첫 업그레이드) 동안은 흥정을 숨김 — 할 일과 상관없는 버튼이 끼어들지 않게
@@ -1743,10 +1744,12 @@ func _refresh_window() -> void:
 					b.modulate.a = 1.0
 					var have := GameState.order_have(o)
 					# "가진 것 96 / 7"처럼 보이면 헷갈림 → 다 모았으면 "납품할 수 있어요"
-					var prog_t := "납품할 수 있어요" if have >= int(o["need"]) else "모은 것 %d / %d" % [have, int(o["need"])]
-					(r["label"] as Label).text = "%s %d개  →  %s  (×%.1f)%s\n%s" % [
+					# 다 모았으면 둘째 줄 없이 (초록 '납품' 버튼이 같은 말), 모자라면 "7 / 21"만
+					var prog_t := "" if have >= int(o["need"]) else "\n%d / %d" % [have, int(o["need"])]
+					(r["label"] as Label).text = "%s %d개  →  %s%s%s" % [
 						GameState.order_name(o), int(o["need"]), GameState.fmt(GameState.order_value(o)),
-						float(o["mult"]), "  + 진주 1" if bool(o["pearl"]) else "", prog_t]
+						"  +진주" if bool(o["pearl"]) else "", prog_t]
+					(r["label"] as Label).tooltip_text = "보통 값의 ×%.1f" % float(o["mult"])
 					b.text = "납품"
 					b.disabled = not GameState.can_fill_order(i)
 		"sacks":
