@@ -1048,7 +1048,7 @@ func _build_workbench() -> void:
 const MERCHANT_IMG := "res://assets/character/merchant/%s.png"
 const MERCHANT_NAME := "레일라  (사막여우 카라반 상인)"
 const MERCHANT_HELLO := ["어서 오세요~ 모래라면 레일라가 제일 비싸게 사요!", "오늘은 뭘 가져왔어요? 귀가 쫑긋하네요.", "포대를 많이 모아 오면 기분이 좋아져요!", "포대가 쌓이면 언제든 오세요~"]
-const MERCHANT_POKE := [["wow", "꺅, 귀는 예민하다구요!"], ["laugh", "후훗, 단골손님 특별 서비스는 없어요~"], ["think", "음… 흥정하시려는 거죠? 다 보여요."], ["smile", "꼬리 만지면 수수료 받을 거예요!"]]
+const MERCHANT_POKE := [["shy", "꺅, 귀는 예민하다구요!"], ["wink", "후훗, 단골손님 특별 서비스는 없어요~"], ["think", "음… 흥정하시려는 거죠? 다 보여요."], ["pout", "꼬리 만지면 수수료 받을 거예요!"], ["shy", "자, 장사 중이라구요… 손님!"]]
 var _merchant_face_t := 0.0
 
 func _merchant_face(expr: String, line: String, secs := 2.5) -> void:
@@ -1066,7 +1066,7 @@ const MERCHANT_TALK := [
 	["smile", "포대 숫자를 누르면 여기까지 안 와도 팔 수 있어요. …그래도 가끔 얼굴 보러 와요!"],
 	["think", "주문은 모아서 납품하면 값을 두 배 가까이 쳐 드려요. 장사는 타이밍이죠~"],
 	["laugh", "유리는 포대보다 훨씬 비싸요. 용광로를 지어 보세요, 후훗."],
-	["smile", "흥정은 3분에 한 번만이에요. 욕심내면 귀가 쳐진다구요."],
+	["wink", "흥정은 3분에 한 번만이에요. 욕심내면 귀가 쳐진다구요."],
 	["wow", "제단 밑에서 바늘 조각을 찾았다면서요? 사막에 소문 다 났어요!"],
 	["think", "보물상자에서 나온 건 도감에 모아 둬요. 다 모으면 값이 올라요~"],
 	["laugh", "모래 폭풍이 불면 장사가 잘돼요. 다들 모래를 털러 오거든요!"],
@@ -1288,7 +1288,7 @@ func _on_haggle() -> void:
 	var grade := 2 if d <= 0.035 else (1 if d <= 0.11 else 0)
 	var m := GameState.do_haggle(grade)
 	var lines := [
-		["laugh", "후훗, 그 값엔 못 사요~ 30초 뒤에 다시 와요!"],
+		["pout", "후훗, 그 값엔 못 사요~ 30초 뒤에 다시 와요!"],
 		["smile", "좋아요, 포대 값 +%d%% (2분)! 단골이니까요~" % int(round((m - 1.0) * 100.0))],
 		["wow", "에엣, 이건 손해인데…! 포대 값 +%d%% (2분)!" % int(round((m - 1.0) * 100.0)) ],
 	]
