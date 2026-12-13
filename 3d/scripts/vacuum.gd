@@ -28,6 +28,7 @@ var _mouth := MeshInstance3D.new()
 var _swing := 0.0
 var _last_lv := -1
 var _pop := 0.0          # 업그레이드를 산 순간 노즐이 '뿅' 커졌다 돌아옴
+const SIZE := 1.5   # 카메라가 멀어서 노즐이 점처럼 보였음 → 크게 (12/14)
 const TIER_COLORS := [Color(0.3, 0.75, 0.72), Color(0.78, 0.45, 0.25), Color(0.82, 0.84, 0.88), Color(1.0, 0.8, 0.3)]   # 기본 → 구리 → 은 → 금
 const RHYTHM_RING := [Color(1, 0.95, 0.7), Color(0.6, 0.9, 1.0), Color(0.75, 1.0, 0.5), Color(1.0, 0.6, 0.3)]
 
@@ -284,8 +285,10 @@ func _process(delta: float) -> void:
 	_last_lv = lv_now
 	_pop = maxf(0.0, _pop - delta * 2.5)
 	var popk := sin(_pop * PI) * 0.45
-	var s := (1.0 + 0.035 * GameState.level("radius")) * (1.0 + popk)
+	var s := SIZE * (1.0 + 0.035 * GameState.level("radius")) * (1.0 + popk)
 	head.scale = Vector3(s, s, s)
+	head.position.y = 0.22 * s
+	_mouth.scale = Vector3(s, 1.0, s)
 	if _pop > 0.0:
 		ring_mat.albedo_color = Color(1.0, 0.9, 0.4, 0.95)
 		ring.scale = ring.scale * (1.0 + popk * 1.5)
@@ -336,7 +339,7 @@ func _update_hose() -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null or _hose_segs.is_empty():
 		return
-	var a := global_position + Vector3(0, 0.22 + 0.46 * head.scale.y, 0)
+	var a := global_position + Vector3(0, 0.68 * head.scale.y, 0)
 	var cb := cam.global_transform.basis
 	var b := cam.global_position + cb.x * 2.2 - cb.y * 1.8 - cb.z * 1.0
 	var mid := (a + b) * 0.5
