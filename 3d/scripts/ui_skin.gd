@@ -52,6 +52,40 @@ static func card(kind := "", content := 10.0) -> StyleBoxTexture:
 	return box("card" if kind == "" else "card_" + kind, 10.0, content)
 
 
+## 항목마다 다른 색 (12/14 "UI가 전부 같은 디자인이라 구분이 안 감")
+## 같은 나무 틀에 색을 입혀서: 할 일 = 초록, 업그레이드 = 파랑, 상인 = 주황, 건설 = 돌 회색, 용광로 = 불빛 빨강,
+## 공방 = 유리 청록, 스킬 = 보라, 업적 = 금, 포대자루 = 기본 갈색
+const AREA_TINT := {
+	"guide": Color(0.62, 1.0, 0.68), "dock": Color(0.62, 0.82, 1.0), "workbench": Color(0.62, 0.82, 1.0),
+	"merchant": Color(1.0, 0.7, 0.45), "build": Color(0.8, 0.82, 0.9), "kiln": Color(1.0, 0.55, 0.45),
+	"craft": Color(0.55, 0.95, 0.9), "skill": Color(0.82, 0.66, 1.0), "ach": Color(1.0, 0.88, 0.45),
+}
+const AREA_TITLE := {
+	"guide": Color(0.7, 1.0, 0.6), "dock": Color(0.6, 0.85, 1.0), "workbench": Color(0.6, 0.85, 1.0),
+	"merchant": Color(1.0, 0.72, 0.4), "build": Color(0.88, 0.9, 0.95), "kiln": Color(1.0, 0.6, 0.45),
+	"craft": Color(0.55, 1.0, 0.92), "skill": Color(0.85, 0.7, 1.0), "ach": Color(1.0, 0.85, 0.35),
+}
+
+static func area_tint(area: String) -> Color:
+	return AREA_TINT.get(area, Color.WHITE)
+
+static func area_title(area: String) -> Color:
+	return AREA_TITLE.get(area, TEXT_GOLD)
+
+## 패널과 그 안의 카드들에 영역 색 입히기 (카드는 조금 옅게)
+static func paint_area(panel: Control, area: String) -> void:
+	var c := area_tint(area)
+	panel.self_modulate = c
+	_paint_cards(panel, Color.WHITE.lerp(c, 0.55))
+
+static func _paint_cards(n: Node, c: Color) -> void:
+	for ch in n.get_children():
+		if ch is PanelContainer:
+			(ch as PanelContainer).self_modulate = c
+		if ch is Control:
+			_paint_cards(ch, c)
+
+
 static func hud_panel(content := 8.0) -> StyleBoxTexture:
 	return box("hud", 12.0, content)
 

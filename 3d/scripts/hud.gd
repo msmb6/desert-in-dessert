@@ -864,6 +864,8 @@ func open_window(kind: String, index: int) -> void:
 		"kiln": _build_kiln()
 		"craft": _build_craft()
 	window.visible = true
+	UISkin.paint_area(window, kind)                     # 창마다 다른 색
+	window_title.add_theme_color_override("font_color", UISkin.area_title(kind))
 	guide_panel.visible = false      # 할 일 카드는 창과 같은 자리라 바로 숨김
 	_fit_window.call_deferred()
 	_refresh_window()
@@ -1872,6 +1874,7 @@ func _build_skill_tree() -> void:
 	var box := PanelContainer.new()
 	box.add_theme_stylebox_override("panel", UISkin.window("", 24))
 	center.add_child(box)
+	box.self_modulate = UISkin.area_tint("skill")
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	box.add_child(v)
@@ -2071,6 +2074,7 @@ func _build_achievements() -> void:
 	var box := PanelContainer.new()
 	box.add_theme_stylebox_override("panel", UISkin.window("", 24))
 	center.add_child(box)
+	box.self_modulate = UISkin.area_tint("ach")
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	box.add_child(v)
@@ -2580,6 +2584,7 @@ func _build_dock() -> void:
 	dock.position = Vector2(1280 - 14 - 310, 62)
 	dock.custom_minimum_size = Vector2(310, 0)
 	dock.add_theme_stylebox_override("panel", UISkin.hud_panel(10))
+	dock.self_modulate = UISkin.area_tint("dock")       # 업그레이드 = 파랑
 	add_child(dock)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
@@ -2588,7 +2593,7 @@ func _build_dock() -> void:
 	th.add_theme_constant_override("separation", 6)
 	v.add_child(th)
 	th.add_child(UISkin.icon_rect("workbench", 20))
-	_label(dock_title, 15, Color(1.0, 0.82, 0.45))
+	_label(dock_title, 15, UISkin.area_title("dock"))
 	UISkin.pixel(dock_title)
 	UISkin.outline(dock_title, 4)
 	dock_title.text = "업그레이드"
@@ -2615,6 +2620,7 @@ func _build_dock() -> void:
 	for i in DOCK_ROWS:
 		var row := PanelContainer.new()
 		row.add_theme_stylebox_override("panel", UISkin.hud_panel(6))
+		row.self_modulate = Color.WHITE.lerp(UISkin.area_tint("dock"), 0.55)
 		row.mouse_filter = Control.MOUSE_FILTER_PASS
 		dock_list.add_child(row)
 		var h := HBoxContainer.new()
@@ -2943,6 +2949,7 @@ func _build_guide() -> void:
 	guide_panel.position = Vector2(14, 62)
 	guide_panel.custom_minimum_size = Vector2(360, 0)
 	guide_panel.add_theme_stylebox_override("panel", UISkin.hud_panel(10))
+	guide_panel.self_modulate = UISkin.area_tint("guide")   # 할 일 = 초록
 	guide_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(guide_panel)
 	var v := VBoxContainer.new()
@@ -2955,7 +2962,7 @@ func _build_guide() -> void:
 	guide_icon = UISkin.icon_rect("miu", 40)      # 고양이 미우가 알려 주는 느낌 (단계마다 할 일 그림으로 바뀜)
 	th.add_child(guide_icon)
 	guide_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_label(guide_title, 14, Color(1.0, 0.82, 0.45))
+	_label(guide_title, 14, UISkin.area_title("guide"))
 	UISkin.pixel(guide_title)
 	UISkin.outline(guide_title, 4)
 	th.add_child(guide_title)
