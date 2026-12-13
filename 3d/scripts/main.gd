@@ -493,8 +493,8 @@ func _vacuum_suck(hit: Vector3) -> void:
 ## 삽 한 번: 좁고 깊게 (청소기보다 모래 값은 적게, 벽돌엔 강하게)
 func _shovel_dig(hit: Vector3) -> void:
 	vacuum.swing()
-	var rad := 0.45 if GameState.shovel_wide() else 0.22
-	var val := (1.0 if GameState.level("shovel") >= 6 else 0.6) * GameState.player_sand_mult()
+	var rad := 0.55 if GameState.shovel_wide() else 0.3
+	var val := (0.6 if GameState.level("shovel") >= 6 else 0.3) * GameState.player_sand_mult()   # 깊이 파는 대신 돈은 적게
 	for k in GameState.shovel_hits():
 		field.suck(hit, rad, GameState.drill_damage(), val)   # 벽돌은 드릴 몫
 	fx.spawn_debris(Vector3(hit.x, field.surface_height(hit) + 0.2, hit.z), SandField3D.SAND_LIGHT, 8)

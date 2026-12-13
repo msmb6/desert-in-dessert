@@ -1037,7 +1037,7 @@ var shovel_unlocked := false
 var drill_unlocked := false            # 벽돌 층에 처음 닿으면 얻음 (2스테이지)
 const SHOVEL_UNLOCK_PROGRESS := 0.12     # 1스테이지 모래산을 이만큼 치우면 미우가 삽을 가져옴
 func shovel_hits() -> int:
-	return 4 + level("shovel")
+	return 10 + 2 * level("shovel")
 func shovel_cooldown() -> float:
 	return 0.42
 
@@ -1047,7 +1047,7 @@ const MILESTONES := {
 	"speed": {4: ["터보 모터", "8번마다 크게 휘몰아 빨아들임"], 8: ["터보 모터 II", "5번마다 크게 휘몰아 빨아들임"]},
 	"partner": {4: ["고양이 수레", "고양이가 모은 모래가 두 배"], 8: ["고양이 굴착대", "고양이도 벽돌을 잘 깸"]},
 	"pour": {4: ["깔때기", "통이 가득 차면 알아서 붓는 속도가 두 배 넘게"], 8: ["컨베이어", "통이 반만 차도 알아서 포대에 담음"]},
-	"shovel": {3: ["넓은 삽날", "삽이 옆 칸까지 같이 팜"], 6: ["황금 삽", "삽으로 판 모래도 제값"]},
+	"shovel": {3: ["넓은 삽날", "삽이 옆 칸까지 같이 팜"], 6: ["황금 삽", "삽으로 판 모래 값 두 배"]},
 }
 func milestone_next(key: String) -> Array:      # [레벨, 이름, 설명] 또는 []
 	if not MILESTONES.has(key):
