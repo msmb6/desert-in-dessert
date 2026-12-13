@@ -2477,8 +2477,8 @@ func _on_achievement(id: String) -> void:
 
 # ── 필살기 게이지 ───────────────────────────────────────────
 func _build_ult_gauge() -> void:
-	ult_panel.position = Vector2(1000, 520)
-	ult_panel.custom_minimum_size = Vector2(260, 0)
+	ult_panel.position = Vector2(1110, 560)
+	ult_panel.custom_minimum_size = Vector2(150, 0)
 	ult_panel.add_theme_stylebox_override("panel", UISkin.card("red", 10))
 	ult_panel.visible = false
 	add_child(ult_panel)
@@ -2486,7 +2486,8 @@ func _build_ult_gauge() -> void:
 	v.add_theme_constant_override("separation", 6)
 	ult_panel.add_child(v)
 	v.add_child(_label(ult_name, 16, Color(1, 0.8, 0.7)))
-	ult_bar.custom_minimum_size = Vector2(0, 16)
+	ult_name.visible = false    # 이름은 툴팁으로 (12/14 UI 줄이기)
+	ult_bar.custom_minimum_size = Vector2(0, 10)
 	ult_bar.max_value = 1.0
 	ult_bar.show_percentage = false
 	UISkin.bar(ult_bar, Color(1.0, 0.45, 0.35))
@@ -2505,14 +2506,15 @@ func _refresh_ult() -> void:
 	if id == "":
 		return
 	ult_name.text = "필살기: %s" % GameState.SKILLS[id]["name"]
+	ult_btn.tooltip_text = ult_name.text + "  (R)"
 	if GameState.ult_active != "":
 		ult_bar.value = GameState.ult_left / maxf(0.01, float(GameState.ULT_DURATION[GameState.ult_active]))
-		ult_btn.text = "발동 중  %.0f초" % ceilf(GameState.ult_left)
+		ult_btn.text = "%.0f초" % ceilf(GameState.ult_left)
 		ult_btn.disabled = true
 	else:
 		ult_bar.value = GameState.ult_gauge
 		ult_btn.disabled = not GameState.ult_ready()
-		ult_btn.text = "발동 (R)" if GameState.ult_ready() else "흡입해서 충전  %d%%" % int(GameState.ult_gauge * 100.0)
+		ult_btn.text = "발동 R" if GameState.ult_ready() else "%d%%" % int(GameState.ult_gauge * 100.0)
 
 
 # ── 다음 목표 / 흡입 리듬 / 돈 카운터 ─────────────────────────
