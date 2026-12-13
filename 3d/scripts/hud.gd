@@ -1409,9 +1409,16 @@ func _build_build() -> void:
 		var card := PanelContainer.new()
 		card.add_theme_stylebox_override("panel", UISkin.card("", 11))
 		window_body.add_child(card)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		card.add_child(row)
+		var pic := _bld_pic(type, 72)
+		if pic:
+			row.add_child(pic)
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 4)
-		card.add_child(v)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(v)
 		var head := HBoxContainer.new()
 		v.add_child(head)
 		var name_l := _label(Label.new(), 18, Color(1, 0.85, 0.55))
@@ -1439,6 +1446,42 @@ func _build_build() -> void:
 		_w["card_" + type] = {"name": name_l, "btn": btn, "mats": mats}
 	var tip := _text(12, Color(0.75, 0.7, 0.6))
 	tip.visible = false
+
+
+## 건물 그림 (assets/ui/buildings/<종류>.png, ComfyUI arca-dot 도트). 없으면 null
+func _bld_pic(type: String, px: int) -> TextureRect:
+	var path := "res://assets/ui/buildings/%s.png" % type
+	if not ResourceLoader.exists(path):
+		return null
+	var t := TextureRect.new()
+	t.texture = load(path)
+	t.custom_minimum_size = Vector2(px, px)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
+## 시설 창 맨 위: 큰 그림 + 옆에 설명 줄 (창이 글자만 있으면 부실해 보임)
+func _bld_header(type: String) -> Label:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	window_body.add_child(h)
+	var pic := _bld_pic(type, 104)
+	if pic:
+		var fp := PanelContainer.new()
+		fp.add_theme_stylebox_override("panel", UISkin.card("", 4))
+		fp.add_child(pic)
+		h.add_child(fp)
+	var l := _label(Label.new(), 15)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(250, 0)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(l)
+	return l
 
 
 func _open_pad(i: int) -> void:
@@ -1499,7 +1542,7 @@ func _on_build(type: String) -> void:
 
 func _build_craft() -> void:
 	window_title.text = "공방"
-	_w["info"] = _text(15)
+	_w["info"] = _bld_header("craft")
 	_w["bar"] = _bar()
 	_w["recipes"] = {}
 	for kind in ["sale", "gift"]:
@@ -1535,7 +1578,7 @@ func _build_craft() -> void:
 
 func _build_kiln() -> void:
 	window_title.text = "용광로"
-	_w["info"] = _text(15)
+	_w["info"] = _bld_header("kiln")
 	_w["bars"] = [_bar(), _bar()]
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
