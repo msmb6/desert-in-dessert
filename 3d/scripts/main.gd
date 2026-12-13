@@ -502,6 +502,7 @@ func _vacuum_suck(hit: Vector3) -> void:
 ## 삽 한 번: 좁고 깊게 (청소기보다 모래 값은 적게, 벽돌엔 강하게)
 func _shovel_dig(hit: Vector3) -> void:
 	vacuum.swing()
+	GameState.add_stat("shovel_digs", 1)
 	var rad := 0.55 if GameState.shovel_wide() else 0.3
 	var val := (0.6 if GameState.level("shovel") >= 6 else 0.3) * GameState.player_sand_mult()   # 깊이 파는 대신 돈은 적게
 	for k in GameState.shovel_hits():
@@ -535,7 +536,7 @@ func _on_milestone(key: String, lv: int, title: String, desc: String) -> void:
 func _check_shovel_unlock() -> void:
 	if GameState.shovel_unlocked or field.is_final or hud.guide_tutorial:
 		return
-	if field.progress() >= GameState.SHOVEL_UNLOCK_PROGRESS or GameState.stage >= 2:
+	if GameState.stage >= 2:     # 삽은 2장에서 (장마다 새 기능 하나 — 12/14)
 		GameState.shovel_unlocked = true
 		GameState.save_game()
 		hud.show_item_card(UISkin.icon("tool_shovel"), "새 도구: 삽!", "X = 삽 (좁고 깊게 — 제단까지 길 내기) · Z = 청소기", Color(1.0, 0.85, 0.35))
@@ -772,6 +773,8 @@ func _advance_stage() -> void:
 	start_stage()
 	if GameState.cat_count() > before:
 		hud.show_banner("고양이 친구 합류!  (%d마리)" % GameState.cat_count())
+	if GameState.loop <= 1:
+		hud.show_item_card(UISkin.icon("arrow_up"), "장비 한계 풀림!", "이번 산에선 업그레이드를 Lv%d까지" % GameState.level_cap("radius"), Color(0.6, 0.85, 1.0))
 	if GameState.stage == GameState.DESSERT_UNLOCK_STAGE:
 		hud.refresh()
 		_try_comic("dessert_unlock")   # 끝나면 그냥 진행 (Q로 디저트 모드)
@@ -1029,7 +1032,7 @@ var _step_t := 0.0
 var _last_step := -1
 
 # ── 할 일 카드: 처음 몇 단계는 하나씩 알려 주고, 그다음엔 제단까지 남은 층 ──
-const GUIDE_STEPS := 5
+const GUIDE_STEPS := 4     # 연구 책상은 2장 부탁으로 옮김 (12/14)
 
 # ── 새 기능 안내 카드: 기능이 열리는 순간 한 번만 (점진적 공개) ──
 func _feature_tips() -> Array:
@@ -1044,8 +1047,8 @@ func _feature_tips() -> Array:
 		["bricks", G.stage >= G.BRICK_START_STAGE,
 			"벽돌 층", "벽돌은 드릴(C)로 빨리 깨져요.", "workbench", "업그레이드 보기"],
 		["kiln", G.build_unlocked("kiln"),
-			"용광로를 지을 수 있어요", "포대를 녹여 더 비싼 유리로 만들어요.", "build", "건설 열기"],
-		["craft", G.build_unlocked("craft"),
+			"용광로를 지을 수 있어요", "포대로 히로인 선물을 구워요.", "build", "건설 열기"],
+		["craft", false,
 			"공방을 지을 수 있어요", "유리로 공예품을 만들어요. (팔거나 선물)", "build", "건설 열기"],
 		["spacelock", G.has_building("research") and G.stat("playtime") > 240.0,
 			"손 떼고 빨기", "Space = 손 떼고 계속 흡입 (다시 누르면 끔)", "none", "알겠어요"],
@@ -1099,14 +1102,14 @@ func _update_guide() -> void:
 	var tut_on := bool(G.settings.get("tutorial", true)) and G.stage < 2 and G.loop <= 1
 	# 통이 가득 차면 무엇보다 먼저 알려 줌
 	# (단, 통 비우기를 이미 배운 튜토리얼 3~5단계에선 단계 안내를 덮지 않음 — 모래 통 안에 "가득 참!"이 따로 보임)
-	var learning := tut_on and G.stat("sacks") >= 1.0 and not G.has_building("research")
+	var learning := tut_on and G.stat("sacks") >= 1.0 and G.level("radius") < 1
 	if economy.is_full() and not economy.pouring and not learning:
 		_update_altar_marker(not tut_on or G.level("radius") >= 1)
 		if G.stat("sacks") < 10.0:     # 화살표는 처음 몇 번만 (익숙해지면 잔소리)
 			hud.set_pointer_target("bin")
 		else:
 			hud.set_pointer(Vector2.ZERO, "")
-		hud.set_guide("미우: 할 일", "모래 통이 가득! 눌러서 비우세요.", -1.0, "bin", G.stat("sacks") < 3.0 or (tut_on and not G.has_building("research")), "sack")
+		hud.set_guide("미우: 할 일", "모래 통이 가득! 눌러서 비우세요.", -1.0, "bin", G.stat("sacks") < 3.0 or (tut_on and G.level("radius") < 1), "sack")
 		return
 	var step := 0
 	var text := ""
@@ -1132,7 +1135,7 @@ func _update_guide() -> void:
 		text = "오른쪽에서 '흡입구 크기' 사기"
 		prog = G.money / maxf(1.0, G.upgrade_cost("radius"))
 		target = "dock:radius"
-	elif not G.has_building("research"):
+	elif false:      # (예전 5단계 '연구 책상' — 2장 미우의 부탁으로)
 		step = 5
 		var cost := G.build_cost("research")
 		var have := 0.0
@@ -1169,14 +1172,94 @@ func _update_guide() -> void:
 			hud.set_pointer(Vector2.ZERO, "")
 		return
 	hud.set_pointer(Vector2.ZERO, "")
-	# 튜토리얼 끝: 큰 목표
+	# 튜토리얼 끝: 미우의 부탁(그 장의 새 기능 익히기) → 다 하면 큰 목표
 	_update_altar_marker(true)
+	var q := _current_quest()
+	if not q.is_empty():
+		var qs: Array = _quests_for(G.stage)
+		var qp := _quest_progress(q)
+		if qp >= 1.0:
+			_complete_quest(q)
+			return
+		hud.set_guide("%s  ·  미우의 부탁 %d / %d" % [_stage_title(), qs.find(q) + 1, qs.size()], String(q["text"]), qp, String(q.get("target", "")), false, String(q["icon"]))
+		return
 	if field.is_final:
 		hud.set_guide(_stage_title(), "피라미드 무너뜨리기  %d%%" % int(field.progress() * 100.0), field.progress(), "", false, "build")
 	elif field.needle_col >= 0 and not field.needle_done:
 		hud.set_guide(_stage_title(), "가운데를 파서 제단까지!", 1.0 - float(field.top[field.needle_col]) / maxf(1.0, float(field.depth_max)), "", false, "needle")   # 오른쪽 위 '제단까지 n층' 막대와 같은 값
 	else:
 		hud.set_guide(_stage_title(), "제단에 바늘을 올렸어요!", 1.0, "", false)
+
+
+## ── 미우의 부탁: 장(산)마다 새 기능을 하나씩 손에 익히게 하는 짧은 목표 사슬 ──
+## (12/14 "돈이 넘쳐 기능이 두두두 열려 뭐가 뭔지 모름 → 재미있는 유도선이 필요")
+## kind: level(업그레이드 레벨) / progress(산 치운 비율) / cap(아무 업그레이드나 한계까지) / stat(통계) / build / skill / ult
+const QUESTS := {
+	1: [
+		{"id": "s1_radius", "text": "흡입구 크기를 Lv2까지", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 2, "target": "dock:radius"},
+		{"id": "s1_clear", "text": "모래산을 20% 치우기", "icon": "sand", "kind": "progress", "n": 0.2},
+		{"id": "s1_cap", "text": "업그레이드 하나를 한계(Lv3)까지", "icon": "arrow_up", "kind": "cap"},
+	],
+	2: [
+		{"id": "s2_shovel", "text": "삽(X)으로 10번 파 보기", "icon": "tool_shovel", "kind": "stat", "key": "shovel_digs", "n": 10},
+		{"id": "s2_research", "text": "건설에서 '연구 책상' 짓기", "icon": "build", "kind": "build", "key": "research", "target": "build"},
+		{"id": "s2_skill", "text": "스킬 하나 배우기 (K)", "icon": "skill", "kind": "skill", "target": "skill"},
+		{"id": "s2_talk", "text": "디저트(Q)에서 네페르와 대화하기", "icon": "heart", "kind": "stat", "key": "talks", "n": 1, "target": "dessert"},
+	],
+	3: [
+		{"id": "s3_kiln", "text": "건설에서 '용광로' 짓기", "icon": "build", "kind": "build", "key": "kiln", "target": "build"},
+		{"id": "s3_gift", "text": "용광로에서 선물 1개 굽기", "icon": "dessert", "kind": "stat", "key": "crafts", "n": 1},
+		{"id": "s3_give", "text": "히로인에게 선물 주기", "icon": "heart", "kind": "stat", "key": "gifts", "n": 1, "target": "dessert"},
+		{"id": "s3_drill", "text": "드릴(C)로 벽돌 15개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 15},
+	],
+	4: [
+		{"id": "s4_ult", "text": "스킬트리에서 필살기 배우기", "icon": "ult", "kind": "ult", "target": "skill"},
+		{"id": "s4_use", "text": "필살기(R) 써 보기", "icon": "ult", "kind": "stat", "key": "ults", "n": 1},
+	],
+}
+
+func _quests_for(st: int) -> Array:
+	if GameState.loop > 1:
+		return []
+	return QUESTS.get(st, [])
+
+func _current_quest() -> Dictionary:
+	for q in _quests_for(GameState.stage):
+		if GameState.stat("q_" + String(q["id"])) <= 0.0:
+			return q
+	return {}
+
+func _quest_progress(q: Dictionary) -> float:
+	var G := GameState
+	match String(q["kind"]):
+		"level": return float(G.level(String(q["key"]))) / float(q["n"])
+		"progress": return field.progress() / float(q["n"])
+		"cap":
+			for k in G.UPGRADES:
+				if G.upgrade_visible(k) and G.level(k) >= G.level_cap(k):
+					return 1.0
+			var best := 0.0
+			for k in G.UPGRADES:
+				if G.upgrade_visible(k):
+					best = maxf(best, float(G.level(k)) / float(G.level_cap(k)))
+			return best
+		"stat": return G.stat(String(q["key"])) / float(q["n"])
+		"build": return 1.0 if G.has_building(String(q["key"])) else 0.0
+		"skill": return 1.0 if G.skills.size() > 0 else 0.0
+		"ult": return 1.0 if G.equipped_ult != "" else 0.0
+	return 0.0
+
+func _complete_quest(q: Dictionary) -> void:
+	var G := GameState
+	G.add_stat("q_" + String(q["id"]), 1)
+	var reward := maxf(G.needle_bonus() * 0.15, G.sand_price() * G.sack_size() * 4.0)
+	G.add_money(reward)
+	var nxt := _current_quest()
+	var line := "다음 부탁: " + String(nxt["text"]) if not nxt.is_empty() else "이제 산 가운데를 파서 제단까지! (제단을 깨우면 장비 한계가 풀려요)"
+	hud.show_item_card(UISkin.icon(String(q["icon"])), "부탁 완료!  돈 +%s" % G.fmt(reward), line, Color(0.7, 1.0, 0.6))
+	Sfx.play("jingle_build", 1.1, -3.0)
+	miu_say("", ["고맙다냥! 역시 믿음직하다냥!", "잘했다냥! 다음 것도 부탁한다냥~", "최고다냥! 상으로 돈 좀 챙겨 줬다냥!"].pick_random(), true)
+	G.save_game()
 
 
 ## 할 일 카드 머리글: 위쪽 스테이지 칸을 빼고 여기로 (12/14)

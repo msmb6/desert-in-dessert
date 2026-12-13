@@ -65,7 +65,7 @@ func temp_in_zone() -> bool:
 func pad_working(pad: int) -> bool:
 	var k: Dictionary = GameState.pads[pad]
 	match String(k["type"]):
-		"kiln": return (k["slots"] as Array).size() > 0
+		"kiln": return (k["craft"] as Array).size() > 0
 		"craft": return (k["craft"] as Array).size() > 0
 	return false
 
@@ -78,6 +78,18 @@ func order_craft(pad: int, id: String) -> bool:
 		return false
 	GameState.glass -= need
 	(k["craft"] as Array).append(id)
+	return true
+
+
+## 용광로에 선물 굽기 주문 (포대를 바로 사용 — 유리 단계는 없앰, 12/14). 성공하면 true
+func order_gift(pad: int, id: String) -> bool:
+	var k: Dictionary = GameState.pads[pad]
+	var need := int(GameState.CRAFTS[id].get("sacks", 3))
+	if k["type"] != "kiln" or GameState.sacks < need or (k["craft"] as Array).size() >= 10:
+		return false
+	GameState.sacks -= need
+	(k["craft"] as Array).append(id)
+	k["last"] = id
 	return true
 
 
@@ -149,27 +161,31 @@ func _update_kilns(delta: float) -> void:
 	# 풀무: 바늘을 초록·노란 칸에서 멈추면(Space) 잠깐 굽는 속도 ↑ (12/14 — 예전 '누르고 있기 온도' 대신)
 	bellows_left = maxf(0.0, bellows_left - delta)
 	bellows_wait = maxf(0.0, bellows_wait - delta)
-	var speed := 1.0 / GameState.kiln_time()
-	if bellows_left > 0.0:
-		speed *= bellows_mult
+	var mult := (bellows_mult if bellows_left > 0.0 else 1.0) * (1.6 if GameState.has_skill("big_kiln") else 1.0)
 	for pad in GameState.PADS:
 		var k: Dictionary = GameState.pads[pad]
 		if k["type"] != "kiln":
 			continue
-		var slots: Array = k["slots"]
-		# 자동 투입: 재고가 비면 포대자루에서 알아서 포대를 채움
-		if GameState.has_skill("auto_feed") and int(k["queue"]) == 0 and GameState.sacks > 0:
-			feed_kiln(pad, GameState.KILN_STOCK)
-		while slots.size() < GameState.kiln_slots() and int(k["queue"]) > 0:
-			k["queue"] = int(k["queue"]) - 1
-			slots.append(0.0)
-		for i in range(slots.size() - 1, -1, -1):
-			slots[i] = float(slots[i]) + speed * delta
-			if slots[i] >= 1.0:
-				slots.remove_at(i)
-				GameState.glass += GameState.glass_per_sack()
-				GameState.add_stat("glass", GameState.glass_per_sack())
-				Sfx.play("glass", randf_range(0.95, 1.1), -6.0)
+		# 예전 세이브: 유리를 굽던 포대는 돌려줌
+		var old_n := int(k["queue"]) + (k["slots"] as Array).size()
+		if old_n > 0:
+			GameState.sacks += old_n
+			k["queue"] = 0
+			(k["slots"] as Array).clear()
+		var q: Array = k["craft"]
+		# 자동 굽기 스킬: 비면 마지막 선물을 다시
+		if q.is_empty() and GameState.has_skill("auto_feed") and String(k.get("last", "")) != "":
+			order_gift(pad, String(k["last"]))
+		if q.is_empty():
+			continue
+		var id: String = q[0]
+		k["ct"] = float(k["ct"]) + delta * mult / GameState.craft_time(id)
+		if float(k["ct"]) >= 1.0:
+			k["ct"] = 0.0
+			q.pop_front()
+			GameState.crafts[id] = int(GameState.crafts.get(id, 0)) + 1
+			GameState.add_stat("crafts", 1)
+			Sfx.play("glass", randf_range(0.95, 1.1), -6.0)
 
 
 func _update_crafts(delta: float) -> void:

@@ -36,7 +36,7 @@ const SAVE_PATH_MAIN := "user://save.json"
 var sandbox := false
 var SAVE_PATH := SAVE_PATH_MAIN
 const MAX_STAGE := 4             # 스테이지마다 모래산 밑에 제단 하나. 마지막 스테이지 = 피라미드
-const BRICK_START_STAGE := 2     # 이 스테이지부터 벽돌 층 등장
+const BRICK_START_STAGE := 3     # 이 스테이지부터 벽돌 층 등장
 const MAX_CATS := 4
 
 # ── 업그레이드 (돈) ─────────────────────────────────────────
@@ -47,16 +47,16 @@ const UPGRADES := {
 	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 300.0, "growth": 2.35, "max": 15, "where": "workbench", "show": "always"},
 	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 360.0, "growth": 2.20, "max": 15, "where": "workbench", "show": "always"},
 	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 200.0, "growth": 2.10, "max": 20, "where": "sack", "show": "always"},
-	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 600.0, "growth": 2.20, "max": 20, "where": "workbench", "show": "always"},
+	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 600.0, "growth": 2.20, "max": 20, "where": "workbench", "show": "stage:2"},
 	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 400.0, "growth": 2.10, "max": 12, "where": "workbench", "show": "shovel"},
 	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 1200.0, "growth": 2.15, "max": 40, "where": "workbench", "show": "stage2"},
 	"pour":        {"name": "붓기 속도",   "desc": "통을 포대에 비우는 속도 ↑",   "base_cost": 280.0, "growth": 2.10, "max": 15, "where": "sack", "show": "always"},
-	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 400.0, "growth": 2.10, "max": 20, "where": "sack", "show": "always"},
-	"price":       {"name": "흥정",       "desc": "모래 포대 판매 가격 ↑",       "base_cost": 600.0, "growth": 2.25, "max": 30, "where": "merchant", "show": "always"},
-	"glass_price": {"name": "유리 감정",   "desc": "유리 판매 가격 ↑",           "base_cost": 500.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "kiln"},
-	"kiln_speed":  {"name": "화력",       "desc": "포대가 유리가 되는 시간 ↓",   "base_cost": 300.0, "growth": 1.85, "max": 20, "where": "kiln", "show": "kiln"},
-	"craft_speed": {"name": "손재주",     "desc": "공예품 만드는 시간 ↓",        "base_cost": 800.0, "growth": 1.85, "max": 20, "where": "craft", "show": "craft"},
-	"craft_price": {"name": "공예품 감정", "desc": "판매용 공예품 가격 ↑",         "base_cost": 1200.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "craft"},
+	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 400.0, "growth": 2.10, "max": 20, "where": "sack", "show": "stage:2"},
+	"price":       {"name": "흥정",       "desc": "모래 포대 판매 가격 ↑",       "base_cost": 600.0, "growth": 2.25, "max": 30, "where": "merchant", "show": "stage:2"},
+	"glass_price": {"name": "유리 감정",   "desc": "유리 판매 가격 ↑",           "base_cost": 500.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "never"},
+	"kiln_speed":  {"name": "화력",       "desc": "선물 굽는 시간 ↓",   "base_cost": 300.0, "growth": 1.85, "max": 20, "where": "kiln", "show": "kiln"},
+	"craft_speed": {"name": "손재주",     "desc": "공예품 만드는 시간 ↓",        "base_cost": 800.0, "growth": 1.85, "max": 20, "where": "craft", "show": "never"},
+	"craft_price": {"name": "공예품 감정", "desc": "판매용 공예품 가격 ↑",         "base_cost": 1200.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "never"},
 }
 const UPGRADE_ORDER := ["radius", "speed", "bin", "partner", "drill", "pour", "sack", "price", "glass_price", "craft_price", "kiln_speed", "craft_speed"]
 
@@ -65,14 +65,14 @@ const UPGRADE_ORDER := ["radius", "speed", "bin", "partner", "drill", "pour", "s
 # 재료: sand(모래 통에 든 모래), bundle(포대), glass(유리)
 const PADS := 5                                   # 건설 부지 수
 const BUILDINGS := {
-	"research": {"name": "연구 책상", "desc": "스킬트리를 열 수 있어요. (K키)", "unlock": 1, "max": 1,
+	"research": {"name": "연구 책상", "desc": "스킬트리를 열 수 있어요. (K키)", "unlock": 2, "max": 1,
 		"costs": [{"bundle": 3}]},   # 통 속 모래를 재료로 쓰면 "통을 비우라"는 습관과 부딪혀서 헷갈림 → 포대만
-	"kiln": {"name": "용광로", "desc": "모래 포대를 녹여 유리를 만들어요.", "unlock": 2, "max": 1,
+	"kiln": {"name": "용광로", "desc": "포대로 히로인 선물을 구워요.", "unlock": 3, "max": 1,
 		"costs": [{"bundle": 6}]},   # 1개로 다 처리 (12/14 — 3개까지는 필요 없음)
 	"craft": {"name": "공방", "desc": "유리로 공예품을 만들어요. 판매용은 상인에게, 선물용은 디저트 모드에서.", "unlock": 3, "max": 2,
 		"costs": [{"bundle": 8, "glass": 15}, {"bundle": 30, "glass": 120}]},
 }
-const BUILD_ORDER := ["research", "kiln", "craft"]
+const BUILD_ORDER := ["research", "kiln"]     # 공방은 없앰 — 용광로에서 바로 선물 (12/14 재화 줄이기)
 const MATERIAL_NAMES := {"sand": "통 속 모래", "bundle": "포대", "glass": "유리"}   # 건설엔 모래 통 안의 모래를 씀
 const BAGS_PER_BUNDLE := 5        # 봉투 5개 = 포대 1개
 const KILN_STOCK := 30            # 용광로에 채워둘 수 있는 포대 재고
@@ -83,9 +83,9 @@ const KILN_STOCK := 30            # 용광로에 채워둘 수 있는 포대 재
 const CRAFTS := {
 	"bead":    {"name": "유리구슬",     "kind": "sale", "glass": 2, "time": 4.0,  "value": 1.5},
 	"bottle":  {"name": "유리병",       "kind": "sale", "glass": 5, "time": 8.0,  "value": 1.8},
-	"flower":  {"name": "유리 꽃",      "kind": "gift", "glass": 3, "time": 6.0,  "affection": 5},
-	"perfume": {"name": "향수병",       "kind": "gift", "glass": 6, "time": 10.0, "affection": 12},
-	"amulet":  {"name": "푸른 부적",    "kind": "gift", "glass": 12, "time": 16.0, "affection": 30},
+	"flower":  {"name": "유리 꽃",      "kind": "gift", "glass": 3, "sacks": 3, "time": 6.0,  "affection": 5},
+	"perfume": {"name": "향수병",       "kind": "gift", "glass": 6, "sacks": 6, "time": 10.0, "affection": 12},
+	"amulet":  {"name": "푸른 부적",    "kind": "gift", "glass": 12, "sacks": 12, "time": 16.0, "affection": 30},
 }
 const CRAFT_ORDER := ["bead", "bottle", "flower", "perfume", "amulet"]
 
@@ -100,9 +100,9 @@ const SKILLS := {
 	"compress":  {"name": "통 압축",     "desc": "모래 통 용량 ×2",                                     "cost": 1, "req": [],           "branch": 0, "kind": "neutral"},
 	"press_pack":{"name": "꾹꾹 담기",    "desc": "직접 비울 때 포대에 1.3배로 눌러 담김",                  "cost": 2, "req": ["compress"], "branch": 0, "kind": "direct"},
 	"auto_pour": {"name": "자동 배출",    "desc": "통이 가득 차면 알아서 비우는 속도 ×2 (스킬이 없으면 아주 천천히)",    "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle"},
-	"big_kiln":  {"name": "큰 용광로",   "desc": "용광로가 포대 5개를 동시에 녹임 (기본 3개)",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
+	"big_kiln":  {"name": "큰 용광로",   "desc": "용광로 굽는 속도 ×1.6",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
 	"bellows":   {"name": "풀무",        "desc": "풀무 성공 보너스가 더 크고 길게 (×2.5 / ×4, 45초)", "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "direct"},
-	"auto_feed": {"name": "자동 투입",    "desc": "용광로 재고가 비면 가진 포대로 알아서 채움",      "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "idle"},
+	"auto_feed": {"name": "자동 투입",    "desc": "용광로가 비면 마지막 선물을 알아서 다시 구움",      "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "idle"},
 	# 필살기 가지: 배운 필살기 중 하나를 장착. 직접 흡입하면 게이지가 차고, 가득 차면 R키로 발동
 	"ult_storm": {"name": "모래 폭풍",    "desc": "10초 동안 흡입구 크기 ×2.5, 흡입 속도 ×2",               "cost": 2, "req": [],            "branch": 2, "kind": "ult", "row": 0},
 	"ult_cats":  {"name": "고양이 총출동", "desc": "15초 동안 고양이 흡입 속도 ×3, 이동 속도 ×2",           "cost": 2, "req": ["ult_storm"], "branch": 2, "kind": "ult", "row": 1},
@@ -126,9 +126,9 @@ const ACHIEVEMENTS := [
 	{"id": "sack_2",    "name": "포대 산더미",    "desc": "포대 300개 만들기",       "stat": "sacks",     "goal": 300,     "reward": {"pearls": 3}},
 	{"id": "build_1",   "name": "첫 건설",        "desc": "건물 1채 짓기",           "stat": "builds",    "goal": 1,       "reward": {"money": 300, "pearls": 1}},
 	{"id": "build_5",   "name": "사막 마을",      "desc": "건물 5채 짓기",           "stat": "builds",    "goal": 5,       "reward": {"pearls": 3, "costume": "sek_modern"}},
-	{"id": "glass_1",   "name": "첫 유리",        "desc": "유리 100개 만들기",       "stat": "glass",     "goal": 100,     "reward": {"pearls": 2}},
-	{"id": "glass_2",   "name": "유리 궁전",      "desc": "유리 3,000개 만들기",     "stat": "glass",     "goal": 3000,    "reward": {"pearls": 3, "costume": "hero_sleep"}},
-	{"id": "craft_1",   "name": "공예가",         "desc": "공예품 15개 만들기",      "stat": "crafts",    "goal": 15,      "reward": {"pearls": 2}},
+	{"id": "glass_1",   "name": "첫 선물",        "desc": "용광로에서 선물 3개 굽기",  "stat": "crafts",    "goal": 3,     "reward": {"pearls": 2}},
+	{"id": "glass_2",   "name": "유리 궁전",      "desc": "선물 40개 굽기",          "stat": "crafts",    "goal": 40,    "reward": {"pearls": 3, "costume": "hero_sleep"}},
+	{"id": "craft_1",   "name": "공예가",         "desc": "선물 15개 굽기",      "stat": "crafts",    "goal": 15,      "reward": {"pearls": 2}},
 	{"id": "gift_1",    "name": "첫 선물",        "desc": "선물 1번 주기",           "stat": "gifts",     "goal": 1,       "reward": {"pearls": 1}},
 	{"id": "gift_2",    "name": "선물 공세",      "desc": "선물 20번 주기",          "stat": "gifts",     "goal": 20,      "reward": {"pearls": 3, "costume": "sek_sleep"}},
 	{"id": "love_3",    "name": "가까워진 사이",  "desc": "호감도 Lv.3",             "stat": "affection", "goal": 3,       "reward": {"pearls": 2}},
@@ -663,7 +663,7 @@ func craft_value(id: String) -> float:
 
 
 func craft_time(id: String) -> float:
-	return float(CRAFTS[id]["time"]) / (1.0 + 0.3 * level("craft_speed"))
+	return float(CRAFTS[id]["time"]) * 1.5 / (1.0 + 0.3 * level("kiln_speed"))     # 용광로에서 바로 (화력 업그레이드)
 
 
 func sale_craft_total() -> float:
@@ -772,20 +772,18 @@ var order_cd := 0.0
 
 
 func _new_order() -> Dictionary:
-	# 공방이 있으면 가끔 공예품 주문 (값을 더 쳐 주고 진주도 잘 나옴)
-	if building_count("craft") > 0 and randf() < 0.3:
-		var cid: String = ["bead", "bead", "bottle"].pick_random()
-		return {"kind": cid, "need": randi_range(3, 6) + stage, "mult": snappedf(randf_range(2.0, 2.6), 0.1), "pearl": randf() < 0.25, "wait": 0.0}
-	var glass_ok := kiln_count() > 0
-	var kind := "glass" if glass_ok and randf() < 0.45 else "sack"
+	# 주문은 포대만 (유리·공예품은 없앰 — 12/14)
 	var base := 3 + stage * 2
-	var need: int = base * randi_range(1, 3) * (4 if kind == "glass" else 1)
-	return {"kind": kind, "need": need, "mult": snappedf(randf_range(1.6, 2.2), 0.1), "pearl": randf() < 0.12, "wait": 0.0}
+	var need: int = base * randi_range(1, 3)
+	return {"kind": "sack", "need": need, "mult": snappedf(randf_range(1.6, 2.2), 0.1), "pearl": randf() < 0.12, "wait": 0.0}
 
 
 func tick_orders(delta: float) -> void:
 	while orders.size() < ORDER_SLOTS:
 		orders.append(_new_order())
+	for i in orders.size():      # 예전 세이브의 유리·공예품 주문은 포대 주문으로
+		if String(orders[i]["kind"]) != "sack":
+			orders[i] = _new_order()
 	for o in orders:
 		if float(o["wait"]) > 0.0:
 			o["wait"] = maxf(0.0, float(o["wait"]) - delta)
@@ -878,7 +876,20 @@ func upgrade_cost(key: String) -> float:
 
 
 func is_maxed(key: String) -> bool:
-	return level(key) >= int(UPGRADES[key]["max"])
+	return level(key) >= level_cap(key)
+
+
+## 장비 한계: 산(스테이지)마다 올릴 수 있는 최대 레벨 — 제단을 깨우면 풀림 (12/14 "돈이 넘쳐 기능이 두두두" → 브레이크)
+const STAGE_CAP := [3, 6, 10, 99]
+
+func level_cap(key: String) -> int:
+	var m := int(UPGRADES[key]["max"])
+	if loop > 1:
+		return m
+	return mini(m, int(STAGE_CAP[clampi(stage - 1, 0, STAGE_CAP.size() - 1)]))
+
+func at_cap(key: String) -> bool:      # 이 산의 한계에 닿음 (진짜 최대는 아님)
+	return level(key) >= level_cap(key) and level(key) < int(UPGRADES[key]["max"])
 
 
 func can_buy(key: String) -> bool:
@@ -886,8 +897,12 @@ func can_buy(key: String) -> bool:
 
 
 func upgrade_visible(key: String) -> bool:
-	match String(UPGRADES[key]["show"]):
-		"stage2": return stage >= BRICK_START_STAGE
+	var sh := String(UPGRADES[key]["show"])
+	if sh.begins_with("stage:"):
+		return stage >= int(sh.substr(6)) or loop > 1
+	match sh:
+		"never": return false
+		"stage2": return stage >= BRICK_START_STAGE or loop > 1
 		"kiln": return kiln_count() > 0
 		"craft": return building_count("craft") > 0
 		"shovel": return shovel_unlocked
@@ -899,7 +914,7 @@ func cost_for(key: String, n: int) -> float:
 	var u: Dictionary = UPGRADES[key]
 	var t := 0.0
 	var lv := level(key)
-	for i in mini(n, int(u["max"]) - lv):
+	for i in mini(n, level_cap(key) - lv):
 		t += floorf(u["base_cost"] * pow(u["growth"], lv + i))
 	return t
 
@@ -910,7 +925,7 @@ func affordable_levels(key: String) -> int:
 	var m := money
 	var n := 0
 	var lv := level(key)
-	while lv + n < int(u["max"]):
+	while lv + n < level_cap(key):
 		var c := floorf(u["base_cost"] * pow(u["growth"], lv + n))
 		if c > m:
 			break
@@ -943,7 +958,7 @@ func buy_n(key: String, n: int) -> int:
 func upgrade_preview(key: String) -> String:
 	var cur := _effect_value(key)
 	if is_maxed(key):
-		return cur + " (최대)"
+		return cur + (" (한계 — 제단에서 풀림)" if at_cap(key) else " (최대)")
 	levels[key] = level(key) + 1
 	var nxt := _effect_value(key)
 	levels[key] = level(key) - 1
@@ -968,7 +983,7 @@ func _effect_value(key: String) -> String:
 		"sack": return "포대 " + fmt(sack_size())
 		"price": return "포대 " + fmt(sack_value())
 		"glass_price": return "유리 " + fmt(glass_price())
-		"kiln_speed": return "%.1f초" % kiln_time()
+		"kiln_speed": return "속도 ×%.1f" % (1.0 + 0.3 * level("kiln_speed"))
 		"craft_speed": return "×%.1f" % (1.0 + 0.3 * level("craft_speed"))
 		"craft_price": return "×%.1f" % (1.0 + 0.2 * level("craft_price"))
 		"shovel": return "한 번에 %d번" % shovel_hits()
@@ -1538,15 +1553,21 @@ func load_game() -> void:
 	sack_fill = float(data.get("sack_fill", 0.0))
 	sacks = int(data.get("sacks", 0))
 	glass = float(data.get("glass", 0.0))
+	if glass > 0.0:      # 유리는 없앰 (12/14) — 남은 유리는 돈으로 바꿔 줌
+		money += floorf(glass) * glass_price()
+		glass = 0.0
 	var ps: Array = data.get("pads", data.get("kilns", []))
 	for k in mini(ps.size(), PADS):
 		var d: Dictionary = ps[k]
 		var type: String = d.get("type", "kiln" if d.get("owned", false) else "")   # 예전 세이브: owned → 가마솥
 		pads[k] = {"type": type, "queue": int(d.get("queue", 0)), "slots": d.get("slots", []),
-			"craft": d.get("craft", []), "ct": float(d.get("ct", 0.0))}
+			"craft": d.get("craft", []), "ct": float(d.get("ct", 0.0)), "last": String(d.get("last", ""))}
 	var cr: Dictionary = data.get("crafts", {})
 	for c in CRAFTS:
 		crafts[c] = int(cr.get(c, 0))
+		if CRAFTS[c]["kind"] == "sale" and crafts[c] > 0:     # 판매용 공예품은 없앰 — 돈으로
+			money += crafts[c] * craft_value(c)
+			crafts[c] = 0
 	affection = float(data.get("affection", 0.0))
 	affection_level = int(data.get("affection_level", 0))
 	sek_affection = float(data.get("sek_affection", 0.0))

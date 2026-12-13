@@ -256,7 +256,7 @@ func _build_top_bar() -> void:
 	h.add_child(money_pill)
 	for e in [["sack", "포대 — 모래 통을 비우면 생겨요. 상인 수레에서 팔거나 주문에 납품, 용광로에 넣어요."],
 			["glass", "유리 — 용광로에서 포대를 녹여 만들어요. 포대보다 비싸게 팔리고 공방 재료가 돼요."],
-			["dessert", "공예품 — 공방에서 유리로 만들어요. 판매용은 상인에게, 선물용은 히로인에게."],
+			["dessert", "선물 — 용광로에서 포대로 구워요. 디저트 모드에서 히로인에게."],
 			["pearl", "사막 진주 — 업적·보물상자·오늘의 특가로 얻어요. 옷장에서 히로인 옷을 사요."]]:
 		var l := Label.new()
 		var p := _pill(e[0], l, 18)
@@ -581,7 +581,7 @@ func _process(delta: float) -> void:
 	# 포대가 많이 쌓이면 숫자를 금색으로 (깜빡이지 않고, "눌러서 팔 수 있음"을 은근히)
 	var sl: Label = stock_pills["sack"][1]
 	sl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35) if GameState.sacks >= 10 and GameState.total_sales > 0.0 else Color(1, 0.96, 0.88))
-	_set_pill("glass", GameState.kiln_count() > 0 or GameState.glass > 0.0, GameState.fmt(floorf(GameState.glass)))
+	_set_pill("glass", false, "")     # 유리는 없앰 (12/14)
 	_set_pill("dessert", gifts > 0, str(gifts))
 	_set_pill("pearl", GameState.pearls > 0, str(GameState.pearls))
 	_refresh_ult()
@@ -1627,21 +1627,47 @@ func _build_craft() -> void:
 func _build_kiln() -> void:
 	window_title.text = "용광로"
 	_w["info"] = _bld_header("kiln")
-	_w["bars"] = [_bar(), _bar()]
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
-	window_body.add_child(h)
-	_w["stock_bar"] = _bar()
-	(_w["stock_bar"] as Control).visible = false     # 재고는 위 글자로 충분 — 이름 없는 막대 2개가 헷갈림
-	var b1 := _button("포대 1개 넣기", func(): economy.feed_kiln(window_index, 1))
-	b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b1.visible = false      # 버튼 하나만
-	h.add_child(b1)
-	var b2 := _button("포대 채우기", func(): economy.feed_kiln(window_index, GameState.KILN_STOCK))
-	b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(b2)
-	_w["feed1"] = b1
-	_w["feedall"] = b2
+	_w["bar"] = _bar()
+	# 포대로 바로 선물 굽기 (유리·공방 단계 없앰 — 12/14 재화 줄이기)
+	_w["recipes"] = {}
+	for id in GameState.CRAFT_ORDER:
+		var c: Dictionary = GameState.CRAFTS[id]
+		if c["kind"] != "gift":
+			continue
+		var row := PanelContainer.new()
+		row.add_theme_stylebox_override("panel", UISkin.card("", 8))
+		window_body.add_child(row)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		row.add_child(h)
+		var ct := craft_tex(id)
+		if ct:
+			var ci := TextureRect.new()
+			ci.texture = ct
+			ci.custom_minimum_size = Vector2(44, 44)
+			ci.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ci.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ci.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			ci.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			h.add_child(ci)
+		var tv := VBoxContainer.new()
+		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tv.add_theme_constant_override("separation", 0)
+		h.add_child(tv)
+		var nl := _label(Label.new(), 16)
+		tv.add_child(nl)
+		var dl := _label(Label.new(), 12, Color(0.8, 0.75, 0.65))
+		tv.add_child(dl)
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(96, 40)
+		_style_button(btn, 14, "green")
+		btn.icon = UISkin.icon("sack")
+		btn.add_theme_constant_override("icon_max_width", 22)
+		btn.pressed.connect(func():
+			economy.order_gift(window_index, id)
+			_refresh_window())
+		h.add_child(btn)
+		_w["recipes"][id] = {"name": nl, "desc": dl, "btn": btn}
 	# 풀무질: 바늘이 좌우로 움직일 때 초록(×2)·노란(×3) 칸에서 Space/버튼 → 잠깐 굽는 속도 ↑ (예전 흥정 미니게임)
 	_sep()
 	var bar := Control.new()
@@ -1813,13 +1839,13 @@ func _refresh_window() -> void:
 			(_w["sack_info"] as Label).visible = false     # 버튼에 개수·받을 돈이 다 있음 (12/14 UI 줄이기)
 			var has_glass_line := GameState.kiln_count() > 0 or GameState.glass > 0.0
 			(_w["glass_info"] as Label).visible = false
-			(_w["sellglass"] as Button).visible = has_glass_line
+			(_w["sellglass"] as Button).visible = false
 			(_w["glass_info"] as Label).text = "유리 %s개   (개당 %s)" % [GameState.fmt(floorf(GameState.glass)), GameState.fmt(GameState.glass_price())]
 			(_w["sellglass"] as Button).disabled = GameState.glass < 1.0
 			(_w["sellglass"] as Button).text = ("유리 %s개 팔기  +%s" % [GameState.fmt(floorf(GameState.glass)), GameState.fmt(floorf(GameState.glass) * GameState.glass_price())]) if GameState.glass >= 1.0 else "유리 없음"
 			var has_craft := GameState.building_count("craft") > 0
 			(_w["craft_info"] as Label).visible = false
-			(_w["sellcraft"] as Button).visible = has_craft
+			(_w["sellcraft"] as Button).visible = false
 			var parts: Array = []
 			for id in GameState.CRAFT_ORDER:
 				if GameState.CRAFTS[id]["kind"] == "sale" and int(GameState.crafts[id]) > 0:
@@ -1908,19 +1934,19 @@ func _refresh_window() -> void:
 				(r["btn"] as Button).disabled = GameState.glass < int(c["glass"]) or q.size() >= 10
 		"kiln":
 			var k: Dictionary = GameState.pads[window_index]
-			var slots: Array = k["slots"]
-			var stock: int = economy.kiln_stock(window_index)
-			(_w["info"] as Label).text = "재고 %d / %d  ·  포대 1 → 유리 %s" % [
-				stock, GameState.KILN_STOCK, GameState.fmt(GameState.glass_per_sack())]
-			(_w["info"] as Label).tooltip_text = "가진 포대 %d개 · 한 번 굽는 데 %.1f초" % [GameState.sacks, GameState.kiln_time()]
-			(_w["stock_bar"] as ProgressBar).value = float(stock) / float(GameState.KILN_STOCK)
-			var bars: Array = _w["bars"]
-			for i in bars.size():
-				var bar: ProgressBar = bars[i]
-				bar.visible = i < GameState.kiln_slots()
-				bar.value = float(slots[i]) if i < slots.size() else 0.0
-			(_w["feed1"] as Button).disabled = GameState.sacks <= 0 or stock >= GameState.KILN_STOCK
-			(_w["feedall"] as Button).disabled = GameState.sacks <= 0 or stock >= GameState.KILN_STOCK
+			var q: Array = k["craft"]
+			(_w["info"] as Label).text = ("굽는 중: %s  (대기 %d)" % [GameState.CRAFTS[q[0]]["name"], q.size() - 1]) if not q.is_empty() else "포대로 선물을 구워요"
+			(_w["bar"] as ProgressBar).value = float(k["ct"]) if not q.is_empty() else 0.0
+			var recipes: Dictionary = _w["recipes"]
+			for id in recipes:
+				var c: Dictionary = GameState.CRAFTS[id]
+				var r: Dictionary = recipes[id]
+				(r["name"] as Label).text = "%s   ×%d" % [c["name"], int(GameState.crafts[id])]
+				(r["desc"] as Label).text = "호감 +%d  ·  %.0f초" % [int(c["affection"]), GameState.craft_time(id)]
+				var need := int(c.get("sacks", 3))
+				(r["btn"] as Button).text = "%d" % need
+				(r["btn"] as Button).tooltip_text = "포대 %d개로 굽기" % need
+				(r["btn"] as Button).disabled = GameState.sacks < need or q.size() >= 10
 			if _w.has("bel_btn"):
 				var bb := _w["bel_btn"] as Button
 				if economy.bellows_left > 0.0:
@@ -1943,7 +1969,8 @@ func _refresh_window() -> void:
 		(r["row"] as Control).modulate = Color(1, 1, 1, 0.55) if GameState.is_maxed(key) else Color.WHITE
 		var btn: Button = r["btn"]
 		if GameState.is_maxed(key):
-			btn.text = "최대"
+			btn.text = "한계" if GameState.at_cap(key) else "최대"
+			btn.tooltip_text = "제단을 깨우면 풀려요" if GameState.at_cap(key) else ""
 			btn.disabled = true
 		elif buy_mode == 1:
 			btn.text = GameState.fmt(GameState.upgrade_cost(key))
@@ -2824,7 +2851,19 @@ func _refresh_dock() -> void:
 		if keys.has(want) and not shown.has(want):
 			shown.push_front(want)
 	keys = shown.slice(0, DOCK_ROWS)
-	dock_title.text = "업그레이드"
+	# 장비 한계에 닿은 것: 제단을 깨우면 풀린다고 알려 줌 (돈이 넘쳐도 기능이 쏟아지지 않게 하는 브레이크)
+	var capped := 0
+	for k in GameState.UPGRADES:
+		if GameState.upgrade_visible(k) and GameState.at_cap(k):
+			capped += 1
+	if keys.is_empty() and capped > 0:
+		dock_title.text = "장비 한계! 제단을 깨우면 풀려요"
+		dock_title.add_theme_color_override("font_color", Color(1.0, 0.8, 0.4))
+	else:
+		dock_title.text = "업그레이드" + ("   한계 %d개" % capped if capped > 0 else "")
+		dock_title.add_theme_color_override("font_color", UISkin.area_title("dock"))
+	dock_title.tooltip_text = "산마다 올릴 수 있는 레벨에 한계(Lv%d)가 있어요. 제단을 깨우면 다음 산에서 더 올라가요." % GameState.level_cap("radius")
+	dock_title.mouse_filter = Control.MOUSE_FILTER_STOP
 	for i in DOCK_ROWS:
 		var e: Dictionary = dock_rows[i]
 		var row: Control = e["row"]

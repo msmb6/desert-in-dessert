@@ -148,7 +148,7 @@ func _ready() -> void:
 		h.add_child(b)
 		gift_rows[id] = {"label": l, "btn": b}
 	var hint := _lab(Label.new(), 12, Color(0.55, 0.45, 0.45))
-	hint.text = "선물은 공방(3스테이지부터)에서 만들어요."
+	hint.text = "선물은 용광로(3장부터)에서 포대로 구워요."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gift_panel.add_child(hint)
 	event_btn = _btn("이벤트", _toggle_events)
@@ -566,6 +566,7 @@ func _on_talk() -> void:
 	var line: String = H().pick(H().TALKS, lv)
 	_sek_face(_guess_face(line, "wink"))
 	var ups := 0
+	GameState.add_stat("talks", 1)
 	if GameState.talks_left(who) > 0:      # 하루 3번까지만 호감도가 오름
 		GameState.use_talk(who)
 		ups = GameState.add_affection(1.0, who)
