@@ -1133,7 +1133,9 @@ func _build_merchant_right(right: VBoxContainer) -> void:
 	var ml := _label(Label.new(), 15)
 	ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ml.custom_minimum_size = Vector2(330, 44)
-	ml.text = MERCHANT_HELLO.pick_random()
+	var hello := _merchant_context_line()
+	ml.text = hello[1]
+	face.texture = _merchant_tex(hello[0])
 	dv.add_child(ml)
 	_w["m_line"] = ml
 	if not GameState.seen_comics.has("leila_hello"):
@@ -1204,6 +1206,24 @@ func _build_merchant_right(right: VBoxContainer) -> void:
 	db.custom_minimum_size = Vector2(0, 34)
 	r2.add_child(db)
 	_w["m_deal"] = db
+
+
+## 열 때 인사: 지금 상황을 보고 말함 (가진 포대·납품 가능한 주문·흥정 중·새 이야기)
+func _merchant_context_line() -> Array:
+	var G := GameState
+	var orders_shown := (G.total_sales > 0.0 and G.level("radius") >= 1) or G.total_sales >= 500.0 or G.stage >= 2
+	for i in G.orders.size():
+		if orders_shown and G.can_fill_order(i):
+			return ["wow", "어머, 주문하신 물건 다 모아 오셨네요! 아래에서 납품해 주세요~"]
+	if G.new_event_count("레일라") > 0:
+		return ["think", "저기… 시간 있어요? 해 줄 이야기가 있는데. ('레일라의 이야기')"]
+	if G.haggle_left() > 0.0:
+		return ["laugh", "흥정한 값은 아직 유효해요. 지금 파는 게 이득이죠~"]
+	if G.sacks >= 50:
+		return ["wow", "포대가 %d개나! 오늘 장사 대박이네요~" % G.sacks]
+	if G.sacks == 0 and G.total_sales > 0.0:
+		return ["think", "오늘은 빈손이에요? 그럼 수다라도 떨다 가요~"]
+	return ["smile", MERCHANT_HELLO.pick_random()]
 
 
 func _merchant_tex(expr: String) -> Texture2D:
