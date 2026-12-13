@@ -2083,6 +2083,51 @@ const ACH_ICON := {"sand": "sand", "needles": "needle", "sacks": "sack", "builds
 	"orders": "merchant", "sales": "coin", "chests": "ach", "dex": "ach", "bricks": "build", "crafts": "glass",
 	"pets": "miu", "ults": "ult", "sparkles": "skill", "loop": "flag", "cleared": "flag"}
 
+func dex_tex(id: String) -> Texture2D:
+	var path := "res://assets/ui/dex/%s.png" % id
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+## 보물 그림 카드: 상자를 열면 가운데 위에 그림 + 이름이 톡 튀어나왔다 사라짐 (글자 리본보다 한눈에)
+func show_item_card(tex: Texture2D, title: String, line: String, col: Color) -> void:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UISkin.window("", 12))
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_to_group("hide_on_pause")
+	add_child(p)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	p.add_child(h)
+	if tex:
+		var t := TextureRect.new()
+		t.texture = tex
+		t.custom_minimum_size = Vector2(84, 84)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		h.add_child(t)
+	var v := VBoxContainer.new()
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(v)
+	var tl := _label(Label.new(), 22, col)
+	tl.text = title
+	UISkin.outline(tl, 6)
+	v.add_child(tl)
+	var ll := _label(Label.new(), 15)
+	ll.text = line
+	v.add_child(ll)
+	p.reset_size()
+	var sz := p.get_combined_minimum_size()
+	p.position = Vector2(640.0 - sz.x * 0.5, 150.0)
+	p.pivot_offset = sz * 0.5
+	p.scale = Vector2(0.3, 0.3)
+	var tw := p.create_tween()
+	tw.tween_property(p, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(2.4)
+	tw.tween_property(p, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(p.queue_free)
+
+
 func _set_ach_tab(t: String) -> void:
 	ach_tab = t
 	_refresh_achievements()
@@ -2177,10 +2222,11 @@ func _refresh_achievements() -> void:
 		for d in GameState.DEX:
 			var have := int(GameState.dex.get(d["id"], 0))
 			var rn: String = GameState.RARITY_NAME[d["rarity"]]
+			var dt := dex_tex(String(d["id"]))
 			if have > 0:
-				_ach_row(d["name"], d["desc"], "%s  ×%d" % [rn, have], "", false, Callable(), 2 if d["rarity"] == "common" else 1)
+				_ach_row(d["name"], d["desc"], "%s  ×%d" % [rn, have], "", false, Callable(), 2 if d["rarity"] == "common" else 1, dt)
 			else:
-				_ach_row("???", "아직 못 찾았어요", rn, "", false, Callable(), 0)
+				_ach_row("???", "아직 못 찾았어요", rn, "", false, Callable(), 0, dt)   # 못 찾은 건 실루엣
 	elif ach_tab == "album":
 		# 추억 앨범: 본 이벤트는 그림과 함께 다시 보기, 못 본 건 조건 표시
 		var head := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))

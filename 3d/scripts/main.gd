@@ -1248,14 +1248,14 @@ func _on_chest_opened(pos: Vector3, rarity: String) -> void:
 		else:
 			miu_say("", "파란빛… 희귀한 거다냥!", true)
 	var item: Dictionary = res["item"]
-	var txt := "[%s] %s" % [GameState.RARITY_NAME[rarity], item["name"]]
-	txt += "  NEW! 도감 +3%" if res["new"] else "  (중복)"
-	txt += "   돈 +%s" % GameState.fmt(float(res["money"]))
+	# 그림 카드: [희귀] 이름 / 보상 한 줄
+	var line := ("NEW! 도감 +3%   " if res["new"] else "") + "돈 +%s" % GameState.fmt(float(res["money"]))
 	if int(res["sacks"]) > 0:
-		txt += "  포대 +%d" % int(res["sacks"])
+		line += "  포대 +%d" % int(res["sacks"])
 	if int(res["pearls"]) > 0:
-		txt += "  진주 +%d" % int(res["pearls"])
-	hud.show_banner(txt)
+		line += "  진주 +%d" % int(res["pearls"])
+	hud.show_item_card(hud.dex_tex(String(item["id"])), "%s %s" % [GameState.RARITY_NAME[rarity], item["name"]], line,
+			{"common": Color(1, 0.95, 0.85), "rare": Color(0.55, 0.8, 1.0), "epic": Color(1.0, 0.8, 0.3)}[rarity])
 	hud.refresh()
 
 
