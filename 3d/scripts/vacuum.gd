@@ -16,6 +16,12 @@ const HOSE_SEGS := 14
 var hose_mat := StandardMaterial3D.new()
 var _hose_segs: Array = []
 var _hose_bands: Array = []
+var tool := "vacuum"              # vacuum / shovel
+var nozzle_offsets: Array = []     # 쌍둥이·세 갈래 노즐: 본 노즐 말고 추가로 빨아들이는 곳 (XZ 오프셋, 월드)
+var _extra: Array = []             # [링, 작은 노즐] 쌍
+var shovel := Node3D.new()
+var _mouth := MeshInstance3D.new()
+var _swing := 0.0
 const TIER_COLORS := [Color(0.2, 0.62, 0.66), Color(0.78, 0.45, 0.25), Color(0.82, 0.84, 0.88), Color(1.0, 0.8, 0.3)]   # 기본 → 구리 → 은 → 금
 const RHYTHM_RING := [Color(1, 0.95, 0.7), Color(0.6, 0.9, 1.0), Color(0.75, 1.0, 0.5), Color(1.0, 0.6, 0.3)]
 
@@ -34,7 +40,7 @@ func _ready() -> void:
 	head.position = Vector3(0, 0.225, 0)
 	add_child(head)
 
-	var mouth := MeshInstance3D.new()
+	var mouth := _mouth
 	var mouth_mesh := CylinderMesh.new()
 	mouth_mesh.top_radius = 0.43
 	mouth_mesh.bottom_radius = 0.43
@@ -89,6 +95,52 @@ func _ready() -> void:
 	ring.mesh = torus
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ring)
+	# 추가 노즐 2개 (레벨 단계에서 켜짐): 바닥 링 + 작은 노즐
+	for k in 2:
+		var r2 := MeshInstance3D.new()
+		r2.mesh = torus
+		r2.top_level = true
+		r2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		r2.visible = false
+		add_child(r2)
+		var h2 := MeshInstance3D.new()
+		h2.mesh = cone
+		h2.top_level = true
+		h2.visible = false
+		add_child(h2)
+		_extra.append([r2, h2])
+	# 삽: 나무 자루 + 쇠 날
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.55, 0.36, 0.2)
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.7, 0.72, 0.76)
+	iron.metallic = 0.7
+	iron.roughness = 0.3
+	var handle := MeshInstance3D.new()
+	var hm := CylinderMesh.new()
+	hm.top_radius = 0.04
+	hm.bottom_radius = 0.04
+	hm.height = 1.3
+	hm.material = wood
+	handle.mesh = hm
+	handle.position = Vector3(0, 0.95, 0)
+	shovel.add_child(handle)
+	var grip := MeshInstance3D.new()
+	var gm := BoxMesh.new()
+	gm.size = Vector3(0.3, 0.06, 0.06)
+	gm.material = wood
+	grip.mesh = gm
+	grip.position = Vector3(0, 1.6, 0)
+	shovel.add_child(grip)
+	var blade := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.36, 0.42, 0.04)
+	bm.material = iron
+	blade.mesh = bm
+	blade.position = Vector3(0, 0.2, 0)
+	shovel.add_child(blade)
+	shovel.visible = false
+	add_child(shovel)
 
 
 func tip() -> Vector3:
@@ -119,7 +171,41 @@ func _process(delta: float) -> void:
 		body_mat.roughness = 0.35 - 0.07 * tier
 	var s := 1.0 + 0.035 * GameState.level("radius")
 	head.scale = Vector3(s, s, s)
-	_update_hose()
+	# 도구: 삽이면 노즐·호스 대신 삽, 링은 작게
+	var is_shovel := tool == "shovel"
+	head.visible = not is_shovel
+	for m in _hose_segs + _hose_bands:
+		(m as Node3D).visible = not is_shovel
+	_mouth.visible = not is_shovel
+	shovel.visible = is_shovel
+	if is_shovel:
+		ring.scale = Vector3(0.35 if not GameState.shovel_wide() else 0.6, 1.0, 0.35 if not GameState.shovel_wide() else 0.6)
+		_swing = maxf(0.0, _swing - delta * 3.5)
+		# 내려찍었다가 돌아옴
+		var k := sin(_swing * PI)
+		shovel.rotation = Vector3(-0.35 - 0.9 * k, 0.0, 0.25)
+		shovel.position = Vector3(0.15, 0.1 + 0.5 * (1.0 - k), 0.25)
+	# 추가 노즐
+	for k in _extra.size():
+		var on := not is_shovel and k < nozzle_offsets.size()
+		var r2: MeshInstance3D = _extra[k][0]
+		var h2: MeshInstance3D = _extra[k][1]
+		r2.visible = on
+		h2.visible = on
+		if on:
+			var off: Vector3 = nozzle_offsets[k]
+			var p := Vector3(position.x + off.x, ground_y + 0.03, position.z + off.z)
+			r2.global_position = p
+			r2.scale = Vector3(r, 1.0, r)
+			r2.rotation.y = -ring.rotation.y
+			h2.global_position = p + Vector3(0, 0.3 + (sin(_t * 60.0 + k) * 0.01 if active else 0.0), 0)
+			h2.scale = Vector3(0.6, 0.6, 0.6) * s
+	if not is_shovel:
+		_update_hose()
+
+
+func swing() -> void:
+	_swing = 1.0
 
 
 ## 노즐 위 → 카메라 오른쪽 아래(화면 밖)까지 2차 베지어 + 처짐

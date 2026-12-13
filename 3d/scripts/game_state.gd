@@ -25,6 +25,7 @@ signal costume_changed(target: String)
 signal ult_changed
 signal settings_changed
 signal saved
+signal milestone_reached(key: String, lv: int, title: String, desc: String)
 
 const SETTINGS_PATH := "user://settings.json"
 const OFFLINE_MAX_HOURS := 8.0     # 자리 비운 시간은 최대 이만큼만 쳐 줌
@@ -47,6 +48,7 @@ const UPGRADES := {
 	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 90.0, "growth": 1.90, "max": 15, "where": "workbench", "show": "always"},
 	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 50.0, "growth": 1.80, "max": 20, "where": "sack", "show": "always"},
 	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 150.0, "growth": 1.90, "max": 20, "where": "workbench", "show": "always"},
+	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 120.0, "growth": 1.85, "max": 12, "where": "workbench", "show": "shovel"},
 	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 300.0, "growth": 1.85, "max": 40, "where": "workbench", "show": "stage2"},
 	"pour":        {"name": "붓기 속도",   "desc": "통을 포대에 비우는 속도 ↑",   "base_cost": 70.0, "growth": 1.80, "max": 15, "where": "sack", "show": "always"},
 	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 100.0, "growth": 1.80, "max": 20, "where": "sack", "show": "always"},
@@ -872,6 +874,7 @@ func upgrade_visible(key: String) -> bool:
 		"stage2": return stage >= BRICK_START_STAGE
 		"kiln": return kiln_count() > 0
 		"craft": return building_count("craft") > 0
+		"shovel": return shovel_unlocked
 	return true
 
 
@@ -910,6 +913,9 @@ func buy_n(key: String, n: int) -> int:
 		money -= upgrade_cost(key)
 		levels[key] = level(key) + 1
 		got += 1
+		var ms := milestone_at(key, level(key))
+		if not ms.is_empty():
+			milestone_reached.emit(key, level(key), ms[0], ms[1])
 	if got > 0:
 		money_changed.emit(money)
 		upgrades_changed.emit()
@@ -925,6 +931,12 @@ func upgrade_preview(key: String) -> String:
 	levels[key] = level(key) + 1
 	var nxt := _effect_value(key)
 	levels[key] = level(key) - 1
+	# 레벨 단계가 다음 레벨이면 강조, 아니면 다음 목표를 짧게 (사고 싶은 이유가 숫자 말고도 보이게)
+	var ms := milestone_next(key)
+	if not ms.is_empty():
+		if int(ms[0]) == level(key) + 1:
+			return "★ 다음: %s!" % ms[1]
+		return "%s → %s  · Lv%d %s" % [cur, nxt, int(ms[0]), ms[1]]
 	return "%s → %s" % [cur, nxt]
 
 
@@ -942,6 +954,7 @@ func _effect_value(key: String) -> String:
 		"kiln_speed": return "%.1f초" % kiln_time()
 		"craft_speed": return "×%.1f" % (1.0 + 0.3 * level("craft_speed"))
 		"craft_price": return "×%.1f" % (1.0 + 0.2 * level("craft_price"))
+		"shovel": return "한 번에 %d번" % shovel_hits()
 	return ""
 
 
@@ -1017,6 +1030,44 @@ func buy_skill(id: String) -> bool:
 
 
 # ── 밸런스 (여기만 고치면 난이도 조절) ──────────────────────────
+# ── 도구 · 레벨 단계 (업그레이드가 숫자만이 아니라 하는 방식이 바뀌게) ──
+## 삽: 클릭할 때마다 좁고 깊게 팜 (제단까지 길 내기·벽돌 깨기에 좋고, 모래 수입은 청소기보다 적음)
+var shovel_unlocked := false
+const SHOVEL_UNLOCK_PROGRESS := 0.12     # 1스테이지 모래산을 이만큼 치우면 미우가 삽을 가져옴
+func shovel_hits() -> int:
+	return 4 + level("shovel")
+func shovel_cooldown() -> float:
+	return 0.42
+
+## 레벨 단계: 이 레벨에 닿는 순간 모양·방식이 바뀜
+const MILESTONES := {
+	"radius": {5: ["쌍둥이 노즐", "빨아들이는 곳이 두 군데로"], 10: ["세 갈래 노즐", "세 군데에서 한꺼번에"]},
+	"speed": {5: ["터보 모터", "8번마다 크게 휘몰아 빨아들임"], 10: ["터보 모터 II", "5번마다 크게 휘몰아 빨아들임"]},
+	"partner": {5: ["고양이 수레", "고양이가 모은 모래가 두 배"], 10: ["고양이 굴착대", "고양이도 벽돌을 잘 깸"]},
+	"shovel": {4: ["넓은 삽날", "삽이 옆 칸까지 같이 팜"], 8: ["황금 삽", "삽질할 때 가끔 보물 냄새"]},
+}
+func milestone_next(key: String) -> Array:      # [레벨, 이름, 설명] 또는 []
+	if not MILESTONES.has(key):
+		return []
+	var lv := level(key)
+	for at in MILESTONES[key]:
+		if lv < int(at):
+			return [int(at)] + MILESTONES[key][at]
+	return []
+func milestone_at(key: String, lv: int) -> Array:
+	if MILESTONES.has(key) and MILESTONES[key].has(lv):
+		return MILESTONES[key][lv]
+	return []
+func nozzle_count() -> int:
+	return 1 + (1 if level("radius") >= 5 else 0) + (1 if level("radius") >= 10 else 0)
+func turbo_every() -> int:                      # n번마다 큰 흡입 (0 = 없음)
+	return 5 if level("speed") >= 10 else (8 if level("speed") >= 5 else 0)
+func partner_value() -> float:
+	return 2.0 if level("partner") >= 5 else 1.0
+func shovel_wide() -> bool:
+	return level("shovel") >= 4
+
+
 func suction_radius() -> float:
 	return (0.75 + 0.05 * level("radius")) * (2.5 if ult_active == "ult_storm" else 1.0)   # 월드 단위(m)
 
@@ -1054,7 +1105,7 @@ func partner_speed() -> float:
 	return (2.2 + 0.2 * level("partner")) * (2.0 if ult_active == "ult_cats" else 1.0)
 
 func partner_damage() -> float:
-	return drill_damage() * 0.5
+	return drill_damage() * (1.5 if level("partner") >= 10 else 0.5)
 
 func cat_count() -> int:
 	return clampi(stage, 1, MAX_CATS)   # 스테이지를 깰 때마다 한 마리씩 늘어남
@@ -1425,7 +1476,7 @@ func save_game() -> void:
 		"orders": orders,
 		"game_cleared": game_cleared,
 		"loop": loop,
-		"research_sp_given": research_sp_given,
+		"research_sp_given": research_sp_given, "shovel_unlocked": shovel_unlocked,
 		"stats": stats,
 		"achieved": achieved,
 		"claimed": claimed,
@@ -1488,6 +1539,7 @@ func load_game() -> void:
 	game_cleared = bool(data.get("game_cleared", false))
 	loop = int(data.get("loop", 1))
 	research_sp_given = bool(data.get("research_sp_given", has_building("research")))
+	shovel_unlocked = bool(data.get("shovel_unlocked", stage >= 2 or loop > 1))
 	stats = data.get("stats", {})
 	achieved = data.get("achieved", [])
 	claimed = data.get("claimed", [])

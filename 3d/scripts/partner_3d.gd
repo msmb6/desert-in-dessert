@@ -209,7 +209,7 @@ func _process(delta: float) -> void:
 		_suck_timer -= delta
 		if _suck_timer <= 0.0:
 			_suck_timer = GameState.partner_interval() * (0.5 if happy > 0.0 else 1.0)
-			field.suck(position, GameState.partner_radius(), GameState.partner_damage(), 1.0)
+			field.suck(position, GameState.partner_radius(), GameState.partner_damage(), GameState.partner_value())
 			_squish = 1.0
 
 	_squish = maxf(0.0, _squish - delta * 6.0)

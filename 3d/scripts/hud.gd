@@ -83,7 +83,7 @@ var dock_folded := false
 var dock_allowed := false          # 튜토리얼 초반엔 숨김
 var _dock_t := 0.0
 const DOCK_ROWS := 4         # 한 번에 고를 것이 너무 많으면 헷갈림 → 싼 순서로 4개까지
-const UPGRADE_ICON := {"radius": "sand", "partner": "cat", "price": "coin", "drill": "build", "bin": "sack", "sack": "sack",
+const UPGRADE_ICON := {"shovel": "build", "radius": "sand", "partner": "cat", "price": "coin", "drill": "build", "bin": "sack", "sack": "sack",
 	"glass_price": "glass", "kiln_speed": "glass", "craft_price": "dessert", "craft_speed": "dessert"}   # 업그레이드마다 그림으로 구분
 const DOCK_ICON := {"workbench": "workbench", "sack": "sack", "merchant": "merchant", "kiln": "glass", "craft": "dessert"}
 var side_arrow: TextureRect = null
@@ -298,6 +298,7 @@ func _build_top_bar() -> void:
 func _build_bottom() -> void:
 	bin_view.position = Vector2(24, 490)
 	add_child(bin_view)
+	_build_tool_bar()
 	var bt := _label(Label.new(), 15, UISkin.TEXT_GOLD)
 	bt.text = "모래 통"
 	UISkin.pixel(bt)
@@ -2097,6 +2098,40 @@ const ACH_ICON := {"sand": "sand", "needles": "needle", "sacks": "sack", "builds
 func craft_tex(id: String) -> Texture2D:
 	var path := "res://assets/ui/craft/%s.png" % id
 	return load(path) if ResourceLoader.exists(path) else null
+
+
+# ── 도구 고르기 (모래 통 오른쪽): Z 청소기 / X 삽 ──
+signal tool_requested(t: String)
+var tool_bar := VBoxContainer.new()
+var _tool_btns := {}
+
+func _build_tool_bar() -> void:
+	tool_bar.position = Vector2(166, 560)
+	tool_bar.add_theme_constant_override("separation", 6)
+	tool_bar.visible = false
+	tool_bar.add_to_group("hide_on_pause")
+	add_child(tool_bar)
+	for e in [["vacuum", "Z  청소기", "tool_vacuum"], ["shovel", "X  삽", "tool_shovel"]]:
+		var b := Button.new()
+		b.text = e[1]
+		var ip := "res://assets/ui/icons/%s.png" % e[2]
+		if ResourceLoader.exists(ip):
+			b.icon = load(ip)
+			b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 30)
+		b.custom_minimum_size = Vector2(118, 44)
+		b.tooltip_text = "청소기: 누르고 있으면 넓게 빨아들임 (돈이 잘 벌림)" if e[0] == "vacuum" else "삽: 누를 때마다 좁고 깊게 팜 (제단까지 길 내기·벽돌 깨기)"
+		UISkin.button(b, "gold", 14)
+		b.pressed.connect(func(): tool_requested.emit(e[0]))
+		tool_bar.add_child(b)
+		_tool_btns[e[0]] = b
+	set_tool("vacuum")
+
+
+func set_tool(t: String) -> void:
+	tool_bar.visible = GameState.shovel_unlocked
+	for k in _tool_btns:
+		UISkin.button(_tool_btns[k] as Button, "green" if k == t else "gold", 14)
 
 
 func dex_tex(id: String) -> Texture2D:

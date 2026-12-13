@@ -167,6 +167,8 @@ func _ready() -> void:
 	hud.menu_requested.connect(_on_menu_button)
 	menu.reset_requested.connect(_on_reset_requested)
 	hud.ult_requested.connect(_use_ult)
+	GameState.milestone_reached.connect(_on_milestone)
+	hud.tool_requested.connect(set_tool)
 	hud.built.connect(_on_built)
 	menu.start_game.connect(_on_title_start)
 	GameState.settings_changed.connect(_apply_settings)
@@ -420,6 +422,82 @@ func _apply_shake(delta: float) -> void:
 	var off := Vector3(_shake_noise.get_noise_2d(t, 0.0), _shake_noise.get_noise_2d(0.0, t), _shake_noise.get_noise_2d(t, t)) * SHAKE_MAX_OFFSET * amt
 	camera.position += off
 	camera.rotate_object_local(Vector3.BACK, _shake_noise.get_noise_2d(t * 0.7, 99.0) * 0.04 * amt)
+
+
+# ── 도구: 청소기 / 삽 ─────────────────────────────────────
+var tool := "vacuum"
+var _turbo_n := 0
+
+func set_tool(t: String) -> void:
+	if t == "shovel" and not GameState.shovel_unlocked:
+		return
+	if t == tool:
+		return
+	tool = t
+	vacuum.tool = t
+	Sfx.play("select", 1.2 if t == "shovel" else 1.0, -6.0)
+	hud.set_tool(t)
+
+
+## 청소기 한 번: 본 노즐 + (쌍둥이·세 갈래 노즐) + n번마다 터보(크게 휘몰아 흡입)
+func _vacuum_suck(hit: Vector3) -> void:
+	var r := GameState.suction_radius()
+	var mult := GameState.player_sand_mult()
+	var turbo := false
+	var te := GameState.turbo_every()
+	if te > 0:
+		_turbo_n += 1
+		if _turbo_n >= te:
+			_turbo_n = 0
+			turbo = true
+	field.suck(hit, r * (1.8 if turbo else 1.0), GameState.drill_damage(), mult)
+	var offs: Array = []
+	var n := GameState.nozzle_count()
+	if n > 1:
+		var right := camera.global_transform.basis.x
+		right.y = 0.0
+		right = right.normalized() * r * 1.9
+		offs = [right] if n == 2 else [right, -right]
+		for o in offs:
+			field.suck(hit + o, r, GameState.drill_damage(), mult)
+	vacuum.nozzle_offsets = offs
+	if turbo:
+		fx.spawn_puff(Vector3(hit.x, field.surface_height(hit) + 0.2, hit.z), SandField3D.SAND_LIGHT, 6, r * 1.8)
+		Sfx.play("soft", 1.4, -6.0)
+		add_trauma(0.06)
+
+
+## 삽 한 번: 좁고 깊게 (청소기보다 모래 값은 적게, 벽돌엔 강하게)
+func _shovel_dig(hit: Vector3) -> void:
+	vacuum.swing()
+	var rad := 0.45 if GameState.shovel_wide() else 0.22
+	var val := (1.0 if GameState.level("shovel") >= 8 else 0.6) * GameState.player_sand_mult()
+	for k in GameState.shovel_hits():
+		field.suck(hit, rad, GameState.drill_damage() * 2.5, val)
+	fx.spawn_debris(Vector3(hit.x, field.surface_height(hit) + 0.2, hit.z), SandField3D.SAND_LIGHT, 8)
+	Sfx.play("soft", randf_range(0.8, 1.0), -2.0)
+	add_trauma(0.1)
+
+
+func _on_milestone(key: String, lv: int, title: String, desc: String) -> void:
+	var icon := {"radius": "sand", "speed": "ult", "partner": "cat", "shovel": "build"}.get(key, "arrow_up")
+	hud.show_item_card(UISkin.icon(icon), "Lv.%d  %s!" % [lv, title], desc, Color(1.0, 0.85, 0.35))
+	Sfx.play("jingle_build", 1.0, -2.0)
+	add_trauma(0.2)
+	miu_say("ms_%s_%d" % [key, lv], "우와, %s다냥! 뭔가 달라졌다냥!" % title, true)
+
+
+## 1스테이지 모래산을 조금 치우면 미우가 삽을 가져옴 (새 도구 = 하는 방식이 바뀌는 업그레이드)
+func _check_shovel_unlock() -> void:
+	if GameState.shovel_unlocked or field.is_final or hud.guide_tutorial:
+		return
+	if field.progress() >= GameState.SHOVEL_UNLOCK_PROGRESS or GameState.stage >= 2:
+		GameState.shovel_unlocked = true
+		GameState.save_game()
+		hud.show_item_card(UISkin.icon("build"), "새 도구: 삽!", "X = 삽 (좁고 깊게, 벽돌에 강함) · Z = 청소기", Color(1.0, 0.85, 0.35))
+		miu_say("shovel", "모래 속에서 삽을 찾았다냥! 제단까지 깊게 팔 때 좋다냥!", true)
+		Sfx.play("jingle_rare", 1.0, -2.0)
+		hud.set_tool(tool)
 
 
 ## 아주 짧게 시간을 멈춤 (큰 순간에만). 되돌리는 타이머는 게임 속도와 상관없이 실제 시간으로
@@ -815,6 +893,7 @@ func _update_goal_and_hint(delta: float) -> void:
 	_hint_cd -= delta
 	if _goal_cd <= 0.0:
 		_goal_cd = 0.25
+		_check_shovel_unlock()
 		hud.set_goal(_goal_text())
 		_update_guide()
 	# 10%마다 마일스톤: 배너 + 소리 + 작은 보너스
@@ -1292,6 +1371,11 @@ func _unhandled_input(e: InputEvent) -> void:
 			_end_intro()
 			get_viewport().set_input_as_handled()
 		return
+	if e is InputEventKey and e.pressed and not e.echo and not input_blocked and not dessert.visible:
+		if (e as InputEventKey).keycode == KEY_Z:
+			set_tool("vacuum")
+		elif (e as InputEventKey).keycode == KEY_X:
+			set_tool("shovel")
 	if e is InputEventMouseButton:
 		var mb := e as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -1419,11 +1503,13 @@ func _process(delta: float) -> void:
 	if sucking:
 		_suck_timer -= delta
 		if _suck_timer <= 0.0 or _pending_click:
-			_suck_timer = GameState.suction_interval()
+			_suck_timer = GameState.suction_interval() if tool != "shovel" else GameState.shovel_cooldown()
 			if full:
 				fx.spawn_debris(vacuum.tip(), SandField3D.SAND_LIGHT, 3)   # 통이 가득 차서 헛돌며 뱉음
+			elif tool == "shovel":
+				_shovel_dig(hit)
 			else:
-				field.suck(hit, GameState.suction_radius(), GameState.drill_damage(), GameState.player_sand_mult())
+				_vacuum_suck(hit)
 				if randf() < 0.3:
 					fx.spawn_puff(Vector3(hit.x, field.surface_height(hit) + 0.1, hit.z), SandField3D.SAND_LIGHT, 1, 0.4 + GameState.suction_radius() * 0.4)
 				_try_collect_sparkle(hit)
@@ -1433,7 +1519,7 @@ func _process(delta: float) -> void:
 	else:
 		_suck_timer = 0.0
 	GameState.tick_rhythm(delta, sucking and not full)
-	Sfx.suction_on = sucking and not full
+	Sfx.suction_on = sucking and not full and tool != "shovel"
 	Sfx.suction_pitch = 0.9 + 0.04 * GameState.level("speed") + 0.15 * GameState.rhythm_tier()
 	_pending_click = false
 
