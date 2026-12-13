@@ -480,7 +480,7 @@ func _shovel_dig(hit: Vector3) -> void:
 
 
 func _on_milestone(key: String, lv: int, title: String, desc: String) -> void:
-	var icon := {"radius": "sand", "speed": "ult", "partner": "cat", "shovel": "build"}.get(key, "arrow_up")
+	var icon: String = {"radius": "sand", "speed": "ult", "partner": "cat", "shovel": "build"}.get(key, "arrow_up")
 	hud.show_item_card(UISkin.icon(icon), "Lv.%d  %s!" % [lv, title], desc, Color(1.0, 0.85, 0.35))
 	Sfx.play("jingle_build", 1.0, -2.0)
 	add_trauma(0.2)
