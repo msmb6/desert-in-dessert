@@ -1887,6 +1887,9 @@ func _build_skill_tree() -> void:
 	head.add_child(_close_button(toggle_tree, "닫기 (K)"))
 	var info := _label(Label.new(), 13, Color(0.8, 0.75, 0.65))
 	info.text = "포인트는 판매 목표 · 제단 도착으로 얻어요.   필살기는 R키"
+	info.visible = false     # 포인트 옆 "(다음: …)"과 같은 말 → 툴팁으로 (12/14 UI 줄이기)
+	tree_points.tooltip_text = info.text
+	tree_points.mouse_filter = Control.MOUSE_FILTER_STOP
 	v.add_child(info)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 16)   # 화면(1280)을 넘어 오른쪽이 잘리던 것
