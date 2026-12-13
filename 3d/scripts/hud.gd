@@ -1872,9 +1872,8 @@ func _build_skill_tree() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tree_root.add_child(center)
 	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", UISkin.window("", 24))
+	box.add_theme_stylebox_override("panel", UISkin.area_box("skill", 24))
 	center.add_child(box)
-	box.self_modulate = UISkin.area_tint("skill")
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	box.add_child(v)
@@ -2072,9 +2071,8 @@ func _build_achievements() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ach_root.add_child(center)
 	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", UISkin.window("", 24))
+	box.add_theme_stylebox_override("panel", UISkin.area_box("ach", 24))
 	center.add_child(box)
-	box.self_modulate = UISkin.area_tint("ach")
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	box.add_child(v)
@@ -2583,8 +2581,7 @@ func set_goal(text: String) -> void:
 func _build_dock() -> void:
 	dock.position = Vector2(1280 - 14 - 310, 62)
 	dock.custom_minimum_size = Vector2(310, 0)
-	dock.add_theme_stylebox_override("panel", UISkin.hud_panel(10))
-	dock.self_modulate = UISkin.area_tint("dock")       # 업그레이드 = 파랑
+	dock.add_theme_stylebox_override("panel", UISkin.area_box("dock", 10))       # 업그레이드 = 파랑
 	add_child(dock)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
@@ -2620,7 +2617,7 @@ func _build_dock() -> void:
 	for i in DOCK_ROWS:
 		var row := PanelContainer.new()
 		row.add_theme_stylebox_override("panel", UISkin.hud_panel(6))
-		row.self_modulate = Color.WHITE.lerp(UISkin.area_tint("dock"), 0.55)
+		row.self_modulate = Color.WHITE.lerp(UISkin.area_tint("dock"), 0.85)
 		row.mouse_filter = Control.MOUSE_FILTER_PASS
 		dock_list.add_child(row)
 		var h := HBoxContainer.new()
@@ -2948,8 +2945,7 @@ func _tick_tip_card(delta: float) -> void:
 func _build_guide() -> void:
 	guide_panel.position = Vector2(14, 62)
 	guide_panel.custom_minimum_size = Vector2(360, 0)
-	guide_panel.add_theme_stylebox_override("panel", UISkin.hud_panel(10))
-	guide_panel.self_modulate = UISkin.area_tint("guide")   # 할 일 = 초록
+	guide_panel.add_theme_stylebox_override("panel", UISkin.area_box("guide", 10))   # 할 일 = 초록
 	guide_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(guide_panel)
 	var v := VBoxContainer.new()

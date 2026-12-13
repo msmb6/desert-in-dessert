@@ -72,11 +72,35 @@ static func area_tint(area: String) -> Color:
 static func area_title(area: String) -> Color:
 	return AREA_TITLE.get(area, TEXT_GOLD)
 
-## 패널과 그 안의 카드들에 영역 색 입히기 (카드는 조금 옅게)
-static func paint_area(panel: Control, area: String) -> void:
-	var c := area_tint(area)
-	panel.self_modulate = c
-	_paint_cards(panel, Color.WHITE.lerp(c, 0.55))
+## 영역마다 다른 틀: 나무 그림 틀에 색만 입히면 갈색이 그대로라 구분이 안 됨 → 영역 색 판 + 밝은 테두리 + 그림자
+const AREA_BG := {
+	"guide": Color(0.07, 0.2, 0.12, 0.94), "dock": Color(0.06, 0.11, 0.24, 0.94), "workbench": Color(0.06, 0.11, 0.24, 0.96),
+	"merchant": Color(0.3, 0.13, 0.05, 0.96), "build": Color(0.15, 0.16, 0.19, 0.96), "kiln": Color(0.26, 0.06, 0.04, 0.96),
+	"craft": Color(0.04, 0.19, 0.21, 0.96), "skill": Color(0.14, 0.07, 0.25, 0.97), "ach": Color(0.2, 0.14, 0.03, 0.97),
+}
+
+static func has_area(area: String) -> bool:
+	return AREA_BG.has(area)
+
+static func area_box(area: String, content := 12.0) -> StyleBox:
+	if not AREA_BG.has(area):
+		return window("", content)
+	var s := StyleBoxFlat.new()
+	s.bg_color = AREA_BG[area]
+	s.border_color = area_title(area)
+	s.set_border_width_all(3)
+	s.set_corner_radius_all(6)
+	s.shadow_color = Color(0, 0, 0, 0.45)
+	s.shadow_size = 6
+	s.shadow_offset = Vector2(0, 3)
+	s.set_content_margin_all(content)
+	return s
+
+## 패널 틀을 영역 디자인으로, 안의 카드들은 영역 색을 진하게 입힘
+static func paint_area(panel: Control, area: String, content := 20.0) -> void:
+	panel.self_modulate = Color.WHITE
+	panel.add_theme_stylebox_override("panel", area_box(area, content))
+	_paint_cards(panel, Color.WHITE.lerp(area_tint(area), 0.85) if has_area(area) else Color.WHITE)
 
 static func _paint_cards(n: Node, c: Color) -> void:
 	for ch in n.get_children():
