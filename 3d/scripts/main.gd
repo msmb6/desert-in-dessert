@@ -73,7 +73,7 @@ var _test_t := 0.0
 var _test_cb: JavaScriptObject
 
 func _setup_test_hook() -> void:
-	if not (GameState.trial and OS.has_feature("web")):
+	if not ((GameState.trial or GameState.debug) and OS.has_feature("web")):
 		return
 	_test_cb = JavaScriptBridge.create_callback(_on_test_hold)
 	JavaScriptBridge.get_interface("window").ddHold = _test_cb
@@ -105,6 +105,13 @@ func _on_test_do(args: Array) -> void:
 					last.pressed.emit()
 		"tip": hud.show_tip_card("스킬트리가 열렸어요", "스킬 포인트로 영구 능력을 배워요. (K)", "스킬트리 열기", "skill")
 		"pour": hud.bin_view._draining = true
+		"tool": set_tool(p[1])
+		"dig":     # 화면 가운데 산비탈을 삽/청소기로 한 번 (테스트)
+			var at := Vector3(0.0, 0.0, 2.0)
+			if tool == "shovel":
+				_shovel_dig(at)
+			else:
+				_vacuum_suck(at)
 		"buy": GameState.buy(p[1])
 		"skill": GameState.buy_skill(p[1])
 		"build":
