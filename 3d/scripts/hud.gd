@@ -1571,6 +1571,8 @@ func _refresh_window() -> void:
 					ab.text = ("자동 판매: 켜짐  (주문용 %d개는 남김)" % GameState.sack_reserve()) if GameState.auto_sell else "자동 판매: 꺼짐  (누르면 켜기)"
 			if _w.has("hg_btn"):
 				var hgb := _w["hg_btn"] as Button
+				# 튜토리얼(첫 판매·첫 업그레이드) 동안은 흥정을 숨김 — 할 일과 상관없는 버튼이 끼어들지 않게
+				hgb.visible = GameState.has_building("research") or GameState.stage >= 2 or GameState.loop > 1
 				if _haggle_on:
 					hgb.text = "지금!"
 				elif GameState.haggle_left() > 0.0:
