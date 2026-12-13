@@ -2277,7 +2277,7 @@ func _refresh_achievements() -> void:
 			var prog := ""
 			if st == 0:
 				prog = "  (%s / %s)" % [GameState.fmt(minf(GameState.stat(a["stat"]), float(a["goal"]))), GameState.fmt(float(a["goal"]))]
-			var btns: Array[String] = ["", "보상 받기", "받음"]
+			var btns: Array[String] = ["", "받기", ""]   # 받은 건 버튼 없이 (흐리게) — 12/14 UI 줄이기
 			var btn: String = btns[st]
 			if a.get("hidden", false) and st == 0:
 				_ach_row("???", "숨겨진 업적 — 이것저것 해 보면 열려요", "?", "", false, Callable(), 0)
