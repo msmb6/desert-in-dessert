@@ -57,6 +57,7 @@ func _ready() -> void:
 	hx.add_theme_constant_override("separation", 6)
 	v.add_child(hx)
 	hx.add_child(_btn("보물상자 열기", _debug_chest, "gold", 120))
+	hx.add_child(_btn("도구 전부", _unlock_tools, "gold", 120))
 	hx.add_child(_btn("진주 +30", func(): GameState.pearls += 30; GameState.pearls_changed.emit(), "gold", 120))
 
 	v.add_child(_title("테스트 속도 (디버그에서만)"))
@@ -160,6 +161,14 @@ func _unlock_all() -> void:
 			GameState.owned_costumes.append(cid)
 	GameState.save_game()
 	_refresh_dessert()
+
+
+func _unlock_tools() -> void:
+	GameState.shovel_unlocked = true
+	GameState.drill_unlocked = true
+	GameState.save_game()
+	if main and main.get("hud"):
+		main.hud.set_tool(main.tool)
 
 
 func _debug_chest() -> void:
