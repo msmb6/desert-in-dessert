@@ -3000,11 +3000,11 @@ func _suggestions() -> Array:
 	var out: Array = []
 	for i in G.orders.size():
 		if G.can_fill_order(i):
-			out.append(["주문 납품 가능 (더 비싸게!)", "merchant"])
+			out.append(["주문 납품하기", "merchant"])
 			break
 	for t in G.BUILD_ORDER:
 		if G.can_build(t):
-			out.append(["%s 지을 수 있어요" % UISkin.josa(String(G.BUILDINGS[t]["name"]), "을", "를"), "build"])
+			out.append(["%s 짓기" % String(G.BUILDINGS[t]["name"]), "build"])
 			break
 	var ev := G.new_event_count("레일라")
 	if ev > 0:
@@ -3012,9 +3012,9 @@ func _suggestions() -> Array:
 	if G.dessert_unlocked() and G.new_event_count("네페르") + G.new_event_count("세크메트") > 0:
 		out.append(["히로인 새 이벤트", "dessert"])
 	if G.unclaimed_count() > 0:
-		out.append(["업적 보상 %d개 받기" % G.unclaimed_count(), "claim_ach"])
+		out.append(["업적 보상 받기 (%d)" % G.unclaimed_count(), "claim_ach"])
 	if G.skill_points > 0 and G.has_building("research"):
-		out.append(["스킬 포인트 %d개 쓰기" % G.skill_points, "skill"])
+		out.append(["스킬 배우기 (%d)" % G.skill_points, "skill"])
 	if G.sacks >= 20 and not G.auto_sell:
 		out.append(["포대 %d개 팔기" % G.sacks, "sell_sacks"])
 	return out.slice(0, 1)     # 추천은 하나만 (버튼이 여러 개면 뭘 해야 할지 오히려 헷갈림)
