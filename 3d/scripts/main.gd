@@ -1115,20 +1115,20 @@ func _update_guide() -> void:
 		pass
 	elif G.stat("sand") < 300.0:
 		step = 1
-		text = "마우스를 누른 채 모래산을 문질러 모래를 빨아들이세요."
+		text = "누른 채로 모래산을 문지르기!"
 		prog = G.stat("sand") / 300.0
 	elif G.stat("sacks") < 1.0:
 		step = 2
-		text = "왼쪽 아래 모래 통을 눌러 포대에 담으세요."
+		text = "모래 통을 눌러 포대에 담기"
 		prog = G.sack_fill / maxf(1.0, G.sack_size())
 		target = "bin"
 	elif G.total_sales <= 0.0:
 		step = 3
-		text = "상인 수레에서 포대를 팔아 돈을 버세요."
+		text = "상인 수레에서 포대 팔기"
 		target = "merchant"
 	elif G.level("radius") < 1:
 		step = 4
-		text = "오른쪽 상점에서 '흡입구 크기'를 사세요."
+		text = "오른쪽에서 '흡입구 크기' 사기"
 		prog = G.money / maxf(1.0, G.upgrade_cost("radius"))
 		target = "dock:radius"
 	elif not G.has_building("research"):
@@ -1139,7 +1139,7 @@ func _update_guide() -> void:
 		for m in cost:
 			need += float(cost[m])
 			have += minf(float(cost[m]), G.material_have(m))
-		text = "건설에서 '연구 책상'을 지으세요. (포대 3개)"
+		text = "건설에서 '연구 책상' 짓기"
 		prog = have / maxf(1.0, need)
 		target = "build"
 	if step != _last_step:
