@@ -1063,7 +1063,32 @@ func sack_size() -> float:           # 포대 하나 = 봉투 5개 분량의 모
 	return bag_size() * BAGS_PER_BUNDLE
 
 func sack_value() -> float:          # 모래 포대 하나 판매가
-	return sack_size() * sand_price()
+	return sack_size() * sand_price() * haggle_bonus()
+
+
+# ── 레일라와 흥정 (상인 수레의 타이밍 미니게임): 잘 맞추면 잠깐 포대 값 ↑ ──
+const HAGGLE_TIME := 120.0        # 오른 값이 유지되는 시간
+const HAGGLE_COOLDOWN := 180.0    # 다시 흥정할 수 있을 때까지
+var haggle_mult := 1.0
+var haggle_until := 0.0
+var haggle_ready_at := 0.0
+
+func haggle_left() -> float:
+	return maxf(0.0, haggle_until - _now())
+
+func haggle_bonus() -> float:
+	return haggle_mult if haggle_left() > 0.0 else 1.0
+
+func haggle_wait() -> float:       # 다음 흥정까지 남은 초 (0이면 지금 가능)
+	return maxf(0.0, haggle_ready_at - _now())
+
+## grade: 0 실패 / 1 좋음 / 2 완벽
+func do_haggle(grade: int) -> float:
+	haggle_mult = [1.0, 1.15, 1.3][clampi(grade, 0, 2)]
+	haggle_until = _now() + (HAGGLE_TIME if grade > 0 else 0.0)
+	haggle_ready_at = _now() + (HAGGLE_COOLDOWN if grade > 0 else 30.0)    # 실패하면 금방 다시
+	add_stat("haggles", 1)
+	return haggle_mult
 
 func kiln_slots() -> int:            # 용광로 하나가 동시에 녹이는 포대 수
 	return 2 if has_skill("big_kiln") else 1

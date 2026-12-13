@@ -498,6 +498,7 @@ func _process(delta: float) -> void:
 		controls_help.visible = GameState.stat("playtime") < 180.0 and GameState.stage < 2 and GameState.loop <= 1
 	_tick_tip_card(delta)
 	_update_money_counter(delta)
+	_tick_haggle(delta)
 	if _merchant_face_t > 0.0:
 		_merchant_face_t -= delta
 		if _merchant_face_t <= 0.0 and window.visible and window_kind == "merchant":
@@ -881,8 +882,10 @@ func _toggle_drain() -> void:
 ## 창 높이를 내용에 맞추되 화면(약 560px)을 넘으면 스크롤
 func _fit_window() -> void:
 	var need := window_body.get_combined_minimum_size()
-	window_scroll.custom_minimum_size = Vector2(need.x + 16.0, minf(need.y, 440.0))   # 창 아래가 단축바(y≈640)를 덮지 않게
+	window_scroll.custom_minimum_size = Vector2(need.x + 16.0, minf(need.y, 440.0 if window_kind != "merchant" else 520.0))   # 창 아래가 단축바(y≈640)를 덮지 않게
 	window.reset_size()
+	# 상인은 넓은 화면 (왼쪽 거래 + 오른쪽 레일라) — 오른쪽 상점과 겹치지 않게 조금 위·왼쪽에
+	window.position = Vector2(14, 58) if window_kind == "merchant" else Vector2(16, 80)
 
 
 func close_window() -> void:
@@ -1051,67 +1054,249 @@ var _merchant_face_t := 0.0
 func _merchant_face(expr: String, line: String, secs := 2.5) -> void:
 	if not _w.has("m_face"):
 		return
-	var path := MERCHANT_IMG % expr
-	if ResourceLoader.exists(path):
-		(_w["m_face"] as TextureRect).texture = load(path)
+	var tex := _merchant_tex(expr)
+	if tex:
+		(_w["m_face"] as TextureRect).texture = tex
 	(_w["m_line"] as Label).text = line
 	_merchant_face_t = secs
 
 
+const MERCHANT_BIG := "res://assets/character/merchant/big_%s.png"   # 넓은 상인 화면용 큰 그림 (없으면 얼굴 그림을 크게)
+const MERCHANT_TALK := [
+	["smile", "포대 숫자를 누르면 여기까지 안 와도 팔 수 있어요. …그래도 가끔 얼굴 보러 와요!"],
+	["think", "주문은 모아서 납품하면 값을 두 배 가까이 쳐 드려요. 장사는 타이밍이죠~"],
+	["laugh", "유리는 포대보다 훨씬 비싸요. 용광로를 지어 보세요, 후훗."],
+	["smile", "흥정은 3분에 한 번만이에요. 욕심내면 귀가 쳐진다구요."],
+	["wow", "제단 밑에서 바늘 조각을 찾았다면서요? 사막에 소문 다 났어요!"],
+	["think", "보물상자에서 나온 건 도감에 모아 둬요. 다 모으면 값이 올라요~"],
+	["laugh", "모래 폭풍이 불면 장사가 잘돼요. 다들 모래를 털러 오거든요!"],
+]
+var _talk_i := -1
+var _haggle_on := false
+var _haggle_x := 0.0          # 0~1, 움직이는 바늘 위치
+var _haggle_dir := 1.0
+var _haggle_zone := 0.5       # 초록 칸 가운데
+
 func _build_merchant() -> void:
 	window_title.text = "상인 수레"
-	if ResourceLoader.exists(MERCHANT_IMG % "smile"):
-		var mh := HBoxContainer.new()
-		mh.add_theme_constant_override("separation", 10)
-		window_body.add_child(mh)
-		var fp := PanelContainer.new()
-		fp.add_theme_stylebox_override("panel", UISkin.card("gold", 3))
-		mh.add_child(fp)
-		var face := TextureRect.new()
-		face.custom_minimum_size = Vector2(96, 96)
-		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		face.texture = load(MERCHANT_IMG % "smile")
-		fp.add_child(face)
-		face.mouse_filter = Control.MOUSE_FILTER_STOP
-		face.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		face.gui_input.connect(func(e: InputEvent):
-			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-				var pk: Array = MERCHANT_POKE.pick_random()
-				_merchant_face(pk[0], pk[1], 2.5)
-				Sfx.play("pop", randf_range(1.1, 1.3), -6.0))
-		var mv := VBoxContainer.new()
-		mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		mh.add_child(mv)
-		var mn := _label(Label.new(), 16, Color(1, 0.7, 0.55))
-		mn.text = MERCHANT_NAME
-		UISkin.outline(mn, 4)
-		mv.add_child(mn)
-		var ml := _label(Label.new(), 14)
-		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		ml.custom_minimum_size = Vector2(250, 0)
-		ml.text = MERCHANT_HELLO.pick_random()
-		mv.add_child(ml)
-		_w["m_face"] = face
-		_w["m_line"] = ml
-		if not GameState.seen_comics.has("leila_hello"):
-			GameState.seen_comics.append("leila_hello")
-			GameState.save_game()
-			ml.text = "어서 오세요! 포대는 제가 사 드릴게요~"
-			face.texture = load(MERCHANT_IMG % "wow") if ResourceLoader.exists(MERCHANT_IMG % "wow") else face.texture
-			_merchant_face_t = 5.0
-		var sb := _button("레일라의 이야기", _on_merchant_story, 14)
-		_style_button(sb, 14, "pink")
-		sb.custom_minimum_size = Vector2(0, 34)
-		mv.add_child(sb)
-		_w["m_story"] = sb
-		var db := _button("오늘의 특가", _on_deal, 14)
-		_style_button(db, 14, "gold")
-		db.custom_minimum_size = Vector2(0, 34)
-		mv.add_child(db)
-		_w["m_deal"] = db
+	# 넓은 화면: 왼쪽 = 팔기·주문·업그레이드(스크롤), 오른쪽 = 레일라 큰 그림 + 대사 + 대화·흥정
+	var real_body := window_body
+	var wide := HBoxContainer.new()
+	wide.add_theme_constant_override("separation", 16)
+	real_body.add_child(wide)
+	var left_scroll := ScrollContainer.new()
+	left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	left_scroll.custom_minimum_size = Vector2(430, 470)
+	UISkin.scroll(left_scroll)
+	wide.add_child(left_scroll)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 8)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_scroll.add_child(left)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 8)
+	right.custom_minimum_size = Vector2(360, 0)
+	wide.add_child(right)
+	_build_merchant_right(right)
+	window_body = left          # 아래 기존 내용(_text·_sep·_upgrade_rows)은 왼쪽 칸으로
+	_build_merchant_left()
+	window_body = real_body
 
+
+func _build_merchant_right(right: VBoxContainer) -> void:
+	var fp := PanelContainer.new()
+	fp.add_theme_stylebox_override("panel", UISkin.card("gold", 3))
+	right.add_child(fp)
+	var face := TextureRect.new()
+	face.custom_minimum_size = Vector2(354, 270)
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	face.texture = _merchant_tex("smile")
+	fp.add_child(face)
+	face.mouse_filter = Control.MOUSE_FILTER_STOP
+	face.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	face.tooltip_text = "쓰다듬기"
+	face.gui_input.connect(_on_merchant_poke)
+	_w["m_face"] = face
+	# 대사창 (히로인 화면처럼 이름 + 말)
+	var dp := PanelContainer.new()
+	dp.add_theme_stylebox_override("panel", UISkin.card("", 10))
+	right.add_child(dp)
+	var dv := VBoxContainer.new()
+	dv.add_theme_constant_override("separation", 2)
+	dp.add_child(dv)
+	var mn := _label(Label.new(), 15, Color(1, 0.7, 0.55))
+	mn.text = "레일라"
+	UISkin.outline(mn, 4)
+	dv.add_child(mn)
+	var ml := _label(Label.new(), 15)
+	ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ml.custom_minimum_size = Vector2(330, 44)
+	ml.text = MERCHANT_HELLO.pick_random()
+	dv.add_child(ml)
+	_w["m_line"] = ml
+	if not GameState.seen_comics.has("leila_hello"):
+		GameState.seen_comics.append("leila_hello")
+		GameState.save_game()
+		ml.text = "어서 오세요! 포대는 제가 사 드릴게요~"
+		face.texture = _merchant_tex("wow")
+		_merchant_face_t = 5.0
+	# 흥정 막대 (흥정하기를 누르면 나타남: 움직이는 바늘을 초록 칸에서 멈추기)
+	var hb := Control.new()
+	hb.custom_minimum_size = Vector2(354, 26)
+	hb.visible = false
+	hb.mouse_filter = Control.MOUSE_FILTER_STOP
+	hb.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_on_haggle())
+	right.add_child(hb)
+	var bgc := ColorRect.new()
+	bgc.color = Color(0.25, 0.14, 0.08)
+	bgc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bgc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(bgc)
+	var good := ColorRect.new()
+	good.color = Color(0.45, 0.75, 0.3)
+	good.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(good)
+	var best := ColorRect.new()
+	best.color = Color(1.0, 0.85, 0.3)
+	best.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(best)
+	var nd := ColorRect.new()
+	nd.color = Color(1, 1, 1)
+	nd.size = Vector2(4, 34)
+	nd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(nd)
+	_w["hg_bar"] = hb
+	_w["hg_good"] = good
+	_w["hg_best"] = best
+	_w["hg_needle"] = nd
+	# 상호작용 버튼: 대화 · 흥정 / 이야기 · 특가
+	var r1 := HBoxContainer.new()
+	r1.add_theme_constant_override("separation", 8)
+	right.add_child(r1)
+	var tb := _button("대화하기", _on_merchant_talk, 15)
+	_style_button(tb, 15, "pink")
+	tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tb.custom_minimum_size = Vector2(0, 38)
+	r1.add_child(tb)
+	var hgb := _button("흥정하기", _on_haggle, 15)
+	_style_button(hgb, 15, "green")
+	hgb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hgb.custom_minimum_size = Vector2(0, 38)
+	r1.add_child(hgb)
+	_w["hg_btn"] = hgb
+	var r2 := HBoxContainer.new()
+	r2.add_theme_constant_override("separation", 8)
+	right.add_child(r2)
+	var sb := _button("레일라의 이야기", _on_merchant_story, 14)
+	_style_button(sb, 14, "pink")
+	sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sb.custom_minimum_size = Vector2(0, 34)
+	r2.add_child(sb)
+	_w["m_story"] = sb
+	var db := _button("오늘의 특가", _on_deal, 14)
+	_style_button(db, 14, "gold")
+	db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	db.custom_minimum_size = Vector2(0, 34)
+	r2.add_child(db)
+	_w["m_deal"] = db
+
+
+func _merchant_tex(expr: String) -> Texture2D:
+	for path in [MERCHANT_BIG % expr, MERCHANT_IMG % expr, MERCHANT_IMG % "smile"]:
+		if ResourceLoader.exists(path):
+			return load(path)
+	return null
+
+
+func _on_merchant_poke(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		var pk: Array = MERCHANT_POKE.pick_random()
+		_merchant_face(pk[0], pk[1], 2.5)
+		Sfx.play("pop", randf_range(1.1, 1.3), -6.0)
+		_merchant_hop()
+
+
+func _merchant_hop() -> void:
+	if not _w.has("m_face"):
+		return
+	var f: Control = _w["m_face"]
+	f.pivot_offset = f.size * Vector2(0.5, 1.0)
+	var tw := f.create_tween()
+	tw.tween_property(f, "scale", Vector2(1.03, 0.97), 0.06)
+	tw.tween_property(f, "scale", Vector2(0.98, 1.03), 0.08)
+	tw.tween_property(f, "scale", Vector2.ONE, 0.1)
+
+
+func _on_merchant_talk() -> void:
+	_talk_i = (_talk_i + 1) % MERCHANT_TALK.size()
+	var t: Array = MERCHANT_TALK[_talk_i]
+	_merchant_face(t[0], t[1], 6.0)
+	Sfx.play("pop", 0.9, -8.0)
+	_merchant_hop()
+
+
+## 흥정: 처음 누르면 바늘이 좌우로 움직이고, 한 번 더 누르면(또는 막대를 누르면) 멈춤
+func _on_haggle() -> void:
+	if not _w.has("hg_bar"):
+		return
+	if not _haggle_on:
+		if GameState.haggle_wait() > 0.0:
+			_merchant_face("think", "방금 했잖아요~ %d초만 쉬었다 해요." % int(ceilf(GameState.haggle_wait())), 3.0)
+			Sfx.play("error", 1.0, -8.0)
+			return
+		_haggle_on = true
+		_haggle_x = 0.0
+		_haggle_dir = 1.0
+		_haggle_zone = randf_range(0.25, 0.8)
+		var bar: Control = _w["hg_bar"]
+		bar.visible = true
+		var w := 354.0
+		(_w["hg_good"] as ColorRect).position = Vector2((_haggle_zone - 0.11) * w, 0)
+		(_w["hg_good"] as ColorRect).size = Vector2(0.22 * w, 26)
+		(_w["hg_best"] as ColorRect).position = Vector2((_haggle_zone - 0.035) * w, 0)
+		(_w["hg_best"] as ColorRect).size = Vector2(0.07 * w, 26)
+		_merchant_face("think", "흐응~ 얼마를 원하시는데요? (노란 칸에서 멈추면 대박!)", 30.0)
+		Sfx.play("click", 1.1, -6.0)
+		return
+	_haggle_on = false
+	var d := absf(_haggle_x - _haggle_zone)
+	var grade := 2 if d <= 0.035 else (1 if d <= 0.11 else 0)
+	var m := GameState.do_haggle(grade)
+	var lines := [
+		["laugh", "후훗, 그 값엔 못 사요~ 30초 뒤에 다시 와요!"],
+		["smile", "좋아요, 포대 값 +%d%% (2분)! 단골이니까요~" % int(round((m - 1.0) * 100.0))],
+		["wow", "에엣, 이건 손해인데…! 포대 값 +%d%% (2분)!" % int(round((m - 1.0) * 100.0)) ],
+	]
+	_merchant_face(lines[grade][0], lines[grade][1], 4.0)
+	Sfx.play("cash" if grade > 0 else "error", 1.0 + 0.1 * grade, -4.0)
+	if grade > 0:
+		_float_at(_w["hg_btn"], "포대 값 +%d%%" % int(round((m - 1.0) * 100.0)), Color(0.7, 1.0, 0.5))
+	var bar2: Control = _w["hg_bar"]
+	var tw := bar2.create_tween()
+	tw.tween_interval(0.8)
+	tw.tween_callback(func(): if is_instance_valid(bar2): bar2.visible = false)
+	_refresh_window()
+
+
+func _tick_haggle(delta: float) -> void:
+	if not _haggle_on or not _w.has("hg_needle") or not window.visible or window_kind != "merchant":
+		_haggle_on = false
+		return
+	_haggle_x += _haggle_dir * delta * 0.9
+	if _haggle_x >= 1.0:
+		_haggle_x = 1.0
+		_haggle_dir = -1.0
+	elif _haggle_x <= 0.0:
+		_haggle_x = 0.0
+		_haggle_dir = 1.0
+	(_w["hg_needle"] as ColorRect).position = Vector2(_haggle_x * 354.0 - 2.0, -4.0)
+
+
+func _build_merchant_left() -> void:
 	_w["sack_info"] = _text(16)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
@@ -1383,15 +1568,26 @@ func _refresh_window() -> void:
 				else:
 					ab.disabled = false
 					ab.text = ("자동 판매: 켜짐  (주문용 %d개는 남김)" % GameState.sack_reserve()) if GameState.auto_sell else "자동 판매: 꺼짐  (누르면 켜기)"
+			if _w.has("hg_btn"):
+				var hgb := _w["hg_btn"] as Button
+				if _haggle_on:
+					hgb.text = "지금!"
+				elif GameState.haggle_left() > 0.0:
+					hgb.text = "포대 +%d%%  %d초" % [int(round((GameState.haggle_mult - 1.0) * 100.0)), int(ceilf(GameState.haggle_left()))]
+				elif GameState.haggle_wait() > 0.0:
+					hgb.text = "흥정 %d초 뒤" % int(ceilf(GameState.haggle_wait()))
+				else:
+					hgb.text = "흥정하기"
 			if _w.has("m_deal"):
 				GameState.deal_refresh()
 				var db := _w["m_deal"] as Button
 				db.visible = GameState.dessert_unlocked()   # 진주는 옷을 살 수 있을 때부터 쓸모 있음
 				if GameState.deal_left > 0:
-					db.text = "오늘의 특가: 사막 진주 1개 — %s  (남은 %d)" % [GameState.fmt(GameState.deal_price()), GameState.deal_left]
+					db.text = "진주 특가 %s  (%d)" % [GameState.fmt(GameState.deal_price()), GameState.deal_left]
+					db.tooltip_text = "오늘의 특가: 돈으로 사막 진주 1개 (하루 %d번)" % GameState.DEAL_PER_DAY
 					db.disabled = GameState.money < GameState.deal_price()
 				else:
-					db.text = "오늘의 특가는 다 팔렸어요 (내일 다시)"
+					db.text = "특가 매진 (내일)"
 					db.disabled = true
 			if _w.has("m_story"):
 				var sb := _w["m_story"] as Button
