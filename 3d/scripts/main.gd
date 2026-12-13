@@ -194,6 +194,7 @@ func _ready() -> void:
 	menu.reset_requested.connect(_on_reset_requested)
 	menu.help_requested.connect(hud.show_help)
 	hud.ult_requested.connect(_use_ult)
+	_set_hose_end.call_deferred()
 	GameState.milestone_reached.connect(_on_milestone)
 	hud.tool_requested.connect(set_tool)
 	hud.built.connect(_on_built)
@@ -543,6 +544,11 @@ func _check_shovel_unlock() -> void:
 		miu_say("shovel", "모래 속에서 삽을 찾았다냥! 제단까지 깊게 팔 때 좋다냥!", true)
 		Sfx.play("jingle_rare", 1.0, -2.0)
 		hud.set_tool(tool)
+
+
+## 청소기 호스 끝 = 포대자루 (모래가 그리로 간다는 게 보이게)
+func _set_hose_end() -> void:
+	vacuum.hose_end = workshop.to_global(workshop.POS_SACKS + Vector3(0, 1.4, 0))
 
 
 ## 아주 짧게 시간을 멈춤 (큰 순간에만). 되돌리는 타이머는 게임 속도와 상관없이 실제 시간으로
@@ -955,6 +961,7 @@ func _update_goal_and_hint(delta: float) -> void:
 	_hint_cd -= delta
 	if _goal_cd <= 0.0:
 		_goal_cd = 0.25
+		vacuum.hose_clear = field.max_surface()     # 호스가 산을 넘어가게 (0.25초마다)
 		_check_shovel_unlock()
 		hud.set_goal(_goal_text())
 		_update_guide()

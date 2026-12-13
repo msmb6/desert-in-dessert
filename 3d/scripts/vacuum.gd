@@ -12,7 +12,7 @@ var weight := 0.0   # 모래 통이 찰수록 무거워져서 노즐이 굼뜨�
 var _t := 0.0
 var body_mat := StandardMaterial3D.new()
 var _tier := -1
-const HOSE_SEGS := 14
+const HOSE_SEGS := 28
 var hose_mat := StandardMaterial3D.new()
 var _hose_segs: Array = []
 var _hose_bands: Array = []
@@ -28,7 +28,9 @@ var _mouth := MeshInstance3D.new()
 var _swing := 0.0
 var _last_lv := -1
 var _pop := 0.0          # 업그레이드를 산 순간 노즐이 '뿅' 커졌다 돌아옴
-const SHOW_HOSE := false   # 화면 밖으로 이어지던 호스는 뺌 (12/14 — 없어도 됨, 시야만 가림)
+const SHOW_HOSE := true    # 호스는 화면 밖(오른쪽 아래)이 아니라 '포대자루'로 이어짐 (12/14 사용자 제안)
+var hose_end := Vector3.INF   # main이 포대자루 위치를 넣어 줌
+var hose_clear := 0.0          # 산 꼭대기 높이 (호스가 산을 뚫지 않게)
 const SIZE := 1.5   # 카메라가 멀어서 노즐이 점처럼 보였음 → 크게 (12/14)
 const TIER_COLORS := [Color(0.3, 0.75, 0.72), Color(0.78, 0.45, 0.25), Color(0.82, 0.84, 0.88), Color(1.0, 0.8, 0.3)]   # 기본 → 구리 → 은 → 금
 const RHYTHM_RING := [Color(1, 0.95, 0.7), Color(0.6, 0.9, 1.0), Color(0.75, 1.0, 0.5), Color(1.0, 0.6, 0.3)]
@@ -342,12 +344,22 @@ func _update_hose() -> void:
 	if cam == null or _hose_segs.is_empty():
 		return
 	var a := global_position + Vector3(0, 0.68 * head.scale.y, 0)
-	var cb := cam.global_transform.basis
-	var b := cam.global_position + cb.x * 2.2 - cb.y * 1.8 - cb.z * 1.0
-	var mid := (a + b) * 0.5
-	var sag := 0.6 + a.distance_to(b) * 0.08
-	var c := Vector3(mid.x, minf(a.y, b.y) - sag + 1.2, mid.z)
-	c.y = maxf(c.y, a.y + 0.4)
+	var b: Vector3
+	var c: Vector3
+	if hose_end != Vector3.INF:
+		# 노즐 → 포대자루: 산을 넘어가게 위로 둥글게
+		b = hose_end
+		var mid := (a + b) * 0.5
+		c = mid + Vector3(0, 2.0 + a.distance_to(b) * 0.35, 0)
+		c.y = maxf(c.y, maxf(a.y, b.y) + 2.0)
+		c.y = maxf(c.y, 2.0 * (hose_clear + 1.0) - (a.y + b.y) * 0.5)   # 곡선 꼭대기가 산보다 높게
+	else:
+		var cb := cam.global_transform.basis
+		b = cam.global_position + cb.x * 2.2 - cb.y * 1.8 - cb.z * 1.0
+		var mid2 := (a + b) * 0.5
+		var sag := 0.6 + a.distance_to(b) * 0.08
+		c = Vector3(mid2.x, minf(a.y, b.y) - sag + 1.2, mid2.z)
+		c.y = maxf(c.y, a.y + 0.4)
 	var prev := a
 	for k in HOSE_SEGS:
 		var t := float(k + 1) / HOSE_SEGS
