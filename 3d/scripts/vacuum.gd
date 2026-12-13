@@ -28,6 +28,7 @@ var _mouth := MeshInstance3D.new()
 var _swing := 0.0
 var _last_lv := -1
 var _pop := 0.0          # 업그레이드를 산 순간 노즐이 '뿅' 커졌다 돌아옴
+const SHOW_HOSE := false   # 화면 밖으로 이어지던 호스는 뺌 (12/14 — 없어도 됨, 시야만 가림)
 const SIZE := 1.5   # 카메라가 멀어서 노즐이 점처럼 보였음 → 크게 (12/14)
 const TIER_COLORS := [Color(0.3, 0.75, 0.72), Color(0.78, 0.45, 0.25), Color(0.82, 0.84, 0.88), Color(1.0, 0.8, 0.3)]   # 기본 → 구리 → 은 → 금
 const RHYTHM_RING := [Color(1, 0.95, 0.7), Color(0.6, 0.9, 1.0), Color(0.75, 1.0, 0.5), Color(1.0, 0.6, 0.3)]
@@ -301,7 +302,7 @@ func _process(delta: float) -> void:
 		drill.position = Vector3(sin(_t * 80.0) * 0.02 if active else 0.0, 0.0, 0.0)
 	head.visible = not is_shovel
 	for m in _hose_segs + _hose_bands:
-		(m as Node3D).visible = not is_shovel
+		(m as Node3D).visible = SHOW_HOSE and not is_shovel
 	_mouth.visible = not is_shovel
 	shovel.visible = tool == "shovel"
 	if is_shovel:
@@ -327,7 +328,8 @@ func _process(delta: float) -> void:
 			h2.global_position = p + Vector3(0, 0.3 + (sin(_t * 60.0 + k) * 0.01 if active else 0.0), 0)
 			h2.scale = Vector3(0.6, 0.6, 0.6) * s
 	if not is_shovel:
-		_update_hose()
+		if SHOW_HOSE:
+			_update_hose()
 
 
 func swing() -> void:
