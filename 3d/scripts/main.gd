@@ -48,6 +48,7 @@ var _hint_cd := 0.0
 var _goal_cd := 0.0
 var _cash_cd := 0.0
 var _brick_sfx_cd := 0.0
+var _brick_nag := 0   # 청소기로 벽돌을 붙잡고 있는 횟수 → 드릴 안내
 var menu = preload("res://scripts/menu.gd").new()
 var altar = preload("res://scripts/altar_3d.gd").new()   # 모래산 밑바닥 정중앙의 제단
 var sun := DirectionalLight3D.new()
@@ -908,6 +909,12 @@ func _on_block_hit(at: Vector3, broken: bool, color: Color) -> void:
 			Sfx.play("brick", randf_range(0.9, 1.1), -3.0 if mine else -12.0)
 		if mine:
 			add_trauma(0.12)
+	# 청소기로 벽돌만 계속 긁고 있으면 드릴을 알려 줌 (한 번)
+	if tool == "vacuum" and GameState.drill_unlocked and _holding \
+			and Vector2(at.x - vacuum.global_position.x, at.z - vacuum.global_position.z).length() < GameState.suction_radius() + 1.0:
+		_brick_nag += 1
+		if _brick_nag == 40:
+			miu_say("drill_hint", "벽돌엔 드릴(C)이 훨씬 빠르다냥!", true)
 
 
 func _on_built(pad: int) -> void:
