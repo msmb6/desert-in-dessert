@@ -1557,7 +1557,18 @@ func _build_craft() -> void:
 			row.add_theme_stylebox_override("panel", UISkin.card("", 8))
 			window_body.add_child(row)
 			var h := HBoxContainer.new()
+			h.add_theme_constant_override("separation", 8)
 			row.add_child(h)
+			var ct := craft_tex(id)
+			if ct:
+				var ci := TextureRect.new()
+				ci.texture = ct
+				ci.custom_minimum_size = Vector2(44, 44)
+				ci.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				ci.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				ci.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				ci.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				h.add_child(ci)
 			var tv := VBoxContainer.new()
 			tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			tv.add_theme_constant_override("separation", 0)
@@ -2082,6 +2093,11 @@ const ACH_ICON := {"sand": "sand", "needles": "needle", "sacks": "sack", "builds
 	"affection": "nefer", "both_love": "sekhmet", "blessings": "nefer", "gifts": "dessert", "events": "leila",
 	"orders": "merchant", "sales": "coin", "chests": "ach", "dex": "ach", "bricks": "build", "crafts": "glass",
 	"pets": "miu", "ults": "ult", "sparkles": "skill", "loop": "flag", "cleared": "flag"}
+
+func craft_tex(id: String) -> Texture2D:
+	var path := "res://assets/ui/craft/%s.png" % id
+	return load(path) if ResourceLoader.exists(path) else null
+
 
 func dex_tex(id: String) -> Texture2D:
 	var path := "res://assets/ui/dex/%s.png" % id

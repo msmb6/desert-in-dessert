@@ -123,7 +123,17 @@ func _ready() -> void:
 		if GameState.CRAFTS[id]["kind"] != "gift":
 			continue
 		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 6)
 		gift_panel.add_child(h)
+		var gp := "res://assets/ui/craft/%s.png" % id
+		if ResourceLoader.exists(gp):
+			var gi := TextureRect.new()
+			gi.texture = load(gp)
+			gi.custom_minimum_size = Vector2(34, 34)
+			gi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			gi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			gi.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			h.add_child(gi)
 		var l := _lab(Label.new(), 15, Color(0.35, 0.25, 0.25))
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(l)
