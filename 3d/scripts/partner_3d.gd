@@ -45,6 +45,47 @@ func _ready() -> void:
 	sprite.position = Vector3(0, PARTNER_HEIGHT * 0.5, 0)
 	add_child(sprite)
 	_make_outline()
+	_make_cart()
+
+
+## 파트너 훈련 Lv4 '고양이 수레': 고양이 뒤에 작은 나무 수레가 따라다님 (업그레이드가 눈에 보이게)
+var cart := Node3D.new()
+func _make_cart() -> void:
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.6, 0.4, 0.22)
+	var box := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.42, 0.18, 0.3)
+	bm.material = wood
+	box.mesh = bm
+	box.position = Vector3(0, 0.2, 0)
+	cart.add_child(box)
+	var sand := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.17
+	sm.height = 0.16
+	var sandm := StandardMaterial3D.new()
+	sandm.albedo_color = Color(0.93, 0.78, 0.5)
+	sm.material = sandm
+	sand.mesh = sm
+	sand.position = Vector3(0, 0.3, 0)
+	cart.add_child(sand)
+	var wm := CylinderMesh.new()
+	wm.top_radius = 0.08
+	wm.bottom_radius = 0.08
+	wm.height = 0.04
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.3, 0.2, 0.12)
+	wm.material = dark
+	for sx in [-1.0, 1.0]:
+		var w := MeshInstance3D.new()
+		w.mesh = wm
+		w.rotation = Vector3(0, 0, PI * 0.5)
+		w.position = Vector3(0.0, 0.08, sx * 0.17)
+		w.rotation = Vector3(PI * 0.5, 0, 0)
+		cart.add_child(w)
+	cart.visible = false
+	add_child(cart)
 
 
 ## 복장: 고양이별 복장 그림(outfits/<id>_<번호>.png) → 공용 그림(outfits/<id>.png) → 없으면 고양이 그림에 복장 색을 살짝
@@ -230,6 +271,10 @@ func _process(delta: float) -> void:
 			bubble.visible = false
 			if emote:
 				emote.visible = false
+	cart.visible = GameState.level("partner") >= 4
+	if cart.visible:
+		cart.position = Vector3(0.55 if sprite.flip_h else -0.55, 0.0, 0.1)
+		cart.rotation.z = sin(_t * 12.0) * 0.06 if moving else 0.0
 	var bob: float = absf(sin(_t * 10.0)) * 0.12 if moving else 0.0
 	sprite.position = Vector3(0, PARTNER_HEIGHT * 0.5 + bob, 0)
 	sprite.scale = Vector3(1.0 + _squish * 0.08, 1.0 - _squish * 0.08, 1.0)
