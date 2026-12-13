@@ -484,7 +484,7 @@ func _on_milestone(key: String, lv: int, title: String, desc: String) -> void:
 	hud.show_item_card(UISkin.icon(icon), "Lv.%d  %s!" % [lv, title], desc, Color(1.0, 0.85, 0.35))
 	Sfx.play("jingle_build", 1.0, -2.0)
 	add_trauma(0.2)
-	miu_say("ms_%s_%d" % [key, lv], "우와, %s다냥! 뭔가 달라졌다냥!" % title, true)
+	miu_say("ms_%s_%d" % [key, lv], "우와, %s! 뭔가 달라졌다냥!" % UISkin.josa(title, "이다냥", "다냥"), true)
 
 
 ## 1스테이지 모래산을 조금 치우면 미우가 삽을 가져옴 (새 도구 = 하는 방식이 바뀌는 업그레이드)
