@@ -459,6 +459,8 @@ var _sandbox_prefix := "user://sandbox_"
 
 var trial := false
 var debug := false
+var base_time_scale := 1.0     # 디버그 모드: 게임 속도 배수 (연출 슬로모션이 끝나면 이 값으로 돌아감)
+var debug_income := 1.0        # 디버그 모드: 판매 수입 배수 (본 게임은 늘 1)
 var _reset_req := false
 
 
@@ -549,6 +551,7 @@ func add_money(amount: float) -> void:
 func add_sales(amount: float, kind: String) -> void:
 	if amount <= 0.0:
 		return
+	amount *= debug_income
 	total_sales += amount
 	set_stat("sales", total_sales)
 	add_money(amount)

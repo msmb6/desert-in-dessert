@@ -424,9 +424,9 @@ func _apply_shake(delta: float) -> void:
 
 ## 아주 짧게 시간을 멈춤 (큰 순간에만). 되돌리는 타이머는 게임 속도와 상관없이 실제 시간으로
 func hit_stop(duration: float, slow := 0.05) -> void:
-	Engine.time_scale = slow
+	Engine.time_scale = slow * GameState.base_time_scale
 	await get_tree().create_timer(duration, true, false, true).timeout
-	Engine.time_scale = 1.0
+	Engine.time_scale = GameState.base_time_scale
 
 
 # ── 고양이 ────────────────────────────────────────────────
@@ -673,12 +673,12 @@ func _altar_awaken(from: Vector3) -> void:
 
 ## 잠깐 슬로모션 (실제 시간 기준으로 되돌림)
 func _slowmo(real_secs: float, scale: float) -> void:
-	Engine.time_scale = scale
+	Engine.time_scale = scale * GameState.base_time_scale
 	await get_tree().create_timer(real_secs, true, false, true).timeout
 	for k in 4:   # 0.4초에 걸쳐 원래 속도로 (실제 시간 기준)
-		Engine.time_scale = lerpf(scale, 1.0, float(k + 1) / 4.0)
+		Engine.time_scale = lerpf(scale, 1.0, float(k + 1) / 4.0) * GameState.base_time_scale
 		await get_tree().create_timer(0.1, true, false, true).timeout
-	Engine.time_scale = 1.0
+	Engine.time_scale = GameState.base_time_scale
 
 
 func _on_pyramid_destroyed() -> void:

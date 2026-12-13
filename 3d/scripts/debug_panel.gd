@@ -59,6 +59,18 @@ func _ready() -> void:
 	hx.add_child(_btn("보물상자 열기", _debug_chest, "gold", 120))
 	hx.add_child(_btn("진주 +30", func(): GameState.pearls += 30; GameState.pearls_changed.emit(), "gold", 120))
 
+	v.add_child(_title("테스트 속도 (디버그에서만)"))
+	var hsp := HBoxContainer.new()
+	hsp.add_theme_constant_override("separation", 6)
+	v.add_child(hsp)
+	for sp in [1, 3, 10]:
+		hsp.add_child(_btn("속도 ×%d" % sp, _set_speed.bind(float(sp)), "gold", 78))
+	var hin := HBoxContainer.new()
+	hin.add_theme_constant_override("separation", 6)
+	v.add_child(hin)
+	for m in [1, 10, 100]:
+		hin.add_child(_btn("수입 ×%d" % m, _set_income.bind(float(m)), "gold", 78))
+
 	info = Label.new()
 	info.add_theme_font_size_override("font_size", 13)
 	info.add_theme_color_override("font_color", Color(1, 0.93, 0.75))
@@ -82,6 +94,15 @@ func _btn(t: String, cb: Callable, kind: String, w: float) -> Button:
 	return b
 
 
+func _set_speed(sp: float) -> void:
+	GameState.base_time_scale = sp
+	Engine.time_scale = sp
+
+
+func _set_income(m: float) -> void:
+	GameState.debug_income = m
+
+
 func _toggle() -> void:
 	panel.visible = not panel.visible
 
@@ -98,8 +119,9 @@ func _process(_d: float) -> void:
 	if on_title or get_tree().paused:
 		panel.visible = false
 	if panel.visible:
-		info.text = "지금 %d스테이지 · 네페르 Lv.%d · 세크메트 Lv.%d" % [
-			GameState.stage, GameState.affection_level, GameState.sek_affection_level]
+		info.text = "지금 %d스테이지 · 네페르 Lv.%d · 세크메트 Lv.%d\n속도 ×%s · 수입 ×%s" % [
+			GameState.stage, GameState.affection_level, GameState.sek_affection_level,
+			str(GameState.base_time_scale), str(GameState.debug_income)]
 
 
 func _go_stage(s: int) -> void:
