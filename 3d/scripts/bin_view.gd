@@ -181,15 +181,14 @@ func _draw() -> void:
 	var cap := GameState.bin_capacity()
 	var txt := "%s / %s" % [GameState.fmt(GameState.bin), GameState.fmt(cap)]
 	var ty := JAR.end.y + 46.0
-	draw_string_outline(_font, Vector2(0, ty), txt, HORIZONTAL_ALIGNMENT_CENTER, 150, 15, 5, Color(0, 0, 0, 0.8))
-	draw_string(_font, Vector2(0, ty), txt, HORIZONTAL_ALIGNMENT_CENTER, 150, 15, Color(1, 0.95, 0.85))
+	var hover := Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position())
+	if hover:    # 숫자는 마우스를 올렸을 때만 (통 그림으로 얼마나 찼는지 보임 — 12/14 UI 줄이기)
+		draw_string_outline(_font, Vector2(0, ty), txt, HORIZONTAL_ALIGNMENT_CENTER, 150, 15, 5, Color(0, 0, 0, 0.8))
+		draw_string(_font, Vector2(0, ty), txt, HORIZONTAL_ALIGNMENT_CENTER, 150, 15, Color(1, 0.95, 0.85))
 	var mid := JAR.position.y + JAR.size.y * 0.45
 	if full and not pouring:
-		_center_text("가득 참!", mid - 10.0, 15, Color(1, 0.75, 0.5))
-		_center_text("눌러서 비우기", mid + 10.0, 13, Color(1, 0.9, 0.7))
-	elif pouring:
-		_center_text("비우는 중", JAR.position.y + 14, 13, Color(0.8, 0.95, 1))
-	elif r > 0.0 and r < 1.0 and (Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position())):
+		_center_text("가득! 누르기", mid, 15, Color(1, 0.75, 0.5))
+	elif r > 0.0 and r < 1.0 and hover and not pouring:
 		_center_text("눌러서 비우기", JAR.position.y + 14, 12, Color(1, 0.95, 0.85))
 
 
