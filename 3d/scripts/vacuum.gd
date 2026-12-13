@@ -21,6 +21,9 @@ var nozzle_offsets: Array = []     # 쌍둥이·세 갈래 노즐: 본 노즐 �
 var _extra: Array = []             # [링, 작은 노즐] 쌍
 var shovel := Node3D.new()
 var drill := Node3D.new()
+var _fins := Node3D.new()        # 구리 단계부터: 노즐 옆 날개
+var _lamp := MeshInstance3D.new() # 은 단계부터: 노즐 위 빛나는 등
+var _lamp_mat := StandardMaterial3D.new()
 var _mouth := MeshInstance3D.new()
 var _swing := 0.0
 var _last_lv := -1
@@ -167,6 +170,28 @@ func _ready() -> void:
 	drill.visible = false
 	drill.scale = Vector3.ONE * 1.5
 	add_child(drill)
+	# 청소기 단계 장식 (업그레이드가 모양으로 보이게)
+	var fin_mesh := BoxMesh.new()
+	fin_mesh.size = Vector3(0.06, 0.3, 0.22)
+	fin_mesh.material = body_mat
+	for sx in [-1.0, 1.0]:
+		var f := MeshInstance3D.new()
+		f.mesh = fin_mesh
+		f.position = Vector3(sx * 0.3, 0.3, 0)
+		f.rotation = Vector3(0, 0, -sx * 0.5)
+		_fins.add_child(f)
+	_fins.visible = false
+	head.add_child(_fins)
+	var lm := SphereMesh.new()
+	lm.radius = 0.09
+	lm.height = 0.18
+	_lamp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_lamp_mat.albedo_color = Color(0.6, 1.0, 1.0)
+	lm.material = _lamp_mat
+	_lamp.mesh = lm
+	_lamp.position = Vector3(0, 0.3, 0)
+	_lamp.visible = false
+	head.add_child(_lamp)
 
 
 func tip() -> Vector3:
@@ -190,6 +215,11 @@ func _process(delta: float) -> void:
 	# 업그레이드가 눈에 보이게: 흡입구 레벨만큼 노즐이 커지고, 레벨 합에 따라 색이 구리·은·금으로
 	var lv := GameState.level("radius") + GameState.level("speed")
 	var tier := 3 if lv >= 15 else (2 if lv >= 10 else (1 if lv >= 5 else 0))   # 느려진 밸런스에 맞춰 (구리·은·금이 실제로 보이게)
+	_fins.visible = tier >= 1
+	_lamp.visible = tier >= 2
+	if _lamp.visible:
+		var glow := 0.75 + 0.25 * sin(_t * (8.0 if active else 2.0))
+		_lamp_mat.albedo_color = (Color(1.0, 0.9, 0.4) if tier >= 3 else Color(0.6, 1.0, 1.0)) * glow
 	if tier != _tier:
 		_tier = tier
 		body_mat.albedo_color = TIER_COLORS[tier]
