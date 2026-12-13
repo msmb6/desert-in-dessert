@@ -1764,7 +1764,8 @@ func _refresh_window() -> void:
 			if empty > 0:
 				var p := window_index if window_index >= 0 and GameState.pads[window_index]["type"] == "" else GameState.first_empty_pad()
 				where = "  →  %d번 부지에 지어져요" % (p + 1)
-			(_w["pads"] as Label).text = "빈 부지 %d / %d%s" % [empty, GameState.PADS, where]
+			(_w["pads"] as Label).text = "빈 부지가 없어요" if empty <= 0 else ""
+			(_w["pads"] as Label).visible = empty <= 0      # 부지 안내는 꽉 찼을 때만 (12/14 UI 줄이기)
 			for type in GameState.BUILD_ORDER:
 				var c: Dictionary = _w["card_" + type]
 				var b: Button = c["btn"]
@@ -1780,7 +1781,7 @@ func _refresh_window() -> void:
 					b.disabled = true
 					mats.visible = false
 				else:
-					mats.visible = true
+					mats.visible = not GameState.can_build(type)    # 재료가 다 모이면 막대 대신 초록 버튼만
 					_material_rows(mats, GameState.build_cost(type))
 					b.text = "건설하기" if empty > 0 else "부지 없음"
 					b.disabled = not GameState.can_build(type) or empty <= 0
@@ -1788,7 +1789,7 @@ func _refresh_window() -> void:
 			var k2: Dictionary = GameState.pads[window_index]
 			var q: Array = k2["craft"]
 			var now: String = "쉬는 중" if q.is_empty() else "%s 만드는 중 (대기 %d개)" % [GameState.CRAFTS[q[0]]["name"], q.size() - 1]
-			(_w["info"] as Label).text = "유리 %s개\n%s" % [GameState.fmt(floorf(GameState.glass)), now]
+			(_w["info"] as Label).text = "유리 %s  ·  %s" % [GameState.fmt(floorf(GameState.glass)), now]
 			(_w["bar"] as ProgressBar).value = float(k2["ct"]) if not q.is_empty() else 0.0
 			var recipes: Dictionary = _w["recipes"]
 			for id in recipes:
@@ -1802,8 +1803,9 @@ func _refresh_window() -> void:
 			var k: Dictionary = GameState.pads[window_index]
 			var slots: Array = k["slots"]
 			var stock: int = economy.kiln_stock(window_index)
-			(_w["info"] as Label).text = "재고  %d / %d 포대   (가진 포대 %d개)\n포대 1개 → 유리 %s개  (%s초)" % [
-				stock, GameState.KILN_STOCK, GameState.sacks, GameState.fmt(GameState.glass_per_sack()), "%.1f" % GameState.kiln_time()]
+			(_w["info"] as Label).text = "재고 %d / %d  ·  포대 1 → 유리 %s" % [
+				stock, GameState.KILN_STOCK, GameState.fmt(GameState.glass_per_sack())]
+			(_w["info"] as Label).tooltip_text = "가진 포대 %d개 · 한 번 굽는 데 %.1f초" % [GameState.sacks, GameState.kiln_time()]
 			(_w["stock_bar"] as ProgressBar).value = float(stock) / float(GameState.KILN_STOCK)
 			var bars: Array = _w["bars"]
 			for i in bars.size():
@@ -1814,11 +1816,11 @@ func _refresh_window() -> void:
 			(_w["feedall"] as Button).disabled = GameState.sacks <= 0 or stock >= GameState.KILN_STOCK
 			if _w.has("temp_bar"):
 				(_w["temp_bar"] as ProgressBar).value = economy.temp
-				var t: String = "온도: 초록 구간(55~82%)이면 굽는 속도 ×2"
+				var t: String = "초록 칸 = 속도 ×2"
 				if economy.overheat > 0.0:
-					t = "너무 뜨거워요! 잠깐 식는 중"
+					t = "너무 뜨거워요! 식는 중"
 				elif economy.temp_in_zone():
-					t = "적정 온도! 굽는 속도 ×2"
+					t = "적정 온도! ×2"
 				(_w["temp_label"] as Label).text = t
 	for key in _w_rows:
 		var r: Dictionary = _w_rows[key]
