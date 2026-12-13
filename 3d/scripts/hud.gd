@@ -1280,7 +1280,7 @@ func _on_haggle() -> void:
 		(_w["hg_good"] as ColorRect).size = Vector2(0.22 * w, 26)
 		(_w["hg_best"] as ColorRect).position = Vector2((_haggle_zone - 0.035) * w, 0)
 		(_w["hg_best"] as ColorRect).size = Vector2(0.07 * w, 26)
-		_merchant_face("think", "흐응~ 얼마를 원하시는데요? (노란 칸에서 멈추면 대박!)", 30.0)
+		_merchant_face("think", "흐응~ 얼마를 원하시는데요? (노란 칸에서 멈추기 · Space)", 30.0)
 		Sfx.play("click", 1.1, -6.0)
 		return
 	_haggle_on = false
@@ -1965,6 +1965,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			ult_requested.emit()
 		elif e.keycode == KEY_V:
 			follow_toggled.emit()
+			get_viewport().set_input_as_handled()
+		elif e.keycode == KEY_SPACE and _haggle_on:      # 흥정 중엔 Space = 바늘 멈추기
+			_on_haggle()
 			get_viewport().set_input_as_handled()
 		elif e.keycode == KEY_SPACE and not popup_open() and not tree_open() and not dessert_open:   # 버튼은 포커스를 안 받으니 창이 열려 있어도 안전
 			suck_lock_toggled.emit()
