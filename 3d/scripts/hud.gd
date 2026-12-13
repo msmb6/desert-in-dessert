@@ -2713,7 +2713,10 @@ func _refresh_dock() -> void:
 		var b: Button = e["btn"]
 		b.text = GameState.fmt(GameState.upgrade_cost(k))
 		b.disabled = not (can or sell_buy)
-		row.tooltip_text = "%s — %s\n%s%s" % [u["name"], u["desc"], GameState.upgrade_preview(k), "\n(U키: 맨 위 업그레이드 바로 사기)" if i == 0 else ""]
+		var msn := GameState.milestone_next(k)
+		row.tooltip_text = "%s — %s\n%s%s%s" % [u["name"], u["desc"], GameState.upgrade_preview(k),
+				("\n★ Lv%d: %s — %s" % [int(msn[0]), msn[1], msn[2]]) if not msn.is_empty() else "",
+				"\n(U키: 맨 위 업그레이드 바로 사기)" if i == 0 else ""]
 		row.modulate = Color.WHITE if can else Color(1, 1, 1, 0.7)
 
 

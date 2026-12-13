@@ -140,6 +140,7 @@ func _ready() -> void:
 	blade.position = Vector3(0, 0.2, 0)
 	shovel.add_child(blade)
 	shovel.visible = false
+	shovel.scale = Vector3.ONE * 1.6       # 카메라가 멀어서 크게
 	add_child(shovel)
 
 

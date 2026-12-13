@@ -936,7 +936,8 @@ func upgrade_preview(key: String) -> String:
 	if not ms.is_empty():
 		if int(ms[0]) == level(key) + 1:
 			return "★ 다음: %s!" % ms[1]
-		return "%s → %s  · Lv%d %s" % [cur, nxt, int(ms[0]), ms[1]]
+		if int(ms[0]) - level(key) <= 2:
+			return "%s → %s  ★Lv%d" % [cur, nxt, int(ms[0])]
 	return "%s → %s" % [cur, nxt]
 
 
