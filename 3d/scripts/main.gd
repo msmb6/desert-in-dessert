@@ -114,6 +114,10 @@ func _on_test_do(args: Array) -> void:
 			else:
 				_vacuum_suck(at)
 		"stage": debug_go_stage(int(p[1]))
+		"lv":      # ddDo("lv:radius:0") 레벨 바로 정하기 (디버그만)
+			if GameState.debug:
+				GameState.levels[p[1]] = int(p[2])
+				GameState.upgrades_changed.emit()
 		"digc":    # 제단 바로 위를 지금 도구로 한 번 (파고들기 테스트)
 			var at := field.col_pos(field.needle_col)
 			if tool == "shovel":
