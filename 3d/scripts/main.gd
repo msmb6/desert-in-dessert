@@ -172,6 +172,10 @@ func _ready() -> void:
 	GameState.settings_changed.connect(_apply_settings)
 	_apply_settings()
 	# 타이틀 화면부터: 뒤에서 모래산이 천천히 돌고, 게임 시작을 누르면 진행
+	if GameState.debug:
+		var dp = load("res://scripts/debug_panel.gd").new()
+		dp.main = self
+		add_child(dp)
 	_title = true
 	hud.visible = false
 	_set_blocked(true)
@@ -489,6 +493,33 @@ func _on_progress(r: float) -> void:
 
 
 ## 디저트 모드 열기/닫기 (2스테이지부터). 디저트 모드 동안에도 사막의 고양이·가마솥·공방은 계속 돌아감
+## 디버그 패널(?debug)에서 부름: 스테이지 바로 이동
+func debug_go_stage(s: int) -> void:
+	if dessert.visible:
+		dessert.close()
+	hud.close_window()
+	hud.tree_root.visible = false
+	GameState.stage = clampi(s, 1, GameState.MAX_STAGE)
+	GameState.stats.erase("needle_paid_%d_%d" % [GameState.stage, GameState.loop])   # 다시 와도 제단 보상·다음 산 넘김이 꼬이지 않게
+	GameState.save_game()
+	_set_blocked(false)
+	start_stage()
+
+
+## 디버그: 스테이지와 상관없이 디저트 화면을 열고 히로인 고르기
+func debug_open_dessert(who: String) -> void:
+	if hud.popup_open():
+		return
+	dessert.who = who
+	if not dessert.visible:
+		hud.close_window()
+		hud.tree_root.visible = false
+		hud.dessert_open = true
+		dessert.open()
+	else:
+		dessert._set_who(who)
+
+
 func _toggle_dessert() -> void:
 	if dessert.visible:
 		dessert.close()

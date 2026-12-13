@@ -458,6 +458,7 @@ var sandbox_stage := 2       # ?sandbox&stage=4 처럼 주면 그 스테이지�
 var _sandbox_prefix := "user://sandbox_"
 
 var trial := false
+var debug := false
 var _reset_req := false
 
 
@@ -467,7 +468,12 @@ func _detect_sandbox() -> void:
 		sandbox = typeof(q) == TYPE_STRING and String(q).contains("sandbox")
 		_reset_req = typeof(q) == TYPE_STRING and String(q).contains("reset")
 		# ?trial = 처음부터 보통 규칙으로 하는 시험 플레이 (본 세이브와 따로, 특혜 없음)
-		if typeof(q) == TYPE_STRING and String(q).contains("trial"):
+		# ?debug = 디버그 모드 (스테이지 이동·히로인 바로 보기 패널, 따로 저장, 자원 넉넉히)
+		if typeof(q) == TYPE_STRING and String(q).contains("debug"):
+			debug = true
+			sandbox = true
+			_sandbox_prefix = "user://debug_"
+		elif typeof(q) == TYPE_STRING and String(q).contains("trial"):
 			sandbox = true
 			trial = true
 			_sandbox_prefix = "user://trial_"
