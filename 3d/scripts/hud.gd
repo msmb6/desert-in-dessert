@@ -1214,7 +1214,7 @@ func _merchant_context_line() -> Array:
 	var orders_shown := (G.total_sales > 0.0 and G.level("radius") >= 1) or G.total_sales >= 500.0 or G.stage >= 2
 	for i in G.orders.size():
 		if orders_shown and G.can_fill_order(i):
-			return ["wow", "어머, 주문하신 물건 다 모아 오셨네요! 아래에서 납품해 주세요~"]
+			return ["wow", "어머, 주문하신 물건 다 모아 오셨네요! 왼쪽에서 납품해 주세요~"]
 	if G.new_event_count("레일라") > 0:
 		return ["think", "저기… 시간 있어요? 해 줄 이야기가 있는데. ('레일라의 이야기')"]
 	if G.haggle_left() > 0.0:
