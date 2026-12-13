@@ -53,6 +53,11 @@ func _ready() -> void:
 	v.add_child(hr)
 	hr.add_child(_btn("돈 +100만", func(): GameState.add_money(1e6), "gold", 120))
 	hr.add_child(_btn("스킬 +10", func(): GameState.give_skill_points(10), "gold", 120))
+	var hx := HBoxContainer.new()
+	hx.add_theme_constant_override("separation", 6)
+	v.add_child(hx)
+	hx.add_child(_btn("보물상자 열기", _debug_chest, "gold", 120))
+	hx.add_child(_btn("진주 +30", func(): GameState.pearls += 30; GameState.pearls_changed.emit(), "gold", 120))
 
 	info = Label.new()
 	info.add_theme_font_size_override("font_size", 13)
@@ -133,6 +138,12 @@ func _unlock_all() -> void:
 			GameState.owned_costumes.append(cid)
 	GameState.save_game()
 	_refresh_dessert()
+
+
+func _debug_chest() -> void:
+	panel.visible = false
+	if main and main.has_method("_on_chest_opened"):
+		main._on_chest_opened(Vector3(0, 2, 0), ["common", "common", "rare", "epic"].pick_random())
 
 
 func _refresh_dessert() -> void:
