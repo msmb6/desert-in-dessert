@@ -208,6 +208,27 @@ func _pill(icon_name: String, l: Label, font_size: int, col := Color(1, 0.96, 0.
 	return p
 
 
+var bless_pill: PanelContainer
+var bless_label := Label.new()
+var _bless_who := ""
+
+func _update_bless_pill() -> void:
+	if bless_pill == null:
+		return
+	var G := GameState
+	var on := G.blessing_left() > 0.0
+	bless_pill.visible = on
+	if not on:
+		return
+	if _bless_who != G.blessing:
+		_bless_who = G.blessing
+		var ic: TextureRect = bless_pill.get_child(0).get_child(0)
+		ic.texture = UISkin.icon("nefer" if G.blessing == "nefer" else "sekhmet")
+	var what := "모래 값" if G.blessing == "nefer" else "흡입"
+	bless_label.text = "%s +%d%%  %d:%02d" % [what, int(round(G.blessing_power * 100.0)), int(G.blessing_left()) / 60, int(G.blessing_left()) % 60]
+	bless_pill.tooltip_text = G.blessing_text()
+
+
 func _build_top_bar() -> void:
 	var h := HBoxContainer.new()
 	h.position = Vector2(14, 10)
@@ -249,6 +270,11 @@ func _build_top_bar() -> void:
 			p.tooltip_text = "누르면 포대 모두 팔기"
 			p.gui_input.connect(_on_sack_pill_input)
 	stock_label.visible = false
+	# 히로인의 축복: 위쪽 줄 재료 칸 옆 (어떤 창도 가리지 않는 자리)
+	bless_pill = _pill("nefer", bless_label, 16, Color(1.0, 0.75, 0.85))
+	bless_pill.visible = false
+	bless_pill.mouse_filter = Control.MOUSE_FILTER_STOP
+	h.add_child(bless_pill)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -3067,6 +3093,8 @@ func _update_rhythm() -> void:
 	var tier := GameState.rhythm_tier()
 	var frenzy := GameState.frenzy_left > 0.0
 	var bt := GameState.blessing_text()
+	_update_bless_pill()
+	bt = ""     # 축복은 위쪽 줄 작은 칸에 (아래 가운데는 넓은 상인 창과 겹쳤음 — 12/14)
 	rhythm_box.visible = (GameState.rhythm > 0.01 or frenzy or bt != "") and not dessert_open \
 			and not (pointer.visible and _pointer_target != "bin") and not ach_root.visible and not tree_open() and not popup_open()    # 단축바를 가리키는 화살표와 겹치지 않게
 	rhythm_bar.value = GameState.rhythm

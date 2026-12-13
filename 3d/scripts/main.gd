@@ -460,6 +460,9 @@ func set_tool(t: String) -> void:
 		return
 	if t == "drill" and not GameState.drill_unlocked:
 		return
+	if t != "vacuum" and GameState.ult_active == "ult_storm":
+		hud.show_banner("모래 폭풍 중엔 청소기만!")   # 필살기는 청소기에만 걸림
+		return
 	if t == tool:
 		return
 	tool = t
@@ -1409,6 +1412,8 @@ func _use_ult() -> void:
 	var id := GameState.use_ult()
 	if id == "":
 		return
+	if id == "ult_storm":
+		set_tool("vacuum")     # 모래 폭풍은 청소기 흡입구·속도에 걸림 → 쓰는 동안 청소기로 고정
 	hud.show_banner("필살기!  %s" % GameState.SKILLS[id]["name"])
 	miu_say("ult_" + id, {"ult_storm": "모래 폭풍이다냥! 다 빨아들여라냥!", "ult_cats": "고양이 총출동이다냥! 냥냥냥!", "ult_quake": "땅이 흔들린다냥!! 모래가 와르르!"}.get(id, "필살기다냥!"), true)
 	if id == "ult_quake":
