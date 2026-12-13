@@ -2106,12 +2106,12 @@ var tool_bar := VBoxContainer.new()
 var _tool_btns := {}
 
 func _build_tool_bar() -> void:
-	tool_bar.position = Vector2(166, 560)
+	tool_bar.position = Vector2(166, 530)
 	tool_bar.add_theme_constant_override("separation", 6)
 	tool_bar.visible = false
 	tool_bar.add_to_group("hide_on_pause")
 	add_child(tool_bar)
-	for e in [["vacuum", "Z  청소기", "tool_vacuum"], ["shovel", "X  삽", "tool_shovel"]]:
+	for e in [["vacuum", "Z  청소기", "tool_vacuum"], ["shovel", "X  삽", "tool_shovel"], ["drill", "C  드릴", "tool_drill"]]:
 		var b := Button.new()
 		b.text = e[1]
 		var ip := "res://assets/ui/icons/%s.png" % e[2]
@@ -2120,7 +2120,7 @@ func _build_tool_bar() -> void:
 			b.expand_icon = true
 		b.add_theme_constant_override("icon_max_width", 30)
 		b.custom_minimum_size = Vector2(118, 44)
-		b.tooltip_text = "청소기: 누르고 있으면 넓게 빨아들임 (돈이 잘 벌림)" if e[0] == "vacuum" else "삽: 누를 때마다 좁고 깊게 팜 (제단까지 길 내기·벽돌 깨기)"
+		b.tooltip_text = {"vacuum": "청소기: 누르고 있으면 넓게 빨아들임 (돈이 잘 벌림)", "shovel": "삽: 누를 때마다 좁고 깊게 팜 (제단까지 길 내기)", "drill": "드릴: 벽돌·돌을 빠르게 부숨 (모래는 거의 안 나옴)"}[e[0]]
 		UISkin.button(b, "gold", 14)
 		b.pressed.connect(func(): tool_requested.emit(e[0]))
 		tool_bar.add_child(b)
@@ -2129,7 +2129,10 @@ func _build_tool_bar() -> void:
 
 
 func set_tool(t: String) -> void:
-	tool_bar.visible = GameState.shovel_unlocked
+	tool_bar.visible = GameState.shovel_unlocked or GameState.drill_unlocked
+	if _tool_btns.has("shovel"):
+		(_tool_btns["shovel"] as Control).visible = GameState.shovel_unlocked
+		(_tool_btns["drill"] as Control).visible = GameState.drill_unlocked
 	for k in _tool_btns:
 		UISkin.button(_tool_btns[k] as Button, "green" if k == t else "gold", 14)
 
@@ -3136,7 +3139,7 @@ func _build_popup() -> void:
 func show_help() -> void:
 	var t := "목표: 산 한가운데 밑바닥의 제단 찾기 (산 4개).  위 그림 순서대로 돌아가요.\n\n"
 	t += "왼쪽 위 = 할 일     오른쪽 = 업그레이드     아래 = 상인 · 건설 · 스킬 · 업적\n위쪽 포대 숫자 = 누르면 바로 팔기     건물 위 '!' = 거기서 할 게 있어요\n\n"
-	t += "마우스 누르고 있기 = 흡입  (Space = 손 떼고 계속 흡입)     WASD = 카메라     휠 = 확대     오른쪽 드래그 = 회전\nZ = 청소기 · X = 삽 (삽을 얻은 뒤)     R = 필살기     U = 맨 위 업그레이드 사기     ESC = 메뉴"
+	t += "마우스 누르고 있기 = 흡입  (Space = 손 떼고 계속 흡입)     WASD = 카메라     휠 = 확대     오른쪽 드래그 = 회전\nZ = 청소기 · X = 삽 · C = 드릴 (얻은 뒤)     R = 필살기     U = 맨 위 업그레이드 사기     ESC = 메뉴"
 	show_popup("도움말", t, [["닫기", func(): pass]])
 	_popup_box.custom_minimum_size = Vector2(860, 0)      # 도움말은 넓게, 왼쪽 정렬
 	_popup_loop.visible = true

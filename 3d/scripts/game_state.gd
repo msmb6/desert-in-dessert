@@ -1034,6 +1034,7 @@ func buy_skill(id: String) -> bool:
 # ── 도구 · 레벨 단계 (업그레이드가 숫자만이 아니라 하는 방식이 바뀌게) ──
 ## 삽: 클릭할 때마다 좁고 깊게 팜 (제단까지 길 내기·벽돌 깨기에 좋고, 모래 수입은 청소기보다 적음)
 var shovel_unlocked := false
+var drill_unlocked := false            # 벽돌 층에 처음 닿으면 얻음 (2스테이지)
 const SHOVEL_UNLOCK_PROGRESS := 0.12     # 1스테이지 모래산을 이만큼 치우면 미우가 삽을 가져옴
 func shovel_hits() -> int:
 	return 4 + level("shovel")
@@ -1478,7 +1479,7 @@ func save_game() -> void:
 		"orders": orders,
 		"game_cleared": game_cleared,
 		"loop": loop,
-		"research_sp_given": research_sp_given, "shovel_unlocked": shovel_unlocked,
+		"research_sp_given": research_sp_given, "shovel_unlocked": shovel_unlocked, "drill_unlocked": drill_unlocked,
 		"stats": stats,
 		"achieved": achieved,
 		"claimed": claimed,
@@ -1542,6 +1543,7 @@ func load_game() -> void:
 	loop = int(data.get("loop", 1))
 	research_sp_given = bool(data.get("research_sp_given", has_building("research")))
 	shovel_unlocked = bool(data.get("shovel_unlocked", stage >= 2 or loop > 1))
+	drill_unlocked = bool(data.get("drill_unlocked", stage >= 3 or loop > 1))
 	stats = data.get("stats", {})
 	achieved = data.get("achieved", [])
 	claimed = data.get("claimed", [])
@@ -1578,6 +1580,7 @@ func reset_all() -> void:
 	milestones_done = 0
 	research_sp_given = false
 	shovel_unlocked = false
+	drill_unlocked = false
 	haggle_until = 0.0
 	haggle_ready_at = 0.0
 	bin = 0.0

@@ -20,6 +20,7 @@ var tool := "vacuum"              # vacuum / shovel
 var nozzle_offsets: Array = []     # 쌍둥이·세 갈래 노즐: 본 노즐 말고 추가로 빨아들이는 곳 (XZ 오프셋, 월드)
 var _extra: Array = []             # [링, 작은 노즐] 쌍
 var shovel := Node3D.new()
+var drill := Node3D.new()
 var _mouth := MeshInstance3D.new()
 var _swing := 0.0
 var _last_lv := -1
@@ -144,6 +145,28 @@ func _ready() -> void:
 	shovel.visible = false
 	shovel.scale = Vector3.ONE * 1.6       # 카메라가 멀어서 크게
 	add_child(shovel)
+	# 드릴: 노란 몸통 + 회색 나선 날
+	var yel := StandardMaterial3D.new()
+	yel.albedo_color = Color(0.95, 0.75, 0.2)
+	var body := MeshInstance3D.new()
+	var dbm := BoxMesh.new()
+	dbm.size = Vector3(0.3, 0.45, 0.3)
+	dbm.material = yel
+	body.mesh = dbm
+	body.position = Vector3(0, 0.95, 0)
+	drill.add_child(body)
+	var bit := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.12
+	cm.bottom_radius = 0.0
+	cm.height = 0.7
+	cm.material = iron
+	bit.mesh = cm
+	bit.position = Vector3(0, 0.38, 0)
+	drill.add_child(bit)
+	drill.visible = false
+	drill.scale = Vector3.ONE * 1.5
+	add_child(drill)
 
 
 func tip() -> Vector3:
@@ -185,12 +208,16 @@ func _process(delta: float) -> void:
 		ring.scale = ring.scale * (1.0 + popk * 1.5)
 	shovel.scale = Vector3.ONE * 1.6 * (1.0 + popk)
 	# 도구: 삽이면 노즐·호스 대신 삽, 링은 작게
-	var is_shovel := tool == "shovel"
+	var is_shovel := tool == "shovel" or tool == "drill"   # 청소기 노즐·호스를 숨기는 도구
+	drill.visible = tool == "drill"
+	if tool == "drill":
+		drill.rotation.y += delta * (30.0 if active else 4.0)
+		drill.position = Vector3(sin(_t * 80.0) * 0.02 if active else 0.0, 0.0, 0.0)
 	head.visible = not is_shovel
 	for m in _hose_segs + _hose_bands:
 		(m as Node3D).visible = not is_shovel
 	_mouth.visible = not is_shovel
-	shovel.visible = is_shovel
+	shovel.visible = tool == "shovel"
 	if is_shovel:
 		ring.scale = Vector3(0.35 if not GameState.shovel_wide() else 0.6, 1.0, 0.35 if not GameState.shovel_wide() else 0.6)
 		_swing = maxf(0.0, _swing - delta * 3.5)
