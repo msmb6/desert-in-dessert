@@ -471,7 +471,7 @@ func _vacuum_suck(hit: Vector3) -> void:
 func _shovel_dig(hit: Vector3) -> void:
 	vacuum.swing()
 	var rad := 0.45 if GameState.shovel_wide() else 0.22
-	var val := (1.0 if GameState.level("shovel") >= 8 else 0.6) * GameState.player_sand_mult()
+	var val := (1.0 if GameState.level("shovel") >= 6 else 0.6) * GameState.player_sand_mult()
 	for k in GameState.shovel_hits():
 		field.suck(hit, rad, GameState.drill_damage() * 2.5, val)
 	fx.spawn_debris(Vector3(hit.x, field.surface_height(hit) + 0.2, hit.z), SandField3D.SAND_LIGHT, 8)

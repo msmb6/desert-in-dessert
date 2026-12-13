@@ -44,15 +44,15 @@ const MAX_CATS := 4
 # where: 어느 물건의 창에서 사는지 (workbench 작업대 / sack 포대자루 / merchant 상인 / kiln 용광로 / craft 공방)
 # show: "always" / "stage2" (벽돌 등장 후) / "kiln" (용광로 건설 후) / "craft" (공방 건설 후)
 const UPGRADES := {
-	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 60.0, "growth": 1.90, "max": 15, "where": "workbench", "show": "always"},
-	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 90.0, "growth": 1.90, "max": 15, "where": "workbench", "show": "always"},
-	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 50.0, "growth": 1.80, "max": 20, "where": "sack", "show": "always"},
-	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 150.0, "growth": 1.90, "max": 20, "where": "workbench", "show": "always"},
-	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 120.0, "growth": 1.85, "max": 12, "where": "workbench", "show": "shovel"},
-	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 300.0, "growth": 1.85, "max": 40, "where": "workbench", "show": "stage2"},
-	"pour":        {"name": "붓기 속도",   "desc": "통을 포대에 비우는 속도 ↑",   "base_cost": 70.0, "growth": 1.80, "max": 15, "where": "sack", "show": "always"},
-	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 100.0, "growth": 1.80, "max": 20, "where": "sack", "show": "always"},
-	"price":       {"name": "흥정",       "desc": "모래 포대 판매 가격 ↑",       "base_cost": 150.0, "growth": 1.95, "max": 30, "where": "merchant", "show": "always"},
+	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 180.0, "growth": 2.20, "max": 15, "where": "workbench", "show": "always"},
+	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 360.0, "growth": 2.20, "max": 15, "where": "workbench", "show": "always"},
+	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 200.0, "growth": 2.10, "max": 20, "where": "sack", "show": "always"},
+	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 600.0, "growth": 2.20, "max": 20, "where": "workbench", "show": "always"},
+	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 400.0, "growth": 2.10, "max": 12, "where": "workbench", "show": "shovel"},
+	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 1200.0, "growth": 2.15, "max": 40, "where": "workbench", "show": "stage2"},
+	"pour":        {"name": "붓기 속도",   "desc": "통을 포대에 비우는 속도 ↑",   "base_cost": 280.0, "growth": 2.10, "max": 15, "where": "sack", "show": "always"},
+	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 400.0, "growth": 2.10, "max": 20, "where": "sack", "show": "always"},
+	"price":       {"name": "흥정",       "desc": "모래 포대 판매 가격 ↑",       "base_cost": 600.0, "growth": 2.25, "max": 30, "where": "merchant", "show": "always"},
 	"glass_price": {"name": "유리 감정",   "desc": "유리 판매 가격 ↑",           "base_cost": 500.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "kiln"},
 	"kiln_speed":  {"name": "화력",       "desc": "포대가 유리가 되는 시간 ↓",   "base_cost": 300.0, "growth": 1.85, "max": 20, "where": "kiln", "show": "kiln"},
 	"craft_speed": {"name": "손재주",     "desc": "공예품 만드는 시간 ↓",        "base_cost": 800.0, "growth": 1.85, "max": 20, "where": "craft", "show": "craft"},
@@ -1042,10 +1042,10 @@ func shovel_cooldown() -> float:
 
 ## 레벨 단계: 이 레벨에 닿는 순간 모양·방식이 바뀜
 const MILESTONES := {
-	"radius": {5: ["쌍둥이 노즐", "빨아들이는 곳이 두 군데로"], 10: ["세 갈래 노즐", "세 군데에서 한꺼번에"]},
-	"speed": {5: ["터보 모터", "8번마다 크게 휘몰아 빨아들임"], 10: ["터보 모터 II", "5번마다 크게 휘몰아 빨아들임"]},
-	"partner": {5: ["고양이 수레", "고양이가 모은 모래가 두 배"], 10: ["고양이 굴착대", "고양이도 벽돌을 잘 깸"]},
-	"shovel": {4: ["넓은 삽날", "삽이 옆 칸까지 같이 팜"], 8: ["황금 삽", "삽질할 때 가끔 보물 냄새"]},
+	"radius": {4: ["쌍둥이 노즐", "빨아들이는 곳이 두 군데로"], 8: ["세 갈래 노즐", "세 군데에서 한꺼번에"]},
+	"speed": {4: ["터보 모터", "8번마다 크게 휘몰아 빨아들임"], 8: ["터보 모터 II", "5번마다 크게 휘몰아 빨아들임"]},
+	"partner": {4: ["고양이 수레", "고양이가 모은 모래가 두 배"], 8: ["고양이 굴착대", "고양이도 벽돌을 잘 깸"]},
+	"shovel": {3: ["넓은 삽날", "삽이 옆 칸까지 같이 팜"], 6: ["황금 삽", "삽으로 판 모래도 제값"]},
 }
 func milestone_next(key: String) -> Array:      # [레벨, 이름, 설명] 또는 []
 	if not MILESTONES.has(key):
@@ -1060,13 +1060,13 @@ func milestone_at(key: String, lv: int) -> Array:
 		return MILESTONES[key][lv]
 	return []
 func nozzle_count() -> int:
-	return 1 + (1 if level("radius") >= 5 else 0) + (1 if level("radius") >= 10 else 0)
+	return 1 + (1 if level("radius") >= 4 else 0) + (1 if level("radius") >= 8 else 0)
 func turbo_every() -> int:                      # n번마다 큰 흡입 (0 = 없음)
-	return 5 if level("speed") >= 10 else (8 if level("speed") >= 5 else 0)
+	return 5 if level("speed") >= 8 else (8 if level("speed") >= 4 else 0)
 func partner_value() -> float:
-	return 2.0 if level("partner") >= 5 else 1.0
+	return 2.0 if level("partner") >= 4 else 1.0
 func shovel_wide() -> bool:
-	return level("shovel") >= 4
+	return level("shovel") >= 3
 
 
 func suction_radius() -> float:
@@ -1106,7 +1106,7 @@ func partner_speed() -> float:
 	return (2.2 + 0.2 * level("partner")) * (2.0 if ult_active == "ult_cats" else 1.0)
 
 func partner_damage() -> float:
-	return drill_damage() * (1.5 if level("partner") >= 10 else 0.5)
+	return drill_damage() * (1.5 if level("partner") >= 8 else 0.5)
 
 func cat_count() -> int:
 	return clampi(stage, 1, MAX_CATS)   # 스테이지를 깰 때마다 한 마리씩 늘어남
@@ -1158,7 +1158,7 @@ func glass_price() -> float:         # 유리 하나 판매가 (같은 양의 �
 	return SAND_PER_GLASS * sand_price() * 1.7 * (1.0 + 0.2 * level("glass_price"))
 
 func needle_bonus() -> float:          # 포대 40개 값 (예전 400모래 = 포대 1.6개 값이라 "돈 +40"처럼 김빠지게 작았음)
-	return sand_price() * sack_size() * 40.0
+	return sand_price() * sack_size() * 30.0
 
 
 # ── 흡입 리듬 / 광풍 ────────────────────────────────────────
