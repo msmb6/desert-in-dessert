@@ -22,6 +22,8 @@ var _extra: Array = []             # [링, 작은 노즐] 쌍
 var shovel := Node3D.new()
 var _mouth := MeshInstance3D.new()
 var _swing := 0.0
+var _last_lv := -1
+var _pop := 0.0          # 업그레이드를 산 순간 노즐이 '뿅' 커졌다 돌아옴
 const TIER_COLORS := [Color(0.2, 0.62, 0.66), Color(0.78, 0.45, 0.25), Color(0.82, 0.84, 0.88), Color(1.0, 0.8, 0.3)]   # 기본 → 구리 → 은 → 금
 const RHYTHM_RING := [Color(1, 0.95, 0.7), Color(0.6, 0.9, 1.0), Color(0.75, 1.0, 0.5), Color(1.0, 0.6, 0.3)]
 
@@ -170,8 +172,18 @@ func _process(delta: float) -> void:
 		body_mat.albedo_color = TIER_COLORS[tier]
 		body_mat.metallic = 0.4 + 0.15 * tier
 		body_mat.roughness = 0.35 - 0.07 * tier
-	var s := 1.0 + 0.035 * GameState.level("radius")
+	var lv_now := GameState.level("radius") + GameState.level("speed") + GameState.level("shovel")
+	if _last_lv >= 0 and lv_now > _last_lv:
+		_pop = 1.0
+	_last_lv = lv_now
+	_pop = maxf(0.0, _pop - delta * 2.5)
+	var popk := sin(_pop * PI) * 0.45
+	var s := (1.0 + 0.035 * GameState.level("radius")) * (1.0 + popk)
 	head.scale = Vector3(s, s, s)
+	if _pop > 0.0:
+		ring_mat.albedo_color = Color(1.0, 0.9, 0.4, 0.95)
+		ring.scale = ring.scale * (1.0 + popk * 1.5)
+	shovel.scale = Vector3.ONE * 1.6 * (1.0 + popk)
 	# 도구: 삽이면 노즐·호스 대신 삽, 링은 작게
 	var is_shovel := tool == "shovel"
 	head.visible = not is_shovel
