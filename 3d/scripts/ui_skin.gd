@@ -57,12 +57,12 @@ static func card(kind := "", content := 10.0) -> StyleBoxTexture:
 ## 공방 = 유리 청록, 스킬 = 보라, 업적 = 금, 포대자루 = 기본 갈색
 const AREA_TINT := {
 	"guide": Color(0.62, 1.0, 0.68), "dock": Color(0.62, 0.82, 1.0), "workbench": Color(0.62, 0.82, 1.0),
-	"merchant": Color(1.0, 0.7, 0.45), "build": Color(0.8, 0.82, 0.9), "kiln": Color(1.0, 0.55, 0.45),
+	"merchant": Color(1.0, 0.62, 0.68), "build": Color(0.8, 0.82, 0.9), "kiln": Color(1.0, 0.55, 0.45),
 	"craft": Color(0.55, 0.95, 0.9), "skill": Color(0.82, 0.66, 1.0), "ach": Color(1.0, 0.88, 0.45),
 }
 const AREA_TITLE := {
 	"guide": Color(0.7, 1.0, 0.6), "dock": Color(0.6, 0.85, 1.0), "workbench": Color(0.6, 0.85, 1.0),
-	"merchant": Color(1.0, 0.72, 0.4), "build": Color(0.88, 0.9, 0.95), "kiln": Color(1.0, 0.6, 0.45),
+	"merchant": Color(1.0, 0.62, 0.55), "build": Color(0.88, 0.9, 0.95), "kiln": Color(1.0, 0.6, 0.45),
 	"craft": Color(0.55, 1.0, 0.92), "skill": Color(0.85, 0.7, 1.0), "ach": Color(1.0, 0.85, 0.35),
 }
 
@@ -75,7 +75,7 @@ static func area_title(area: String) -> Color:
 ## 영역마다 다른 틀: 나무 그림 틀에 색만 입히면 갈색이 그대로라 구분이 안 됨 → 영역 색 판 + 밝은 테두리 + 그림자
 const AREA_BG := {
 	"guide": Color(0.07, 0.2, 0.12, 0.94), "dock": Color(0.06, 0.11, 0.24, 0.94), "workbench": Color(0.06, 0.11, 0.24, 0.96),
-	"merchant": Color(0.3, 0.13, 0.05, 0.96), "build": Color(0.15, 0.16, 0.19, 0.96), "kiln": Color(0.26, 0.06, 0.04, 0.96),
+	"merchant": Color(0.3, 0.06, 0.16, 0.96), "build": Color(0.15, 0.16, 0.19, 0.96), "kiln": Color(0.12, 0.08, 0.07, 0.97),
 	"craft": Color(0.04, 0.19, 0.21, 0.96), "skill": Color(0.14, 0.07, 0.25, 0.97), "ach": Color(0.2, 0.14, 0.03, 0.97),
 }
 
