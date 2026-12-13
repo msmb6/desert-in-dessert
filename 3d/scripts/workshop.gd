@@ -335,7 +335,7 @@ func _process(delta: float) -> void:
 	for i in POS_PADS.size():
 		var k: Dictionary = GameState.pads[i]
 		var type: String = k["type"]
-		var working: bool = type == "kiln" and (k["slots"] as Array).size() > 0
+		var working: bool = type == "kiln" and (k["craft"] as Array).size() > 0
 		var crafting: bool = type == "craft" and (k["craft"] as Array).size() > 0
 		(pad_empty[i] as Node3D).visible = type == ""
 		(pad_research[i] as Node3D).visible = type == "research"
