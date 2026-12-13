@@ -99,7 +99,7 @@ func _base_auto_pour() -> bool:
 
 func _update_pour(delta: float) -> void:
 	if GameState.has_skill("auto_pour") or _base_auto_pour():
-		if is_full():
+		if is_full() or (GameState.level("pour") >= 8 and fill_ratio() >= 0.5):   # 붓기 Lv8 '컨베이어': 반만 차도 알아서
 			auto_pouring = true
 		elif GameState.bin <= 0.0:
 			auto_pouring = false
@@ -113,7 +113,7 @@ func _update_pour(delta: float) -> void:
 	# 무거울수록(가득 찰수록) 천천히 쏟아짐
 	var rate := GameState.pour_rate() * (0.45 + 0.55 * (1.0 - fill_ratio()))
 	if not manual:
-		rate *= 0.65 if GameState.has_skill("auto_pour") else 0.3   # 자동은 직접보다 느림 (스킬 없으면 아주 천천히)
+		rate *= (0.65 if GameState.has_skill("auto_pour") else 0.3) + (0.35 if GameState.level("pour") >= 4 else 0.0)   # 자동은 직접보다 느림 (스킬 없으면 아주 천천히), 붓기 Lv4 '깔때기'로 빨라짐
 	var amount := minf(GameState.bin, rate * delta)
 	GameState.bin -= amount
 	var packed: float = amount * (1.3 if (manual and GameState.has_skill("press_pack")) else 1.0)
