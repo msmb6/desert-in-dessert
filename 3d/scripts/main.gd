@@ -615,6 +615,7 @@ func debug_go_stage(s: int) -> void:
 	GameState.stage = clampi(s, 1, GameState.MAX_STAGE)
 	GameState.stats.erase("needle_paid_%d_%d" % [GameState.stage, GameState.loop])   # 다시 와도 제단 보상·다음 산 넘김이 꼬이지 않게
 	GameState.save_game()
+	SandField3D.clear_save()   # 디버그 이동은 늘 새 산으로
 	_set_blocked(false)
 	start_stage()
 
