@@ -1108,7 +1108,7 @@ func _build_merchant_right(right: VBoxContainer) -> void:
 	fp.add_theme_stylebox_override("panel", UISkin.card("gold", 3))
 	right.add_child(fp)
 	var face := TextureRect.new()
-	face.custom_minimum_size = Vector2(354, 270)
+	face.custom_minimum_size = Vector2(354, 300)
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1145,7 +1145,7 @@ func _build_merchant_right(right: VBoxContainer) -> void:
 	# 흥정 막대 (흥정하기를 누르면 나타남: 움직이는 바늘을 초록 칸에서 멈추기)
 	var hb := Control.new()
 	hb.size = Vector2(334, 26)
-	hb.position = Vector2(10, 232)       # 그림 아래쪽 위에 겹쳐서 (나타날 때 버튼이 밀려 내려가지 않게)
+	hb.position = Vector2(10, 262)       # 그림 아래쪽 위에 겹쳐서 (나타날 때 버튼이 밀려 내려가지 않게)
 	hb.visible = false
 	hb.mouse_filter = Control.MOUSE_FILTER_STOP
 	hb.gui_input.connect(func(e: InputEvent):
