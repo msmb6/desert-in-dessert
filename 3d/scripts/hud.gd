@@ -1612,11 +1612,16 @@ func _refresh_window() -> void:
 			(_w["sack_info"] as Label).text = "모래 포대 %d개   (개당 %s)" % [GameState.sacks, GameState.fmt(GameState.sack_value())]
 			(_w["sell1"] as Button).disabled = GameState.sacks <= 0
 			(_w["sellall"] as Button).disabled = GameState.sacks <= 0
+			# 누르면 얼마 받는지 버튼에 바로 (흥정 중이면 오른 값으로)
+			(_w["sellall"] as Button).text = ("포대 모두 팔기   +%s" % GameState.fmt(GameState.sacks * GameState.sack_value())) if GameState.sacks > 0 else "포대 모두 팔기"
+			if GameState.haggle_left() > 0.0:
+				(_w["sack_info"] as Label).text += "   흥정 +%d%%" % int(round((GameState.haggle_mult - 1.0) * 100.0))
 			var has_glass_line := GameState.kiln_count() > 0 or GameState.glass > 0.0
 			(_w["glass_info"] as Label).visible = has_glass_line
 			(_w["sellglass"] as Button).visible = has_glass_line
 			(_w["glass_info"] as Label).text = "유리 %s개   (개당 %s)" % [GameState.fmt(floorf(GameState.glass)), GameState.fmt(GameState.glass_price())]
 			(_w["sellglass"] as Button).disabled = GameState.glass < 1.0
+			(_w["sellglass"] as Button).text = ("유리 모두 팔기   +%s" % GameState.fmt(floorf(GameState.glass) * GameState.glass_price())) if GameState.glass >= 1.0 else "유리 모두 팔기"
 			var has_craft := GameState.building_count("craft") > 0
 			(_w["craft_info"] as Label).visible = has_craft
 			(_w["sellcraft"] as Button).visible = has_craft
