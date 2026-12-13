@@ -952,6 +952,9 @@ func _upgrade_rows(where: String) -> void:
 		tv.add_child(lv)
 		var desc := _label(Label.new(), 13, Color(0.85, 0.8, 0.7))
 		desc.text = u["desc"]
+		desc.visible = false          # 설명 줄은 툴팁으로 (효과 줄 "a → b"가 같은 말) — 12/14 UI 줄이기
+		row.tooltip_text = u["desc"]
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
 		tv.add_child(desc)
 		var eff := _label(Label.new(), 14, Color(0.75, 1.0, 0.65))
 		tv.add_child(eff)
@@ -1360,7 +1363,8 @@ func _build_merchant_left() -> void:
 	oh.add_child(UISkin.icon_rect("info", 22))
 	_w["orders_head"] = oh
 	var ot := _label(Label.new(), 16, UISkin.TEXT_GOLD)
-	ot.text = "주문  (모아서 납품하면 더 비싸게)"
+	ot.text = "주문"
+	ot.tooltip_text = "모아서 납품하면 더 비싸게"
 	oh.add_child(ot)
 	_w["orders"] = []
 	for i in GameState.ORDER_SLOTS:
@@ -1695,17 +1699,18 @@ func _refresh_window() -> void:
 			(_w["sell1"] as Button).disabled = GameState.sacks <= 0
 			(_w["sellall"] as Button).disabled = GameState.sacks <= 0
 			# 누르면 얼마 받는지 버튼에 바로 (흥정 중이면 오른 값으로)
-			(_w["sellall"] as Button).text = ("포대 모두 팔기   +%s" % GameState.fmt(GameState.sacks * GameState.sack_value())) if GameState.sacks > 0 else "포대 모두 팔기"
+			(_w["sellall"] as Button).text = ("포대 %d개 팔기  +%s" % [GameState.sacks, GameState.fmt(GameState.sacks * GameState.sack_value())]) if GameState.sacks > 0 else "포대 없음"
 			if GameState.haggle_left() > 0.0:
-				(_w["sack_info"] as Label).text += "   흥정 +%d%%" % int(round((GameState.haggle_mult - 1.0) * 100.0))
+				(_w["sellall"] as Button).text += "  (흥정 +%d%%)" % int(round((GameState.haggle_mult - 1.0) * 100.0))
+			(_w["sack_info"] as Label).visible = false     # 버튼에 개수·받을 돈이 다 있음 (12/14 UI 줄이기)
 			var has_glass_line := GameState.kiln_count() > 0 or GameState.glass > 0.0
-			(_w["glass_info"] as Label).visible = has_glass_line
+			(_w["glass_info"] as Label).visible = false
 			(_w["sellglass"] as Button).visible = has_glass_line
 			(_w["glass_info"] as Label).text = "유리 %s개   (개당 %s)" % [GameState.fmt(floorf(GameState.glass)), GameState.fmt(GameState.glass_price())]
 			(_w["sellglass"] as Button).disabled = GameState.glass < 1.0
-			(_w["sellglass"] as Button).text = ("유리 모두 팔기   +%s" % GameState.fmt(floorf(GameState.glass) * GameState.glass_price())) if GameState.glass >= 1.0 else "유리 모두 팔기"
+			(_w["sellglass"] as Button).text = ("유리 %s개 팔기  +%s" % [GameState.fmt(floorf(GameState.glass)), GameState.fmt(floorf(GameState.glass) * GameState.glass_price())]) if GameState.glass >= 1.0 else "유리 없음"
 			var has_craft := GameState.building_count("craft") > 0
-			(_w["craft_info"] as Label).visible = has_craft
+			(_w["craft_info"] as Label).visible = false
 			(_w["sellcraft"] as Button).visible = has_craft
 			var parts: Array = []
 			for id in GameState.CRAFT_ORDER:
@@ -1713,6 +1718,8 @@ func _refresh_window() -> void:
 					parts.append("%s %d" % [GameState.CRAFTS[id]["name"], int(GameState.crafts[id])])
 			(_w["craft_info"] as Label).text = "공예품: %s   (합계 %s)" % [", ".join(PackedStringArray(parts)) if parts.size() > 0 else "없음", GameState.fmt(GameState.sale_craft_total())]
 			(_w["sellcraft"] as Button).disabled = GameState.sale_craft_total() <= 0.0
+			(_w["sellcraft"] as Button).text = ("공예품 팔기  +%s" % GameState.fmt(GameState.sale_craft_total())) if GameState.sale_craft_total() > 0.0 else "공예품 없음"
+			(_w["sellcraft"] as Button).tooltip_text = (_w["craft_info"] as Label).text
 			var orows: Array = _w["orders"]
 			var orders_on := (GameState.total_sales > 0.0 and GameState.level("radius") >= 1) or GameState.total_sales >= 500.0 \
 					or GameState.stage >= 2 or GameState.tips_seen.has("orders")   # 첫 판매 직후엔 숨김 (한꺼번에 너무 많이 열리지 않게) → 첫 업그레이드 뒤부터
