@@ -765,7 +765,7 @@ func _tick_banners(delta: float) -> void:
 	_banners = _banners.filter(func(b): return is_instance_valid(b))
 	for b in _banners:
 		var p := b as PanelContainer
-		p.visible = not popup_open() and not tree_open()      # 팝업·스킬트리·업적 위로 리본이 겹치지 않게
+		p.visible = not popup_open() and not tree_open() and not (window.visible and window_kind == "merchant")      # 팝업·스킬트리·업적·넓은 상인 화면 위로 리본이 겹치지 않게
 		# 왼쪽에 창이 열려 있으면 리본을 창과 오른쪽 상점 사이 가운데로 (창 제목을 덮지 않게)
 		var cx := 640.0
 		if window.visible:
