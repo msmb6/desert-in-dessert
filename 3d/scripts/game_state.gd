@@ -1576,6 +1576,9 @@ func reset_all() -> void:
 	skill_points = 0
 	milestones_done = 0
 	research_sp_given = false
+	shovel_unlocked = false
+	haggle_until = 0.0
+	haggle_ready_at = 0.0
 	bin = 0.0
 	sack_fill = 0.0
 	sacks = 0
