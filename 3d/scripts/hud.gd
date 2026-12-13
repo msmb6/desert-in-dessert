@@ -43,7 +43,7 @@ var window_kind := ""
 var window_index := 0
 var _w := {}          # 지금 열린 창의 갱신할 컨트롤들
 var _w_rows := {}     # 업그레이드 키 -> {lv, btn}
-var buy_mode := 1     # 업그레이드 한 번에 사는 양: 1 / 10 / 0(살 수 있는 만큼)
+var buy_mode := 1     # 업그레이드 한 번에 사는 양 — 12/14부터 늘 1 (버튼 숨김)
 
 var popup_root := Control.new()
 var popup_title := Label.new()
@@ -223,7 +223,7 @@ func _update_bless_pill() -> void:
 	if _bless_who != G.blessing:
 		_bless_who = G.blessing
 		var ic: TextureRect = bless_pill.get_child(0).get_child(0)
-		ic.texture = UISkin.icon("nefer" if G.blessing == "nefer" else "sekhmet")
+		ic.texture = UISkin.icon("heart")
 	var what := "모래 값" if G.blessing == "nefer" else "흡입"
 	bless_label.text = "%s +%d%%  %d:%02d" % [what, int(round(G.blessing_power * 100.0)), int(G.blessing_left()) / 60, int(G.blessing_left()) % 60]
 	bless_pill.tooltip_text = G.blessing_text()
@@ -271,7 +271,7 @@ func _build_top_bar() -> void:
 			p.gui_input.connect(_on_sack_pill_input)
 	stock_label.visible = false
 	# 히로인의 축복: 위쪽 줄 재료 칸 옆 (어떤 창도 가리지 않는 자리)
-	bless_pill = _pill("nefer", bless_label, 16, Color(1.0, 0.75, 0.85))
+	bless_pill = _pill("heart", bless_label, 16, Color(1.0, 0.75, 0.85))
 	bless_pill.visible = false
 	bless_pill.mouse_filter = Control.MOUSE_FILTER_STOP
 	h.add_child(bless_pill)
@@ -353,7 +353,7 @@ func _build_bottom() -> void:
 ## 아래쪽 메뉴 바: 작업장까지 카메라를 옮기지 않아도 바로 열 수 있게. 할 일이 있으면 금색 테두리 + ●
 const HOTBAR := [
 	["workbench", "작업대", "1", "workbench"], ["sacks", "포대자루", "2", "sack"], ["merchant", "상인 수레", "3", "merchant"],
-	["build", "건설", "4", "build"], ["skill", "스킬", "K", "skill"], ["ach", "업적", "J", "ach"], ["dessert", "디저트", "Q", "nefer"]]
+	["build", "건설", "4", "build"], ["skill", "스킬", "K", "skill"], ["ach", "업적", "J", "ach"], ["dessert", "디저트", "Q", "heart"]]
 var hot_badges := {}        # id -> 빨간 배지(할 일 있음)
 var _hot_state := {}        # id -> 마지막으로 칠한 상태 (매 프레임 다시 칠하지 않게)
 
@@ -528,6 +528,7 @@ func _process(delta: float) -> void:
 	_tick_tip_card(delta)
 	_update_money_counter(delta)
 	_tick_haggle(delta)
+	_tick_bellows(delta)
 	if _merchant_face_t > 0.0:
 		_merchant_face_t -= delta
 		if _merchant_face_t <= 0.0 and window.visible and window_kind == "merchant":
@@ -962,6 +963,7 @@ func _upgrade_rows(where: String) -> void:
 			_l1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hh.add_child(_l1)
 			var mb := _button("", _cycle_buy_mode, 13)
+			mb.visible = false     # 살 양(×10·최대)은 없앰 — 한 번에 여러 개 사면 얼마나 샀는지 체감이 안 됨 (12/14). 누르고 있으면 하나씩 연속 구매
 			mb.custom_minimum_size = Vector2(110, 30)
 			mb.tooltip_text = "한 번에 살 양 바꾸기"
 			hh.add_child(mb)
@@ -1068,7 +1070,7 @@ func _float_at(c: Control, text: String, col: Color) -> void:
 
 
 func _cycle_buy_mode() -> void:
-	buy_mode = 10 if buy_mode == 1 else (0 if buy_mode == 10 else 1)
+	buy_mode = 1
 	_refresh_window()
 
 
@@ -1640,18 +1642,94 @@ func _build_kiln() -> void:
 	h.add_child(b2)
 	_w["feed1"] = b1
 	_w["feedall"] = b2
-	if GameState.has_skill("bellows"):
-		_sep()
-		_w["temp_label"] = _text(14)
-		_w["temp_bar"] = _bar()
-		var hb := _button("누르고 있으면 풀무질  (F)", Callable(), 16)
-		hb.custom_minimum_size = Vector2(0, 48)
-		hb.button_down.connect(func(): economy.bellows_held = true)
-		hb.button_up.connect(func(): economy.bellows_held = false)
-		window_body.add_child(hb)
+	# 풀무질: 바늘이 좌우로 움직일 때 초록(×2)·노란(×3) 칸에서 Space/버튼 → 잠깐 굽는 속도 ↑ (예전 흥정 미니게임)
+	_sep()
+	var bar := Control.new()
+	bar.custom_minimum_size = Vector2(BEL_W, 26)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	window_body.add_child(bar)
+	var bgc := ColorRect.new()
+	bgc.color = Color(0.18, 0.08, 0.05, 0.95)
+	bgc.size = Vector2(BEL_W, 26)
+	bgc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(bgc)
+	var good := ColorRect.new()
+	good.color = Color(0.45, 0.75, 0.3)
+	good.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(good)
+	var best := ColorRect.new()
+	best.color = Color(1.0, 0.85, 0.3)
+	best.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(best)
+	var nd := ColorRect.new()
+	nd.color = Color(1, 1, 1)
+	nd.size = Vector2(4, 34)
+	nd.position = Vector2(0, -4)
+	nd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(nd)
+	_w["bel_good"] = good
+	_w["bel_best"] = best
+	_w["bel_needle"] = nd
+	_bel_new_zone()
+	var hb := _button("풀무질!  (Space)", _on_bellows, 16)
+	hb.custom_minimum_size = Vector2(0, 46)
+	_style_button(hb, 16, "red")
+	window_body.add_child(hb)
+	_w["bel_btn"] = hb
 	var _l6 := _text(13, Color(0.8, 0.75, 0.65))
 	_l6.visible = false
 	_upgrade_rows("kiln")
+
+
+const BEL_W := 360.0
+var _bel_x := 0.0
+var _bel_dir := 1.0
+var _bel_zone := 0.5
+
+func _bel_new_zone() -> void:
+	_bel_zone = randf_range(0.2, 0.8)
+	if _w.has("bel_good"):
+		(_w["bel_good"] as ColorRect).position = Vector2((_bel_zone - 0.11) * BEL_W, 0)
+		(_w["bel_good"] as ColorRect).size = Vector2(0.22 * BEL_W, 26)
+		(_w["bel_best"] as ColorRect).position = Vector2((_bel_zone - 0.035) * BEL_W, 0)
+		(_w["bel_best"] as ColorRect).size = Vector2(0.07 * BEL_W, 26)
+
+
+func _on_bellows() -> void:
+	if not _w.has("bel_needle") or economy.bellows_left > 0.0 or economy.bellows_wait > 0.0:
+		return
+	var d := absf(_bel_x - _bel_zone)
+	var grade := 2 if d <= 0.035 else (1 if d <= 0.11 else 0)
+	var m: float = economy.bellows_hit(grade)
+	if grade > 0:
+		Sfx.play("cash", 1.0 + 0.15 * grade, -4.0)
+		_float_at(_w["bel_btn"], "굽는 속도 ×%s!" % str(m), Color(1.0, 0.8, 0.4))
+	else:
+		Sfx.play("error", 1.0, -8.0)
+		_float_at(_w["bel_btn"], "빗나감…", Color(0.9, 0.7, 0.6))
+	_bel_new_zone()
+	_refresh_window()
+
+
+func _tick_bellows(delta: float) -> void:
+	if not window.visible or window_kind != "kiln" or not _w.has("bel_needle"):
+		return
+	var nd := _w["bel_needle"] as ColorRect
+	var busy: bool = economy.bellows_left > 0.0 or economy.bellows_wait > 0.0
+	(nd.get_parent() as Control).modulate.a = 0.35 if busy else 1.0
+	if busy:
+		return
+	_bel_x += _bel_dir * delta * 0.9
+	if _bel_x >= 1.0:
+		_bel_x = 1.0
+		_bel_dir = -1.0
+	elif _bel_x <= 0.0:
+		_bel_x = 0.0
+		_bel_dir = 1.0
+	nd.position = Vector2(_bel_x * BEL_W - 2.0, -4.0)
+	var d := absf(_bel_x - _bel_zone)
+	nd.color = Color(1.0, 0.9, 0.3) if d <= 0.035 else (Color(0.6, 1.0, 0.5) if d <= 0.11 else Color(1, 1, 1))
+	nd.size = Vector2(6, 38) if d <= 0.11 else Vector2(4, 34)
 
 
 func _bar() -> ProgressBar:
@@ -1687,7 +1765,7 @@ func _refresh_window() -> void:
 			if _w.has("hg_btn"):
 				var hgb := _w["hg_btn"] as Button
 				# 튜토리얼(첫 판매·첫 업그레이드) 동안은 흥정을 숨김 — 할 일과 상관없는 버튼이 끼어들지 않게
-				hgb.visible = GameState.has_building("research") or GameState.stage >= 2 or GameState.loop > 1
+				hgb.visible = false     # 흥정은 없앰 (12/14) — 바늘 미니게임은 용광로 풀무로 옮김
 				if _haggle_on:
 					hgb.text = "지금!"
 				elif GameState.haggle_left() > 0.0:
@@ -1843,14 +1921,17 @@ func _refresh_window() -> void:
 				bar.value = float(slots[i]) if i < slots.size() else 0.0
 			(_w["feed1"] as Button).disabled = GameState.sacks <= 0 or stock >= GameState.KILN_STOCK
 			(_w["feedall"] as Button).disabled = GameState.sacks <= 0 or stock >= GameState.KILN_STOCK
-			if _w.has("temp_bar"):
-				(_w["temp_bar"] as ProgressBar).value = economy.temp
-				var t: String = "초록 칸 = 속도 ×2"
-				if economy.overheat > 0.0:
-					t = "너무 뜨거워요! 식는 중"
-				elif economy.temp_in_zone():
-					t = "적정 온도! ×2"
-				(_w["temp_label"] as Label).text = t
+			if _w.has("bel_btn"):
+				var bb := _w["bel_btn"] as Button
+				if economy.bellows_left > 0.0:
+					bb.text = "굽는 속도 ×%s  %d초" % [str(economy.bellows_mult), int(ceilf(economy.bellows_left))]
+					bb.disabled = true
+				elif economy.bellows_wait > 0.0:
+					bb.text = "숨 고르는 중…"
+					bb.disabled = true
+				else:
+					bb.text = "풀무질!  (Space)"
+					bb.disabled = false
 	for key in _w_rows:
 		var r: Dictionary = _w_rows[key]
 		(r["row"] as Control).visible = GameState.upgrade_visible(key)
@@ -2066,6 +2147,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			ult_requested.emit()
 		elif e.keycode == KEY_V:
 			follow_toggled.emit()
+			get_viewport().set_input_as_handled()
+		elif e.keycode == KEY_SPACE and window.visible and window_kind == "kiln" and _w.has("bel_btn"):   # 용광로 창에선 Space = 풀무질
+			_on_bellows()
 			get_viewport().set_input_as_handled()
 		elif e.keycode == KEY_SPACE and _haggle_on:      # 흥정 중엔 Space = 바늘 멈추기
 			_on_haggle()

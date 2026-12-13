@@ -18,6 +18,9 @@ var gift_panel := VBoxContainer.new()
 var gift_rows := {}
 var event_btn: Button
 var dress_btn: Button
+var talk_btn: Button
+var dress_panel := PanelContainer.new()   # 옷 고르기 메뉴 (누르면 뜨고, 옷 그림을 누르면 바뀜)
+var dress_grid := GridContainer.new()
 var event_panel := VBoxContainer.new()
 var event_scroll := ScrollContainer.new()
 var fade := ColorRect.new()
@@ -116,7 +119,8 @@ func _ready() -> void:
 	UISkin.bar(aff_bar, Color(0.95, 0.45, 0.6))
 	v.add_child(aff_bar)
 	v.add_child(_lab(aff_label, 14, Color(0.45, 0.33, 0.33)))
-	v.add_child(_btn("대화하기", _on_talk))
+	talk_btn = _btn("대화하기", _on_talk)
+	v.add_child(talk_btn)
 	v.add_child(_btn("선물하기", _toggle_gifts))
 	gift_panel.visible = false
 	gift_panel.add_theme_constant_override("separation", 6)
@@ -157,12 +161,18 @@ func _ready() -> void:
 	UISkin.scroll(event_scroll)
 	event_scroll.add_child(event_panel)
 	v.add_child(event_scroll)
-	dress_btn = _btn("옷 갈아입기", _cycle_costume)
+	dress_btn = _btn("옷 갈아입기", _toggle_dress_menu)
 	v.add_child(dress_btn)
-	v.add_child(_btn("사막으로 (Q)", close))
+	# '사막으로'는 패널에서 빼서 대화창 왼쪽에 크게 (12/14)
 	_lab(status_label, 13, Color(0.42, 0.36, 0.32))
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(status_label)
+
+	var back := _btn("◀  사막으로  (Q)", close)
+	back.position = Vector2(40, 580)
+	back.custom_minimum_size = Vector2(380, 92)
+	back.add_theme_font_size_override("font_size", 22)
+	root.add_child(back)
 
 	# 대화 상자
 	var box := PanelContainer.new()
@@ -185,6 +195,7 @@ func _ready() -> void:
 	fade.color = Color(1, 0.97, 0.94, 0.0)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fade)
+	_build_dress_menu()
 
 
 func _toggle_events() -> void:
@@ -273,6 +284,8 @@ func _set_who(id: String) -> void:
 	_apply_costume()
 	_refresh_events()
 	_refresh_dress_btn()
+	_refresh_talk_btn()
+	dress_panel.visible = false
 	if visible:
 		var gl: String = H().pick(H().GREETINGS, GameState.aff_level(who))
 		_say(gl)
@@ -401,6 +414,83 @@ func _cycle_costume() -> void:
 	Sfx.play("pop", 1.2, -4.0)
 
 
+func _build_dress_menu() -> void:
+	dress_panel.add_theme_stylebox_override("panel", UISkin.window("pink", 16))
+	dress_panel.position = Vector2(440, 150)
+	dress_panel.visible = false
+	root.add_child(dress_panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	dress_panel.add_child(v)
+	var t := _lab(Label.new(), 18, Color(0.75, 0.3, 0.45))
+	t.text = "옷 고르기"
+	v.add_child(t)
+	dress_grid.columns = 3
+	dress_grid.add_theme_constant_override("h_separation", 8)
+	dress_grid.add_theme_constant_override("v_separation", 8)
+	v.add_child(dress_grid)
+
+
+func _toggle_dress_menu() -> void:
+	if dress_panel.visible:
+		dress_panel.visible = false
+		return
+	var t := _costume_target()
+	var owned := _owned_for(t)
+	if owned.size() <= 1:
+		_say("아직 다른 옷이 없어요. 업적을 달성하고 옷장에서 사 주세요!" if who == "nefer" else "갈아입을 옷이 없잖아~ 업적 깨고 옷장에서 사 줘!")
+		return
+	for c in dress_grid.get_children():
+		c.queue_free()
+	var cur: String = GameState.equipped.get(t, "")
+	var fmt_path: String = "res://assets/character/outfits/%s.png" if t == "heroine" else "res://assets/character/sekhmet/outfits/%s.png"
+	for id in owned:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(96, 120)
+		b.tooltip_text = String(GameState.COSTUMES[id]["name"])
+		b.text = ""
+		var path := fmt_path % id
+		var tex: Texture2D = null
+		if ResourceLoader.exists(path):
+			tex = load(path)
+		elif t == "heroine" and ResourceLoader.exists(Heroine.IMAGE):
+			tex = load(Heroine.IMAGE)
+		if tex:
+			# 옷 그림의 윗몸 쪽만 잘라서 아이콘으로
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			var sz := tex.get_size()
+			at.region = Rect2(sz.x * 0.12, sz.y * 0.1, sz.x * 0.76, sz.y * 0.6)
+			var tr := TextureRect.new()
+			tr.texture = at
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+			tr.offset_left = 5
+			tr.offset_top = 5
+			tr.offset_right = -5
+			tr.offset_bottom = -5
+			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(tr)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 0.93, 0.95)
+		sb.border_color = Color(0.95, 0.4, 0.6) if id == cur else Color(0.8, 0.65, 0.65)
+		sb.set_border_width_all(4 if id == cur else 2)
+		sb.set_corner_radius_all(6)
+		b.add_theme_stylebox_override("normal", sb)
+		var sh := sb.duplicate() as StyleBoxFlat
+		sh.border_color = Color(1, 0.55, 0.7)
+		b.add_theme_stylebox_override("hover", sh)
+		b.add_theme_stylebox_override("pressed", sh)
+		b.pressed.connect(func():
+			GameState.wear_costume(id)
+			Sfx.play("pop", 1.2, -4.0)
+			dress_panel.visible = false)
+		dress_grid.add_child(b)
+	dress_panel.visible = true
+
+
 func _refresh_dress_btn() -> void:
 	if dress_btn == null:
 		return
@@ -454,27 +544,46 @@ func _say(text: String) -> void:
 	_tween.tween_property(dialog_text, "visible_ratio", 1.0, clampf(text.length() * 0.03, 0.3, 2.0))
 
 
+## 누르면 휴대폰 진동처럼 좌우로 부르르 (예전엔 아래로 내려갔다 올라옴)
+var _shake_tw: Tween
+var _shake_x := -1.0
 func _hop() -> void:
-	var tw := create_tween()
-	tw.tween_property(portrait, "position:y", 40.0, 0.12)
-	tw.tween_property(portrait, "position:y", 60.0, 0.18)
+	if _shake_x < 0.0:
+		_shake_x = portrait.position.x
+	if _shake_tw:
+		_shake_tw.kill()
+	portrait.position.x = _shake_x
+	_shake_tw = create_tween()
+	for k in 6:
+		var amp := 7.0 * (1.0 - k / 6.0)
+		_shake_tw.tween_property(portrait, "position:x", _shake_x + (amp if k % 2 == 0 else -amp), 0.035)
+	_shake_tw.tween_property(portrait, "position:x", _shake_x, 0.035)
 
 
 func _on_talk() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
-	if now - GameState.last_talk < GameState.TALK_COOLDOWN:
-		_say(H().pick(H().TALK_COOLDOWN_LINES, 0))
-		return
-	GameState.last_talk = now
 	var lv := GameState.aff_level(who)
 	var line: String = H().pick(H().TALKS, lv)
-	var ups := GameState.add_affection(1.0, who)
 	_sek_face(_guess_face(line, "wink"))
+	var ups := 0
+	if GameState.talks_left(who) > 0:      # 하루 3번까지만 호감도가 오름
+		GameState.use_talk(who)
+		ups = GameState.add_affection(1.0, who)
+		line += "   ♥+1"
+	# 축복(잠깐 버프)은 예전처럼 45초마다
 	var blv := GameState.aff_level(who)
-	if blv >= 1:
+	if blv >= 1 and now - GameState.last_talk >= GameState.TALK_COOLDOWN:
+		GameState.last_talk = now
 		GameState.bless(who, blv)
 		line += "\n★ " + GameState.blessing_text()
 	_after_affection(line, ups)
+	_refresh_talk_btn()
+
+
+func _refresh_talk_btn() -> void:
+	if talk_btn:
+		talk_btn.text = "대화하기  ♥%d" % GameState.talks_left(who)
+		talk_btn.tooltip_text = "호감도는 대화 하루 3번까지 올라요"
 
 
 ## 취향: 좋아하는 선물은 호감도 ×1.5, 덜 좋아하는 건 ×0.8
@@ -576,7 +685,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_T: _on_talk()
 		KEY_G: _toggle_gifts()
 		KEY_E: _toggle_events()
-		KEY_C: _cycle_costume()
+		KEY_C: _toggle_dress_menu()
 		KEY_TAB: _set_who("sekhmet" if who == "nefer" else "nefer")
 		_: return
 	get_viewport().set_input_as_handled()

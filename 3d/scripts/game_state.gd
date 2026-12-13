@@ -67,15 +67,15 @@ const PADS := 5                                   # 건설 부지 수
 const BUILDINGS := {
 	"research": {"name": "연구 책상", "desc": "스킬트리를 열 수 있어요. (K키)", "unlock": 1, "max": 1,
 		"costs": [{"bundle": 3}]},   # 통 속 모래를 재료로 쓰면 "통을 비우라"는 습관과 부딪혀서 헷갈림 → 포대만
-	"kiln": {"name": "용광로", "desc": "모래 포대를 녹여 유리를 만들어요.", "unlock": 2, "max": 3,
-		"costs": [{"bundle": 6}, {"bundle": 18}, {"bundle": 40, "glass": 60}]},
+	"kiln": {"name": "용광로", "desc": "모래 포대를 녹여 유리를 만들어요.", "unlock": 2, "max": 1,
+		"costs": [{"bundle": 6}]},   # 1개로 다 처리 (12/14 — 3개까지는 필요 없음)
 	"craft": {"name": "공방", "desc": "유리로 공예품을 만들어요. 판매용은 상인에게, 선물용은 디저트 모드에서.", "unlock": 3, "max": 2,
 		"costs": [{"bundle": 8, "glass": 15}, {"bundle": 30, "glass": 120}]},
 }
 const BUILD_ORDER := ["research", "kiln", "craft"]
 const MATERIAL_NAMES := {"sand": "통 속 모래", "bundle": "포대", "glass": "유리"}   # 건설엔 모래 통 안의 모래를 씀
 const BAGS_PER_BUNDLE := 5        # 봉투 5개 = 포대 1개
-const KILN_STOCK := 10            # 용광로에 채워둘 수 있는 포대 재고
+const KILN_STOCK := 30            # 용광로에 채워둘 수 있는 포대 재고
 
 # ── 공예품 ────────────────────────────────────────────────
 # kind: sale(상인 수레에서 판매) / gift(디저트 모드에서 선물)
@@ -100,8 +100,8 @@ const SKILLS := {
 	"compress":  {"name": "통 압축",     "desc": "모래 통 용량 ×2",                                     "cost": 1, "req": [],           "branch": 0, "kind": "neutral"},
 	"press_pack":{"name": "꾹꾹 담기",    "desc": "직접 비울 때 포대에 1.3배로 눌러 담김",                  "cost": 2, "req": ["compress"], "branch": 0, "kind": "direct"},
 	"auto_pour": {"name": "자동 배출",    "desc": "통이 가득 차면 알아서 비우는 속도 ×2 (스킬이 없으면 아주 천천히)",    "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle"},
-	"big_kiln":  {"name": "큰 용광로",   "desc": "용광로 하나가 포대 2개를 동시에 녹임",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
-	"bellows":   {"name": "풀무",        "desc": "용광로 창의 풀무(F키)로 온도 조절. 적정 온도면 녹는 속도 ×2", "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "direct"},
+	"big_kiln":  {"name": "큰 용광로",   "desc": "용광로가 포대 5개를 동시에 녹임 (기본 3개)",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
+	"bellows":   {"name": "풀무",        "desc": "풀무 성공 보너스가 더 크고 길게 (×2.5 / ×4, 45초)", "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "direct"},
 	"auto_feed": {"name": "자동 투입",    "desc": "용광로 재고가 비면 가진 포대로 알아서 채움",      "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "idle"},
 	# 필살기 가지: 배운 필살기 중 하나를 장착. 직접 흡입하면 게이지가 차고, 가득 차면 R키로 발동
 	"ult_storm": {"name": "모래 폭풍",    "desc": "10초 동안 흡입구 크기 ×2.5, 흡입 속도 ×2",               "cost": 2, "req": [],            "branch": 2, "kind": "ult", "row": 0},
@@ -415,6 +415,22 @@ var deal_left := DEAL_PER_DAY
 func _today() -> String:
 	var d := Time.get_date_dict_from_system()
 	return "%04d-%02d-%02d" % [d["year"], d["month"], d["day"]]
+
+## 대화로 오르는 호감도는 하루 3번까지 (그 뒤엔 대화만, 호감도는 안 오름 — 12/14)
+const TALK_DAILY := 3
+var talk_day := ""
+var talk_n := {}      # who -> 오늘 호감도가 오른 대화 수
+
+func talks_left(who: String) -> int:
+	if talk_day != _today():
+		talk_day = _today()
+		talk_n = {}
+	return maxi(0, TALK_DAILY - int(talk_n.get(who, 0)))
+
+func use_talk(who: String) -> void:
+	talks_left(who)
+	talk_n[who] = int(talk_n.get(who, 0)) + 1
+
 
 func deal_refresh() -> void:
 	if deal_day != _today():
@@ -1134,7 +1150,7 @@ func haggle_left() -> float:
 	return maxf(0.0, haggle_until - _now())
 
 func haggle_bonus() -> float:
-	return haggle_mult if haggle_left() > 0.0 else 1.0
+	return 1.0     # 흥정은 없앰 (12/14 — 재화·할 일이 너무 많음). 바늘 미니게임은 용광로 풀무로
 
 func haggle_wait() -> float:       # 다음 흥정까지 남은 초 (0이면 지금 가능)
 	return maxf(0.0, haggle_ready_at - _now())
@@ -1148,7 +1164,7 @@ func do_haggle(grade: int) -> float:
 	return haggle_mult
 
 func kiln_slots() -> int:            # 용광로 하나가 동시에 녹이는 포대 수
-	return 2 if has_skill("big_kiln") else 1
+	return 5 if has_skill("big_kiln") else 3     # 용광로가 1개뿐이라 한 번에 여럿 (예전 3개 몫)
 
 func kiln_time() -> float:           # 포대 하나가 유리가 되는 시간(초)
 	return 8.0 / (1.0 + 0.3 * level("kiln_speed"))
@@ -1485,6 +1501,7 @@ func save_game() -> void:
 		"claimed": claimed,
 		"pearls": pearls,
 		"deal_day": deal_day, "deal_left": deal_left, "auto_sell": auto_sell,
+		"talk_day": talk_day, "talk_n": talk_n,
 		"owned_costumes": owned_costumes,
 		"equipped": equipped,
 		"equipped_ult": equipped_ult,
@@ -1550,6 +1567,9 @@ func load_game() -> void:
 	pearls = int(data.get("pearls", 0))
 	deal_day = String(data.get("deal_day", ""))
 	deal_left = int(data.get("deal_left", DEAL_PER_DAY))
+	talk_day = String(data.get("talk_day", ""))
+	var tn = data.get("talk_n", {})
+	talk_n = tn if typeof(tn) == TYPE_DICTIONARY else {}
 	auto_sell = bool(data.get("auto_sell", false))
 	var loaded_owned: Array = data.get("owned_costumes", [])
 	owned_costumes = ["hero_default", "sek_default", "cat_default"]

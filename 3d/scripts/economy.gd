@@ -37,12 +37,29 @@ func collect(amount: float) -> float:
 	return take
 
 
+## 풀무 타이밍: grade 2 = 노란 칸(가운데), 1 = 초록 칸, 0 = 빗나감
+var bellows_left := 0.0
+var bellows_mult := 1.0
+var bellows_wait := 0.0
+
+func bellows_hit(grade: int) -> float:
+	var sk := GameState.has_skill("bellows")      # 스킬 '풀무' = 보너스가 더 크고 길게
+	if grade <= 0:
+		bellows_wait = 4.0
+		return 1.0
+	bellows_mult = ([1.0, 2.0, 3.0] if not sk else [1.0, 2.5, 4.0])[grade]
+	bellows_left = 45.0 if sk else 30.0
+	bellows_wait = 0.0
+	GameState.add_stat("bellows", 1)
+	return bellows_mult
+
+
 func temp_zone() -> Vector2:
 	return TEMP_ZONE
 
 
 func temp_in_zone() -> bool:
-	return GameState.has_skill("bellows") and temp >= TEMP_ZONE.x and temp <= TEMP_ZONE.y
+	return false     # 온도 방식은 없앰 (풀무 타이밍으로)
 
 
 func pad_working(pad: int) -> bool:
@@ -129,23 +146,12 @@ func _update_pour(delta: float) -> void:
 func _update_kilns(delta: float) -> void:
 	if GameState.kiln_count() == 0:
 		return
-	# 풀무: 누르면 온도↑, 놓으면↓. 너무 뜨거우면 잠깐 멈춤 (벌점 없음)
-	if GameState.has_skill("bellows"):
-		if overheat > 0.0:
-			overheat -= delta
-			temp = maxf(0.0, temp - 0.5 * delta)
-		elif bellows_held or key_bellows:
-			temp = minf(1.0, temp + 0.55 * delta)
-			if temp >= 0.98:
-				overheat = 2.0
-		else:
-			temp = maxf(0.0, temp - 0.3 * delta)
-
+	# 풀무: 바늘을 초록·노란 칸에서 멈추면(Space) 잠깐 굽는 속도 ↑ (12/14 — 예전 '누르고 있기 온도' 대신)
+	bellows_left = maxf(0.0, bellows_left - delta)
+	bellows_wait = maxf(0.0, bellows_wait - delta)
 	var speed := 1.0 / GameState.kiln_time()
-	if temp_in_zone():
-		speed *= 2.0
-	if overheat > 0.0:
-		speed = 0.0
+	if bellows_left > 0.0:
+		speed *= bellows_mult
 	for pad in GameState.PADS:
 		var k: Dictionary = GameState.pads[pad]
 		if k["type"] != "kiln":

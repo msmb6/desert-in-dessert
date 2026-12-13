@@ -1051,8 +1051,6 @@ func _feature_tips() -> Array:
 			"손 떼고 빨기", "Space = 손 떼고 계속 흡입 (다시 누르면 끔)", "none", "알겠어요"],
 		["quicksell", G.total_sales > 0.0 and G.has_building("research") and G.sacks >= 5,
 			"바로 팔기", "위쪽 포대 숫자를 누르면 바로 팔려요.", "none", "알겠어요"],
-		["haggle", G.has_building("research") and G.stat("playtime") > 420.0 and G.total_sales > 0.0,
-			"레일라와 흥정", "바늘을 초록 칸에서 멈추면 포대 값 ↑", "merchant", "상인 수레 열기"],
 		["autosell", G.auto_sell_unlocked(),
 			"자동 판매 계약", "켜 두면 레일라가 포대를 알아서 팔아 줘요.", "merchant", "상인 수레 열기"],
 	]
