@@ -300,7 +300,7 @@ func _icon(key: String, icon_name: String, on: bool) -> void:
 		base = String(l.get_meta("base", ""))
 	l.set_meta("base", base)
 	# 멀리서는 "!"만 (이름끼리 겹치지 않게), 가까이 오면 "! 이름"
-	l.text = ("! " + base) if on else base
+	l.text = "" if base == "" else (("! " + base) if on else base)
 
 
 func _can_build_any() -> bool:
@@ -347,9 +347,9 @@ func _process(delta: float) -> void:
 		var pk := "pad:%d" % i
 		match type:
 			"research": l.text = "연구 책상"
-			"kiln": l.text = "용광로" + ("\n녹이는 중…" if working else "")
+			"kiln": l.text = "용광로" + ("\n굽는 중…" if working else "")
 			"craft": l.text = "공방" + ("\n만드는 중…" if crafting else "")
-			_: l.text = "빈 부지"
+			_: l.text = "건설" if (not first_empty_done and _can_build_any()) else ""   # 빈 부지 이름표는 지을 수 있는 첫 칸에만 (겹침 방지)
 		match type:
 			"research": _icon(pk, "skill", GameState.skill_points > 0)
 			"kiln": _icon(pk, "glass", GameState.any_affordable("kiln"))
