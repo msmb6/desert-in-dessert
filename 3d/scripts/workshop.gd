@@ -9,6 +9,7 @@ signal clicked(kind: String, index: int)
 const FONT := preload("res://assets/fonts/NotoSansKR-Bold-subset.otf")
 
 # 위치: 모래산(가운데, 밑동 지름 약 29m) 오른쪽에 기본 시설, 앞쪽에 건설 부지
+const MODEL_SCALE := 1.5
 const POS_WORKBENCH := Vector3(17.8, 0, -4.0)
 const POS_MERCHANT := Vector3(17.8, 0, -0.6)
 const POS_SACKS := Vector3(17.8, 0, 2.8)
@@ -85,9 +86,12 @@ func _station(kind: String, index: int, pos: Vector3, pick_size: Vector3, label_
 	root.position = pos
 	add_child(root)
 	var key := "%s:%d" % [kind, index]
+	pick_size *= MODEL_SCALE
 	stations.append({"kind": kind, "index": index, "key": key,
 		"aabb": AABB(pos + Vector3(-pick_size.x * 0.5, 0, -pick_size.z * 0.5), pick_size)})
-	labels[key] = _label(root, label_text, label_y)
+	# 이름은 모델 바로 아래 (위에 떠 있던 아이콘 대신 — 12/14)
+	labels[key] = _label(root, label_text, 0.0)
+	labels[key].offset = Vector2(0, -28)
 	var ic := Sprite3D.new()
 	ic.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	ic.no_depth_test = true
@@ -100,7 +104,10 @@ func _station(kind: String, index: int, pos: Vector3, pick_size: Vector3, label_
 	root.add_child(ic)
 	icons[key] = ic
 	roots[key] = root
-	return root
+	var model := Node3D.new()      # 모델은 크게 (공간이 넉넉함 — 12/14)
+	model.scale = Vector3.ONE * MODEL_SCALE
+	root.add_child(model)
+	return model
 
 
 ## 마우스 광선이 맞는 물건 (가장 가까운 것). 없으면 {}
@@ -293,10 +300,7 @@ func _icon(key: String, icon_name: String, on: bool) -> void:
 		base = String(l.get_meta("base", ""))
 	l.set_meta("base", base)
 	# 멀리서는 "!"만 (이름끼리 겹치지 않게), 가까이 오면 "! 이름"
-	if on and not bool(_near.get(key, true)) and key != hovered:
-		l.text = "!"
-	else:
-		l.text = ("! " + base) if on else base
+	l.text = ("! " + base) if on else base
 
 
 func _can_build_any() -> bool:
@@ -317,8 +321,8 @@ func _process(delta: float) -> void:
 		# 아이콘은 늘, 이름은 가까이 있거나 마우스를 올렸을 때만 (멀리서 글자가 겹치지 않게)
 		var near := cam != null and cam.global_position.distance_to((roots[k] as Node3D).global_position) < 16.0
 		_near[k] = near
-		(labels[k] as Label3D).visible = labels_visible and (near or k == hovered or bool(_on.get(k, false)))
-		(icons[k] as Sprite3D).visible = labels_visible
+		(labels[k] as Label3D).visible = labels_visible and (labels[k] as Label3D).text != ""
+		(icons[k] as Sprite3D).visible = false     # 떠 있는 아이콘은 뺌 — 이름표만
 	# 포대자루: 완성된 포대 수만큼 보임
 	for i in sack_meshes.size():
 		(sack_meshes[i] as Node3D).visible = i < GameState.sacks
