@@ -279,13 +279,10 @@ func _mark(on: bool) -> String:
 ## 이름표 위 아이콘: 할 일이 있으면 통통 튀고 금빛
 func _icon(key: String, icon_name: String, on: bool) -> void:
 	var ic: Sprite3D = icons[key]
-	if icon_name == "merchant" and ResourceLoader.exists(MERCHANT_FACE):
-		ic.texture = load(MERCHANT_FACE)      # 상인 레일라 얼굴
-		ic.pixel_size = 0.0004
-	else:
-		ic.texture = UISkin.icon(icon_name)
-	var k := absf(sin(_t * 5.0)) if on else 0.0
-	ic.scale = Vector3.ONE * (1.0 + 0.25 * k)
+	# 상인 수레 = 돈 모양 (얼굴 대신, 12/14)
+	ic.texture = UISkin.icon("coin" if icon_name == "merchant" else icon_name)
+	# 커졌다 작아지는 깜빡임은 거슬려서 뺌 — 할 일이 있으면 조금 크고 진하게만 (12/14)
+	ic.scale = Vector3.ONE * (1.15 if on else 1.0)
 	ic.modulate = Color(1, 1, 1) if on else Color(1, 1, 1, 0.75)
 	(labels[key] as Label3D).modulate = Color(1, 0.85, 0.35) if (on or key == hovered) else Color(1, 0.96, 0.85)
 	_on[key] = on
