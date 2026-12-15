@@ -917,6 +917,7 @@ func _new_game_plus() -> void:
 	GameState.save_game()
 	_set_blocked(false)
 	start_stage()
+	await get_tree().create_timer(3.5).timeout   # '스테이지 1' 배너·업적 알림과 한꺼번에 겹치지 않게
 	var r: Array = GameState.LOOP_RULES[GameState.loop_rule()]
 	hud.show_item_card(UISkin.icon("medal"), "%d회차 규칙: %s" % [GameState.loop, r[0]], r[1], Color(1.0, 0.85, 0.4))
 
