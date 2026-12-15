@@ -915,6 +915,7 @@ func _new_game_plus() -> void:
 	GameState.loop += 1
 	GameState.set_stat("loop", GameState.loop)
 	GameState.save_game()
+	SandField3D.clear_save()
 	_set_blocked(false)
 	start_stage()
 	await get_tree().create_timer(3.5).timeout   # '스테이지 1' 배너·업적 알림과 한꺼번에 겹치지 않게
@@ -923,6 +924,7 @@ func _new_game_plus() -> void:
 
 
 func _replay_final() -> void:
+	SandField3D.clear_save()   # (12/16) 무너지기 직전 저장본을 다시 불러와 바로 또 클리어되던 것 → 새 피라미드
 	_set_blocked(false)
 	start_stage()
 
