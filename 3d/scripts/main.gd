@@ -1313,7 +1313,7 @@ const QUESTS := {
 		{"id": "s2_cap", "text": "흡입구 크기를 한계(Lv6)까지", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 6, "target": "dock:radius"},
 	],
 	3: [
-		{"id": "s3_drill", "text": "드릴(C)로 벽돌 15개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 15},
+		{"id": "s3_drill", "text": "드릴(C)로 벽돌 40개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 40},
 		{"id": "s3_clear", "text": "모래산을 45% 치우기", "icon": "sand", "kind": "progress", "n": 0.45},
 		{"id": "s3_cap", "text": "흡입 속도를 Lv7까지", "icon": "tool_vacuum", "kind": "level", "key": "speed", "n": 7, "target": "dock:speed"},
 	],

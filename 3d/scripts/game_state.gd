@@ -1685,6 +1685,10 @@ func reset_all() -> void:
 	ult_active = ""
 	ult_left = 0.0
 	# 업적·진주·복장은 처음부터 해도 유지
+	# 단, 미우의 부탁 진행(q_*)과 부탁이 세는 횟수는 판마다 새로 — 남아 있으면 처음부터 해도 부탁이 다 끝난 걸로 쳐서 제단 문이 바로 열림 (12/16)
+	for k in stats.keys():
+		if String(k).begins_with("q_") or k in ["talks", "crafts", "bricks", "ults", "vacuum_card", "stage_start", "stage_start_for"]:
+			stats.erase(k)
 	save_game()
 	money_changed.emit(money)
 	upgrades_changed.emit()
