@@ -2855,8 +2855,9 @@ func _refresh_dock() -> void:
 	# 튜토리얼이 가리키는 업그레이드는 돈이 모자라도 꼭 보이게 (안 보이면 "어디서 사요?"가 됨)
 	if guide_target.begins_with("dock:"):
 		var want := guide_target.substr(5)
-		if keys.has(want) and not shown.has(want):
-			shown.push_front(want)
+		if keys.has(want):
+			shown.erase(want)
+			shown.push_front(want)      # 맨 위로 (살 수 있는 게 많아도 잘리지 않게)
 	keys = shown.slice(0, DOCK_ROWS)
 	# 장비 한계에 닿은 것: 제단을 깨우면 풀린다고 알려 줌 (돈이 넘쳐도 기능이 쏟아지지 않게 하는 브레이크)
 	var capped := 0
