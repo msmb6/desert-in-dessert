@@ -1081,7 +1081,7 @@ func _cycle_buy_mode() -> void:
 func _build_workbench() -> void:
 	window_title.text = "작업대"
 	var _l2 := _text(14, Color(0.85, 0.8, 0.7))
-	_l2.text = "청소기와 모래 통, 고양이를 손보는 곳이에요."
+	_l2.text = "삽·청소기와 모래 통, 고양이를 손보는 곳이에요."
 	_upgrade_rows("workbench")
 
 
@@ -3321,7 +3321,7 @@ func _build_popup() -> void:
 func show_help() -> void:
 	var t := "목표: 산 한가운데 밑바닥의 제단 찾기 (산 4개).  위 그림 순서대로 돌아가요.\n\n"
 	t += "왼쪽 위 = 할 일     오른쪽 = 업그레이드     아래 = 상인 · 건설 · 스킬 · 업적\n위쪽 포대 숫자 = 누르면 바로 팔기     건물 위 '!' = 거기서 할 게 있어요\n\n"
-	t += "마우스 누르고 있기 = 흡입  (Space = 손 떼고 계속 흡입)     WASD = 카메라     휠 = 확대     오른쪽 드래그 = 회전\nZ = 청소기 · X = 삽 · C = 드릴 (얻은 뒤)     R = 필살기     U = 맨 위 업그레이드 사기     ESC = 메뉴"
+	t += "마우스 누르고 있기 = 파기·흡입  (Space = 손 떼고 계속)     WASD = 카메라     휠 = 확대     오른쪽 드래그 = 회전\nZ = 청소기 · X = 삽 · C = 드릴 (얻은 뒤)     R = 필살기     U = 맨 위 업그레이드 사기     ESC = 메뉴"
 	show_popup("도움말", t, [["닫기", func(): pass]])
 	_popup_box.custom_minimum_size = Vector2(860, 0)      # 도움말은 넓게, 왼쪽 정렬
 	_popup_loop.visible = true

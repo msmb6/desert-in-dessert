@@ -18,8 +18,8 @@ const DATA := {
 	"intro": [
 		{"image": "res://assets/comics/stage1_1.png", "speaker": "", "text": "뜨거운 모래바람. 정신을 차려 보니, 나는 사막 한가운데 쓰러져 있었다."},
 		{"image": "res://assets/comics/stage1_2.png", "speaker": "", "text": "볼을 콕콕 찌르는 말랑한 감촉. 눈을 뜨자 고양이 한 마리가 나를 내려다보고 있었다. 목걸이에 적힌 이름은 '미우'."},
-		{"image": "res://assets/comics/stage1_3.png", "speaker": "미우", "text": "냐앙! (앞발로 거대한 모래산을 가리키더니, 옆에 놓인 낡은 청소기를 툭툭 친다)"},
-		{"image": "res://assets/comics/stage1_3.png", "speaker": "", "text": "저 모래산 밑바닥에 뭔가 묻혀 있는 모양이다. 일단… 다 빨아들여 볼까?"},
+		{"image": "res://assets/comics/stage1_3.png", "speaker": "미우", "text": "냐앙! (앞발로 모래 더미를 가리키더니, 옆에 꽂힌 낡은 삽을 툭툭 친다)"},
+		{"image": "res://assets/comics/stage1_3.png", "speaker": "", "text": "저 모래 밑바닥에 뭔가 묻혀 있는 모양이다. 일단… 파 볼까?"},
 	],
 	# 12/15: 네페르는 1장에서 '제사장의 집'을 지으면 만남 (예전엔 1장 클리어 만화에서 처음 등장)
 	"nefer_meet": [
