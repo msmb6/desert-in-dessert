@@ -1232,7 +1232,7 @@ func _update_guide() -> void:
 	if field.is_final:
 		hud.set_guide(_stage_title(), "피라미드 무너뜨리기  %d%%" % int(field.progress() * 100.0), field.progress(), "", false, "build")
 	elif field.needle_col >= 0 and not field.needle_done:
-		hud.set_guide(_stage_title(), "가운데를 파서 제단까지!", 1.0 - float(field.top[field.needle_col]) / maxf(1.0, float(field.depth_max)), "", false, "needle")   # 오른쪽 위 '제단까지 n층' 막대와 같은 값
+		hud.set_guide(_stage_title(), "가운데를 파서 제단까지!" + _next_teaser(), 1.0 - float(field.top[field.needle_col]) / maxf(1.0, float(field.depth_max)), "", false, "needle")   # 오른쪽 위 '제단까지 n층' 막대와 같은 값
 	else:
 		hud.set_guide(_stage_title(), "제단에 바늘을 올렸어요!", 1.0, "", false)
 
@@ -1260,6 +1260,15 @@ const QUESTS := {
 		{"id": "s3_drill", "text": "드릴(C)로 벽돌 15개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 15},
 	],
 }
+
+## 다음 산에서 열리는 것 미리 보여 주기 (기대감 — 12/15 다른 인크리멘탈 비교)
+const NEXT_TEASER := {1: "청소기 · 고양이 파트너 · 세크메트", 2: "드릴 · 벽돌 층", 3: "피라미드"}
+
+func _next_teaser() -> String:
+	if GameState.loop > 1 or not NEXT_TEASER.has(GameState.stage):
+		return ""
+	return "\n다음 산에서: " + String(NEXT_TEASER[GameState.stage])
+
 
 func _quests_for(st: int) -> Array:
 	if GameState.loop > 1:
