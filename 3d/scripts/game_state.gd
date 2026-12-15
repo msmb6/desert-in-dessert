@@ -1127,7 +1127,7 @@ func shovel_wide() -> bool:
 
 
 func suction_radius() -> float:
-	return (0.75 + 0.05 * level("radius")) * (2.5 if ult_active == "ult_storm" else 1.0)   # 월드 단위(m)
+	return (1.0 + 0.06 * level("radius")) * (2.5 if ult_active == "ult_storm" else 1.0)   # 월드 단위(m)
 
 func suction_interval() -> float:
 	return 1.0 / (4.5 * (1.0 + 0.12 * level("speed"))) / (2.0 if ult_active == "ult_storm" else 1.0) / bless_mult("sekhmet")

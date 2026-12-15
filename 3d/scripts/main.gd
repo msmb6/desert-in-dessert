@@ -513,7 +513,9 @@ func _shovel_dig(hit: Vector3) -> void:
 	GameState.add_stat("shovel_digs", 1)
 	var rad := 0.55 if GameState.shovel_wide() else 0.3
 	# 1장(청소기 없음)은 삽이 주 도구라 제값, 청소기를 산 뒤엔 '길 내기' 도구라 적게
-	var val := (1.0 if not GameState.has_vacuum() else 0.3) * (1.5 if GameState.level("shovel") >= 6 else 1.0) * GameState.player_sand_mult()
+	# 시험(12/15): 삽 제값이면 1장 삽(초당 121)이 2장 청소기(58)보다 셌음 → 청소기를 사면 확 빨라지게
+	# 삽 0.45(초당 ~55) / 청소기 흡입구 1.0m(초당 ~105) — 청소기를 산 뒤 삽은 길 내기용 0.3
+	var val := (0.45 if not GameState.has_vacuum() else 0.3) * (1.5 if GameState.level("shovel") >= 6 else 1.0) * GameState.player_sand_mult()
 	for k in GameState.shovel_hits():
 		field.suck(hit, rad, GameState.drill_damage(), val)   # 벽돌은 드릴 몫
 	fx.spawn_debris(Vector3(hit.x, field.surface_height(hit) + 0.2, hit.z), SandField3D.SAND_LIGHT, 8)
