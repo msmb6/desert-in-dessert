@@ -1004,8 +1004,8 @@ func _on_block_hit(at: Vector3, broken: bool, color: Color) -> void:
 func _on_built(pad: int) -> void:
 	var t: String = GameState.pads[pad]["type"]
 	if t == "priest":
-		hud.show_item_card(UISkin.icon("nefer"), "네페르를 만날 수 있어요!", "Q = 디저트 모드 (또는 제사장의 집을 누르기)", Color(1.0, 0.7, 0.85))
 		hud.refresh()
+		_try_comic("nefer_meet")     # 네페르 첫 만남 만화
 	elif t == "lion":
 		hud.refresh()
 		_try_comic("dessert_unlock")    # 세크메트 첫 등장 만화

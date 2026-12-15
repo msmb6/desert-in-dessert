@@ -21,21 +21,25 @@ const DATA := {
 		{"image": "res://assets/comics/stage1_3.png", "speaker": "미우", "text": "냐앙! (앞발로 거대한 모래산을 가리키더니, 옆에 놓인 낡은 청소기를 툭툭 친다)"},
 		{"image": "res://assets/comics/stage1_3.png", "speaker": "", "text": "저 모래산 밑바닥에 뭔가 묻혀 있는 모양이다. 일단… 다 빨아들여 볼까?"},
 	],
+	# 12/15: 네페르는 1장에서 '제사장의 집'을 지으면 만남 (예전엔 1장 클리어 만화에서 처음 등장)
+	"nefer_meet": [
+		{"image": "res://assets/events/nefer_main.png", "speaker": "", "text": "새로 지은 집에 불이 켜지자, 지팡이를 든 여인이 달려왔다."},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "미우! 여기 있었구나…! 우리 아이를 돌봐 주셨군요. 저는 오아시스 신전의 견습 신관, 네페르예요."},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "이렇게 좋은 집까지… 힘들 땐 언제든 들러 쉬어 가요. (Q키 또는 아래 하트 버튼, 집을 눌러도 돼요)"},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "자주 얘기하다 보면… 제가 작은 축복을 걸어 드릴 수도 있어요. 모래가 조금 더 값지게 보이는 축복이요."},
+	],
 	"clear_1": [
 		{"image": "res://assets/comics/stage4_1.png", "speaker": "", "text": "모래산 밑바닥에서 낡은 돌 제단이 드러났다. 바늘 조각을 올리자, 제단이 금빛으로 깨어났다."},
-		{"image": "res://assets/events/nefer_main.png", "speaker": "", "text": "그 빛을 따라, 지팡이를 든 여인이 달려왔다."},
-		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "미우! 여기 있었구나…! 우리 아이를 돌봐 주셨군요. 저는 오아시스 신전의 견습 신관, 네페르예요."},
-		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "그건 '태양의 바늘' 조각이에요. 남은 조각도 모래산 밑 제단에 하나씩 잠들어 있어요. …부디 도와주시겠어요?"},
-		{"image": "res://assets/comics/stage4_2.png", "speaker": "", "text": "신전 고양이 한 마리가 더 따라나섰다! 다음 모래산 속에는 벽돌이 묻혀 있다고 한다."},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "그건 '태양의 바늘' 조각이에요! 남은 조각도 모래산 밑 제단에 하나씩 잠들어 있어요. …계속 도와주시겠어요?"},
+		{"image": "res://assets/comics/stage4_2.png", "speaker": "", "text": "신전 고양이 한 마리가 더 따라나섰다! 레일라 말로는, 이제 작업대에서 '청소기'를 살 수 있다고 한다."},
 	],
 	"dessert_unlock": [
-		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "힘들 땐 언제든 신전에 들러 쉬어 가요. 미우도 기다릴 거예요. (Q키 또는 아래 분홍 버튼)"},
-		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "자주 얘기하다 보면… 제가 작은 축복을 걸어 드릴 수도 있어요. 모래가 조금 더 값지게 보이는 축복이요."},
-		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "어머, 새 손님? 신전 옆 카라반 천막에도 들러. 춤 구경은 공짜야~ (디저트 모드 '세크메트' 탭)"},
+		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "어머, 이 제단 네가 지었어? 사자 제단엔 내가 빠질 수 없지~ 난 무희 세크메트야."},
+		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "가끔 들러. 춤 구경은 공짜야~ (디저트 모드 '세크메트' 탭, 제단을 눌러도 돼)"},
 	],
 	"clear_2": [
 		{"image": "res://assets/comics/stage7_1.png", "speaker": "", "text": "두 번째 제단이 깨어났다. 바늘 조각이 제단 위에 떠올라 금빛으로 빛난다."},
-		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "벌써 두 개나! 고양이들이 당신을 정말 잘 따르네요. 한 아이 더 데려가세요."},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "벌써 두 개나! 고양이들이 당신을 정말 잘 따르네요. 한 아이 더 데려가세요. 다음 산 속엔 벽돌이 묻혀 있대요."},
 	],
 	"clear_3": [
 		{"image": "res://assets/comics/stage10_1.png", "speaker": "", "text": "세 번째 제단. 세 조각이 같은 곳을 가리키며 가늘게 떨리기 시작했다."},
