@@ -203,6 +203,10 @@ func _ready() -> void:
 	field.needle_found.connect(_on_needle_found)
 	field.altar_sealed.connect(_on_altar_sealed)
 	field.pyramid_destroyed.connect(_on_pyramid_destroyed)
+	field.crumbled.connect(func():
+		add_trauma(0.6)
+		Sfx.play("brick", 0.6, 0.0)
+		hud.show_banner("남은 피라미드가 와르르 무너진다!"))
 	field.progress_changed.connect(_on_progress)
 	field.brick_reached.connect(_on_brick_reached)
 	field.sand_slid.connect(func(p): fx.spawn_debris(p + Vector3(0, 0.2, 0), SandField3D.SAND_LIGHT, 3))

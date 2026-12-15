@@ -23,6 +23,7 @@ signal sucked_from(points: PackedVector3Array)
 signal block_hit(world_pos: Vector3, broken: bool, color: Color)
 signal needle_found(world_pos: Vector3)
 signal pyramid_destroyed
+signal crumbled   # 피라미드 남은 돌이 한꺼번에 무너짐
 signal progress_changed(ratio: float)
 signal brick_reached
 signal sand_slid(world_pos: Vector3)   # 흘러내림 연출용
@@ -83,6 +84,7 @@ var needle_done := false
 var pyr_top := -1             # 피라미드 맨 위 층 (이 층만 깎을 수 있음), 없으면 -1
 var pyr_left := 0
 var pyr_total := 0
+var pyr_destroyed := false   # 끝판 클리어 신호를 이미 보냈는지 (저장 안 함 — 불러온 뒤 0이면 다시 한 번 보냄)
 var peak := 0                 # 남은 가장 높은 층 (캐시)
 var _brick_announced := false
 
@@ -261,6 +263,7 @@ func generate(s: int) -> void:
 	sand_total = 0
 	sand_removed = 0
 	pyr_left = 0
+	pyr_destroyed = false
 	for i in n:
 		var x := i % N
 		var z := i / N
@@ -380,6 +383,27 @@ func pyr_cover_left() -> int:
 	return maxi(0, top[i] - solid[i])
 
 
+## 피라미드 마지막 몇 %: 남은 돌 몇 칸 찾아 헤매는 꼬리(봇: 마지막 10%에 3분 반) 대신 한꺼번에 무너짐 (12/16)
+const CRUMBLE_AT := 0.04
+
+func _crumble_rest(value: float) -> float:
+	var g := 0.0
+	for i in top.size():
+		if solid_type[i] == STONE and solid[i] > 0:
+			var k := solid[i]
+			top[i] -= k
+			solid[i] = 0
+			pyr_left -= k
+			g += value * 3.0 * float(k)
+			cur[i] = layer_max(i)
+			_enqueue_around(i)
+			_mark_dirty(i)
+			_update_cap(i)
+	pyr_left = 0
+	crumbled.emit()
+	return g
+
+
 ## 시험용: 지금 바로 깰 수 있는(모래가 걷힌) 피라미드 돌 칸 수
 func diggable_stone_count() -> int:
 	var n := 0
@@ -455,6 +479,8 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 			_update_cap(i)
 
 	if pyr_changed:
+		if is_final and pyr_left > 0 and float(pyr_left) <= float(pyr_total) * CRUMBLE_AT:
+			gained += _crumble_rest(value)
 		_recalc_pyr_top()
 	progress_changed.emit(progress())
 	if gained > 0.0:
@@ -462,7 +488,9 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 		sucked_from.emit(points)
 	if found:
 		needle_found.emit(found_pos)
-	elif is_final and pyr_left <= 0 and pyr_top >= 0:
+	elif is_final and pyr_left <= 0 and not pyr_destroyed:
+		# (12/16 버그) 예전엔 'pyr_top >= 0'을 봤는데 바로 위에서 _recalc_pyr_top()이 -1로 만들어서 끝판 클리어가 안 떴음
+		pyr_destroyed = true
 		pyr_top = -1
 		pyramid_destroyed.emit()
 
