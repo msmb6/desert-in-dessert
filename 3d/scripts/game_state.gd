@@ -1167,7 +1167,7 @@ func brick_hp(s: int = stage) -> float:
 	return 4.0 * pow(2.6, s - BRICK_START_STAGE)
 
 func pyramid_block_hp() -> float:
-	return brick_hp(MAX_STAGE) * 0.6
+	return brick_hp(MAX_STAGE) * 1.2   # 0.6이면 드릴 Lv5 한 방 → 끝판 피라미드가 4분이면 끝남(12/16 봇, 3장 14분과 비교) → 두 방
 
 func partner_interval() -> float:
 	return 1.0 / (1.5 * (1.0 + 0.45 * level("partner"))) / (3.0 if ult_active == "ult_cats" else 1.0) / bless_mult("sekhmet") / (1.5 if loop_rule() == "cats" else 1.0)
