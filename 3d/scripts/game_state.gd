@@ -50,7 +50,7 @@ const UPGRADES := {
 	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 360.0, "growth": 2.20, "max": 15, "where": "workbench", "show": "vacuum"},
 	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 200.0, "growth": 2.10, "max": 20, "where": "sack", "show": "always"},
 	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 600.0, "growth": 2.20, "max": 20, "where": "workbench", "show": "stage:2"},
-	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 400.0, "growth": 2.10, "max": 12, "where": "workbench", "show": "shovel"},
+	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 300.0, "growth": 1.95, "max": 12, "where": "workbench", "show": "shovel"},
 	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 1200.0, "growth": 2.15, "max": 40, "where": "workbench", "show": "stage2"},
 	"pour":        {"name": "붓기 속도",   "desc": "통을 포대에 비우는 속도 ↑",   "base_cost": 280.0, "growth": 2.10, "max": 15, "where": "sack", "show": "always"},
 	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 400.0, "growth": 2.10, "max": 20, "where": "sack", "show": "always"},
