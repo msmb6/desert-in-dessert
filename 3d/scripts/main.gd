@@ -185,6 +185,7 @@ func _ready() -> void:
 	field.sucked_from.connect(_on_sucked_from)
 	field.block_hit.connect(_on_block_hit)
 	field.needle_found.connect(_on_needle_found)
+	field.altar_sealed.connect(_on_altar_sealed)
 	field.pyramid_destroyed.connect(_on_pyramid_destroyed)
 	field.progress_changed.connect(_on_progress)
 	field.brick_reached.connect(_on_brick_reached)
@@ -766,6 +767,12 @@ func _set_blocked(b: bool) -> void:
 
 ## 바늘 발견 → 스테이지 끝 → 만화 → 다음 스테이지(고양이 +1)
 ## 바늘 발견 → 바늘이 제단 위로 떠오르고 제단이 금빛으로 깨어남 → 보상 팝업 → 만화 → 다음 스테이지
+func _on_altar_sealed(_at: Vector3) -> void:
+	var q := _current_quest()
+	hud.show_item_card(UISkin.icon("needle"), "제단을 찾았어요!", "미우의 부탁을 다 들어주면 깨어나요" + ("  (남은 부탁: %s)" % String(q["text"]) if not q.is_empty() else ""), Color(1.0, 0.85, 0.4))
+	miu_say("sealed", "제단이 잠들어 있다냥… 내 부탁을 먼저 들어주면 깨어날 거다냥!", true)
+
+
 func _on_needle_found(at: Vector3) -> void:
 	_set_blocked(true)
 	if field.mini_pile:
@@ -1003,6 +1010,8 @@ func _update_goal_and_hint(delta: float) -> void:
 	if _goal_cd <= 0.0:
 		_goal_cd = 0.25
 		vacuum.hose_clear = field.max_surface()     # 호스가 산을 넘어가게 (0.25초마다)
+		field.gate_open = field.mini_pile or GameState.debug or _current_quest().is_empty()
+		field.check_needle()
 		_check_shovel_unlock()
 		hud.set_goal(_goal_text())
 		_update_guide()

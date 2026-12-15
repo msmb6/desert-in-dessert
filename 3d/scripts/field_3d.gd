@@ -26,6 +26,25 @@ signal pyramid_destroyed
 signal progress_changed(ratio: float)
 signal brick_reached
 signal sand_slid(world_pos: Vector3)   # 흘러내림 연출용
+signal altar_sealed(world_pos: Vector3)   # 제단에 닿았지만 미우의 부탁이 남아 아직 안 깨어남
+
+## 제단 문: 그 장의 미우의 부탁을 다 들어줘야 제단이 깨어남 (12/15 — 삽이 너무 빨리 제단에 닿아 부탁 도중 다음 산으로 넘어가던 것)
+var gate_open := true
+var _sealed_told := false
+
+func _gate_ok() -> bool:
+	if gate_open:
+		return true
+	if not _sealed_told:
+		_sealed_told = true
+		altar_sealed.emit.call_deferred(col_pos(needle_col))
+	return false
+
+## 문이 열린 뒤 이미 파 놓은 제단을 확인 (main이 주기적으로 부름)
+func check_needle() -> void:
+	if needle_col >= 0 and not needle_done and gate_open and top[needle_col] <= 0:
+		needle_done = true
+		needle_found.emit(col_pos(needle_col))
 
 const N := 72                 # 한 변의 칸 수
 const CELL := 0.4             # 칸 크기 (m) → 밭 28.8m
@@ -202,6 +221,7 @@ func generate(s: int) -> void:
 	is_final = s >= GameState.MAX_STAGE
 	depth_max = 40 + 6 * s            # 산 꼭대기 높이 (1스테이지 46층 ≈ 13.8m)
 	# 맨 처음엔 '연습 모래 더미': 작고 낮아서 삽으로 금방 파짐 (12/15 "튜토리얼 모래산은 금방 파져야")
+	_sealed_told = false
 	mini_pile = s == 1 and GameState.loop <= 1 and GameState.stat("tut_pile_done") <= 0.0
 	if mini_pile:
 		depth_max = 7     # 시험(12/15): 12층이면 산을 고루 파는 사람은 3분이 넘게 걸림 → 7층 + 더 좁게
@@ -398,7 +418,7 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 						pyr_changed = true
 						_enqueue_around(i)
 					cur[i] = layer_max(i)
-			if i == needle_col and top[i] <= 0 and not needle_done:
+			if i == needle_col and top[i] <= 0 and not needle_done and _gate_ok():
 				needle_done = true
 				found = true
 				found_pos = col_pos(i)
@@ -437,7 +457,7 @@ func quake() -> void:
 		_update_cap(i)
 		if i % 23 == 0:
 			points.append(col_pos(i))
-		if i == needle_col and top[i] <= 0 and not needle_done:
+		if i == needle_col and top[i] <= 0 and not needle_done and _gate_ok():
 			needle_done = true
 			found = true
 			found_pos = col_pos(i)
