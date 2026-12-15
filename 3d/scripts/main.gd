@@ -1310,7 +1310,7 @@ const QUESTS := {
 		{"id": "s2_ult", "text": "스킬트리에서 필살기 배우기", "icon": "ult", "kind": "ult", "target": "skill"},
 		{"id": "s2_use", "text": "필살기(R) 써 보기", "icon": "ult", "kind": "stat", "key": "ults", "n": 1},
 		{"id": "s2_clear", "text": "모래산을 35% 치우기", "icon": "sand", "kind": "progress", "n": 0.35},
-		{"id": "s2_cap", "text": "흡입구 크기를 한계(Lv6)까지", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 6, "target": "dock:radius"},
+		{"id": "s2_cap", "text": "흡입구 크기를 Lv5까지", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 5, "target": "dock:radius"},
 	],
 	3: [
 		{"id": "s3_drill", "text": "드릴(C)로 벽돌 40개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 40},
