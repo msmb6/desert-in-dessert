@@ -1256,7 +1256,10 @@ func _update_guide() -> void:
 		if qp >= 1.0:
 			_complete_quest(q)
 			return
-		hud.set_guide("%s  ·  미우의 부탁 %d / %d" % [_stage_title(), qs.find(q) + 1, qs.size()], String(q["text"]), qp, String(q.get("target", "")), false, String(q["icon"]))
+		var qtext := String(q["text"])
+		if String(q["kind"]) == "progress":
+			qtext += "  (지금 %d%%)" % int(field.progress() * 100.0)   # 막대만으론 얼마 남았는지 감이 안 옴
+		hud.set_guide("%s  ·  미우의 부탁 %d / %d" % [_stage_title(), qs.find(q) + 1, qs.size()], qtext, qp, String(q.get("target", "")), false, String(q["icon"]))
 		return
 	if field.is_final:
 		hud.set_guide(_stage_title(), "피라미드 무너뜨리기  %d%%" % int(field.progress() * 100.0), field.progress(), "", false, "build")
