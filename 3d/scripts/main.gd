@@ -114,6 +114,11 @@ func _on_test_do(args: Array) -> void:
 			else:
 				_vacuum_suck(at)
 		"stage": debug_go_stage(int(p[1]))
+		"talk":    # ddDo("talk:nefer") 디저트를 열고 대화 한 번 (부탁 시험용)
+			_open_heroine(p[1])
+			dessert._on_talk()
+		"give":    # ddDo("give:flower") 지금 히로인에게 선물
+			dessert._on_gift(p[1])
 		"lv":      # ddDo("lv:radius:0") 레벨 바로 정하기 (디버그만)
 			if GameState.debug:
 				GameState.levels[p[1]] = int(p[2])

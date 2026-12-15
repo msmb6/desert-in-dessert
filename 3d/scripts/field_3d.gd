@@ -582,7 +582,7 @@ func _process(delta: float) -> void:
 		_slide_fx_cd = 0.08
 		sand_slid.emit(col_pos(slid_at))
 	# 바늘 칸이 흘러내림으로 드러났을 수도
-	if needle_col >= 0 and not needle_done and top[needle_col] <= 0:
+	if needle_col >= 0 and not needle_done and top[needle_col] <= 0 and _gate_ok():
 		needle_done = true
 		needle_found.emit(col_pos(needle_col))
 
