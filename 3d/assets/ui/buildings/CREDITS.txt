@@ -1,1 +1,2 @@
 건물 그림: ComfyUI arca-dot 레시피(WAI-Nsfw-Illustrious-17 + pixel-art-xl LoRA + PerfectPixel)로 이 게임용으로 생성 (2026-12-14). 배경은 잘라 냄.
+priest.png, lion.png — ComfyUI arca-dot (cluade) 워크플로로 생성 (12/15)
