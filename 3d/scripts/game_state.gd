@@ -45,7 +45,7 @@ const MAX_CATS := 4
 # show: "always" / "stage2" (벽돌 등장 후) / "kiln" (용광로 건설 후) / "craft" (공방 건설 후)
 const UPGRADES := {
 	# 12/15: 1장은 삽으로 시작 → 2장에서 청소기를 삼 (흡입구·속도는 청소기를 산 뒤)
-	"vacuum":      {"name": "청소기",     "desc": "넓게 빨아들이는 청소기 (Z) — 삽보다 훨씬 빠름", "base_cost": 3000.0, "growth": 1.0, "max": 1, "where": "workbench", "show": "stage:2"},
+	"vacuum":      {"name": "청소기",     "desc": "넓게 빨아들이는 청소기 (Z) — 삽보다 훨씬 빠름", "base_cost": 1500.0, "growth": 1.0, "max": 1, "where": "workbench", "show": "stage:2"},
 	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 300.0, "growth": 2.35, "max": 15, "where": "workbench", "show": "vacuum"},
 	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 360.0, "growth": 2.20, "max": 15, "where": "workbench", "show": "vacuum"},
 	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 200.0, "growth": 2.10, "max": 20, "where": "sack", "show": "always"},
