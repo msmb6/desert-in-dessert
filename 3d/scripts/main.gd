@@ -123,6 +123,7 @@ func _on_test_do(args: Array) -> void:
 					economy.order_gift(i, p[1])
 					break
 		"close": dessert.close()
+		"ult": _use_ult()
 		"skip":    # 만화 건너뛰기
 			if cutscene.visible:
 				cutscene._finish()
