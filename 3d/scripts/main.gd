@@ -123,6 +123,9 @@ func _on_test_do(args: Array) -> void:
 					economy.order_gift(i, p[1])
 					break
 		"close": dessert.close()
+		"skip":    # 만화 건너뛰기
+			if cutscene.visible:
+				cutscene._finish()
 		"give":    # ddDo("give:flower") 지금 히로인에게 선물
 			dessert._on_gift(p[1])
 		"lv":      # ddDo("lv:radius:0") 레벨 바로 정하기 (디버그만)
