@@ -1171,7 +1171,8 @@ func _update_guide() -> void:
 	# 통이 가득 차면 무엇보다 먼저 알려 줌
 	# (단, 통 비우기를 이미 배운 튜토리얼 3~5단계에선 단계 안내를 덮지 않음 — 모래 통 안에 "가득 참!"이 따로 보임)
 	var learning := tut_on and G.stat("sacks") >= 1.0 and G.level("shovel") < 1
-	if economy.is_full() and not economy.pouring and not learning:
+	# 익숙해진 뒤(포대 5개 이상)엔 할 일 카드를 덮지 않음 — 통 안의 '가득! 누르기'로 충분 (부탁이 자꾸 가려졌음, 12/15)
+	if economy.is_full() and not economy.pouring and not learning and G.stat("sacks") < 5.0:
 		_update_altar_marker(not tut_on or G.level("shovel") >= 1)
 		if G.stat("sacks") < 10.0:     # 화살표는 처음 몇 번만 (익숙해지면 잔소리)
 			hud.set_pointer_target("bin")
