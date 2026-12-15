@@ -462,7 +462,21 @@ func buy_deal() -> bool:
 
 ## 회차 보너스: 2회차부터 모래 값 +25%씩
 func loop_mult() -> float:
-	return 1.0 + 0.25 * float(loop - 1)
+	return (1.0 + 0.25 * float(loop - 1)) * (1.5 if loop_rule() == "gold" else 1.0)
+
+
+## 회차마다 규칙이 조금씩 바뀜 (프레스티지 변주 — 같은 걸 빠르게 반복만 하면 질림, 12/16)
+## 2회차 반짝이 축제 / 3회차 고양이 대행진 / 4회차 황금 모래 / 그 뒤로 돌아가며
+const LOOP_RULES := {
+	"sparkle": ["반짝이 축제", "반짝이가 두 배로 자주 나타나요"],
+	"cats": ["고양이 대행진", "고양이가 1.5배 빨리 파요 (대신 내 흡입은 조금 약하게)"],
+	"gold": ["황금 모래", "모래 값 ×1.5 (대신 모래가 1.5배 단단해요)"],
+}
+
+func loop_rule() -> String:
+	if loop <= 1:
+		return ""
+	return ["sparkle", "cats", "gold"][(loop - 2) % 3]
 
 
 func bless_mult(who: String) -> float:
@@ -1155,7 +1169,7 @@ func pyramid_block_hp() -> float:
 	return brick_hp(MAX_STAGE) * 0.6
 
 func partner_interval() -> float:
-	return 1.0 / (1.5 * (1.0 + 0.45 * level("partner"))) / (3.0 if ult_active == "ult_cats" else 1.0) / bless_mult("sekhmet")
+	return 1.0 / (1.5 * (1.0 + 0.45 * level("partner"))) / (3.0 if ult_active == "ult_cats" else 1.0) / bless_mult("sekhmet") / (1.5 if loop_rule() == "cats" else 1.0)
 
 func partner_radius() -> float:
 	return 0.65 + 0.04 * level("partner")
@@ -1241,7 +1255,7 @@ func rhythm_tier() -> int:
 
 ## 직접 흡입한 모래 한 알갱이의 값 배율
 func player_sand_mult() -> float:
-	return float(RHYTHM_MULTS[rhythm_tier()]) * (3.0 if frenzy_left > 0.0 else 1.0)
+	return float(RHYTHM_MULTS[rhythm_tier()]) * (3.0 if frenzy_left > 0.0 else 1.0) * (0.8 if loop_rule() == "cats" else 1.0)
 
 
 # ── 업적 ──────────────────────────────────────────────────

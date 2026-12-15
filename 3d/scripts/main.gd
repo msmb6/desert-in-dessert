@@ -902,7 +902,7 @@ func _show_victory() -> void:
 	await get_tree().create_timer(4.5).timeout
 	hud.show_popup("클리어!",
 		"피라미드를 다 빨아들이고 바늘을 완성했다!\n총 흡수한 모래: %s" % GameState.fmt(GameState.stat("sand")),
-		[["%d회차 시작 (강화 유지, 모래 값 +25%%)" % (GameState.loop + 1), _new_game_plus], ["피라미드 다시", _replay_final]])
+		[["%d회차 시작 (강화 유지, 모래 값 +25%%, 새 규칙)" % (GameState.loop + 1), _new_game_plus], ["피라미드 다시", _replay_final]])
 
 
 func _new_game_plus() -> void:
@@ -912,6 +912,8 @@ func _new_game_plus() -> void:
 	GameState.save_game()
 	_set_blocked(false)
 	start_stage()
+	var r: Array = GameState.LOOP_RULES[GameState.loop_rule()]
+	hud.show_item_card(UISkin.icon("medal"), "%d회차 규칙: %s" % [GameState.loop, r[0]], r[1], Color(1.0, 0.85, 0.4))
 
 
 func _replay_final() -> void:
@@ -1385,7 +1387,7 @@ func _update_sparkle(delta: float) -> void:
 
 
 func _spawn_sparkle() -> void:
-	_sparkle_cd = randf_range(50.0, 100.0)
+	_sparkle_cd = randf_range(50.0, 100.0) * (0.5 if GameState.loop_rule() == "sparkle" else 1.0)
 	var h := SandField3D.half() * 0.9
 	for k in 40:
 		var p := Vector3(randf_range(-h, h), 0.0, randf_range(-h, h))
