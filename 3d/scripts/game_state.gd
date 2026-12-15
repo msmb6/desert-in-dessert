@@ -1154,7 +1154,8 @@ func bin_capacity() -> float:
 	return floor(500.0 * pow(1.45, level("bin")) * (2.0 if has_skill("compress") else 1.0))
 
 func pour_rate() -> float:           # 통이 비었을 때 초당 붓는 양. 가득 찰수록 무거워서 느려짐
-	return 220.0 * (1.0 + 0.35 * level("pour"))   # 150은 2스테이지쯤 흡입보다 한참 느려 통이 늘 가득(고양이도 쉼)
+	return 220.0 * (1.0 + 0.5 * level("pour"))   # 150은 2스테이지쯤 흡입보다 한참 느려 통이 늘 가득(고양이도 쉼)
+	# 12/16 봇: 3~4장 흡입(속도 Lv8·쌍둥이 노즐 ≈ 초당 670)이 붓기 Lv7(자동 ≈ 300~500)의 1.5~2배라 통이 늘 가득 → 레벨당 0.35 → 0.5
 
 func sand_price() -> float:          # 모래 1 단위 가격
 	return 0.1 * stage_value_mult() * (1.0 + 0.25 * level("price")) * (1.0 + dex_bonus()) * bless_mult("nefer") * loop_mult()
