@@ -1275,6 +1275,9 @@ const QUESTS := {
 		{"id": "s1_priest", "text": "건설에서 '제사장의 집' 짓기", "icon": "build", "kind": "build", "key": "priest", "target": "build"},
 		{"id": "s1_talk", "text": "디저트(Q)에서 네페르와 대화하기", "icon": "heart", "kind": "stat", "key": "talks", "n": 1, "target": "dessert"},
 		{"id": "s1_gift", "text": "용광로를 짓고 선물 1개 굽기", "icon": "dessert", "kind": "stat", "key": "crafts", "n": 1, "target": "build"},
+		# 12/15 자동 시험: 삽이 깊이 잘 파서 1장이 4분이면 끝남 → 산을 치우는 것(핵심 재미) 자체를 목표로
+		{"id": "s1_clear", "text": "모래산을 25% 치우기", "icon": "sand", "kind": "progress", "n": 0.25},
+		{"id": "s1_cap", "text": "업그레이드 하나를 한계(Lv3)까지", "icon": "arrow_up", "kind": "cap"},
 	],
 	2: [
 		{"id": "s2_vacuum", "text": "작업대에서 '청소기' 사기", "icon": "tool_vacuum", "kind": "level", "key": "vacuum", "n": 1, "target": "dock:vacuum"},
@@ -1282,9 +1285,13 @@ const QUESTS := {
 		{"id": "s2_lion", "text": "건설에서 '사자 제단' 짓기", "icon": "build", "kind": "build", "key": "lion", "target": "build"},
 		{"id": "s2_ult", "text": "스킬트리에서 필살기 배우기", "icon": "ult", "kind": "ult", "target": "skill"},
 		{"id": "s2_use", "text": "필살기(R) 써 보기", "icon": "ult", "kind": "stat", "key": "ults", "n": 1},
+		{"id": "s2_clear", "text": "모래산을 35% 치우기", "icon": "sand", "kind": "progress", "n": 0.35},
+		{"id": "s2_cap", "text": "흡입구 크기를 한계(Lv6)까지", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 6, "target": "dock:radius"},
 	],
 	3: [
 		{"id": "s3_drill", "text": "드릴(C)로 벽돌 15개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 15},
+		{"id": "s3_clear", "text": "모래산을 45% 치우기", "icon": "sand", "kind": "progress", "n": 0.45},
+		{"id": "s3_cap", "text": "흡입 속도를 Lv8까지 (터보 모터 II)", "icon": "tool_vacuum", "kind": "level", "key": "speed", "n": 8, "target": "dock:speed"},
 	],
 }
 
