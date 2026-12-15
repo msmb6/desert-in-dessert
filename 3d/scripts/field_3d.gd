@@ -53,8 +53,9 @@ const CHUNK := 12             # 그리기 조각 크기 (칸)
 const MAX_SLOPE := 2          # 이웃과 이 층수보다 높이 차이가 나면 흘러내림 (안식각)
 const SLIDES_PER_FRAME := 600 # 한 프레임에 처리할 흘러내림 검사 수 (클수록 빨리 무너짐)
 const PYR_LAYERS := 20        # 마지막 스테이지 피라미드 높이(층)
-## 피라미드는 위층부터 깨지지만, 맨 위 층에 한 칸만 남아도 전부 막히던 것(봇 측정 1%에 50초) → 위 3층까지는 같이 깰 수 있게 (12/16)
-const PYR_SLACK := 3
+## 피라미드는 계단처럼 위에서부터 깨짐 — 예전엔 '전체 맨 위 층'만 깰 수 있어서 먼 곳 한 칸이 전부 막았음(봇: 1%에 50초)
+## → 옆 칸보다 2층 넘게 낮아지지 않게만 (12/16)
+const PYR_SLACK := 2
 
 enum { SAND, BRICK, STONE, ROCK }
 
@@ -212,8 +213,15 @@ func diggable(i: int) -> bool:
 	var t := top_type(i)
 	if t == ROCK:
 		return false
-	if t == STONE and top[i] - 1 < pyr_top - PYR_SLACK:
-		return false
+	if t == STONE:
+		# 계단처럼: 옆 칸 돌이 나보다 PYR_SLACK층 넘게 높으면 아직 못 깸 (전체 맨 위 층 기준이면 먼 곳 한 칸이 전부 막음)
+		var x := i % N
+		var z := i / N
+		var lim := solid[i] - 1 + PYR_SLACK
+		if x > 0 and solid_type[i - 1] == STONE and solid[i - 1] > lim: return false
+		if x < N - 1 and solid_type[i + 1] == STONE and solid[i + 1] > lim: return false
+		if z > 0 and solid_type[i - N] == STONE and solid[i - N] > lim: return false
+		if z < N - 1 and solid_type[i + N] == STONE and solid[i + N] > lim: return false
 	return true
 
 
