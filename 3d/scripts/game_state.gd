@@ -623,6 +623,8 @@ func kiln_count() -> int:
 
 
 func build_unlocked(type: String) -> bool:
+	if first_run() and BUILD_QUEST_GATE.has(type) and stat(String(BUILD_QUEST_GATE[type])) <= 0.0 and building_count(type) == 0:
+		return false
 	return stage >= int(BUILDINGS[type]["unlock"]) or game_cleared
 
 
@@ -937,7 +939,21 @@ func upgrade_visible(key: String) -> bool:
 		"craft": return building_count("craft") > 0
 		"shovel": return shovel_unlocked
 		"vacuum": return has_vacuum()
+	if sh == "always" and first_run():
+		# 1장 = 튜토리얼: 처음엔 삽만, 배울 때마다 하나씩 열림 (12/16 "1스테이지에 튜토리얼을 넣고 해금하는 식")
+		if key == "bin":
+			return level("shovel") >= 1
+		return stat("q_s1_research") > 0.0
 	return true
+
+
+## 처음 하는 1장(튜토리얼 겸): 기능이 부탁을 따라 하나씩 열림
+func first_run() -> bool:
+	return stage == 1 and loop <= 1 and not game_cleared and not debug
+
+
+## 1장 건물은 미우의 부탁이 그 건물을 가리킬 때 열림 (연구 책상 → 제사장의 집 → 용광로)
+const BUILD_QUEST_GATE := {"research": "q_s1_shovel_lv", "priest": "q_s1_skill", "kiln": "q_s1_talk"}
 
 
 ## n레벨을 한 번에 살 때 드는 돈 (최대 레벨까지만)

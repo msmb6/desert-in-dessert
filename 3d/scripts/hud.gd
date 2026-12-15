@@ -464,7 +464,7 @@ func _refresh_hotbar_inner() -> void:
 			"sacks": b.visible = false
 			"workbench": b.visible = false
 			"merchant": b.visible = veteran or G.stat("sacks") >= 1.0
-			"build": b.visible = veteran or G.level("shovel") >= 1 or G.has_building("research")
+			"build": b.visible = veteran or G.build_unlocked("research") or G.has_building("research")
 			"ach": b.visible = veteran or (G.achieved.size() > 0 and G.has_building("research"))   # 튜토리얼 중엔 숨김 (할 일과 상관없는 새 메뉴가 끼어들지 않게)
 		match id:
 			"skill":
@@ -1483,7 +1483,7 @@ func _build_build() -> void:
 				var ob := _button("%s %d 열기" % [b["name"], n], _open_pad.bind(i), 13)
 				ob.custom_minimum_size = Vector2(0, 30)
 				opens.add_child(ob)
-		_w["card_" + type] = {"name": name_l, "btn": btn, "mats": mats}
+		_w["card_" + type] = {"name": name_l, "btn": btn, "mats": mats, "root": card}
 	var tip := _text(12, Color(0.75, 0.7, 0.6))
 	tip.visible = false
 
@@ -1908,6 +1908,10 @@ func _refresh_window() -> void:
 				var bd: Dictionary = GameState.BUILDINGS[type]
 				(c["name"] as Label).text = "%s   (%d / %d)" % [bd["name"], GameState.building_count(type), int(bd["max"])]
 				var mats: VBoxContainer = c["mats"]
+				# 1장 튜토리얼: 부탁이 아직 안 가리킨 건물은 아예 안 보임 (하나씩 열림)
+				var gated: bool = GameState.first_run() and GameState.BUILD_QUEST_GATE.has(type) and not GameState.build_unlocked(type)
+				if c.has("root"):
+					(c["root"] as Control).visible = not gated
 				if not GameState.build_unlocked(type):
 					b.text = "%d스테이지 해금" % int(bd["unlock"])
 					b.disabled = true

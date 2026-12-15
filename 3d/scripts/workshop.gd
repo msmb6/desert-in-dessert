@@ -11,9 +11,9 @@ const FONT := preload("res://assets/fonts/NotoSansKR-Bold-subset.otf")
 # 위치: 모래산(가운데, 밑동 지름 약 29m) 오른쪽에 기본 시설, 앞쪽에 건설 부지
 const MODEL_SCALE := 1.5
 # 12/15 "오른쪽 세로 건물이 따닥따닥 붙어 있음" → 간격을 넓힘 (z 3.4 → 6)
-const POS_WORKBENCH := Vector3(18.5, 0, -6.0)
+const POS_WORKBENCH := Vector3(18.5, 0, -9.0)   # 세로 간격 6 → 9 (12/16 "세로 간격 더")
 const POS_MERCHANT := Vector3(18.5, 0, 0.0)
-const POS_SACKS := Vector3(18.5, 0, 6.0)
+const POS_SACKS := Vector3(18.5, 0, 9.0)
 const POS_PADS := [Vector3(-7.6, 0, 17.8), Vector3(-3.8, 0, 17.8), Vector3(0.0, 0, 17.8), Vector3(3.8, 0, 17.8), Vector3(7.6, 0, 17.8)]
 
 var stations: Array = []  # {kind, index, key, aabb} — 클릭 판정용 상자
@@ -22,6 +22,9 @@ const MERCHANT_FACE := "res://assets/character/merchant/face_round.png"
 var icons := {}           # "kind:index" -> Sprite3D (이름표 위 아이콘, 할 일 있으면 통통)
 var labels := {}          # "kind:index" -> Label3D
 var roots := {}           # "kind:index" -> Node3D
+var rims := {}            # "kind:index" -> 바닥 테두리 재질 (오른쪽 건물: 마우스 올리면 금색)
+const RIM_COLOR := Color(0.32, 0.18, 0.09)
+const RIM_HOVER := Color(1.0, 0.78, 0.25)
 var sack_meshes: Array = []
 var pad_empty: Array = []     # 빈 부지 표시
 var pad_research: Array = []  # 연구 책상 모델
@@ -110,6 +113,16 @@ func _station(kind: String, index: int, pos: Vector3, pick_size: Vector3, label_
 	var model := Node3D.new()      # 모델은 크게 (공간이 넉넉함 — 12/14)
 	model.scale = Vector3.ONE * MODEL_SCALE
 	root.add_child(model)
+	if kind in ["workbench", "merchant", "sacks"]:
+		# 오른쪽 건물은 테두리가 없어서 모래 바닥에 묻혀 보임 (12/16) → 진한 테두리 + 밝은 돌판 받침
+		var w := pick_size.x / MODEL_SCALE + 0.5
+		var d := pick_size.z / MODEL_SCALE + 0.5
+		var rim := _mat(RIM_COLOR, 0.9)
+		rim.emission_enabled = true
+		rim.emission = Color.BLACK
+		_box(model, Vector3(w, 0.1, d), Vector3(0, 0.05, 0), rim)
+		_box(model, Vector3(w - 0.3, 0.14, d - 0.3), Vector3(0, 0.07, 0), _mat(Color(0.86, 0.78, 0.62), 0.95))
+		rims[key] = rim
 	return model
 
 
@@ -155,6 +168,10 @@ func _hover(key: String, on: bool) -> void:
 	l.modulate = Color(1, 0.85, 0.35) if on else Color(1, 0.96, 0.85)
 	var r: Node3D = roots[key]
 	r.scale = Vector3.ONE * (1.06 if on else 1.0)
+	if rims.has(key):
+		var m: StandardMaterial3D = rims[key]
+		m.albedo_color = RIM_HOVER if on else RIM_COLOR
+		m.emission = Color(0.5, 0.35, 0.05) if on else Color.BLACK
 
 
 func _ready() -> void:

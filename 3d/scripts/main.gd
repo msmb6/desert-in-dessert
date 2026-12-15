@@ -1467,7 +1467,8 @@ func _try_collect_sparkle(at: Vector3) -> void:
 	if sparkle == null:
 		return
 	var d := Vector2(at.x - sparkle.position.x, at.z - sparkle.position.z).length()
-	if d > GameState.suction_radius() + 0.7:
+	var reach := GameState.suction_radius() + 0.7 if tool == "vacuum" else 1.3
+	if d > reach:
 		return
 	var pos := sparkle.position
 	_clear_sparkle()
@@ -1776,8 +1777,9 @@ func _process(delta: float) -> void:
 				_vacuum_suck(hit)
 				if randf() < 0.3:
 					fx.spawn_puff(Vector3(hit.x, field.surface_height(hit) + 0.1, hit.z), SandField3D.SAND_LIGHT, 1, 0.4 + GameState.suction_radius() * 0.4)
-				_try_collect_sparkle(hit)
 				Sfx.pickup(GameState.rhythm_tier() * 2.0)
+			if not full:
+				_try_collect_sparkle(hit)   # 보석은 삽·드릴로도 (12/16 — 청소기로만 주워졌음)
 		if not full:
 			GameState.charge_ult(delta)   # 직접 흡입하는 동안 필살기 게이지가 참
 	else:

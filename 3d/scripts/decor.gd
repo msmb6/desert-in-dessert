@@ -14,14 +14,14 @@ const PROPS := [
 	["tree_palmTall.glb", Vector3(-26, 0, 16), 4.3, 100], ["tree_palmBend.glb", Vector3(24, 0, 14), 3.8, 250],
 	# 선인장
 	["cactus_tall.glb", Vector3(-17.5, 0, -8), 3.4, 0], ["cactus_short.glb", Vector3(-18.5, 0, -6.5), 3.0, 60],
-	["cactus_tall.glb", Vector3(16.5, 0, -12), 3.2, 90], ["cactus_short.glb", Vector3(-16.5, 0, 13), 3.0, 30],
+	["cactus_tall.glb", Vector3(22, 0, -13.5), 3.2, 90], ["cactus_short.glb", Vector3(-16.5, 0, 13), 3.0, 30],
 	["cactus_tall.glb", Vector3(13, 0, 23), 3.6, 200], ["cactus_short.glb", Vector3(-11, 0, -21), 3.2, 120],
 	["cactus_tall.glb", Vector3(7, 0, -26), 3.4, 45], ["cactus_short.glb", Vector3(29, 0, 3), 3.0, 160],
 	["cactus_tall.glb", Vector3(-30, 0, -2), 3.6, 10], ["cactus_short.glb", Vector3(-4, 0, 27), 3.0, 80],
 	# 바위
-	["rock_largeA.glb", Vector3(-19, 0, -14), 3.0, 30], ["rock_largeB.glb", Vector3(19, 0, -9), 2.6, 120],
+	["rock_largeA.glb", Vector3(-19, 0, -14), 3.0, 30], ["rock_largeB.glb", Vector3(22.5, 0, -5), 2.6, 120],
 	["rock_largeC.glb", Vector3(-24, 0, -21), 2.4, 200], ["rock_smallA.glb", Vector3(-16, 0, -17), 3.0, 0],
-	["rock_smallB.glb", Vector3(17, 0, 9), 3.0, 70], ["rock_smallC.glb", Vector3(-20, 0, 2), 3.0, 140],
+	["rock_smallB.glb", Vector3(22.5, 0, 5), 3.0, 70], ["rock_smallC.glb", Vector3(-20, 0, 2), 3.0, 140],
 	["rock_smallA.glb", Vector3(11, 0, -18), 2.6, 210], ["formation_rock.gltf", Vector3(-28, 0, -26), 5.0, 30],
 	["formation_rock.gltf", Vector3(30, 0, -24), 4.5, 160],
 	# 옛 신전의 흔적 (뒤쪽)
@@ -37,7 +37,7 @@ const PROPS := [
 	# 상인 수레 옆 항아리·표지판
 	["pot_large.glb", Vector3(20.6, 0, -1.6), 2.4, 0], ["pot_small.glb", Vector3(20.4, 0, 0.4), 2.4, 40],
 	["pot_small.glb", Vector3(21.2, 0, -0.4), 2.0, 100], ["sign.glb", Vector3(-10.5, 0, 16.6), 3.0, 0],
-	["grass_large.glb", Vector3(-17, 0, -12), 3.0, 0], ["grass_large.glb", Vector3(18, 0, 6), 3.0, 50],
+	["grass_large.glb", Vector3(-17, 0, -12), 3.0, 0], ["grass_large.glb", Vector3(22, 0, 12), 3.0, 50],
 	["grass_large.glb", Vector3(-23, 0, -17), 3.4, 20], ["grass_large.glb", Vector3(-24.5, 0, 12), 3.0, 90],
 	# 모래에 반쯤 묻힌 난파선 (사막은 옛날 바다였다…) + 바위 무리
 	["ship_wreck.gltf", Vector3(27, -0.6, 25), 3.2, 35], ["formationLarge_stone.gltf", Vector3(-30, 0, 22), 4.0, 120],

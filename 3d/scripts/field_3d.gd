@@ -234,7 +234,7 @@ func generate(s: int) -> void:
 	depth_max = 40 + 6 * s            # 산 꼭대기 높이 (1스테이지 46층 ≈ 13.8m)
 	# 맨 처음엔 '연습 모래 더미': 작고 낮아서 삽으로 금방 파짐 (12/15 "튜토리얼 모래산은 금방 파져야")
 	_sealed_told = false
-	mini_pile = s == 1 and GameState.loop <= 1 and GameState.stat("tut_pile_done") <= 0.0
+	mini_pile = false   # 연습 더미 없앰 — 너무 빨리 끝나서 튜토리얼은 1장 산에서 그대로 (12/16)
 	if mini_pile:
 		depth_max = 7     # 시험(12/15): 12층이면 산을 고루 파는 사람은 3분이 넘게 걸림 → 7층 + 더 좁게
 	var brick_frac: float = [0.0, 0.25, 0.38, 0.0][clampi(s - 1, 0, 3)]
