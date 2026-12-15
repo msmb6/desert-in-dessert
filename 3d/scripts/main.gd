@@ -117,6 +117,12 @@ func _on_test_do(args: Array) -> void:
 		"talk":    # ddDo("talk:nefer") 디저트를 열고 대화 한 번 (부탁 시험용)
 			_open_heroine(p[1])
 			dessert._on_talk()
+		"bake":    # ddDo("bake:flower") 용광로에 선물 굽기 주문
+			for i in GameState.PADS:
+				if GameState.pads[i]["type"] == "kiln":
+					economy.order_gift(i, p[1])
+					break
+		"close": dessert.close()
 		"give":    # ddDo("give:flower") 지금 히로인에게 선물
 			dessert._on_gift(p[1])
 		"lv":      # ddDo("lv:radius:0") 레벨 바로 정하기 (디버그만)
