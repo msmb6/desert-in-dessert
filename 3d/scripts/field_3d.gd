@@ -204,7 +204,7 @@ func generate(s: int) -> void:
 	# 맨 처음엔 '연습 모래 더미': 작고 낮아서 삽으로 금방 파짐 (12/15 "튜토리얼 모래산은 금방 파져야")
 	mini_pile = s == 1 and GameState.loop <= 1 and GameState.stat("tut_pile_done") <= 0.0
 	if mini_pile:
-		depth_max = 12
+		depth_max = 7     # 시험(12/15): 12층이면 산을 고루 파는 사람은 3분이 넘게 걸림 → 7층 + 더 좁게
 	var brick_frac: float = [0.0, 0.25, 0.38, 0.0][clampi(s - 1, 0, 3)]
 	_brick_announced = false
 	needle_done = false
@@ -236,7 +236,7 @@ func generate(s: int) -> void:
 		var z := i / N
 		var r := Vector2(x - c, z - c).length() / (N * 0.5)        # 0(가운데) ~ 1(가장자리)
 		if mini_pile:
-			r *= 2.8
+			r *= 3.6
 		r += ridge.get_noise_2d(x, z) * 0.06
 		var shape := clampf(1.0 - r, 0.0, 1.0)                     # 원뿔 = 삼각형 단면
 		var h := maxi(0, int(round(depth_max * shape + noise.get_noise_2d(x, z) * 1.5)))
