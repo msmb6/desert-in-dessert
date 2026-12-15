@@ -909,7 +909,7 @@ func at_cap(key: String) -> bool:      # 이 산의 한계에 닿음 (진짜 최
 
 
 func can_buy(key: String) -> bool:
-	return not is_maxed(key) and money >= upgrade_cost(key)
+	return upgrade_visible(key) and not is_maxed(key) and money >= upgrade_cost(key)   # 안 보이는 것(예: 청소기 없을 때 흡입구)은 못 삼
 
 
 func upgrade_visible(key: String) -> bool:
