@@ -166,6 +166,7 @@ func _unlock_all() -> void:
 func _unlock_tools() -> void:
 	GameState.shovel_unlocked = true
 	GameState.drill_unlocked = true
+	GameState.levels["vacuum"] = 1      # 청소기도 (12/15부터 2장에서 사는 물건)
 	GameState.save_game()
 	if main and main.get("hud"):
 		main.hud.set_tool(main.tool)

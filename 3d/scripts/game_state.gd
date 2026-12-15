@@ -664,7 +664,7 @@ func dessert_unlocked() -> bool:
 	return heroine_unlocked("nefer") or heroine_unlocked("sekhmet")
 
 func heroine_unlocked(who: String) -> bool:
-	if game_cleared or loop > 1:
+	if game_cleared or loop > 1 or debug:     # 디버그는 언제든 (히로인 보기 버튼)
 		return true
 	return has_building("priest") if who == "nefer" else has_building("lion")
 
