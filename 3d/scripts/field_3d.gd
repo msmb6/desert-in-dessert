@@ -360,6 +360,15 @@ static func clear_save() -> void:
 		DirAccess.remove_absolute(GameState.file_path(SAVE_PATH))
 
 
+## 마지막 산: 피라미드 꼭대기(가운데)를 덮은 모래가 몇 층 남았는지 (돌을 하나도 안 깼을 때 안내용)
+func pyr_cover_left() -> int:
+	if not is_final:
+		return 0
+	var c := (N - 1) / 2
+	var i := c * N + c
+	return maxi(0, top[i] - solid[i])
+
+
 func progress() -> float:
 	if is_final:
 		return 1.0 - float(pyr_left) / maxf(1.0, pyr_total)

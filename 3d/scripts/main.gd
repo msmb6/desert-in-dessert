@@ -1261,7 +1261,11 @@ func _update_guide() -> void:
 			qtext += "  (지금 %d%%)" % int(field.progress() * 100.0)   # 막대만으론 얼마 남았는지 감이 안 옴
 		hud.set_guide("%s  ·  미우의 부탁 %d / %d" % [_stage_title(), qs.find(q) + 1, qs.size()], qtext, qp, String(q.get("target", "")), false, String(q["icon"]))
 		return
-	if field.is_final:
+	if field.is_final and field.pyr_left >= field.pyr_total and field.pyr_cover_left() > 0:
+		# 피라미드가 모래에 묻혀 있는 동안은 0%에 멈춰 보여서 막힌 줄 앎 → 덮은 모래부터 안내 (12/16 봇 플레이)
+		var cov := field.pyr_cover_left()
+		hud.set_guide(_stage_title(), "가운데 모래를 걷어 피라미드 꼭대기 찾기  (%d층 남음)" % cov, 1.0 - float(cov) / maxf(1.0, float(field.depth_max + 3)), "", false, "needle")
+	elif field.is_final:
 		hud.set_guide(_stage_title(), "피라미드 무너뜨리기  %d%%" % int(field.progress() * 100.0), field.progress(), "", false, "build")
 	elif field.needle_col >= 0 and not field.needle_done:
 		hud.set_guide(_stage_title(), "가운데를 파서 제단까지!" + _next_teaser(), 1.0 - float(field.top[field.needle_col]) / maxf(1.0, float(field.depth_max)), "", false, "needle")   # 오른쪽 위 '제단까지 n층' 막대와 같은 값
@@ -1296,7 +1300,7 @@ const QUESTS := {
 	3: [
 		{"id": "s3_drill", "text": "드릴(C)로 벽돌 15개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 15},
 		{"id": "s3_clear", "text": "모래산을 45% 치우기", "icon": "sand", "kind": "progress", "n": 0.45},
-		{"id": "s3_cap", "text": "흡입 속도를 Lv8까지 (터보 모터 II)", "icon": "tool_vacuum", "kind": "level", "key": "speed", "n": 8, "target": "dock:speed"},
+		{"id": "s3_cap", "text": "흡입 속도를 Lv7까지", "icon": "tool_vacuum", "kind": "level", "key": "speed", "n": 7, "target": "dock:speed"},
 	],
 }
 
