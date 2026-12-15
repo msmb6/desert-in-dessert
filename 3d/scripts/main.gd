@@ -1261,6 +1261,13 @@ func _update_guide() -> void:
 	if not q.is_empty():
 		var qs: Array = _quests_for(G.stage)
 		var qp := _quest_progress(q)
+		# 필살기 배우기 부탁인데 포인트를 다른 스킬에 다 써 버렸으면 다음 포인트(판매 7만)까지 막힘 → 미우가 필살기 값만큼 줌 (12/16 봇)
+		if String(q["kind"]) == "ult" and qp < 1.0 and G.stat("q_ult_gift") == 0.0:
+			var need := int(G.SKILLS["ult_storm"]["cost"]) - G.skill_points
+			if need > 0:
+				G.set_stat("q_ult_gift", 1)
+				G.give_skill_points(need)
+				miu_say("ult_gift", "포인트가 모자라냥? 미우가 몰래 모아 둔 걸 주겠다냥! 필살기를 배워 보라냥.", true)
 		if qp >= 1.0:
 			_complete_quest(q)
 			return
