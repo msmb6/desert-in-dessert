@@ -1725,7 +1725,7 @@ func _process(delta: float) -> void:
 	var hit = _mouse_ground()
 	if _test_hold:
 		_test_t += delta
-		var r := 1.0 + 3.0 * (0.5 + 0.5 * sin(_test_t * 0.37))
+		var r := 1.0 + (field.half() * 0.8 - 1.0) * (0.5 + 0.5 * sin(_test_t * 0.37))   # 시험 봇: 산 전체를 훑게
 		hit = Vector3(cos(_test_t * 1.3) * r, 0.0, sin(_test_t * 1.3) * r)
 	var in_field: bool = hit != null and field.contains(hit) and not input_blocked and not hud.tree_open() and not dessert.visible and _intro_t < 0.0
 	var full: bool = economy.is_full()
