@@ -16,6 +16,9 @@ var key_bellows := false        # F키
 var pouring := false            # 이번 프레임에 실제로 붓는 중인지 (연출용)
 var auto_pouring := false
 var _press_poured := 0.0      # 이번에 누르고 있는 동안 비운 양
+
+func press_limit_hit() -> bool:
+	return _press_poured >= GameState.bin_capacity()
 var temp := 0.0                 # 용광로 온도 0~1 (풀무 스킬, 모든 용광로 공용)
 var overheat := 0.0             # 과열로 잠깐 멈춘 남은 시간
 var _was_full := false

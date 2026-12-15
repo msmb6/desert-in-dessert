@@ -69,7 +69,8 @@ func _process(delta: float) -> void:
 	# 통 밖에서 버튼을 떼도 멈추게
 	if _holding and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_set_holding(false)
-	if _draining and GameState.bin <= 0.0:
+	# 한 번 눌러 비우기는 통 하나 분량까지만 — 그만큼 비웠으면(계속 파서 통이 다시 차도) 비우기를 끝냄 (12/15)
+	if _draining and (GameState.bin <= 0.0 or (economy and economy.press_limit_hit())):
 		_draining = false
 		_set_holding(_holding)
 	if economy:
