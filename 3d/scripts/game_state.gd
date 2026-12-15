@@ -1088,7 +1088,7 @@ func buy_skill(id: String) -> bool:
 # ── 밸런스 (여기만 고치면 난이도 조절) ──────────────────────────
 # ── 도구 · 레벨 단계 (업그레이드가 숫자만이 아니라 하는 방식이 바뀌게) ──
 ## 삽: 클릭할 때마다 좁고 깊게 팜 (제단까지 길 내기·벽돌 깨기에 좋고, 모래 수입은 청소기보다 적음)
-var shovel_unlocked := false
+var shovel_unlocked := true     # 12/15: 삽으로 시작
 var drill_unlocked := false            # 벽돌 층에 처음 닿으면 얻음 (2스테이지)
 const SHOVEL_UNLOCK_PROGRESS := 0.12     # 1스테이지 모래산을 이만큼 치우면 미우가 삽을 가져옴
 func shovel_hits() -> int:
