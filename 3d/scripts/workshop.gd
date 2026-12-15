@@ -10,9 +10,10 @@ const FONT := preload("res://assets/fonts/NotoSansKR-Bold-subset.otf")
 
 # 위치: 모래산(가운데, 밑동 지름 약 29m) 오른쪽에 기본 시설, 앞쪽에 건설 부지
 const MODEL_SCALE := 1.5
-const POS_WORKBENCH := Vector3(17.8, 0, -4.0)
-const POS_MERCHANT := Vector3(17.8, 0, -0.6)
-const POS_SACKS := Vector3(17.8, 0, 2.8)
+# 12/15 "오른쪽 세로 건물이 따닥따닥 붙어 있음" → 간격을 넓힘 (z 3.4 → 6)
+const POS_WORKBENCH := Vector3(18.5, 0, -6.0)
+const POS_MERCHANT := Vector3(18.5, 0, 0.0)
+const POS_SACKS := Vector3(18.5, 0, 6.0)
 const POS_PADS := [Vector3(-7.6, 0, 17.8), Vector3(-3.8, 0, 17.8), Vector3(0.0, 0, 17.8), Vector3(3.8, 0, 17.8), Vector3(7.6, 0, 17.8)]
 
 var stations: Array = []  # {kind, index, key, aabb} — 클릭 판정용 상자
@@ -26,6 +27,8 @@ var pad_empty: Array = []     # 빈 부지 표시
 var pad_research: Array = []  # 연구 책상 모델
 var pad_kilns: Array = []     # 용광로 모델
 var pad_crafts: Array = []    # 공방 모델
+var pad_priest: Array = []    # 제사장의 집 (네페르)
+var pad_lion: Array = []      # 사자 제단 (세크메트)
 var pad_fires: Array = []
 var pad_fire_mats: Array = []
 var _t := 0.0
@@ -263,6 +266,59 @@ func _ready() -> void:
 		_box(cb, Vector3(0.35, 0.3, 0.35), Vector3(0.0, 1.08, -0.25), iron)
 		pad_crafts.append(cb)
 
+		# 제사장의 집 (네페르): 모래색 집 + 파란 지붕 + 금빛 문틀
+		var sandstone := _mat(Color(0.86, 0.74, 0.52), 0.9)
+		var lapis := _mat(Color(0.16, 0.3, 0.7), 0.5)
+		var gold := _mat(Color(0.95, 0.75, 0.25), 0.3, 0.7)
+		var ph := Node3D.new()
+		pad.add_child(ph)
+		_box(ph, Vector3(1.6, 1.1, 1.3), Vector3(0, 0.67, 0), sandstone)
+		var roof := _cyl(ph, 0.0, 1.15, 0.7, Vector3(0, 1.57, 0), lapis)
+		roof.rotation_degrees = Vector3(0, 45, 0)
+		(roof.mesh as CylinderMesh).radial_segments = 4
+		_box(ph, Vector3(0.5, 0.75, 0.06), Vector3(0, 0.5, 0.66), _mat(Color(0.2, 0.12, 0.08)))
+		_box(ph, Vector3(0.66, 0.1, 0.08), Vector3(0, 0.92, 0.67), gold)
+		for x in [-0.33, 0.33]:
+			_box(ph, Vector3(0.08, 0.8, 0.08), Vector3(x, 0.5, 0.67), gold)
+		_box(ph, Vector3(0.12, 0.5, 0.12), Vector3(0, 2.0, 0), gold)       # 꼭대기 장식
+		ph.visible = false
+		pad_priest.append(ph)
+
+		# 사자 제단 (세크메트): 돌 단 + 붉은 천 + 금빛 사자 머리 + 불꽃 그릇 둘
+		var ln := Node3D.new()
+		pad.add_child(ln)
+		_box(ln, Vector3(1.8, 0.4, 1.4), Vector3(0, 0.32, 0), stone)
+		_box(ln, Vector3(1.3, 0.35, 1.0), Vector3(0, 0.7, 0), stone)
+		_box(ln, Vector3(1.32, 0.05, 0.5), Vector3(0, 0.9, 0.3), _mat(Color(0.75, 0.12, 0.15), 0.8))
+		var head := MeshInstance3D.new()
+		var hm := SphereMesh.new()
+		hm.radius = 0.38
+		hm.height = 0.7
+		hm.material = gold
+		head.mesh = hm
+		head.position = Vector3(0, 1.25, -0.1)
+		ln.add_child(head)
+		var mane := MeshInstance3D.new()
+		var mm := TorusMesh.new()
+		mm.inner_radius = 0.3
+		mm.outer_radius = 0.55
+		mm.material = _mat(Color(0.8, 0.45, 0.15), 0.8)
+		mane.mesh = mm
+		mane.position = Vector3(0, 1.25, -0.15)
+		mane.rotation_degrees = Vector3(90, 0, 0)
+		ln.add_child(mane)
+		for x in [-0.75, 0.75]:
+			_cyl(ln, 0.16, 0.1, 0.25, Vector3(x, 1.0, 0.45), gold)
+			var flame_m := StandardMaterial3D.new()
+			flame_m.albedo_color = Color(1, 0.55, 0.15)
+			flame_m.emission_enabled = true
+			flame_m.emission = Color(1, 0.45, 0.1)
+			flame_m.emission_energy_multiplier = 2.0
+			flame_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_cyl(ln, 0.0, 0.12, 0.3, Vector3(x, 1.27, 0.45), flame_m)
+		ln.visible = false
+		pad_lion.append(ln)
+
 
 ## 건설 직후: 부지가 통 튀어 오르며 반짝
 func flash_pad(i: int) -> void:
@@ -321,7 +377,8 @@ func _process(delta: float) -> void:
 		# 아이콘은 늘, 이름은 가까이 있거나 마우스를 올렸을 때만 (멀리서 글자가 겹치지 않게)
 		var near := cam != null and cam.global_position.distance_to((roots[k] as Node3D).global_position) < 16.0
 		_near[k] = near
-		(labels[k] as Label3D).visible = labels_visible and (labels[k] as Label3D).text != ""
+		# 이름표는 마우스를 올렸을 때만 (12/15 "글자가 꼭 필요한가? 깔끔하게")
+		(labels[k] as Label3D).visible = labels_visible and k == hovered and (labels[k] as Label3D).text != ""
 		(icons[k] as Sprite3D).visible = false     # 떠 있는 아이콘은 뺌 — 이름표만
 	# 포대자루: 완성된 포대 수만큼 보임
 	for i in sack_meshes.size():
@@ -342,16 +399,22 @@ func _process(delta: float) -> void:
 		(pad_research[i] as Node3D).visible = type == "research"
 		(pad_kilns[i] as Node3D).visible = type == "kiln"
 		(pad_crafts[i] as Node3D).visible = type == "craft"
+		(pad_priest[i] as Node3D).visible = type == "priest"
+		(pad_lion[i] as Node3D).visible = type == "lion"
 		(pad_fire_mats[i] as StandardMaterial3D).emission_energy_multiplier = (1.8 + sin(_t * 12.0 + i) * 0.6) if working else 0.3
 		var l: Label3D = labels["pad:%d" % i]
 		var pk := "pad:%d" % i
 		match type:
 			"research": l.text = "연구 책상"
+			"priest": l.text = "제사장의 집"
+			"lion": l.text = "사자 제단"
 			"kiln": l.text = "용광로" + ("\n굽는 중…" if working else "")
 			"craft": l.text = "공방" + ("\n만드는 중…" if crafting else "")
 			_: l.text = "건설" if (not first_empty_done and _can_build_any()) else ""   # 빈 부지 이름표는 지을 수 있는 첫 칸에만 (겹침 방지)
 		match type:
 			"research": _icon(pk, "skill", GameState.skill_points > 0)
+			"priest": _icon(pk, "nefer", false)
+			"lion": _icon(pk, "sekhmet", false)
 			"kiln": _icon(pk, "glass", GameState.any_affordable("kiln"))
 			"craft": _icon(pk, "dessert", GameState.any_affordable("craft"))
 			_:

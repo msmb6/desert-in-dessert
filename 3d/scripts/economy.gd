@@ -15,6 +15,7 @@ var bellows_held := false       # 용광로 창의 풀무 버튼
 var key_bellows := false        # F키
 var pouring := false            # 이번 프레임에 실제로 붓는 중인지 (연출용)
 var auto_pouring := false
+var _press_poured := 0.0      # 이번에 누르고 있는 동안 비운 양
 var temp := 0.0                 # 용광로 온도 0~1 (풀무 스킬, 모든 용광로 공용)
 var overheat := 0.0             # 과열로 잠깐 멈춘 남은 시간
 var _was_full := false
@@ -135,7 +136,11 @@ func _update_pour(delta: float) -> void:
 	else:
 		auto_pouring = false
 
-	var manual := manual_pour or key_pour or bin_pour
+	# 누르고 있는 동안 계속 빨아들여도 한 번 누를 때 통 하나 분량까지만 비움 (12/15)
+	var held := manual_pour or key_pour or bin_pour
+	if not held:
+		_press_poured = 0.0
+	var manual := held and _press_poured < GameState.bin_capacity()
 	pouring = (manual or auto_pouring) and GameState.bin > 0.0
 	if not pouring:
 		return
@@ -145,6 +150,8 @@ func _update_pour(delta: float) -> void:
 		rate *= (0.65 if GameState.has_skill("auto_pour") else 0.3) + (0.35 if GameState.level("pour") >= 4 else 0.0)   # 자동은 직접보다 느림 (스킬 없으면 아주 천천히), 붓기 Lv4 '깔때기'로 빨라짐
 	var amount := minf(GameState.bin, rate * delta)
 	GameState.bin -= amount
+	if manual:
+		_press_poured += amount
 	var packed: float = amount * (1.3 if (manual and GameState.has_skill("press_pack")) else 1.0)
 	GameState.sack_fill += packed
 	var size := GameState.sack_size()

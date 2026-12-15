@@ -362,8 +362,15 @@ func _on_costume_changed(target: String) -> void:
 			_say(lines[outfit])
 
 
-func open() -> void:
+func open(want := "") -> void:
 	visible = true
+	# 건물을 지은 히로인만 (12/15: 네페르 = 제사장의 집, 세크메트 = 사자 제단)
+	for k in who_tabs:
+		(who_tabs[k] as Control).visible = GameState.heroine_unlocked(k)
+	if want != "" and GameState.heroine_unlocked(want):
+		who = want
+	if not GameState.heroine_unlocked(who):
+		who = "sekhmet" if who == "nefer" else "nefer"
 	_refresh_events()
 	gift_panel.visible = false
 	_set_who(who)
@@ -687,6 +694,9 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_G: _toggle_gifts()
 		KEY_E: _toggle_events()
 		KEY_C: _toggle_dress_menu()
-		KEY_TAB: _set_who("sekhmet" if who == "nefer" else "nefer")
+		KEY_TAB:
+			var other := "sekhmet" if who == "nefer" else "nefer"
+			if GameState.heroine_unlocked(other):
+				_set_who(other)
 		_: return
 	get_viewport().set_input_as_handled()

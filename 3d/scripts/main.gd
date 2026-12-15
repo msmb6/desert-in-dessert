@@ -172,6 +172,7 @@ func _ready() -> void:
 	workshop.clicked.connect(hud.open_window)
 	add_child(dessert)
 	hud.dessert_requested.connect(_toggle_dessert)
+	hud.heroine_requested.connect(_open_heroine)
 	dessert.closed.connect(func(): hud.dessert_open = false)
 	dessert.event_requested.connect(play_event)
 	hud.follow_toggled.connect(_toggle_follow)
@@ -195,6 +196,8 @@ func _ready() -> void:
 	menu.help_requested.connect(hud.show_help)
 	hud.ult_requested.connect(_use_ult)
 	_set_hose_end.call_deferred()
+	tool = "vacuum" if GameState.has_vacuum() else "shovel"
+	vacuum.tool = tool
 	GameState.milestone_reached.connect(_on_milestone)
 	hud.tool_requested.connect(set_tool)
 	hud.built.connect(_on_built)
@@ -453,11 +456,15 @@ func _apply_shake(delta: float) -> void:
 
 
 # ── 도구: 청소기 / 삽 ─────────────────────────────────────
-var tool := "vacuum"
+var tool := "shovel"     # 12/15: 삽으로 시작 (청소기는 2장에서 삼)
 var _turbo_n := 0
 
 func set_tool(t: String) -> void:
 	if t == "shovel" and not GameState.shovel_unlocked:
+		return
+	if t == "vacuum" and not GameState.has_vacuum():
+		if GameState.stage >= 2:
+			hud.show_banner("청소기는 작업대에서 살 수 있어요")
 		return
 	if t == "drill" and not GameState.drill_unlocked:
 		return
@@ -505,7 +512,8 @@ func _shovel_dig(hit: Vector3) -> void:
 	vacuum.swing()
 	GameState.add_stat("shovel_digs", 1)
 	var rad := 0.55 if GameState.shovel_wide() else 0.3
-	var val := (0.6 if GameState.level("shovel") >= 6 else 0.3) * GameState.player_sand_mult()   # 깊이 파는 대신 돈은 적게
+	# 1장(청소기 없음)은 삽이 주 도구라 제값, 청소기를 산 뒤엔 '길 내기' 도구라 적게
+	var val := (1.0 if not GameState.has_vacuum() else 0.3) * (1.5 if GameState.level("shovel") >= 6 else 1.0) * GameState.player_sand_mult()
 	for k in GameState.shovel_hits():
 		field.suck(hit, rad, GameState.drill_damage(), val)   # 벽돌은 드릴 몫
 	fx.spawn_debris(Vector3(hit.x, field.surface_height(hit) + 0.2, hit.z), SandField3D.SAND_LIGHT, 8)
@@ -535,15 +543,16 @@ func _on_milestone(key: String, lv: int, title: String, desc: String) -> void:
 
 ## 1스테이지 모래산을 조금 치우면 미우가 삽을 가져옴 (새 도구 = 하는 방식이 바뀌는 업그레이드)
 func _check_shovel_unlock() -> void:
-	if GameState.shovel_unlocked or field.is_final or hud.guide_tutorial:
-		return
-	if GameState.stage >= 2:     # 삽은 2장에서 (장마다 새 기능 하나 — 12/14)
-		GameState.shovel_unlocked = true
+	# (함수 이름은 그대로) 12/15: 삽으로 시작 → 2장에서 청소기를 사면 카드 + 청소기로 바꿈
+	if GameState.has_vacuum() and GameState.stat("vacuum_card") <= 0.0:
+		GameState.add_stat("vacuum_card", 1)
 		GameState.save_game()
-		hud.show_item_card(UISkin.icon("tool_shovel"), "새 도구: 삽!", "X = 삽 (좁고 깊게 — 제단까지 길 내기) · Z = 청소기", Color(1.0, 0.85, 0.35))
-		miu_say("shovel", "모래 속에서 삽을 찾았다냥! 제단까지 깊게 팔 때 좋다냥!", true)
+		set_tool("vacuum")
+		hud.show_item_card(UISkin.icon("tool_vacuum"), "새 도구: 청소기!", "Z = 청소기 (넓게, 돈이 잘 벌림) · X = 삽 (좁고 깊게)", Color(1.0, 0.85, 0.35))
+		miu_say("vacuum", "우와 청소기다냥! 이제 모래가 쑥쑥 빨려 들어간다냥!", true)
 		Sfx.play("jingle_rare", 1.0, -2.0)
-		hud.set_tool(tool)
+	if tool == "vacuum" and not GameState.has_vacuum():
+		set_tool("shovel")
 
 
 ## 청소기 호스 끝 = 포대자루 (모래가 그리로 간다는 게 보이게)
@@ -662,6 +671,15 @@ func _toggle_dessert() -> void:
 	dessert.open()
 
 
+func _open_heroine(who: String) -> void:
+	if dessert.visible or input_blocked or hud.popup_open():
+		return
+	hud.close_window()
+	hud.tree_root.visible = false
+	hud.dessert_open = true
+	dessert.open(who)
+
+
 func _on_brick_reached() -> void:
 	if not GameState.drill_unlocked:
 		GameState.drill_unlocked = true
@@ -748,6 +766,22 @@ func _set_blocked(b: bool) -> void:
 ## 바늘 발견 → 바늘이 제단 위로 떠오르고 제단이 금빛으로 깨어남 → 보상 팝업 → 만화 → 다음 스테이지
 func _on_needle_found(at: Vector3) -> void:
 	_set_blocked(true)
+	if field.mini_pile:
+		# 연습 더미 끝 → 진짜 1장 모래산 (스테이지는 그대로)
+		GameState.add_stat("tut_pile_done", 1)
+		altar.activate(at)
+		Sfx.play("jingle_clear", 1.0, -2.0)
+		fx.spawn_burst(at + Vector3(0, 0.4, 0), Color(1.0, 0.82, 0.3), 50, 6.0)
+		var reward := GameState.sand_price() * GameState.sack_size() * 3.0
+		GameState.add_money(reward)
+		GameState.save_game()
+		await get_tree().create_timer(1.2).timeout
+		hud.show_popup("연습 끝!", "작은 제단이 깨어났어요.  돈 +%s\n이제 진짜 모래산이에요. 한가운데 밑바닥의 제단을 찾아요!" % GameState.fmt(reward),
+			[["시작 ▶", func():
+				_set_blocked(false)
+				SandField3D.clear_save()
+				start_stage()]])
+		return
 	await _altar_awaken(at)
 	# 보상 팝업에서 '계속'을 누르기 전에 새로고침하면 보상을 또 받던 것 → 이 산의 보상은 한 번만
 	var paid_key := "needle_paid_%d_%d" % [GameState.stage, GameState.loop]
@@ -781,9 +815,7 @@ func _advance_stage() -> void:
 		hud.show_banner("고양이 친구 합류!  (%d마리)" % GameState.cat_count())
 	if GameState.loop <= 1:
 		hud.show_item_card(UISkin.icon("arrow_up"), "장비 한계 풀림!", "이번 산에선 업그레이드를 Lv%d까지" % GameState.level_cap("radius"), Color(0.6, 0.85, 1.0))
-	if GameState.stage == GameState.DESSERT_UNLOCK_STAGE:
-		hud.refresh()
-		_try_comic("dessert_unlock")   # 끝나면 그냥 진행 (Q로 디저트 모드)
+	hud.refresh()   # (디저트는 히로인 건물을 지으면 열림 — 12/15)
 
 
 ## 카메라를 제단 쪽으로 돌리고 깨어나는 연출을 보여줌 (약 3초)
@@ -950,6 +982,13 @@ func _on_block_hit(at: Vector3, broken: bool, color: Color) -> void:
 
 
 func _on_built(pad: int) -> void:
+	var t: String = GameState.pads[pad]["type"]
+	if t == "priest":
+		hud.show_item_card(UISkin.icon("nefer"), "네페르를 만날 수 있어요!", "Q = 디저트 모드 (또는 제사장의 집을 누르기)", Color(1.0, 0.7, 0.85))
+		hud.refresh()
+	elif t == "lion":
+		hud.refresh()
+		_try_comic("dessert_unlock")    # 세크메트 첫 등장 만화
 	workshop.flash_pad(pad)
 	fx.spawn_burst(workshop.pad_position(pad) + Vector3(0, 1.0, 0), Color(1.0, 0.85, 0.45), 40, 5.0)
 	add_trauma(0.25)
@@ -1045,7 +1084,7 @@ const GUIDE_STEPS := 4     # 연구 책상은 2장 부탁으로 옮김 (12/14)
 func _feature_tips() -> Array:
 	var G := GameState
 	return [
-		["orders", G.orders.size() > 0 and ((G.total_sales > 0.0 and G.level("radius") >= 1) or G.total_sales >= 500.0),
+		["orders", G.orders.size() > 0 and ((G.total_sales > 0.0 and G.level("shovel") >= 1) or G.total_sales >= 500.0),
 			"주문 게시판", "모아서 납품하면 2배 가까이 비싸요.", "merchant", "주문 보러 가기"],
 		["research", G.has_building("research"),
 			"스킬트리가 열렸어요", "포인트로 능력을 하나 배워 보세요.", "skill", "스킬트리 열기"],
@@ -1109,14 +1148,14 @@ func _update_guide() -> void:
 	var tut_on := bool(G.settings.get("tutorial", true)) and G.stage < 2 and G.loop <= 1
 	# 통이 가득 차면 무엇보다 먼저 알려 줌
 	# (단, 통 비우기를 이미 배운 튜토리얼 3~5단계에선 단계 안내를 덮지 않음 — 모래 통 안에 "가득 참!"이 따로 보임)
-	var learning := tut_on and G.stat("sacks") >= 1.0 and G.level("radius") < 1
+	var learning := tut_on and G.stat("sacks") >= 1.0 and G.level("shovel") < 1
 	if economy.is_full() and not economy.pouring and not learning:
-		_update_altar_marker(not tut_on or G.level("radius") >= 1)
+		_update_altar_marker(not tut_on or G.level("shovel") >= 1)
 		if G.stat("sacks") < 10.0:     # 화살표는 처음 몇 번만 (익숙해지면 잔소리)
 			hud.set_pointer_target("bin")
 		else:
 			hud.set_pointer(Vector2.ZERO, "")
-		hud.set_guide("미우: 할 일", "모래 통이 가득! 눌러서 비우세요.", -1.0, "bin", G.stat("sacks") < 3.0 or (tut_on and G.level("radius") < 1), "sack")
+		hud.set_guide("미우: 할 일", "모래 통이 가득! 눌러서 비우세요.", -1.0, "bin", G.stat("sacks") < 3.0 or (tut_on and G.level("shovel") < 1), "sack")
 		return
 	var step := 0
 	var text := ""
@@ -1126,7 +1165,7 @@ func _update_guide() -> void:
 		pass
 	elif G.stat("sand") < 300.0:
 		step = 1
-		text = "누른 채로 모래산을 문지르기!"
+		text = "누른 채로 모래산을 삽으로 파기!"
 		prog = G.stat("sand") / 300.0
 	elif G.stat("sacks") < 1.0:
 		step = 2
@@ -1137,11 +1176,11 @@ func _update_guide() -> void:
 		step = 3
 		text = "상인 수레에서 포대 팔기"
 		target = "merchant"
-	elif G.level("radius") < 1:
+	elif G.level("shovel") < 1:
 		step = 4
-		text = "오른쪽에서 '흡입구 크기' 사기"
-		prog = G.money / maxf(1.0, G.upgrade_cost("radius"))
-		target = "dock:radius"
+		text = "오른쪽에서 '삽 날 갈기' 사기"
+		prog = G.money / maxf(1.0, G.upgrade_cost("shovel"))
+		target = "dock:shovel"
 	elif false:      # (예전 5단계 '연구 책상' — 2장 미우의 부탁으로)
 		step = 5
 		var cost := G.build_cost("research")
@@ -1203,25 +1242,22 @@ func _update_guide() -> void:
 ## kind: level(업그레이드 레벨) / progress(산 치운 비율) / cap(아무 업그레이드나 한계까지) / stat(통계) / build / skill / ult
 const QUESTS := {
 	1: [
-		{"id": "s1_radius", "text": "흡입구 크기를 Lv2까지", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 2, "target": "dock:radius"},
-		{"id": "s1_clear", "text": "모래산을 20% 치우기", "icon": "sand", "kind": "progress", "n": 0.2},
-		{"id": "s1_cap", "text": "업그레이드 하나를 한계(Lv3)까지", "icon": "arrow_up", "kind": "cap"},
+		{"id": "s1_shovel_lv", "text": "삽 날 갈기를 Lv2까지", "icon": "tool_shovel", "kind": "level", "key": "shovel", "n": 2, "target": "dock:shovel"},
+		{"id": "s1_research", "text": "건설에서 '연구 책상' 짓기", "icon": "build", "kind": "build", "key": "research", "target": "build"},
+		{"id": "s1_skill", "text": "스킬 하나 배우기 (K)", "icon": "skill", "kind": "skill", "target": "skill"},
+		{"id": "s1_priest", "text": "건설에서 '제사장의 집' 짓기", "icon": "build", "kind": "build", "key": "priest", "target": "build"},
+		{"id": "s1_talk", "text": "디저트(Q)에서 네페르와 대화하기", "icon": "heart", "kind": "stat", "key": "talks", "n": 1, "target": "dessert"},
+		{"id": "s1_gift", "text": "용광로를 짓고 선물 1개 굽기", "icon": "dessert", "kind": "stat", "key": "crafts", "n": 1, "target": "build"},
 	],
 	2: [
-		{"id": "s2_shovel", "text": "삽(X)으로 10번 파 보기", "icon": "tool_shovel", "kind": "stat", "key": "shovel_digs", "n": 10},
-		{"id": "s2_research", "text": "건설에서 '연구 책상' 짓기", "icon": "build", "kind": "build", "key": "research", "target": "build"},
-		{"id": "s2_skill", "text": "스킬 하나 배우기 (K)", "icon": "skill", "kind": "skill", "target": "skill"},
-		{"id": "s2_talk", "text": "디저트(Q)에서 네페르와 대화하기", "icon": "heart", "kind": "stat", "key": "talks", "n": 1, "target": "dessert"},
+		{"id": "s2_vacuum", "text": "작업대에서 '청소기' 사기", "icon": "tool_vacuum", "kind": "level", "key": "vacuum", "n": 1, "target": "dock:vacuum"},
+		{"id": "s2_radius", "text": "흡입구 크기를 Lv2까지", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 2, "target": "dock:radius"},
+		{"id": "s2_lion", "text": "건설에서 '사자 제단' 짓기", "icon": "build", "kind": "build", "key": "lion", "target": "build"},
+		{"id": "s2_ult", "text": "스킬트리에서 필살기 배우기", "icon": "ult", "kind": "ult", "target": "skill"},
+		{"id": "s2_use", "text": "필살기(R) 써 보기", "icon": "ult", "kind": "stat", "key": "ults", "n": 1},
 	],
 	3: [
-		{"id": "s3_kiln", "text": "건설에서 '용광로' 짓기", "icon": "build", "kind": "build", "key": "kiln", "target": "build"},
-		{"id": "s3_gift", "text": "용광로에서 선물 1개 굽기", "icon": "dessert", "kind": "stat", "key": "crafts", "n": 1},
-		{"id": "s3_give", "text": "히로인에게 선물 주기", "icon": "heart", "kind": "stat", "key": "gifts", "n": 1, "target": "dessert"},
 		{"id": "s3_drill", "text": "드릴(C)로 벽돌 15개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 15},
-	],
-	4: [
-		{"id": "s4_ult", "text": "스킬트리에서 필살기 배우기", "icon": "ult", "kind": "ult", "target": "skill"},
-		{"id": "s4_use", "text": "필살기(R) 써 보기", "icon": "ult", "kind": "stat", "key": "ults", "n": 1},
 	],
 }
 

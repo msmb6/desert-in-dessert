@@ -8,6 +8,7 @@ extends CanvasLayer
 signal reset_requested
 signal menu_requested
 signal dessert_requested
+signal heroine_requested(who: String)   # 제사장의 집 / 사자 제단을 누르면 그 히로인으로
 signal ult_requested
 signal follow_toggled
 signal suck_lock_toggled
@@ -83,7 +84,7 @@ var dock_folded := false
 var dock_allowed := false          # 튜토리얼 초반엔 숨김
 var _dock_t := 0.0
 const DOCK_ROWS := 3         # 한 번에 고를 것이 너무 많으면 헷갈림 → 싼 순서로 3개까지 (12/14 4 → 3)
-const UPGRADE_ICON := {"shovel": "tool_shovel", "radius": "sand", "partner": "cat", "price": "coin", "drill": "build", "bin": "sack", "sack": "sack",
+const UPGRADE_ICON := {"vacuum": "tool_vacuum", "shovel": "tool_shovel", "radius": "sand", "partner": "cat", "price": "coin", "drill": "build", "bin": "sack", "sack": "sack",
 	"glass_price": "glass", "kiln_speed": "glass", "craft_price": "dessert", "craft_speed": "dessert"}   # 업그레이드마다 그림으로 구분
 const DOCK_ICON := {"workbench": "workbench", "sack": "sack", "merchant": "merchant", "kiln": "glass", "craft": "dessert"}
 var side_arrow: TextureRect = null
@@ -463,7 +464,7 @@ func _refresh_hotbar_inner() -> void:
 			"sacks": b.visible = false
 			"workbench": b.visible = false
 			"merchant": b.visible = veteran or G.stat("sacks") >= 1.0
-			"build": b.visible = veteran or G.level("radius") >= 1 or G.has_building("research")
+			"build": b.visible = veteran or G.level("shovel") >= 1 or G.has_building("research")
 			"ach": b.visible = veteran or (G.achieved.size() > 0 and G.has_building("research"))   # 튜토리얼 중엔 숨김 (할 일과 상관없는 새 메뉴가 끼어들지 않게)
 		match id:
 			"skill":
@@ -869,6 +870,9 @@ func open_window(kind: String, index: int) -> void:
 	if kind == "research":
 		toggle_tree()
 		return
+	if kind == "priest" or kind == "lion":
+		heroine_requested.emit("nefer" if kind == "priest" else "sekhmet")
+		return
 	if window.visible and window_kind == kind and window_index == index:
 		close_window()
 		return
@@ -1247,7 +1251,7 @@ func _build_merchant_right(right: VBoxContainer) -> void:
 ## 열 때 인사: 지금 상황을 보고 말함 (가진 포대·납품 가능한 주문·흥정 중·새 이야기)
 func _merchant_context_line() -> Array:
 	var G := GameState
-	var orders_shown := (G.total_sales > 0.0 and G.level("radius") >= 1) or G.total_sales >= 500.0 or G.stage >= 2
+	var orders_shown := (G.total_sales > 0.0 and G.level("shovel") >= 1) or G.total_sales >= 500.0 or G.stage >= 2
 	for i in G.orders.size():
 		if orders_shown and G.can_fill_order(i):
 			return ["wow", "어머, 주문하신 물건 다 모아 오셨네요! 왼쪽에서 납품해 주세요~"]
@@ -1855,7 +1859,7 @@ func _refresh_window() -> void:
 			(_w["sellcraft"] as Button).text = ("공예품 팔기  +%s" % GameState.fmt(GameState.sale_craft_total())) if GameState.sale_craft_total() > 0.0 else "공예품 없음"
 			(_w["sellcraft"] as Button).tooltip_text = (_w["craft_info"] as Label).text
 			var orows: Array = _w["orders"]
-			var orders_on := (GameState.total_sales > 0.0 and GameState.level("radius") >= 1) or GameState.total_sales >= 500.0 \
+			var orders_on := (GameState.total_sales > 0.0 and GameState.level("shovel") >= 1) or GameState.total_sales >= 500.0 \
 					or GameState.stage >= 2 or GameState.tips_seen.has("orders")   # 첫 판매 직후엔 숨김 (한꺼번에 너무 많이 열리지 않게) → 첫 업그레이드 뒤부터
 			(_w["orders_head"] as Control).visible = orders_on
 			(_w["orders_sep"] as Control).visible = orders_on
@@ -2282,12 +2286,14 @@ func _build_tool_bar() -> void:
 		b.pressed.connect(func(): tool_requested.emit(e[0]))
 		tool_bar.add_child(b)
 		_tool_btns[e[0]] = b
-	set_tool("vacuum")
+	set_tool("vacuum" if GameState.has_vacuum() else "shovel")
 
 
 func set_tool(t: String) -> void:
-	tool_bar.visible = GameState.shovel_unlocked or GameState.drill_unlocked
+	# 도구가 둘 이상일 때만 (1장은 삽 하나)
+	tool_bar.visible = GameState.has_vacuum() or GameState.drill_unlocked
 	if _tool_btns.has("shovel"):
+		(_tool_btns["vacuum"] as Control).visible = GameState.has_vacuum()
 		(_tool_btns["shovel"] as Control).visible = GameState.shovel_unlocked
 		(_tool_btns["drill"] as Control).visible = GameState.drill_unlocked
 	for k in _tool_btns:
@@ -2608,19 +2614,20 @@ func show_toast(icon_name: String, title: String, sub: String) -> void:
 	_toasts.append(p)
 	p.reset_size()
 	var w := p.get_combined_minimum_size().x
-	var y := 548.0 - 76.0 * slot     # 오른쪽 아래 (오른쪽 위는 업그레이드 상점 자리)
-	p.position = Vector2(1290.0, y)
+	# 화면 위 가운데로 내려와서 몇 초 뒤 올라감 (12/15 "업적은 위쪽에 메시지가 몇 초 뜨는 형식으로")
+	var y := 64.0 + 68.0 * slot
+	p.position = Vector2(640.0 - w * 0.5, -90.0)
 	var tw := p.create_tween()
-	tw.tween_property(p, "position:x", 1280.0 - w - 16.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(3.2)
-	tw.tween_property(p, "position:x", 1300.0, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_property(p, "position:y", y, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(3.0)
+	tw.tween_property(p, "position:y", -90.0, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tw.tween_callback(p.queue_free)
 
 
 func _on_achievement(id: String) -> void:
 	# 튜토리얼 중엔 업적 알림을 띄우지 않음 (보상은 나중에 업적 창에서 받음)
-	if GameState.has_building("research") or GameState.stage >= 2 or GameState.loop > 1:
-		show_toast("ach", "업적 달성!", String(GameState.achievement(id)["name"]))
+	if true:     # 늘 띄움 (예전엔 튜토리얼 동안 숨겨서 거의 못 봄)
+		show_toast("ach", "업적 달성!  " + String(GameState.achievement(id)["name"]), String(GameState.achievement(id)["desc"]))
 		Sfx.play("jingle_ach", 1.0, -3.0)
 	refresh()
 	_refresh_achievements()

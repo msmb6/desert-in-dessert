@@ -201,6 +201,10 @@ func generate(s: int) -> void:
 	stage = s
 	is_final = s >= GameState.MAX_STAGE
 	depth_max = 40 + 6 * s            # 산 꼭대기 높이 (1스테이지 46층 ≈ 13.8m)
+	# 맨 처음엔 '연습 모래 더미': 작고 낮아서 삽으로 금방 파짐 (12/15 "튜토리얼 모래산은 금방 파져야")
+	mini_pile = s == 1 and GameState.loop <= 1 and GameState.stat("tut_pile_done") <= 0.0
+	if mini_pile:
+		depth_max = 12
 	var brick_frac: float = [0.0, 0.25, 0.38, 0.0][clampi(s - 1, 0, 3)]
 	_brick_announced = false
 	needle_done = false
@@ -231,6 +235,8 @@ func generate(s: int) -> void:
 		var x := i % N
 		var z := i / N
 		var r := Vector2(x - c, z - c).length() / (N * 0.5)        # 0(가운데) ~ 1(가장자리)
+		if mini_pile:
+			r *= 2.8
 		r += ridge.get_noise_2d(x, z) * 0.06
 		var shape := clampf(1.0 - r, 0.0, 1.0)                     # 원뿔 = 삼각형 단면
 		var h := maxi(0, int(round(depth_max * shape + noise.get_noise_2d(x, z) * 1.5)))
@@ -281,7 +287,7 @@ func save_state() -> void:
 		"solid": Marshalls.raw_to_base64(solid.to_byte_array()),
 		"cur": Marshalls.raw_to_base64(cur.to_byte_array()),
 		"sand_total": sand_total, "sand_removed": sand_removed, "needle_col": needle_col,
-		"needle_done": needle_done, "pyr_top": pyr_top, "pyr_left": pyr_left,
+		"needle_done": needle_done, "pyr_top": pyr_top, "pyr_left": pyr_left, "mini": mini_pile,
 	}
 	var f := FileAccess.open(GameState.file_path(SAVE_PATH), FileAccess.WRITE)
 	if f:
@@ -295,6 +301,7 @@ func save_state() -> void:
 
 
 var _save_logged := false
+var mini_pile := false     # 연습 모래 더미인지
 
 ## generate(stage) 뒤에 부름. 저장된 같은 스테이지 산이 있으면 덮어씀
 func load_state() -> bool:
@@ -304,7 +311,8 @@ func load_state() -> bool:
 	if f == null:
 		return false
 	var d = JSON.parse_string(f.get_as_text())
-	if typeof(d) != TYPE_DICTIONARY or int(d.get("stage", -1)) != stage or bool(d.get("needle_done", false)):
+	if typeof(d) != TYPE_DICTIONARY or int(d.get("stage", -1)) != stage or bool(d.get("needle_done", false)) \
+			or bool(d.get("mini", false)) != mini_pile:
 		return false
 	var t := Marshalls.base64_to_raw(String(d["top"])).to_int32_array()
 	var so := Marshalls.base64_to_raw(String(d["solid"])).to_int32_array()

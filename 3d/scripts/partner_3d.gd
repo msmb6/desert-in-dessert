@@ -246,7 +246,8 @@ func _process(delta: float) -> void:
 	_ground = lerpf(_ground, field.surface_height(flat), clampf(delta * 10.0, 0.0, 1.0))
 	position = Vector3(flat.x, _ground, flat.z)
 
-	if active:
+	# 고양이 파트너가 모래를 파는 건 2장부터 (1장 미우는 길잡이만 — 12/15)
+	if active and (GameState.stage >= 2 or GameState.loop > 1):
 		_suck_timer -= delta
 		if _suck_timer <= 0.0:
 			_suck_timer = GameState.partner_interval() * (0.5 if happy > 0.0 else 1.0)

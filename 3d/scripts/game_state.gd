@@ -44,35 +44,42 @@ const MAX_CATS := 4
 # where: 어느 물건의 창에서 사는지 (workbench 작업대 / sack 포대자루 / merchant 상인 / kiln 용광로 / craft 공방)
 # show: "always" / "stage2" (벽돌 등장 후) / "kiln" (용광로 건설 후) / "craft" (공방 건설 후)
 const UPGRADES := {
-	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 300.0, "growth": 2.35, "max": 15, "where": "workbench", "show": "always"},
-	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 360.0, "growth": 2.20, "max": 15, "where": "workbench", "show": "always"},
+	# 12/15: 1장은 삽으로 시작 → 2장에서 청소기를 삼 (흡입구·속도는 청소기를 산 뒤)
+	"vacuum":      {"name": "청소기",     "desc": "넓게 빨아들이는 청소기 (Z) — 삽보다 훨씬 빠름", "base_cost": 3000.0, "growth": 1.0, "max": 1, "where": "workbench", "show": "stage:2"},
+	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 300.0, "growth": 2.35, "max": 15, "where": "workbench", "show": "vacuum"},
+	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 360.0, "growth": 2.20, "max": 15, "where": "workbench", "show": "vacuum"},
 	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 200.0, "growth": 2.10, "max": 20, "where": "sack", "show": "always"},
 	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 600.0, "growth": 2.20, "max": 20, "where": "workbench", "show": "stage:2"},
 	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 400.0, "growth": 2.10, "max": 12, "where": "workbench", "show": "shovel"},
 	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 1200.0, "growth": 2.15, "max": 40, "where": "workbench", "show": "stage2"},
 	"pour":        {"name": "붓기 속도",   "desc": "통을 포대에 비우는 속도 ↑",   "base_cost": 280.0, "growth": 2.10, "max": 15, "where": "sack", "show": "always"},
-	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 400.0, "growth": 2.10, "max": 20, "where": "sack", "show": "stage:2"},
-	"price":       {"name": "흥정",       "desc": "모래 포대 판매 가격 ↑",       "base_cost": 600.0, "growth": 2.25, "max": 30, "where": "merchant", "show": "stage:2"},
+	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 400.0, "growth": 2.10, "max": 20, "where": "sack", "show": "always"},
+	"price":       {"name": "흥정",       "desc": "모래 포대 판매 가격 ↑",       "base_cost": 600.0, "growth": 2.25, "max": 30, "where": "merchant", "show": "always"},
 	"glass_price": {"name": "유리 감정",   "desc": "유리 판매 가격 ↑",           "base_cost": 500.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "never"},
 	"kiln_speed":  {"name": "화력",       "desc": "선물 굽는 시간 ↓",   "base_cost": 300.0, "growth": 1.85, "max": 20, "where": "kiln", "show": "kiln"},
 	"craft_speed": {"name": "손재주",     "desc": "공예품 만드는 시간 ↓",        "base_cost": 800.0, "growth": 1.85, "max": 20, "where": "craft", "show": "never"},
 	"craft_price": {"name": "공예품 감정", "desc": "판매용 공예품 가격 ↑",         "base_cost": 1200.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "never"},
 }
-const UPGRADE_ORDER := ["radius", "speed", "bin", "partner", "drill", "pour", "sack", "price", "glass_price", "craft_price", "kiln_speed", "craft_speed"]
+const UPGRADE_ORDER := ["vacuum", "shovel", "radius", "speed", "bin", "partner", "drill", "pour", "sack", "price", "glass_price", "craft_price", "kiln_speed", "craft_speed"]
 
 # ── 건설 ─────────────────────────────────────────────────
 # 건설 부지에 짓는 건물. unlock = 해금 스테이지, costs = 몇 번째로 짓는지에 따른 재료
 # 재료: sand(모래 통에 든 모래), bundle(포대), glass(유리)
 const PADS := 5                                   # 건설 부지 수
 const BUILDINGS := {
-	"research": {"name": "연구 책상", "desc": "스킬트리를 열 수 있어요. (K키)", "unlock": 2, "max": 1,
+	"research": {"name": "연구 책상", "desc": "스킬트리를 열 수 있어요. (K키)", "unlock": 1, "max": 1,
 		"costs": [{"bundle": 3}]},   # 통 속 모래를 재료로 쓰면 "통을 비우라"는 습관과 부딪혀서 헷갈림 → 포대만
-	"kiln": {"name": "용광로", "desc": "포대로 히로인 선물을 구워요.", "unlock": 3, "max": 1,
+	"kiln": {"name": "용광로", "desc": "포대로 히로인 선물을 구워요.", "unlock": 1, "max": 1,
 		"costs": [{"bundle": 6}]},   # 1개로 다 처리 (12/14 — 3개까지는 필요 없음)
+	# 히로인은 각자 건물을 지어야 만날 수 있음 (12/15): 네페르 = 제사장의 집(1장), 세크메트 = 사자 제단(2장)
+	"priest": {"name": "제사장의 집", "desc": "네페르가 머무는 곳. 디저트 모드(Q)에서 만날 수 있어요.", "unlock": 1, "max": 1,
+		"costs": [{"bundle": 5}]},
+	"lion": {"name": "사자 제단", "desc": "세크메트가 춤추는 곳. 디저트 모드(Q)에서 만날 수 있어요.", "unlock": 2, "max": 1,
+		"costs": [{"bundle": 12}]},
 	"craft": {"name": "공방", "desc": "유리로 공예품을 만들어요. 판매용은 상인에게, 선물용은 디저트 모드에서.", "unlock": 3, "max": 2,
 		"costs": [{"bundle": 8, "glass": 15}, {"bundle": 30, "glass": 120}]},
 }
-const BUILD_ORDER := ["research", "kiln"]     # 공방은 없앰 — 용광로에서 바로 선물 (12/14 재화 줄이기)
+const BUILD_ORDER := ["research", "priest", "kiln", "lion"]     # 공방은 없앰 — 용광로에서 바로 선물 (12/14 재화 줄이기)
 const MATERIAL_NAMES := {"sand": "통 속 모래", "bundle": "포대", "glass": "유리"}   # 건설엔 모래 통 안의 모래를 씀
 const BAGS_PER_BUNDLE := 5        # 봉투 5개 = 포대 1개
 const KILN_STOCK := 30            # 용광로에 채워둘 수 있는 포대 재고
@@ -654,7 +661,16 @@ func build(pad: int, type: String) -> bool:
 
 
 func dessert_unlocked() -> bool:
-	return stage >= DESSERT_UNLOCK_STAGE or game_cleared
+	return heroine_unlocked("nefer") or heroine_unlocked("sekhmet")
+
+func heroine_unlocked(who: String) -> bool:
+	if game_cleared or loop > 1:
+		return true
+	return has_building("priest") if who == "nefer" else has_building("lion")
+
+## 청소기를 가졌는지 (1장은 삽만)
+func has_vacuum() -> bool:
+	return level("vacuum") >= 1
 
 
 func craft_value(id: String) -> float:
@@ -906,6 +922,7 @@ func upgrade_visible(key: String) -> bool:
 		"kiln": return kiln_count() > 0
 		"craft": return building_count("craft") > 0
 		"shovel": return shovel_unlocked
+		"vacuum": return has_vacuum()
 	return true
 
 
@@ -1040,7 +1057,14 @@ func skill_unlocked(id: String) -> bool:   # 선행 스킬을 다 찍었는지
 
 ## 가공(용광로) 갈래는 용광로가 열리는 스테이지부터 (그 전에 찍으면 아무 효과 없는 포인트 낭비)
 func skill_stage_ok(id: String) -> bool:
-	return int(SKILLS[id]["branch"]) != 1 or stage >= int(BUILDINGS["kiln"]["unlock"]) or loop > 1
+	if loop > 1:
+		return true
+	match int(SKILLS[id]["branch"]):
+		1: return stage >= int(BUILDINGS["kiln"]["unlock"])
+		2: return stage >= ULT_STAGE      # 필살기는 3장부터 (장마다 새 기능 — 12/15 한 장씩 앞당김)
+	return true
+
+const ULT_STAGE := 2
 
 
 func can_buy_skill(id: String) -> bool:
@@ -1112,7 +1136,8 @@ func stage_value_mult(s: int = stage) -> float:
 	return pow(2.0, s - 1)
 
 func bin_capacity() -> float:
-	return floor(1500.0 * pow(1.35, level("bin")) * (2.0 if has_skill("compress") else 1.0))
+	# 처음엔 작게(포대 2개 분량) 시작해서 업그레이드로 커짐 (12/15)
+	return floor(500.0 * pow(1.45, level("bin")) * (2.0 if has_skill("compress") else 1.0))
 
 func pour_rate() -> float:           # 통이 비었을 때 초당 붓는 양. 가득 찰수록 무거워서 느려짐
 	return 220.0 * (1.0 + 0.35 * level("pour"))   # 150은 2스테이지쯤 흡입보다 한참 느려 통이 늘 가득(고양이도 쉼)
@@ -1416,7 +1441,7 @@ func _calc_offline() -> void:
 	if last_seen <= 0.0:
 		return
 	var secs := minf(Time.get_unix_time_from_system() - last_seen, OFFLINE_MAX_HOURS * 3600.0)
-	if secs < 60.0:
+	if secs < 60.0 or (stage < 2 and loop <= 1):    # 1장은 고양이가 일하지 않음
 		return
 	var money_gain := cat_sand_rate() * secs * OFFLINE_RATE * sand_price()
 	if money_gain <= 0.0:
@@ -1546,6 +1571,8 @@ func load_game() -> void:
 	var lv: Dictionary = data.get("levels", {})
 	for k in UPGRADES:
 		levels[k] = clampi(int(lv.get(k, 0)), 0, int(UPGRADES[k]["max"]))   # 밸런스 바뀌어 최대 레벨이 줄었을 때
+	if not lv.has("vacuum") and (int(data.get("stage", 1)) >= 2 or int(data.get("loop", 1)) > 1 or int(lv.get("radius", 0)) > 0):
+		levels["vacuum"] = 1     # 예전 세이브(청소기로 하던 사람)는 청소기를 가진 걸로
 	skills = data.get("skills", [])
 	skill_points = int(data.get("skill_points", 0))
 	milestones_done = int(data.get("milestones_done", 0))
@@ -1580,7 +1607,7 @@ func load_game() -> void:
 	game_cleared = bool(data.get("game_cleared", false))
 	loop = int(data.get("loop", 1))
 	research_sp_given = bool(data.get("research_sp_given", has_building("research")))
-	shovel_unlocked = bool(data.get("shovel_unlocked", stage >= 2 or loop > 1))
+	shovel_unlocked = true     # 12/15: 삽으로 시작
 	drill_unlocked = bool(data.get("drill_unlocked", stage >= 3 or loop > 1))
 	stats = data.get("stats", {})
 	achieved = data.get("achieved", [])
@@ -1620,7 +1647,7 @@ func reset_all() -> void:
 	skill_points = 0
 	milestones_done = 0
 	research_sp_given = false
-	shovel_unlocked = false
+	shovel_unlocked = true
 	drill_unlocked = false
 	haggle_until = 0.0
 	haggle_ready_at = 0.0
