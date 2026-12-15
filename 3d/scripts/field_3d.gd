@@ -380,6 +380,15 @@ func pyr_cover_left() -> int:
 	return maxi(0, top[i] - solid[i])
 
 
+## 시험용: 지금 바로 깰 수 있는(모래가 걷힌) 피라미드 돌 칸 수
+func diggable_stone_count() -> int:
+	var n := 0
+	for i in top.size():
+		if top_type(i) == STONE and diggable(i):
+			n += 1
+	return n
+
+
 func progress() -> float:
 	if is_final:
 		return 1.0 - float(pyr_left) / maxf(1.0, pyr_total)

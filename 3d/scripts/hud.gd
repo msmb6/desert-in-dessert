@@ -700,7 +700,7 @@ func _income_breakdown() -> String:
 	var lines := ["최근 판매한 돈의 초당 평균 (약 40초 기준)", "", "모래 1개 값  %s" % G.fmt(G.sand_price())]
 	lines.append("· 스테이지 %d  ×%s" % [G.stage, str(snappedf(G.stage_value_mult(), 0.1))])
 	if G.level("price") > 0:
-		lines.append("· 흥정 Lv.%d  ×%s" % [G.level("price"), str(snappedf(1.0 + 0.25 * G.level("price"), 0.01))])
+		lines.append("· 단골 거래 Lv.%d  ×%s" % [G.level("price"), str(snappedf(1.0 + 0.25 * G.level("price"), 0.01))])
 	if G.dex_bonus() > 0.0:
 		lines.append("· 도감 보너스  +%d%%" % int(round(G.dex_bonus() * 100.0)))
 	if G.bless_mult("nefer") > 1.0:
@@ -1088,7 +1088,7 @@ func _build_workbench() -> void:
 const MERCHANT_IMG := "res://assets/character/merchant/%s.png"
 const MERCHANT_NAME := "레일라  (사막여우 카라반 상인)"
 const MERCHANT_HELLO := ["어서 오세요~ 모래라면 레일라가 제일 비싸게 사요!", "오늘은 뭘 가져왔어요? 귀가 쫑긋하네요.", "포대를 많이 모아 오면 기분이 좋아져요!", "포대가 쌓이면 언제든 오세요~"]
-const MERCHANT_POKE := [["shy", "꺅, 귀는 예민하다구요!"], ["wink", "후훗, 단골손님 특별 서비스는 없어요~"], ["think", "음… 흥정하시려는 거죠? 다 보여요."], ["pout", "꼬리 만지면 수수료 받을 거예요!"], ["shy", "자, 장사 중이라구요… 손님!"]]
+const MERCHANT_POKE := [["shy", "꺅, 귀는 예민하다구요!"], ["wink", "후훗, 단골손님 특별 서비스는 없어요~"], ["think", "음… 값 깎으려는 거죠? 다 보여요."], ["pout", "꼬리 만지면 수수료 받을 거예요!"], ["shy", "자, 장사 중이라구요… 손님!"]]
 var _merchant_face_t := 0.0
 
 func _merchant_face(expr: String, line: String, secs := 2.5) -> void:
@@ -1105,8 +1105,7 @@ const MERCHANT_BIG := "res://assets/character/merchant/big_%s.png"   # 넓은 �
 const MERCHANT_TALK := [
 	["smile", "포대 숫자를 누르면 여기까지 안 와도 팔 수 있어요. …그래도 가끔 얼굴 보러 와요!"],
 	["think", "주문은 모아서 납품하면 값을 두 배 가까이 쳐 드려요. 장사는 타이밍이죠~"],
-	["laugh", "유리는 포대보다 훨씬 비싸요. 용광로를 지어 보세요, 후훗."],
-	["wink", "흥정은 3분에 한 번만이에요. 욕심내면 귀가 쳐진다구요."],
+	["laugh", "용광로에서 포대로 선물을 구울 수 있대요. 누구 주려고요? 후훗."],
 	["wow", "제단 밑에서 바늘 조각을 찾았다면서요? 사막에 소문 다 났어요!"],
 	["think", "보물상자에서 나온 건 도감에 모아 둬요. 다 모으면 값이 올라요~"],
 	["laugh", "모래 폭풍이 불면 장사가 잘돼요. 다들 모래를 털러 오거든요!"],
@@ -1440,7 +1439,7 @@ func _build_sacks() -> void:
 
 
 ## 건설·시설 창: 건물 카드(재료 진행 막대·부족분) + 이미 지은 건물 바로 열기. 빈 부지는 자동으로 고름
-const BUILD_EFFECT := {"research": "스킬트리가 열려요 (K)", "kiln": "포대를 녹여 유리로 (유리는 더 비싸게 팔려요)", "craft": "유리로 공예품 (판매용·선물용)"}
+const BUILD_EFFECT := {"research": "스킬트리가 열려요 (K)", "kiln": "포대로 히로인 선물을 구워요 (풀무질: Space)"}
 
 func _build_build() -> void:
 	window_title.text = "건설 · 시설"
@@ -2468,8 +2467,7 @@ func _refresh_achievements() -> void:
 			["빨아들인 모래", GameState.fmt(GameState.stat("sand"))],
 			["찾은 바늘 조각", GameState.fmt(GameState.stat("needles"))],
 			["만든 포대", GameState.fmt(GameState.stat("sacks"))],
-			["만든 유리", GameState.fmt(GameState.stat("glass"))],
-			["만든 공예품", GameState.fmt(GameState.stat("crafts"))],
+			["구운 선물", GameState.fmt(GameState.stat("crafts"))],
 			["준 선물", GameState.fmt(GameState.stat("gifts"))],
 			["부순 벽돌", GameState.fmt(GameState.stat("bricks"))],
 			["필살기 사용", GameState.fmt(GameState.stat("ults"))],

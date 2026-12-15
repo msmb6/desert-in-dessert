@@ -164,7 +164,8 @@ func _on_test_info(_args: Array) -> void:
 		"sacks": GameState.sacks, "glass": GameState.glass, "stage": GameState.stage, "sp": GameState.skill_points,
 		"play": GameState.stat("playtime"), "lv": lv, "guide": hud.guide_text.text if hud.guide_text else "",
 		"peak": field.max_surface(), "altar_left": field.top[field.needle_col] if field.needle_col >= 0 else -1, "tips": GameState.tips_seen, "tip_t": _tip_t, "tipcard": hud.tip_card != null and is_instance_valid(hud.tip_card),
-		"tipvis": hud.tip_card.visible if hud.tip_card != null and is_instance_valid(hud.tip_card) else false}
+		"tipvis": hud.tip_card.visible if hud.tip_card != null and is_instance_valid(hud.tip_card) else false,
+		"prog": field.progress(), "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
 
 
