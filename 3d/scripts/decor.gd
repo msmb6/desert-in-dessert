@@ -19,9 +19,9 @@ const PROPS := [
 	["cactus_tall.glb", Vector3(7, 0, -26), 3.4, 45], ["cactus_short.glb", Vector3(29, 0, 3), 3.0, 160],
 	["cactus_tall.glb", Vector3(-30, 0, -2), 3.6, 10], ["cactus_short.glb", Vector3(-4, 0, 27), 3.0, 80],
 	# 바위
-	["rock_largeA.glb", Vector3(-19, 0, -14), 3.0, 30], ["rock_largeB.glb", Vector3(22.5, 0, -5), 2.6, 120],
+	["rock_largeA.glb", Vector3(-19, 0, -14), 3.0, 30], ["rock_largeB.glb", Vector3(26.5, 0, -4.5), 2.6, 120],
 	["rock_largeC.glb", Vector3(-24, 0, -21), 2.4, 200], ["rock_smallA.glb", Vector3(-16, 0, -17), 3.0, 0],
-	["rock_smallB.glb", Vector3(22.5, 0, 5), 3.0, 70], ["rock_smallC.glb", Vector3(-20, 0, 2), 3.0, 140],
+	["rock_smallB.glb", Vector3(26.5, 0, 4.5), 3.0, 70], ["rock_smallC.glb", Vector3(-20, 0, 2), 3.0, 140],
 	["rock_smallA.glb", Vector3(11, 0, -18), 2.6, 210], ["formation_rock.gltf", Vector3(-28, 0, -26), 5.0, 30],
 	["formation_rock.gltf", Vector3(30, 0, -24), 4.5, 160],
 	# 옛 신전의 흔적 (뒤쪽)
