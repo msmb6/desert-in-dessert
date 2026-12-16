@@ -600,7 +600,9 @@ func _process_body(delta: float) -> void:
 func _stage_times_text() -> String:
 	var parts := PackedStringArray()
 	for k in range(1, GameState.MAX_STAGE + 1):
-		var t := GameState.stat("stage_time_%d" % k)
+		var t := GameState.stat("stage_best_%d" % k)
+		if t <= 0.0:
+			t = GameState.stat("stage_time_%d" % k)
 		parts.append(GameState.fmt_time(t) if t > 0.0 else "-")
 	return " / ".join(parts)
 
@@ -2511,7 +2513,7 @@ func _refresh_achievements() -> void:
 			["받은 축복", GameState.fmt(GameState.stat("blessings"))],
 			["호감도 (네페르 / 세크메트)", "Lv.%d / Lv.%d" % [GameState.affection_level, GameState.sek_affection_level]],
 			["본 이벤트", "%d / %d" % [GameState.events_seen.size(), GameState.EVENTS.size()]],
-			["스테이지별 걸린 시간", _stage_times_text()],
+			["스테이지별 최고 기록", _stage_times_text()],
 			["도감", "%d / %d" % [GameState.dex_count(), GameState.DEX.size()]],
 			["누적 판매액", GameState.fmt(GameState.total_sales)],
 			["자리 비운 동안 번 돈", GameState.fmt(GameState.stat("offline_money"))],

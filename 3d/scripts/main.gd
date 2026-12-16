@@ -663,8 +663,9 @@ func start_stage() -> void:
 	altar.build(GameState.stage)
 	treasure.setup(field, GameState.stage)
 	# 산 하나에 걸린 시간 기록용 (다시 불러와도 처음 시작한 시점 유지)
-	if int(GameState.stat("stage_start_for")) != GameState.stage:
-		GameState.stats["stage_start_for"] = GameState.stage
+	var sf := GameState.stage + GameState.loop * 10
+	if int(GameState.stat("stage_start_for")) != sf:
+		GameState.stats["stage_start_for"] = sf
 		GameState.stats["stage_start"] = GameState.stat("playtime")
 	_end_intro()
 	_spawn_cats()
@@ -810,7 +811,7 @@ func _on_comic_finished(id: String) -> void:
 	if not GameState.seen_comics.has(id):
 		GameState.seen_comics.append(id)
 		GameState.save_game()
-	if id == "ending":
+	if id == "ending" or id.begins_with("ending_"):
 		_show_victory()
 	elif id.begins_with("clear_"):
 		_advance_stage()
@@ -895,9 +896,17 @@ func _advance_stage() -> void:
 func _altar_awaken(from: Vector3) -> void:
 	_intro_t = -1.0
 	var key := "stage_time_%d" % GameState.stage
+	var took := GameState.stat("playtime") - GameState.stat("stage_start")
+	var best_key := "stage_best_%d" % GameState.stage
+	var best := GameState.stat(best_key) if GameState.stat(best_key) > 0.0 else GameState.stat(key)
 	if GameState.stat(key) <= 0.0:
-		var took := GameState.stat("playtime") - GameState.stat("stage_start")
 		GameState.stats[key] = took
+	if took > 1.0 and (best <= 0.0 or took < best):
+		GameState.stats[best_key] = took
+	# 12/17 도파민: 회차를 돌수록 '지난번보다 빨라졌다'가 보이게 (예전엔 첫 기록만 한 번 보여 줌)
+	if best > 0.0 and took > 1.0 and took < best:
+		hud.show_banner("이번 산 %s  — 최고 기록! (%s 단축)" % [GameState.fmt_time(took), GameState.fmt_time(best - took)])
+	elif took > 1.0:
 		hud.show_banner("이번 산에 걸린 시간  %s" % GameState.fmt_time(took))
 	_clear_sparkle()
 	altar.activate(from)
@@ -932,9 +941,10 @@ func _on_pyramid_destroyed() -> void:
 	GameState.add_stat("needles", 1)
 	GameState.game_cleared = true
 	GameState.set_stat("cleared", 1)
-	GameState.seen_comics.erase("ending")
+	var eid := "ending" if GameState.loop <= 1 else "ending_" + GameState.loop_rule()
+	GameState.seen_comics.erase(eid)
 	GameState.save_game()
-	if not _try_comic("ending"):
+	if not _try_comic(eid):
 		_show_victory()
 
 
@@ -968,6 +978,7 @@ func _new_game_plus() -> void:
 
 
 func _replay_final() -> void:
+	GameState.stats["stage_start_for"] = -1   # 다시 하는 피라미드도 시간 새로 재기
 	SandField3D.clear_save()   # (12/16) 무너지기 직전 저장본을 다시 불러와 바로 또 클리어되던 것 → 새 피라미드
 	_set_blocked(false)
 	start_stage()

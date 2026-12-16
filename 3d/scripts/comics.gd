@@ -49,6 +49,22 @@ const DATA := {
 		{"image": "res://assets/comics/stage10_1.png", "speaker": "", "text": "마지막 모래산. 그 속에 거대한 피라미드가 잠들어 있다."},
 		{"image": "res://assets/comics/stage10_2.png", "speaker": "미우", "text": "냐앙! (꼭대기부터 통째로 빨아들이자는 눈빛이다)"},
 	],
+	# 12/17 도파민(회차마다 서사 보상도 새로): 2회차부터는 짧은 엔딩, 그 회차 규칙에 맞춘 한마디
+	"ending_sparkle": [
+		{"image": "res://assets/comics/ending_1.png", "speaker": "", "text": "피라미드가 또 한 번 무너졌다. 이번엔 반짝이가 눈보라처럼 흩날린다."},
+		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "반짝이가 이렇게 쏟아지다니… 이번 장부는 금가루로 써야겠어요! 다음에도 꼭 저한테 팔아요?"},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "몇 번을 파도 와 주시네요. 설탕 사막도 이제 당신 발소리를 알아요."},
+	],
+	"ending_cats": [
+		{"image": "res://assets/comics/ending_1.png", "speaker": "", "text": "고양이 대행진이 지나간 자리. 피라미드는 흔적도 없다."},
+		{"image": "res://assets/comics/stage1_3.png", "speaker": "미우", "text": "냐앙~! (이번엔 자기들이 다 했다는 듯 꼬리를 세우고 줄지어 걷는다)"},
+		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "고양이들 행진, 내 춤보다 인기 많았던 거 알아? …다음엔 나도 같이 걸을래."},
+	],
+	"ending_gold": [
+		{"image": "res://assets/comics/ending_1.png", "speaker": "", "text": "황금 모래가 걷히자, 금빛 피라미드가 와르르 무너져 내렸다."},
+		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "금빛 모래 위에서 추는 춤이라니, 무희 인생 최고의 무대야! 오늘 밤 축제는 두 배로 길게~"},
+		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "황금 모래 시세는… 아, 계산기가 모자라요! 단골손님, 다음 회차도 기대할게요."},
+	],
 	"ending": [
 		{"image": "res://assets/comics/ending_1.png", "speaker": "", "text": "피라미드가 사라진 자리, 마지막 제단이 깨어나며 네 조각이 하나로 모였다. '태양의 바늘'이 다시 빛난다."},
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "고마워요. 당신이 쓰러져 있던 그날, 미우가 당신을 찾은 건 우연이 아니었나 봐요."},
