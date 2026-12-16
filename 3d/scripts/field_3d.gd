@@ -89,6 +89,8 @@ var pyr_left := 0
 var pyr_total := 0
 var pyr_destroyed := false   # 끝판 클리어 신호를 이미 보냈는지 (저장 안 함 — 불러온 뒤 0이면 다시 한 번 보냄)
 var peak := 0                 # 남은 가장 높은 층 (캐시)
+var _peak_dirty := false
+var _peak_cd := 0.0
 var _brick_announced := false
 
 var _queue := PackedInt32Array()   # 흘러내림 검사할 칸
@@ -696,7 +698,12 @@ func _process_body(delta: float) -> void:
 	GameState.prof_add("field.mesh", _t_mesh)
 	GameState.prof["field.chunks"] = float(GameState.prof.get("field.chunks", 0.0)) + float(nre) * 1000.0
 	var _t_pk := Time.get_ticks_usec()
-	if any:
+	# 최적화(12/17): 꼭대기 높이는 밭 전체(2600칸)를 훑어야 해서 ~1.4ms → 바뀐 게 있어도 0.3초에 한 번만
+	_peak_dirty = _peak_dirty or any
+	_peak_cd -= delta
+	if _peak_dirty and _peak_cd <= 0.0:
+		_peak_cd = 0.3
+		_peak_dirty = false
 		_recalc_peak()
 	GameState.prof_add("field.peak", _t_pk)
 
