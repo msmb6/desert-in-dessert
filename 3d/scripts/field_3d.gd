@@ -237,7 +237,8 @@ func generate(s: int) -> void:
 	mini_pile = false   # 연습 더미 없앰 — 너무 빨리 끝나서 튜토리얼은 1장 산에서 그대로 (12/16)
 	if mini_pile:
 		depth_max = 7     # 시험(12/15): 12층이면 산을 고루 파는 사람은 3분이 넘게 걸림 → 7층 + 더 좁게
-	var brick_frac: float = [0.0, 0.25, 0.38, 0.0][clampi(s - 1, 0, 3)]
+	# 벽돌은 3장부터 (12/17: 2장 산에도 벽돌 심이 있어서 2장에 드릴이 열리고, '3장 드릴·벽돌' 순서가 어긋났음)
+	var brick_frac: float = [0.0, 0.0, 0.38, 0.0][clampi(s - 1, 0, 3)]
 	_brick_announced = false
 	needle_done = false
 	_rng.randomize()

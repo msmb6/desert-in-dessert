@@ -1365,6 +1365,9 @@ func _quests_for(st: int) -> Array:
 func _current_quest() -> Dictionary:
 	for q in _quests_for(GameState.stage):
 		if GameState.stat("q_" + String(q["id"])) <= 0.0:
+			# 횟수 부탁은 부탁을 받은 뒤부터 셈 (12/17: 1·2장에서 이미 깬 벽돌 467개 때문에 '벽돌 40개 부수기'가 3장 시작하자마자 끝났음)
+			if String(q["kind"]) == "stat" and not GameState.stats.has("q_b_" + String(q["id"])):
+				GameState.stats["q_b_" + String(q["id"])] = GameState.stat(String(q["key"]))
 			return q
 	return {}
 
@@ -1382,7 +1385,7 @@ func _quest_progress(q: Dictionary) -> float:
 				if G.upgrade_visible(k):
 					best = maxf(best, float(G.level(k)) / float(G.level_cap(k)))
 			return best
-		"stat": return G.stat(String(q["key"])) / float(q["n"])
+		"stat": return (G.stat(String(q["key"])) - G.stat("q_b_" + String(q["id"]))) / float(q["n"])
 		"build": return 1.0 if G.has_building(String(q["key"])) else 0.0
 		"skill": return 1.0 if G.skills.size() > 0 else 0.0
 		"ult": return 1.0 if G.equipped_ult != "" else 0.0
