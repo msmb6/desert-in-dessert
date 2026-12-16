@@ -122,6 +122,10 @@ func _on_test_do(args: Array) -> void:
 				if GameState.pads[i]["type"] == "kiln":
 					economy.order_gift(i, p[1])
 					break
+		"cam":     # ddDo("cam:18.5:0:7:60") 시험용 카메라 (x, z, 거리, 돌림°)
+			cam_target = Vector3(float(p[1]), 1.5, float(p[2]))
+			cam_dist = float(p[3])
+			cam_yaw = deg_to_rad(float(p[4]))
 		"close": dessert.close()
 		"ult": _use_ult()
 		"skip":    # 만화 건너뛰기
