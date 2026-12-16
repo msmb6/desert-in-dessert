@@ -443,15 +443,48 @@ func _ready() -> void:
 		pad_empty.append(empty)
 
 		# 연구 책상
+		# 12/17 다시: 판자 상판·다리·가로대 + 쌓인 책 + 펼친 책 + 두루마리 + 잉크병·깃펜 + 등불 + 별자리 지도
 		var rd := Node3D.new()
 		pad.add_child(rd)
-		_box(rd, Vector3(1.8, 0.12, 0.9), Vector3(0, 0.8, 0), wood_dark)
-		for x in [-0.8, 0.8]:
-			_box(rd, Vector3(0.12, 0.8, 0.8), Vector3(x, 0.4, 0), wood_dark)
-		_box(rd, Vector3(0.5, 0.12, 0.38), Vector3(-0.35, 0.92, 0.05), _mat(Color(0.55, 0.15, 0.2)))
-		_box(rd, Vector3(0.46, 0.04, 0.34), Vector3(-0.35, 0.99, 0.05), _mat(Color(0.95, 0.9, 0.78)))
-		var scroll := _cyl(rd, 0.07, 0.07, 0.6, Vector3(0.35, 0.93, -0.1), _mat(Color(0.93, 0.85, 0.65)))
-		scroll.rotation_degrees = Vector3(0, 0, 90)
+		var pa := _mat(Color(0.5, 0.31, 0.17))
+		var pb := _mat(Color(0.45, 0.28, 0.15))
+		for k in 3:
+			_box(rd, Vector3(1.8, 0.1, 0.3), Vector3(0, 0.82, -0.3 + k * 0.3), [pa, pb, pa][k])
+		for x in [-0.78, 0.78]:
+			for z in [-0.36, 0.36]:
+				_box(rd, Vector3(0.11, 0.78, 0.11), Vector3(x, 0.39, z), wood_dark)
+			_box(rd, Vector3(0.07, 0.07, 0.72), Vector3(x, 0.2, 0), wood_dark)
+		_box(rd, Vector3(1.5, 0.07, 0.07), Vector3(0, 0.2, 0.36), wood_dark)
+		var page := _mat(Color(0.96, 0.92, 0.8))
+		var book_cols := [Color(0.55, 0.15, 0.2), Color(0.18, 0.32, 0.55), Color(0.25, 0.45, 0.28), Color(0.6, 0.42, 0.15)]
+		for k in 4:     # 쌓인 책 (조금씩 비뚤게)
+			_rbox(rd, Vector3(0.42, 0.09, 0.3), Vector3(-0.6, 0.92 + k * 0.095, -0.12), _mat(book_cols[k]), Vector3(0, k * 9.0 - 12.0, 0))
+			_rbox(rd, Vector3(0.38, 0.07, 0.27), Vector3(-0.585, 0.92 + k * 0.095, -0.12), page, Vector3(0, k * 9.0 - 12.0, 0))
+		# 펼친 책
+		_rbox(rd, Vector3(0.3, 0.03, 0.38), Vector3(-0.08, 0.885, 0.08), _mat(book_cols[0]), Vector3(0, 0, 6))
+		_rbox(rd, Vector3(0.3, 0.03, 0.38), Vector3(0.21, 0.885, 0.08), _mat(book_cols[0]), Vector3(0, 0, -6))
+		_rbox(rd, Vector3(0.28, 0.02, 0.35), Vector3(-0.08, 0.905, 0.08), page, Vector3(0, 0, 6))
+		_rbox(rd, Vector3(0.28, 0.02, 0.35), Vector3(0.21, 0.905, 0.08), page, Vector3(0, 0, -6))
+		# 두루마리 두 개 + 별자리 지도
+		for k in 2:
+			var scroll := _cyl(rd, 0.055, 0.055, 0.5, Vector3(0.55, 0.93, -0.25 + k * 0.13), _mat(Color(0.93, 0.85, 0.65)))
+			scroll.rotation_degrees = Vector3(0, 15 * k, 90)
+		_rbox(rd, Vector3(0.45, 0.01, 0.32), Vector3(0.5, 0.875, 0.22), _mat(Color(0.2, 0.25, 0.5)), Vector3(0, -10, 0))
+		for k in 5:
+			_box(rd, Vector3(0.025, 0.012, 0.025), Vector3(0.36 + k * 0.07, 0.885, 0.15 + (k % 2) * 0.1), _mat(Color(1.0, 0.92, 0.5)))
+		# 잉크병 + 깃펜
+		_cyl(rd, 0.05, 0.06, 0.09, Vector3(0.05, 0.92, -0.25), _mat(Color(0.1, 0.1, 0.14), 0.3))
+		var quill := _cyl(rd, 0.004, 0.02, 0.34, Vector3(0.09, 1.04, -0.25), _mat(Color(0.97, 0.97, 0.95)))
+		quill.rotation_degrees = Vector3(0, 0, -25)
+		# 등불 (빛)
+		var lamp_glow := StandardMaterial3D.new()
+		lamp_glow.albedo_color = Color(1.0, 0.85, 0.45)
+		lamp_glow.emission_enabled = true
+		lamp_glow.emission = Color(1.0, 0.7, 0.3)
+		lamp_glow.emission_energy_multiplier = 1.3
+		_cyl(rd, 0.08, 0.1, 0.04, Vector3(0.72, 0.89, -0.05), _mat(Color(0.85, 0.65, 0.25), 0.35, 0.7))
+		_cyl(rd, 0.06, 0.06, 0.14, Vector3(0.72, 0.98, -0.05), lamp_glow)
+		_cyl(rd, 0.0, 0.08, 0.08, Vector3(0.72, 1.09, -0.05), _mat(Color(0.85, 0.65, 0.25), 0.35, 0.7))
 		pad_research.append(rd)
 
 		# 용광로: 벽돌 돔 + 굴뚝 + 불빛 나는 아궁이
