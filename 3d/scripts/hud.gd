@@ -709,7 +709,7 @@ func _income_breakdown() -> String:
 	if G.loop > 1:
 		lines.append("· %d회차  ×%s" % [G.loop, str(snappedf(G.loop_mult(), 0.01))])
 	lines.append("")
-	lines.append("연속 흡입 ×%s (쉬지 않고 빨면 올라가요)" % str(G.RHYTHM_MULTS[G.rhythm_tier()]))
+	lines.append("연속 ×%s (쉬지 않고 계속하면 올라가요)" % str(G.RHYTHM_MULTS[G.rhythm_tier()]))
 	lines.append("포대 1개 = 모래 %s = %s" % [G.fmt(G.sack_size()), G.fmt(G.sack_value())])
 	return "\n".join(PackedStringArray(lines))
 
@@ -1103,14 +1103,32 @@ func _merchant_face(expr: String, line: String, secs := 2.5) -> void:
 
 
 const MERCHANT_BIG := "res://assets/character/merchant/big_%s.png"   # 넓은 상인 화면용 큰 그림 (없으면 얼굴 그림을 크게)
+## [표정, 대사, 조건] — 조건이 맞을 때만 (12/17 "바늘도 안 찾았는데 바늘 얘기" 같은 어긋남 고침)
 const MERCHANT_TALK := [
-	["smile", "포대 숫자를 누르면 여기까지 안 와도 팔 수 있어요. …그래도 가끔 얼굴 보러 와요!"],
-	["think", "주문은 모아서 납품하면 값을 두 배 가까이 쳐 드려요. 장사는 타이밍이죠~"],
-	["laugh", "용광로에서 포대로 선물을 구울 수 있대요. 누구 주려고요? 후훗."],
-	["wow", "제단 밑에서 바늘 조각을 찾았다면서요? 사막에 소문 다 났어요!"],
-	["think", "보물상자에서 나온 건 도감에 모아 둬요. 다 모으면 값이 올라요~"],
-	["laugh", "모래 폭풍이 불면 장사가 잘돼요. 다들 모래를 털러 오거든요!"],
+	["smile", "위쪽 포대 숫자를 누르면 여기까지 안 와도 바로 팔려요. …그래도 가끔 얼굴 보러 와요!", "sold"],
+	["think", "주문 게시판 포대는 모아서 납품하면 값을 두 배 가까이 쳐 드려요. 장사는 타이밍이죠~", "orders"],
+	["laugh", "용광로에서 포대로 선물을 구울 수 있대요. 누구 주려고요? 후훗.", "kiln"],
+	["wow", "제단 밑에서 바늘 조각을 찾았다면서요? 사막에 소문 다 났어요!", "needle"],
+	["think", "보물상자에서 나온 건 도감에 모아 둬요. 한 종류 모을 때마다 모래 값이 조금씩 올라요~", "dex"],
+	["laugh", "모래 폭풍이 불면 장사가 잘돼요. 다들 모래를 털러 오거든요!", "ult"],
+	["smile", "모래산 밑바닥엔 낡은 제단이 있대요. 거기까지 파 보면 뭔가 있을지도요?", "no_needle"],
+	["think", "업그레이드는 작업대에서, 건물은 건설 부지에서요. 저는 사고파는 것만 해요~", ""],
 ]
+
+
+func _talk_ok(cond: String) -> bool:
+	var G := GameState
+	match cond:
+		"sold": return G.total_sales > 0.0
+		"orders": return G.orders.size() > 0
+		"kiln": return G.build_unlocked("kiln") or G.has_building("kiln")
+		"needle": return G.stat("needles") >= 1.0 or G.stage >= 2 or G.loop > 1
+		"no_needle": return G.stat("needles") < 1.0 and G.stage == 1 and G.loop <= 1
+		"dex": return G.dex.size() > 0
+		"ult": return G.equipped_ult != ""
+	return true
+
+
 var _talk_i := -1
 var _haggle_on := false
 var _haggle_x := 0.0          # 0~1, 움직이는 바늘 위치
@@ -1293,7 +1311,10 @@ func _merchant_hop() -> void:
 
 
 func _on_merchant_talk() -> void:
-	_talk_i = (_talk_i + 1) % MERCHANT_TALK.size()
+	for k in MERCHANT_TALK.size():
+		_talk_i = (_talk_i + 1) % MERCHANT_TALK.size()
+		if _talk_ok(String(MERCHANT_TALK[_talk_i][2])):
+			break
 	var t: Array = MERCHANT_TALK[_talk_i]
 	_merchant_face(t[0], t[1], 6.0)
 	Sfx.play("pop", 0.9, -8.0)

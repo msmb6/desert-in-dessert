@@ -470,7 +470,7 @@ var _suck_lock := false
 func _toggle_suck_lock() -> void:
 	_suck_lock = not _suck_lock
 	hud.suck_lock = _suck_lock
-	hud.show_banner("계속 흡입: 켜짐  (Space로 끄기)" if _suck_lock else "계속 흡입: 꺼짐")
+	hud.show_banner("손 떼고 계속: 켜짐  (Space로 끄기)" if _suck_lock else "손 떼고 계속: 꺼짐")
 
 
 var _follow := false
@@ -1160,7 +1160,7 @@ func _feature_tips() -> Array:
 		["craft", false,
 			"공방을 지을 수 있어요", "유리로 공예품을 만들어요. (팔거나 선물)", "build", "건설 열기"],
 		["spacelock", G.has_building("research") and G.stat("playtime") > 240.0,
-			"손 떼고 빨기", "Space = 손 떼고 계속 흡입 (다시 누르면 끔)", "none", "알겠어요"],
+			"손 떼고 계속하기", "Space = 마우스를 떼도 계속 파고 빨아요 (다시 누르면 끔)", "none", "알겠어요"],
 		["quicksell", G.total_sales > 0.0 and G.has_building("research") and G.sacks >= 5,
 			"바로 팔기", "위쪽 포대 숫자를 누르면 바로 팔려요.", "none", "알겠어요"],
 		["autosell", G.auto_sell_unlocked(),
@@ -1509,7 +1509,7 @@ func _try_collect_sparkle(at: Vector3) -> void:
 	var roll := randi() % 4
 	if roll == 3:
 		GameState.frenzy_left = GameState.FRENZY_TIME
-		hud.show_banner("반짝이!  모래 광풍 — %d초 동안 흡입 ×3" % int(GameState.FRENZY_TIME))
+		hud.show_banner("반짝이!  모래 광풍 — %d초 동안 모래 ×3" % int(GameState.FRENZY_TIME))
 	elif roll == 1 and GameState.equipped_ult != "" and GameState.ult_active == "" and GameState.ult_gauge < 1.0:
 		GameState.ult_gauge = minf(1.0, GameState.ult_gauge + 0.5)
 		GameState.ult_changed.emit()
@@ -1528,24 +1528,48 @@ func _try_collect_sparkle(at: Vector3) -> void:
 
 
 # ── 미우의 말풍선 ────────────────────────────────────────
+## [대사, 조건] — 지금 게임 상태에 맞는 것만 (12/17: 삽만 있는데 '빨면', 고양이가 안 파는 1장에 '쓰다듬으면 두 배로 힘낸다' 같은 어긋남)
 const MIU_IDLE := [
-	"냐아… 모래가 끝이 없다냥.",
-	"바늘은 분명 맨 아래 제단 근처에 있다냥.",
-	"쉬지 않고 빨면 점점 세진다냥!",
-	"가끔 반짝이가 나타난다냥. 놓치지 마라냥!",
-	"모래 통이 차면 왼쪽 아래 통을 눌러 비우라냥.",
-	"모래산 속엔 옛날 보물도 묻혀 있다냥…",
-	"배고프다냥. 사막 말고 디저트였으면 좋겠다냥.",
-	"네페르는 어디 있을까냥…",
-	"건설 부지(4)에 건물을 지으면 일이 편해진다냥.",
-	"필살기 게이지가 차면 R키다냥!",
-	"나를 눌러서 쓰다듬어 주면 두 배로 힘낸다냥!",
-	"레일라 언니 주문 게시판! 모아서 납품하면 훨씬 비싸게 쳐 준다냥.",
-	"V키를 누르면 도구를 가까이서 따라간다냥.",
-	"디저트 모드엔 세크메트 언니도 있다냥. 춤 구경 가자냥!",
-	"상인 레일라 언니는 귀가 나보다 크다냥…",
-	"깊이 팔수록 모래가 단단하다냥. 업그레이드를 잊지 말라냥!",
+	["냐아… 모래가 끝이 없다냥.", ""],
+	["바늘은 분명 맨 아래 제단 근처에 있다냥.", ""],
+	["쉬지 않고 계속하면 점점 세진다냥!", ""],
+	["가끔 반짝이가 나타난다냥. 놓치지 마라냥!", ""],
+	["모래 통이 차면 왼쪽 아래 통을 눌러 비우라냥.", ""],
+	["모래산 속엔 옛날 보물도 묻혀 있다냥…", ""],
+	["배고프다냥. 사막 말고 디저트였으면 좋겠다냥.", ""],
+	["깊이 팔수록 모래가 단단하다냥. 업그레이드를 잊지 말라냥!", ""],
+	["V키를 누르면 도구를 가까이서 따라간다냥.", ""],
+	["미우 주인은 어디 있을까냥… 집이 있으면 돌아올 텐데냥.", "no_nefer"],
+	["건설 부지에 건물을 지으면 일이 편해진다냥.", "build"],
+	["필살기 게이지가 차면 R키다냥!", "ult"],
+	["나를 눌러서 쓰다듬어 주면 두 배로 힘낸다냥!", "cats"],
+	["레일라 언니 주문 게시판! 모아서 납품하면 훨씬 비싸게 쳐 준다냥.", "orders"],
+	["네페르한테 들러서 얘기하면 축복을 걸어 준다냥!", "nefer"],
+	["디저트 모드엔 세크메트 언니도 있다냥. 춤 구경 가자냥!", "sekhmet"],
+	["상인 레일라 언니는 귀가 나보다 크다냥…", ""],
+	["삽으로는 좁고 깊게, 청소기로는 넓게다냥!", "vacuum"],
 ]
+
+
+func _miu_idle_line() -> String:
+	var G := GameState
+	var ok: Array = []
+	for e in MIU_IDLE:
+		var c := String(e[1])
+		var good: bool = true
+		match c:
+			"no_nefer": good = not G.heroine_unlocked("nefer")
+			"build": good = G.build_unlocked("research") or G.has_building("research")
+			"ult": good = G.equipped_ult != ""
+			"cats": good = G.stage >= 2 or G.loop > 1
+			"orders": good = G.orders.size() > 0
+			"nefer": good = G.heroine_unlocked("nefer")
+			"sekhmet": good = G.heroine_unlocked("sekhmet")
+			"vacuum": good = G.has_vacuum()
+		if good:
+			ok.append(String(e[0]))
+	return String(ok.pick_random())
+
 
 ## key가 있으면 그 대사는 한 번만. force가 아니면 간격(cd) 중엔 무시
 func miu_say(key: String, text: String, force := false, emote := "") -> void:
@@ -1586,7 +1610,7 @@ func _update_miu(delta: float) -> void:
 		miu_say("", "통이 꽉 찼다냥!", true)    # 자세한 건 할 일 카드·화살표가 알려 줌 (말풍선은 짧게)
 	_was_full = full
 	if _miu_idle <= 0.0:
-		miu_say("", MIU_IDLE.pick_random())
+		miu_say("", _miu_idle_line())
 
 
 # ── 보물상자 ──────────────────────────────────────────────
