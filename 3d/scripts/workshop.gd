@@ -56,6 +56,65 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> MeshIns
 	return mi
 
 
+func _rbox(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, rot_deg: Vector3) -> MeshInstance3D:
+	var mi := _box(parent, size, pos, mat)
+	mi.rotation_degrees = rot_deg
+	return mi
+
+
+func _sph(parent: Node3D, r: float, h: float, pos: Vector3, mat: Material, scl: Vector3) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var m := SphereMesh.new()
+	m.radius = r
+	m.height = h
+	m.material = mat
+	mi.mesh = m
+	mi.position = pos
+	mi.scale = scl
+	parent.add_child(mi)
+	return mi
+
+
+func _tor(parent: Node3D, inner: float, outer: float, pos: Vector3, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var m := TorusMesh.new()
+	m.inner_radius = inner
+	m.outer_radius = outer
+	m.rings = 24
+	m.material = mat
+	mi.mesh = m
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+## 포대 하나: 아래가 넓적한 자루 몸통 + 좁아지는 어깨 + 끈으로 묶은 목 + 위로 벌어진 매듭 + 앞 줄무늬 인쇄
+## (예전엔 납작한 공 하나라 "떡 같다" — 12/16). yaw = 돌림, tilt = 눕힘(°)
+func _sack(parent: Node3D, pos: Vector3, scl: float, tint: Color, yaw: float, tilt: float) -> Node3D:
+	var n := Node3D.new()
+	n.position = pos
+	n.rotation_degrees = Vector3(0, yaw, tilt)
+	n.scale = Vector3.ONE * scl
+	parent.add_child(n)
+	var cloth := _mat(tint, 1.0)
+	var cloth_dark := _mat(tint.darkened(0.18), 1.0)
+	var rope := _mat(Color(0.42, 0.28, 0.14), 0.9)
+	var ink := _mat(Color(0.55, 0.22, 0.15), 1.0)
+	_cyl(n, 0.27, 0.25, 0.08, Vector3(0, 0.04, 0), cloth_dark)                       # 바닥 (평평하게 앉음)
+	_sph(n, 0.3, 0.62, Vector3(0, 0.3, 0), cloth, Vector3(1.0, 1.0, 0.82))           # 몸통
+	_cyl(n, 0.09, 0.24, 0.2, Vector3(0, 0.56, 0), cloth)                             # 어깨
+	_cyl(n, 0.07, 0.08, 0.08, Vector3(0, 0.68, 0), cloth_dark)                       # 목
+	var knot := _tor(n, 0.06, 0.1, Vector3(0, 0.68, 0), rope)                          # 끈
+	knot.scale = Vector3(1, 1.6, 1)
+	_cyl(n, 0.13, 0.06, 0.12, Vector3(0, 0.77, 0), cloth)                            # 벌어진 매듭
+	for k in 3:
+		_rbox(n, Vector3(0.05, 0.1, 0.02), Vector3(cos(k * 2.1) * 0.1, 0.84, sin(k * 2.1) * 0.1), cloth_dark, Vector3(0, k * 60.0, 15))
+	for k in 2:
+		_box(n, Vector3(0.28, 0.035, 0.02), Vector3(0, 0.26 + k * 0.07, 0.245), ink)    # 인쇄 줄
+	_rbox(n, Vector3(0.012, 0.5, 0.012), Vector3(0.0, 0.3, -0.246), cloth_dark, Vector3(0, 0, 0))   # 뒤 솔기
+	return n
+
+
 func _cyl(parent: Node3D, top_r: float, bot_r: float, h: float, pos: Vector3, mat: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var c := CylinderMesh.new()
@@ -180,44 +239,143 @@ func _ready() -> void:
 	var stone := _mat(Color(0.55, 0.52, 0.48), 0.95)
 	var iron := _mat(Color(0.18, 0.17, 0.17), 0.4, 0.7)
 
-	# 작업대 (기본 설치)
+	# ── 오른쪽 세 건물: 12/16 "모델링 퀄리티 올려줘, 포대도 떡 같다" → 부품을 나눠 다시 만듦 (받침판 위 y=B)
+	const B := 0.14
+	var plank_a := _mat(Color(0.62, 0.41, 0.23))
+	var plank_b := _mat(Color(0.56, 0.36, 0.2))
+	var plank_c := _mat(Color(0.67, 0.46, 0.27))
+	var steel := _mat(Color(0.62, 0.64, 0.68), 0.3, 0.85)
+	var red_paint := _mat(Color(0.78, 0.2, 0.16), 0.5)
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(1.0, 0.85, 0.45)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.7, 0.3)
+	glow.emission_energy_multiplier = 1.2
+
+	# 작업대: 판자 세 장 상판 + 다리·가로대 + 아래 선반 + 뒤 공구판(망치·렌치·톱) + 바이스 + 공구함 + 등불
 	var wb := _station("workbench", 0, POS_WORKBENCH, Vector3(2.4, 2.0, 1.6), "작업대", 2.3)
-	_box(wb, Vector3(2.0, 0.15, 1.0), Vector3(0, 0.9, 0), wood)
-	for x in [-0.85, 0.85]:
-		for z in [-0.4, 0.4]:
-			_box(wb, Vector3(0.12, 0.85, 0.12), Vector3(x, 0.42, z), wood_dark)
-	_box(wb, Vector3(0.55, 0.28, 0.32), Vector3(-0.4, 1.12, 0), _mat(Color(0.75, 0.2, 0.15), 0.5))
-	_box(wb, Vector3(0.08, 0.5, 0.08), Vector3(0.5, 1.22, 0.1), _mat(Color(0.6, 0.6, 0.65), 0.3, 0.8))
+	for i in 3:
+		_box(wb, Vector3(2.0, 0.1, 0.32), Vector3(0, B + 0.86, -0.34 + i * 0.34), [plank_a, plank_b, plank_c][i])
+	_box(wb, Vector3(2.04, 0.06, 0.06), Vector3(0, B + 0.8, 0.5), wood_dark)               # 앞 테
+	for x in [-0.88, 0.88]:
+		for z in [-0.42, 0.42]:
+			_box(wb, Vector3(0.13, 0.82, 0.13), Vector3(x, B + 0.41, z), wood_dark)
+		_box(wb, Vector3(0.08, 0.08, 0.84), Vector3(x, B + 0.22, 0), wood_dark)            # 옆 가로대
+	_box(wb, Vector3(1.76, 0.06, 0.8), Vector3(0, B + 0.28, 0), plank_b)                     # 아래 선반
+	_box(wb, Vector3(0.5, 0.26, 0.34), Vector3(-0.5, B + 0.44, 0.05), wood)                   # 선반 위 나무 상자
+	_box(wb, Vector3(0.52, 0.04, 0.36), Vector3(-0.5, B + 0.58, 0.05), wood_dark)
+	for x in [-0.95, 0.95]:
+		_box(wb, Vector3(0.1, 1.05, 0.1), Vector3(x, B + 1.38, -0.46), wood_dark)          # 공구판 기둥
+	_box(wb, Vector3(1.8, 0.78, 0.05), Vector3(0, B + 1.38, -0.47), _mat(Color(0.74, 0.6, 0.42)))
+	_box(wb, Vector3(1.9, 0.08, 0.08), Vector3(0, B + 1.8, -0.46), wood_dark)
+	# 공구판에 걸린 망치·렌치·톱
+	_box(wb, Vector3(0.05, 0.42, 0.04), Vector3(-0.6, B + 1.32, -0.43), wood)
+	_box(wb, Vector3(0.2, 0.08, 0.07), Vector3(-0.6, B + 1.55, -0.42), steel)
+	_box(wb, Vector3(0.05, 0.4, 0.03), Vector3(-0.25, B + 1.34, -0.43), steel)
+	_rbox(wb, Vector3(0.16, 0.07, 0.03), Vector3(-0.25, B + 1.56, -0.43), steel, Vector3(0, 0, 25))
+	_box(wb, Vector3(0.5, 0.17, 0.015), Vector3(0.3, B + 1.35, -0.43), steel)
+	_box(wb, Vector3(0.14, 0.2, 0.05), Vector3(0.6, B + 1.35, -0.43), red_paint)
+	for i in 4:
+		_box(wb, Vector3(0.04, 0.04, 0.03), Vector3(-0.8 + i * 0.5, B + 1.68, -0.43), wood_dark)   # 못
+	# 바이스 (앞 왼쪽 모서리)
+	_box(wb, Vector3(0.24, 0.16, 0.2), Vector3(-0.78, B + 1.0, 0.42), iron)
+	_box(wb, Vector3(0.24, 0.12, 0.05), Vector3(-0.78, B + 1.02, 0.55), iron)
+	var screw := _cyl(wb, 0.025, 0.025, 0.3, Vector3(-0.78, B + 0.98, 0.62), steel)
+	screw.rotation_degrees = Vector3(90, 0, 0)
+	_box(wb, Vector3(0.26, 0.03, 0.03), Vector3(-0.78, B + 0.98, 0.77), steel)
+	# 빨간 공구함
+	_box(wb, Vector3(0.52, 0.22, 0.28), Vector3(-0.1, B + 1.02, 0.05), red_paint)
+	_box(wb, Vector3(0.54, 0.05, 0.3), Vector3(-0.1, B + 1.15, 0.05), _mat(Color(0.6, 0.12, 0.1), 0.5))
+	_box(wb, Vector3(0.26, 0.04, 0.04), Vector3(-0.1, B + 1.25, 0.05), iron)
+	# 고치는 중인 청소기 머리 (민트 돔)
+	var dome := _sph(wb, 0.2, 0.26, Vector3(0.5, B + 0.98, 0.08), _mat(Color(0.55, 0.9, 0.8), 0.4), Vector3(1, 1, 1))
+	dome.rotation_degrees = Vector3(0, 0, 0)
+	_cyl(wb, 0.22, 0.22, 0.05, Vector3(0.5, B + 0.93, 0.08), _mat(Color(0.25, 0.25, 0.28), 0.8))
+	# 등불
+	_cyl(wb, 0.07, 0.08, 0.04, Vector3(0.85, B + 0.93, -0.25), iron)
+	_cyl(wb, 0.06, 0.06, 0.16, Vector3(0.85, B + 1.03, -0.25), glow)
+	_cyl(wb, 0.0, 0.08, 0.08, Vector3(0.85, B + 1.15, -0.25), iron)
 
-	# 상인 수레 (기본 설치)
+	# 상인 수레: 판자 짐칸 + 바큇살 바퀴 + 손잡이 + 줄무늬 차양(술 장식) + 짐(상자·항아리·양탄자·포대) + 등불·간판
 	var mc := _station("merchant", 0, POS_MERCHANT, Vector3(2.4, 2.4, 1.6), "상인 수레", 2.7)
-	_box(mc, Vector3(1.8, 0.7, 1.1), Vector3(0, 0.75, 0), wood)
-	for z in [-0.6, 0.6]:
-		var w := _cyl(mc, 0.4, 0.4, 0.12, Vector3(0, 0.4, z), wood_dark)
-		w.rotation_degrees = Vector3(90, 0, 0)
-	for x in [-0.85, 0.85]:
-		_box(mc, Vector3(0.08, 1.2, 0.08), Vector3(x, 1.6, 0.5), wood_dark)
-	_box(mc, Vector3(2.0, 0.08, 1.3), Vector3(0, 2.2, 0.15), _mat(Color(0.85, 0.3, 0.25)))
-	_box(mc, Vector3(0.5, 0.35, 0.4), Vector3(0.4, 1.28, -0.1), _mat(Color(0.7, 0.85, 0.95, 1.0), 0.2))
+	_box(mc, Vector3(2.0, 0.1, 1.15), Vector3(0, B + 0.72, 0), plank_b)                    # 바닥
+	for z in [-0.55, 0.55]:
+		for i in 2:
+			_box(mc, Vector3(2.0, 0.15, 0.06), Vector3(0, B + 0.86 + i * 0.17, z), [plank_a, plank_c][i])
+	for x in [-0.98, 0.98]:
+		_box(mc, Vector3(0.06, 0.32, 1.15), Vector3(x, B + 0.94, 0), plank_a)
+	_box(mc, Vector3(1.9, 0.06, 0.06), Vector3(0, B + 0.62, 0), wood_dark)                  # 차축 받침
+	for z in [-0.68, 0.68]:
+		var wheel := Node3D.new()
+		wheel.position = Vector3(0, B + 0.46, z)
+		mc.add_child(wheel)
+		var rim_t := _tor(wheel, 0.36, 0.45, Vector3.ZERO, wood_dark)
+		rim_t.rotation_degrees = Vector3(90, 0, 0)
+		var hub := _cyl(wheel, 0.08, 0.08, 0.14, Vector3.ZERO, iron)
+		hub.rotation_degrees = Vector3(90, 0, 0)
+		for k in 8:
+			_rbox(wheel, Vector3(0.05, 0.72, 0.04), Vector3.ZERO, wood, Vector3(0, 0, k * 22.5))
+	for z in [-0.4, 0.4]:
+		_rbox(mc, Vector3(1.0, 0.07, 0.07), Vector3(1.4, B + 0.5, z), wood_dark, Vector3(0, 0, -22))   # 손잡이
+	_box(mc, Vector3(0.07, 0.07, 0.9), Vector3(1.86, B + 0.3, 0), wood_dark)
+	for x in [-0.93, 0.93]:
+		for z in [-0.52, 0.52]:
+			_box(mc, Vector3(0.07, 1.25, 0.07), Vector3(x, B + 1.62, z), wood_dark)          # 차양 기둥
+	var awn_red := _mat(Color(0.85, 0.25, 0.2), 0.9)
+	var awn_cream := _mat(Color(0.97, 0.9, 0.75), 0.9)
+	for side in [-1, 1]:
+		for i in 6:
+			_rbox(mc, Vector3(0.36, 0.05, 0.72), Vector3(-0.9 + i * 0.36, B + 2.33, side * 0.33), awn_red if i % 2 == 0 else awn_cream, Vector3(side * 16, 0, 0))
+	for i in 12:
+		_rbox(mc, Vector3(0.12, 0.12, 0.03), Vector3(-1.02 + i * 0.185, B + 2.17, 0.7), awn_red if i % 2 == 0 else awn_cream, Vector3(0, 0, 45))
+	_box(mc, Vector3(2.16, 0.07, 0.07), Vector3(0, B + 2.46, 0), wood_dark)                  # 용마루
+	# 짐
+	_box(mc, Vector3(0.46, 0.4, 0.44), Vector3(-0.55, B + 0.97, -0.15), plank_c)
+	_box(mc, Vector3(0.48, 0.05, 0.46), Vector3(-0.55, B + 1.18, -0.15), wood_dark)
+	_box(mc, Vector3(0.36, 0.3, 0.36), Vector3(-0.58, B + 1.36, -0.18), plank_a)
+	var clay := _mat(Color(0.78, 0.45, 0.28), 0.8)
+	for px in [0.05, 0.36]:
+		_sph(mc, 0.17, 0.32, Vector3(px, B + 0.95, 0.2), clay, Vector3(1, 1, 1))
+		_cyl(mc, 0.07, 0.09, 0.1, Vector3(px, B + 1.12, 0.2), clay)
+		_cyl(mc, 0.09, 0.07, 0.03, Vector3(px, B + 1.18, 0.2), clay)
+	var rug := _cyl(mc, 0.12, 0.12, 0.85, Vector3(0.25, B + 0.9, -0.3), _mat(Color(0.35, 0.3, 0.65), 0.9))
+	rug.rotation_degrees = Vector3(0, 0, 90)
+	for rx in [-0.1, 0.25, 0.6]:
+		var band := _cyl(mc, 0.125, 0.125, 0.05, Vector3(rx, B + 0.9, -0.3), _mat(Color(0.95, 0.75, 0.3), 0.6))
+		band.rotation_degrees = Vector3(0, 0, 90)
+	_sack(mc, Vector3(0.72, B + 0.77, 0.15), 0.62, Color(0.76, 0.63, 0.42), 0.0, 8.0)
+	# 등불 + 간판 (앞 기둥)
+	_cyl(mc, 0.006, 0.006, 0.2, Vector3(0.93, B + 2.1, 0.62), iron)
+	_cyl(mc, 0.07, 0.07, 0.16, Vector3(0.93, B + 1.92, 0.62), glow)
+	_cyl(mc, 0.0, 0.09, 0.08, Vector3(0.93, B + 2.04, 0.62), iron)
+	_box(mc, Vector3(0.5, 0.32, 0.04), Vector3(-0.6, B + 1.85, 0.6), plank_c)
+	var coin := _cyl(mc, 0.1, 0.1, 0.03, Vector3(-0.6, B + 1.85, 0.63), _mat(Color(0.98, 0.78, 0.25), 0.3, 0.7))
+	coin.rotation_degrees = Vector3(90, 0, 0)
 
-	# 포대자루 (기본 설치): 모래 통을 비워 봉투에 담고, 포대가 쌓임
+	# 포대자루: 나무 깔판 위에 묶은 포대(목·끈·매듭)가 쌓임 + 뒤에 모래 받는 깔때기
 	var sp := _station("sacks", 0, POS_SACKS, Vector3(2.0, 1.8, 1.6), "포대자루", 2.1)
-	_box(sp, Vector3(1.6, 0.12, 1.2), Vector3(0, 0.06, 0), wood_dark)
-	var burlap := _mat(Color(0.72, 0.6, 0.4), 1.0)
-	var spots := [Vector3(-0.4, 0.4, -0.25), Vector3(0.4, 0.4, -0.25), Vector3(-0.4, 0.4, 0.3), Vector3(0.4, 0.4, 0.3),
-		Vector3(0, 0.95, -0.25), Vector3(0, 0.95, 0.3), Vector3(-0.2, 1.45, 0.0), Vector3(0.25, 1.45, 0.05)]
-	for p in spots:
-		var s := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.34
-		sm.height = 0.62
-		sm.material = burlap
-		s.mesh = sm
-		s.position = p
-		s.scale = Vector3(1.0, 0.95, 0.85)
-		s.visible = false
-		sp.add_child(s)
-		sack_meshes.append(s)
+	for z in [-0.5, 0.0, 0.5]:
+		_box(sp, Vector3(1.8, 0.08, 0.12), Vector3(0, B + 0.04, z), wood_dark)               # 깔판 받침
+	for i in 6:
+		_box(sp, Vector3(0.26, 0.05, 1.3), Vector3(-0.75 + i * 0.3, B + 0.105, 0), [plank_a, plank_c][i % 2])
+	var top := B + 0.13
+	var spots := [[Vector3(-0.55, top, 0.32), 0.0, 4.0], [Vector3(0.0, top, 0.34), 30.0, -3.0], [Vector3(0.55, top, 0.3), -20.0, 5.0],
+		[Vector3(-0.55, top, -0.3), 15.0, -4.0], [Vector3(0.0, top, -0.32), -10.0, 3.0], [Vector3(0.55, top, -0.28), 40.0, -5.0],
+		[Vector3(0.12, top + 0.88, -0.1), 0.0, 82.0], [Vector3(-0.12, top + 0.88, 0.14), 0.0, -82.0]]   # 위에 눕힌 둘
+	var tints := [Color(0.78, 0.65, 0.44), Color(0.72, 0.6, 0.4), Color(0.8, 0.68, 0.48), Color(0.74, 0.62, 0.41)]
+	for i in spots.size():
+		var sd: Array = spots[i]
+		var sk := _sack(sp, sd[0], 1.0, tints[i % tints.size()], sd[1], sd[2])
+		sk.visible = false
+		sack_meshes.append(sk)
+	# 깔때기 (호스가 여기로 들어옴)
+	for x in [-0.3, 0.3]:
+		for z in [-0.85, -0.45]:
+			_box(sp, Vector3(0.06, 1.2, 0.06), Vector3(x, B + 0.6, z), wood_dark)
+	_cyl(sp, 0.42, 0.12, 0.45, Vector3(0, B + 1.4, -0.65), _mat(Color(0.5, 0.52, 0.56), 0.35, 0.7))
+	_cyl(sp, 0.44, 0.44, 0.06, Vector3(0, B + 1.63, -0.65), iron)
+	_cyl(sp, 0.1, 0.1, 0.2, Vector3(0, B + 1.08, -0.65), iron)
+
 	# 건설 부지: 연구 책상 / 용광로 / 공방 모델을 미리 만들어 두고 지어진 것만 보이게
 	var brick := _mat(Color(0.62, 0.36, 0.25), 0.95)
 	for i in POS_PADS.size():
