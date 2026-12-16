@@ -581,6 +581,17 @@ func _ready() -> void:
 				flame_m.emission_energy_multiplier = 2.0
 				flame_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 				_cyl(ln, 0.0, 0.12, 0.3, Vector3(x, 1.27, 0.45), flame_m)
+		if ln.get_child_count() == 1:     # 사자상(AI 모델)만 있으면 양옆에 불꽃 그릇을 더함
+			var fl := StandardMaterial3D.new()
+			fl.albedo_color = Color(1, 0.55, 0.15)
+			fl.emission_enabled = true
+			fl.emission = Color(1, 0.45, 0.1)
+			fl.emission_energy_multiplier = 2.0
+			fl.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			for x in [-0.95, 0.95]:
+				_cyl(ln, 0.05, 0.07, 0.55, Vector3(x, 0.4, 0.55), _mat(Color(0.35, 0.3, 0.26), 0.6, 0.5))
+				_cyl(ln, 0.17, 0.1, 0.14, Vector3(x, 0.72, 0.55), _mat(Color(0.95, 0.75, 0.25), 0.3, 0.7))
+				_cyl(ln, 0.0, 0.11, 0.28, Vector3(x, 0.92, 0.55), fl)
 		ln.visible = false
 		pad_lion.append(ln)
 	_bake_all()
