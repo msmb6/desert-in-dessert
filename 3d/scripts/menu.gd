@@ -493,6 +493,12 @@ func _unhandled_input(e: InputEvent) -> void:
 var _art_t := 0.0
 
 func _process(delta: float) -> void:
+	var _pt0 := Time.get_ticks_usec()   # 시험용 프레임 시간 측정 (12/17)
+	_process_body(delta)
+	GameState.prof_add("menu", _pt0)
+
+
+func _process_body(delta: float) -> void:
 	title_art.visible = visible and title_box.visible and title_art.get_child_count() > 0
 	if title_art.visible:
 		_art_t += delta

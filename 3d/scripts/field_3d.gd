@@ -619,6 +619,12 @@ func _try_slide(i: int) -> bool:
 
 
 func _process(delta: float) -> void:
+	var _pt0 := Time.get_ticks_usec()   # 시험용 프레임 시간 측정 (12/17)
+	_process_body(delta)
+	GameState.prof_add("field_3d", _pt0)
+
+
+func _process_body(delta: float) -> void:
 	# 흘러내림 처리 (프레임마다 조금씩 → 우르르 무너지는 모습)
 	var budget := SLIDES_PER_FRAME
 	var slid_at := -1

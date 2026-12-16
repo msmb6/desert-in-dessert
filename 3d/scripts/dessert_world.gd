@@ -64,6 +64,12 @@ func rain(count := 60) -> void:
 
 
 func _process(delta: float) -> void:
+	var _pt0 := Time.get_ticks_usec()   # 시험용 프레임 시간 측정 (12/17)
+	_process_body(delta)
+	GameState.prof_add("dessert_world", _pt0)
+
+
+func _process_body(delta: float) -> void:
 	var fx = get_parent().get("fx")
 	for i in range(_drops.size() - 1, -1, -1):
 		var d: Dictionary = _drops[i]

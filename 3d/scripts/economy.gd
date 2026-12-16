@@ -115,6 +115,12 @@ func feed_kiln(pad: int, n: int) -> int:
 
 
 func _process(delta: float) -> void:
+	var _pt0 := Time.get_ticks_usec()   # 시험용 프레임 시간 측정 (12/17)
+	_process_body(delta)
+	GameState.prof_add("economy", _pt0)
+
+
+func _process_body(delta: float) -> void:
 	_update_pour(delta)
 	_update_kilns(delta)
 	_update_crafts(delta)

@@ -1390,6 +1390,14 @@ func costume_image(target: String) -> String:
 	return path if ResourceLoader.exists(path) else ""
 
 
+# ── 시험용 프레임 시간 (스크립트별 _process 합, 마이크로초) ──
+var prof := {}
+var prof_frames := 0
+
+func prof_add(k: String, t0: int) -> void:
+	prof[k] = float(prof.get(k, 0.0)) + float(Time.get_ticks_usec() - t0)
+
+
 # ── 필살기 ─────────────────────────────────────────────────
 func equip_ult(id: String) -> void:
 	if has_skill(id) and SKILLS[id]["kind"] == "ult":

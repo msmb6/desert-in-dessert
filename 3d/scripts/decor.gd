@@ -85,6 +85,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var _pt0 := Time.get_ticks_usec()   # 시험용 프레임 시간 측정 (12/17)
+	_process_body(delta)
+	GameState.prof_add("decor", _pt0)
+
+
+func _process_body(delta: float) -> void:
 	_t += delta
 	campfire_light.light_energy = 1.2 + sin(_t * 9.0) * 0.15 + sin(_t * 23.0) * 0.1
 	var f: Node3D = get_node_or_null("Flame")

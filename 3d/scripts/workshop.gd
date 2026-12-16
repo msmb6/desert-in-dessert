@@ -661,6 +661,12 @@ var _on := {}
 var _near := {}
 
 func _process(delta: float) -> void:
+	var _pt0 := Time.get_ticks_usec()   # 시험용 프레임 시간 측정 (12/17)
+	_process_body(delta)
+	GameState.prof_add("workshop", _pt0)
+
+
+func _process_body(delta: float) -> void:
 	_t += delta
 	var cam := get_viewport().get_camera_3d()
 	for k in labels:

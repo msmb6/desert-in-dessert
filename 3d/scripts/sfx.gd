@@ -175,6 +175,12 @@ func pickup(boost := 0.0) -> void:
 
 
 func _process(delta: float) -> void:
+	var _pt0 := Time.get_ticks_usec()   # 시험용 프레임 시간 측정 (12/17)
+	_process_body(delta)
+	GameState.prof_add("sfx", _pt0)
+
+
+func _process_body(delta: float) -> void:
 	_pick_cd -= delta
 	_update_music(delta)
 	_combo_t -= delta

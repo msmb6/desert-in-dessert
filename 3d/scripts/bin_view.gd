@@ -65,6 +65,12 @@ func _set_holding(on: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	var _pt0 := Time.get_ticks_usec()   # 시험용 프레임 시간 측정 (12/17)
+	_process_body(delta)
+	GameState.prof_add("bin_view", _pt0)
+
+
+func _process_body(delta: float) -> void:
 	_t += delta
 	# 통 밖에서 버튼을 떼도 멈추게
 	if _holding and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):

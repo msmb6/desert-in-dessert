@@ -632,6 +632,12 @@ func _after_affection(line: String, ups: int) -> void:
 
 
 func _process(delta: float) -> void:
+	var _pt0 := Time.get_ticks_usec()   # 시험용 프레임 시간 측정 (12/17)
+	_process_body(delta)
+	GameState.prof_add("dessert", _pt0)
+
+
+func _process_body(delta: float) -> void:
 	if not visible:
 		return
 	_t += delta

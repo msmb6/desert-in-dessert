@@ -88,6 +88,16 @@ func _setup_test_hook() -> void:
 	JavaScriptBridge.get_interface("window").ddDo = _test_cb4
 
 
+func _prof_read() -> Dictionary:
+	var d := {}
+	var n := maxi(1, GameState.prof_frames)
+	for k in GameState.prof:
+		d[k] = snappedf(float(GameState.prof[k]) / float(n) / 1000.0, 0.01)   # 프레임당 ms
+	GameState.prof.clear()
+	GameState.prof_frames = 0
+	return d
+
+
 ## 시험용: 자식 노드별 MeshInstance3D 개수 (그리기 호출 어디서 나오는지)
 func _mesh_counts() -> Dictionary:
 	var d := {}
@@ -192,6 +202,7 @@ func _on_test_info(_args: Array) -> void:
 		"peak": field.max_surface(), "altar_left": field.top[field.needle_col] if field.needle_col >= 0 else -1, "tips": GameState.tips_seen, "tip_t": _tip_t, "tipcard": hud.tip_card != null and is_instance_valid(hud.tip_card),
 		"tipvis": hud.tip_card.visible if hud.tip_card != null and is_instance_valid(hud.tip_card) else false,
 		"mi": _mesh_counts(),
+		"prof": _prof_read(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks")},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
 		"prog": field.progress(), "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
@@ -1775,6 +1786,13 @@ func _mouse_ground() -> Variant:
 
 
 func _process(delta: float) -> void:
+	var _pt0 := Time.get_ticks_usec()   # 시험용 프레임 시간 측정 (12/17)
+	_process_body(delta)
+	GameState.prof_add("main", _pt0)
+
+
+func _process_body(delta: float) -> void:
+	GameState.prof_frames += 1
 	_clock += delta
 	var hit_for_chest = _chest_hit
 	_text_cd -= delta
