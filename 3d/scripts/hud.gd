@@ -3173,6 +3173,15 @@ var _suggs: Array = []
 func _suggestions() -> Array:
 	var G := GameState
 	var out: Array = []
+	# 미우의 부탁이 가리키는 곳이 있으면 그게 추천 1순위 (12/17 — '용광로 짓기' 부탁인데 추천은 '주문 납품하기'라 헷갈림)
+	const QUEST_GO := {"build": "건설 열기", "skill": "스킬트리 열기", "dessert": "디저트 열기", "merchant": "상인 수레 열기"}
+	if QUEST_GO.has(guide_target):
+		if G.unclaimed_count() > 0:
+			out.append(["업적 보상 받기 (%d)" % G.unclaimed_count(), "claim_ach"])
+		out.insert(0, [String(QUEST_GO[guide_target]), guide_target])
+		return out.slice(0, 1)
+	if guide_target.begins_with("dock:"):
+		return []    # 상점 줄이 반짝이니 따로 추천하지 않음
 	for i in G.orders.size():
 		if G.can_fill_order(i):
 			out.append(["주문 납품하기", "merchant"])
