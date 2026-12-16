@@ -288,8 +288,7 @@ func _ready() -> void:
 	_box(wb, Vector3(0.54, 0.05, 0.3), Vector3(-0.1, B + 1.15, 0.05), _mat(Color(0.6, 0.12, 0.1), 0.5))
 	_box(wb, Vector3(0.26, 0.04, 0.04), Vector3(-0.1, B + 1.25, 0.05), iron)
 	# 고치는 중인 청소기 머리 (민트 돔)
-	var dome := _sph(wb, 0.2, 0.26, Vector3(0.5, B + 0.98, 0.08), _mat(Color(0.55, 0.9, 0.8), 0.4), Vector3(1, 1, 1))
-	dome.rotation_degrees = Vector3(0, 0, 0)
+	_sph(wb, 0.2, 0.26, Vector3(0.5, B + 0.98, 0.08), _mat(Color(0.55, 0.9, 0.8), 0.4), Vector3(1, 1, 1))
 	_cyl(wb, 0.22, 0.22, 0.05, Vector3(0.5, B + 0.93, 0.08), _mat(Color(0.25, 0.25, 0.28), 0.8))
 	# 등불
 	_cyl(wb, 0.07, 0.08, 0.04, Vector3(0.85, B + 0.93, -0.25), iron)
