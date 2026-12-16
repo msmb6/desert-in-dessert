@@ -86,6 +86,23 @@ func _setup_test_hook() -> void:
 	JavaScriptBridge.get_interface("window").ddDo = _test_cb4
 
 
+## 시험용: 자식 노드별 MeshInstance3D 개수 (그리기 호출 어디서 나오는지)
+func _mesh_counts() -> Dictionary:
+	var d := {}
+	for c in get_children():
+		var n := _count_mi(c)
+		if n > 0:
+			d[String(c.name)] = n
+	return d
+
+
+func _count_mi(n: Node) -> int:
+	var k := 1 if n is MeshInstance3D or n is MultiMeshInstance3D or n is GPUParticles3D or n is CPUParticles3D else 0
+	for c in n.get_children():
+		k += _count_mi(c)
+	return k
+
+
 var _test_cb2: JavaScriptObject
 var _test_cb3: JavaScriptObject
 var _test_cb4: JavaScriptObject
@@ -171,6 +188,7 @@ func _on_test_info(_args: Array) -> void:
 		"play": GameState.stat("playtime"), "lv": lv, "guide": hud.guide_text.text if hud.guide_text else "",
 		"peak": field.max_surface(), "altar_left": field.top[field.needle_col] if field.needle_col >= 0 else -1, "tips": GameState.tips_seen, "tip_t": _tip_t, "tipcard": hud.tip_card != null and is_instance_valid(hud.tip_card),
 		"tipvis": hud.tip_card.visible if hud.tip_card != null and is_instance_valid(hud.tip_card) else false,
+		"mi": _mesh_counts(),
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)],
 		"prog": field.progress(), "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
