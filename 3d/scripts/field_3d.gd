@@ -715,6 +715,25 @@ func _mark_dirty(i: int) -> void:
 			chunk_dirty[kz * nc + kx] = 1
 
 
+## _col_color와 같은 결과, 조각 하나 그릴 동안 바뀌지 않는 값(진행도·기본 단단함)은 밖에서 받음
+func _col_color_fast(i: int, prog: float, hs: float) -> Color:
+	match top_type(i):
+		SAND:
+			var k := clampf(prog * 0.7 + (1.0 - float(top[i]) / maxf(1.0, depth_max)) * 0.25, 0.0, 1.0)
+			var c := SAND_LIGHT.lerp(SAND_DARK, k).lightened(shade[i] * 0.05)
+			var depth := 1.0 - float(top[i]) / maxf(1.0, float(orig_top[i]))
+			var extra := int(clampf(depth, 0.0, 1.0) * 3.0)
+			var hard := ceilf(hs + float(maxi(0, extra - int(prog * 3.0)))) - hs
+			if hard > 0.0:
+				c = c.lerp(Color(0.62, 0.38, 0.22), 0.12 * hard)
+			return c
+		BRICK:
+			return BRICK_COLOR.lerp(Color(0.85, 0.7, 0.5), 0.15)
+		STONE:
+			return STONE_A
+	return ROCK_COLOR
+
+
 func _col_color(i: int) -> Color:
 	match top_type(i):
 		SAND:
@@ -757,6 +776,8 @@ func _corner_col(cx: int, cz: int) -> Color:
 
 
 func _rebuild_chunk(kx: int, kz: int) -> void:
+	# 최적화(12/17): 예전엔 모서리마다 높이·색을 이웃 칸에서 매번 다시 계산(조각 하나 ~3ms)
+	# → 조각 주변 칸의 높이·색을 한 번만 계산해 두고 씀
 	var x0 := kx * CHUNK
 	var z0 := kz * CHUNK
 	var n1 := CHUNK + 1
@@ -767,15 +788,56 @@ func _rebuild_chunk(kx: int, kz: int) -> void:
 	verts.resize(vcount)
 	normals.resize(vcount)
 	cols.resize(vcount)
-	# 모서리 점 (법선은 이웃 모서리 높이 차로 계산 → 조각 경계가 매끈하게 이어짐)
+	# 칸 높이·색 창: 칸 좌표 (x0-2 .. x0+CHUNK+1) → 창 좌표 0..W-1
+	var W := CHUNK + 4
+	var hh := PackedFloat32Array()
+	hh.resize(W * W)
+	var cc := PackedColorArray()
+	cc.resize(W * W)
+	var inside := PackedByteArray()
+	inside.resize(W * W)
+	var prog := progress()
+	var hs := sand_hardness()
+	for wz in W:
+		for wx in W:
+			var gx := x0 - 2 + wx
+			var gz := z0 - 2 + wz
+			var w := wz * W + wx
+			if gx < 0 or gz < 0 or gx >= N or gz >= N:
+				hh[w] = 0.0
+				inside[w] = 0
+				continue
+			var i := gz * N + gx
+			hh[w] = top[i] * LAYER_H
+			inside[w] = 1
+			cc[w] = _col_color_fast(i, prog, hs)
+	# 모서리 점 (gx, gz) = 칸 (gx-1..gx, gz-1..gz) 평균 → 창 좌표로는 (gx-x0+1 .. +2)
+	var ch := PackedFloat32Array()      # 모서리 높이 창 (n1+2)^2: 모서리 (x0-1 .. x0+CHUNK+1)
+	var CW := n1 + 2
+	ch.resize(CW * CW)
+	for qz in CW:
+		for qx in CW:
+			var wx := qx      # 모서리 gx = x0-1+qx → 칸 gx-1 = x0-2+qx → 창 wx = qx, 칸 gx → wx+1
+			var wz := qz
+			ch[qz * CW + qx] = (hh[wz * W + wx] + hh[wz * W + wx + 1] + hh[(wz + 1) * W + wx] + hh[(wz + 1) * W + wx + 1]) * 0.25
 	for cz in n1:
 		for cx in n1:
 			var gx := x0 + cx
 			var gz := z0 + cz
 			var v := cz * n1 + cx
-			verts[v] = Vector3(gx * CELL - half(), _corner_h(gx, gz), gz * CELL - half())
-			normals[v] = Vector3(_corner_h(gx - 1, gz) - _corner_h(gx + 1, gz), 2.0 * CELL, _corner_h(gx, gz - 1) - _corner_h(gx, gz + 1)).normalized()
-			cols[v] = _corner_col(gx, gz)
+			var q := (cz + 1) * CW + (cx + 1)
+			verts[v] = Vector3(gx * CELL - half(), ch[q], gz * CELL - half())
+			normals[v] = Vector3(ch[q - 1] - ch[q + 1], 2.0 * CELL, ch[q - CW] - ch[q + CW]).normalized()
+			# 모서리 색 = 둘레 칸(밭 안의 것만) 평균
+			var col := Color(0, 0, 0)
+			var n := 0
+			for dz in 2:
+				for dx in 2:
+					var w := (cz + 1 + dz) * W + (cx + 1 + dx)
+					if inside[w] == 1:
+						col += cc[w]
+						n += 1
+			cols[v] = col / float(n) if n > 0 else ROCK_COLOR
 	# 가운데 점: 칸 높이 그대로
 	var base := n1 * n1
 	for z in CHUNK:
@@ -784,9 +846,10 @@ func _rebuild_chunk(kx: int, kz: int) -> void:
 			var gz := z0 + z
 			var i := gz * N + gx
 			var v := base + z * CHUNK + x
-			verts[v] = col_pos(i)
-			normals[v] = Vector3(_h(gx - 1, gz) - _h(gx + 1, gz), 2.0 * CELL, _h(gx, gz - 1) - _h(gx, gz + 1)).normalized()
-			cols[v] = _col_color(i)
+			var w := (z + 2) * W + (x + 2)
+			verts[v] = Vector3((gx + 0.5) * CELL - half(), hh[w], (gz + 0.5) * CELL - half())
+			normals[v] = Vector3(hh[w - 1] - hh[w + 1], 2.0 * CELL, hh[w - W] - hh[w + W]).normalized()
+			cols[v] = cc[w]
 	var idx := PackedInt32Array()
 	idx.resize(CHUNK * CHUNK * 12)
 	var k := 0
