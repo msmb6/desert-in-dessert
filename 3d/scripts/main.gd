@@ -65,6 +65,7 @@ var _field_save_t := 10.0
 var _chest_hit = null      # 지난 프레임에 직접 빨던 지점 (보물상자 열기용)
 var _sparkle_cd := 30.0   # 첫 반짝이는 빨리
 var _dry_t := 0.0          # 살 수 있는 게 없던 시간
+var _full_n := 0           # 통이 가득 찬 횟수 (미우 잔소리 줄이기)
 var _sparkle_life := 0.0
 const SPARKLE_LIFE := 25.0
 
@@ -1612,7 +1613,9 @@ func _update_miu(delta: float) -> void:
 	_miu_idle -= delta
 	var full: bool = economy.is_full()
 	if full and not _was_full:
-		miu_say("", "통이 꽉 찼다냥!", true)    # 자세한 건 할 일 카드·화살표가 알려 줌 (말풍선은 짧게)
+		_full_n += 1
+		if _full_n <= 3 or _full_n % 10 == 0:     # 처음 몇 번만 (뒤로 갈수록 자주 차서 잔소리가 됨 — 12/17)
+			miu_say("", "통이 꽉 찼다냥!", true)    # 자세한 건 할 일 카드·화살표가 알려 줌 (말풍선은 짧게)
 	_was_full = full
 	if _miu_idle <= 0.0:
 		miu_say("", _miu_idle_line())
