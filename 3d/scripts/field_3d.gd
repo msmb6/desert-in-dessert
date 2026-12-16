@@ -626,6 +626,7 @@ func _process(delta: float) -> void:
 
 func _process_body(delta: float) -> void:
 	# 흘러내림 처리 (프레임마다 조금씩 → 우르르 무너지는 모습)
+	var _t_sl := Time.get_ticks_usec()
 	var budget := SLIDES_PER_FRAME
 	var slid_at := -1
 	while budget > 0 and _qhead < _queue.size():
@@ -650,15 +651,23 @@ func _process_body(delta: float) -> void:
 		needle_done = true
 		needle_found.emit(col_pos(needle_col))
 
+	GameState.prof_add("field.slide", _t_sl)
+	var _t_mesh := Time.get_ticks_usec()
 	var nc := N / CHUNK
 	var any := false
+	var nre := 0
 	for k in nc * nc:
 		if chunk_dirty[k] == 1:
 			chunk_dirty[k] = 0
 			_rebuild_chunk(k % nc, k / nc)
 			any = true
+			nre += 1
+	GameState.prof_add("field.mesh", _t_mesh)
+	GameState.prof["field.chunks"] = float(GameState.prof.get("field.chunks", 0.0)) + float(nre) * 1000.0
+	var _t_pk := Time.get_ticks_usec()
 	if any:
 		_recalc_peak()
+	GameState.prof_add("field.peak", _t_pk)
 
 
 # ── 그리기 ─────────────────────────────────────────────────
