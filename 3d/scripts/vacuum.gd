@@ -130,18 +130,19 @@ func _ready() -> void:
 	var band := StandardMaterial3D.new()
 	band.albedo_color = Color(0.2, 0.2, 0.24)
 	ring_mesh.material = band
-	for k in HOSE_SEGS:
-		var m := MeshInstance3D.new()
-		m.mesh = seg_mesh
-		m.top_level = true
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		add_child(m)
-		_hose_segs.append(m)
-		var b := MeshInstance3D.new()
-		b.mesh = ring_mesh
-		b.top_level = true
-		add_child(b)
-		_hose_bands.append(b)
+	# 최적화(12/17): 마디 28개 + 띠 28개 = 메시 56개 → 멀티메시 2개 (그리기 호출 56 → 2)
+	for pair in [[seg_mesh, true], [ring_mesh, false]]:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = pair[0]
+		mm.instance_count = HOSE_SEGS
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.top_level = true
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if pair[1] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.custom_aabb = AABB(Vector3(-200, -50, -200), Vector3(400, 200, 400))   # 인스턴스가 움직여도 잘리지 않게
+		add_child(mmi)
+		(_hose_segs if pair[1] else _hose_bands).append(mmi)
 
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.94
@@ -365,7 +366,6 @@ func _update_hose() -> void:
 		var t := float(k + 1) / HOSE_SEGS
 		var p := a.lerp(c, t).lerp(c.lerp(b, t), t)
 		p += Vector3(sin(_t * 3.0 + k) * 0.02, 0, 0) if active else Vector3.ZERO
-		var m: MeshInstance3D = _hose_segs[k]
 		var d := p - prev
 		var seg_len := d.length()
 		if seg_len < 0.001:
@@ -376,7 +376,6 @@ func _update_hose() -> void:
 			x = Vector3.RIGHT
 		x = x.normalized()
 		var z := x.cross(y).normalized()
-		m.global_transform = Transform3D(Basis(x, y * seg_len, z), (prev + p) * 0.5)
-		var band: MeshInstance3D = _hose_bands[k]
-		band.global_transform = Transform3D(Basis(x, y, z), p)
+		(_hose_segs[0] as MultiMeshInstance3D).multimesh.set_instance_transform(k, Transform3D(Basis(x, y * seg_len, z), (prev + p) * 0.5))
+		(_hose_bands[0] as MultiMeshInstance3D).multimesh.set_instance_transform(k, Transform3D(Basis(x, y, z), p))
 		prev = p
