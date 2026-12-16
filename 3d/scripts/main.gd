@@ -313,6 +313,7 @@ func _build_world() -> void:
 	sun.light_energy = 0.8
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 50.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS   # 최적화(12/17): 4단 그림자는 물체마다 그림자를 4번 더 그림
 	add_child(sun)
 
 	camera.fov = CAM_FOV

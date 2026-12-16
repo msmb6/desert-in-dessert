@@ -81,6 +81,7 @@ func _ready() -> void:
 	flame.position = Vector3(-12.5, 0.45, 21)
 	flame.name = "Flame"
 	add_child(flame)
+	MeshBaker.bake(self, [flame])   # 최적화(12/17): 야자수·선인장·바위 수십 개 → 재질별 한 덩어리
 
 
 func _process(delta: float) -> void:
