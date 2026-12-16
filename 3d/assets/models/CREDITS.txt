@@ -7,3 +7,5 @@
 
 sack_ai.glb — ComfyUI(Hunyuan3D 2.1, 로컬 생성)로 만든 포대 모델. 참고 그림은 WAI-Illustrious로 생성 → 3D 변환 → 바닥판 제거·정리(정점 색). 2026-12-16
 kiln_ai.glb — ComfyUI(Hunyuan3D 2.1) 로컬 생성 용광로, 참고 그림 색을 앞에서 비춰 정점 색으로. 2026-12-17
+priest_ai.glb — ComfyUI(Hunyuan3D 2.1) 로컬 생성 제사장의 집(파란 지붕·기둥·문), 참고 그림 색 정점 색. 2026-12-17
+lion_ai.glb — ComfyUI(Hunyuan3D 2.1) 로컬 생성 사자 제단(금빛 사자상·돌 단), 높이별 색칠. 2026-12-17

@@ -489,50 +489,52 @@ func _ready() -> void:
 		var gold := _mat(Color(0.95, 0.75, 0.25), 0.3, 0.7)
 		var ph := Node3D.new()
 		pad.add_child(ph)
-		_box(ph, Vector3(1.6, 1.1, 1.3), Vector3(0, 0.67, 0), sandstone)
-		var roof := _cyl(ph, 0.0, 1.15, 0.7, Vector3(0, 1.57, 0), lapis)
-		roof.rotation_degrees = Vector3(0, 45, 0)
-		(roof.mesh as CylinderMesh).radial_segments = 4
-		_box(ph, Vector3(0.5, 0.75, 0.06), Vector3(0, 0.5, 0.66), _mat(Color(0.2, 0.12, 0.08)))
-		_box(ph, Vector3(0.66, 0.1, 0.08), Vector3(0, 0.92, 0.67), gold)
-		for x in [-0.33, 0.33]:
-			_box(ph, Vector3(0.08, 0.8, 0.08), Vector3(x, 0.5, 0.67), gold)
-		_box(ph, Vector3(0.12, 0.5, 0.12), Vector3(0, 2.0, 0), gold)       # 꼭대기 장식
+		if not _ai_model(ph, "res://assets/models/priest_ai.glb", 2.0, 0.0, Vector3(0, 0.12, 0)):   # 12/17 ComfyUI 3D
+			_box(ph, Vector3(1.6, 1.1, 1.3), Vector3(0, 0.67, 0), sandstone)
+			var roof := _cyl(ph, 0.0, 1.15, 0.7, Vector3(0, 1.57, 0), lapis)
+			roof.rotation_degrees = Vector3(0, 45, 0)
+			(roof.mesh as CylinderMesh).radial_segments = 4
+			_box(ph, Vector3(0.5, 0.75, 0.06), Vector3(0, 0.5, 0.66), _mat(Color(0.2, 0.12, 0.08)))
+			_box(ph, Vector3(0.66, 0.1, 0.08), Vector3(0, 0.92, 0.67), gold)
+			for x in [-0.33, 0.33]:
+				_box(ph, Vector3(0.08, 0.8, 0.08), Vector3(x, 0.5, 0.67), gold)
+			_box(ph, Vector3(0.12, 0.5, 0.12), Vector3(0, 2.0, 0), gold)       # 꼭대기 장식
 		ph.visible = false
 		pad_priest.append(ph)
 
 		# 사자 제단 (세크메트): 돌 단 + 붉은 천 + 금빛 사자 머리 + 불꽃 그릇 둘
 		var ln := Node3D.new()
 		pad.add_child(ln)
-		_box(ln, Vector3(1.8, 0.4, 1.4), Vector3(0, 0.32, 0), stone)
-		_box(ln, Vector3(1.3, 0.35, 1.0), Vector3(0, 0.7, 0), stone)
-		_box(ln, Vector3(1.32, 0.05, 0.5), Vector3(0, 0.9, 0.3), _mat(Color(0.75, 0.12, 0.15), 0.8))
-		var head := MeshInstance3D.new()
-		var hm := SphereMesh.new()
-		hm.radius = 0.38
-		hm.height = 0.7
-		hm.material = gold
-		head.mesh = hm
-		head.position = Vector3(0, 1.25, -0.1)
-		ln.add_child(head)
-		var mane := MeshInstance3D.new()
-		var mm := TorusMesh.new()
-		mm.inner_radius = 0.3
-		mm.outer_radius = 0.55
-		mm.material = _mat(Color(0.8, 0.45, 0.15), 0.8)
-		mane.mesh = mm
-		mane.position = Vector3(0, 1.25, -0.15)
-		mane.rotation_degrees = Vector3(90, 0, 0)
-		ln.add_child(mane)
-		for x in [-0.75, 0.75]:
-			_cyl(ln, 0.16, 0.1, 0.25, Vector3(x, 1.0, 0.45), gold)
-			var flame_m := StandardMaterial3D.new()
-			flame_m.albedo_color = Color(1, 0.55, 0.15)
-			flame_m.emission_enabled = true
-			flame_m.emission = Color(1, 0.45, 0.1)
-			flame_m.emission_energy_multiplier = 2.0
-			flame_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			_cyl(ln, 0.0, 0.12, 0.3, Vector3(x, 1.27, 0.45), flame_m)
+		if not _ai_model(ln, "res://assets/models/lion_ai.glb", 1.9, 90.0, Vector3(0, 0.12, 0)):   # 12/17 ComfyUI 3D (금빛 사자상)
+			_box(ln, Vector3(1.8, 0.4, 1.4), Vector3(0, 0.32, 0), stone)
+			_box(ln, Vector3(1.3, 0.35, 1.0), Vector3(0, 0.7, 0), stone)
+			_box(ln, Vector3(1.32, 0.05, 0.5), Vector3(0, 0.9, 0.3), _mat(Color(0.75, 0.12, 0.15), 0.8))
+			var head := MeshInstance3D.new()
+			var hm := SphereMesh.new()
+			hm.radius = 0.38
+			hm.height = 0.7
+			hm.material = gold
+			head.mesh = hm
+			head.position = Vector3(0, 1.25, -0.1)
+			ln.add_child(head)
+			var mane := MeshInstance3D.new()
+			var mm := TorusMesh.new()
+			mm.inner_radius = 0.3
+			mm.outer_radius = 0.55
+			mm.material = _mat(Color(0.8, 0.45, 0.15), 0.8)
+			mane.mesh = mm
+			mane.position = Vector3(0, 1.25, -0.15)
+			mane.rotation_degrees = Vector3(90, 0, 0)
+			ln.add_child(mane)
+			for x in [-0.75, 0.75]:
+				_cyl(ln, 0.16, 0.1, 0.25, Vector3(x, 1.0, 0.45), gold)
+				var flame_m := StandardMaterial3D.new()
+				flame_m.albedo_color = Color(1, 0.55, 0.15)
+				flame_m.emission_enabled = true
+				flame_m.emission = Color(1, 0.45, 0.1)
+				flame_m.emission_energy_multiplier = 2.0
+				flame_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				_cyl(ln, 0.0, 0.12, 0.3, Vector3(x, 1.27, 0.45), flame_m)
 		ln.visible = false
 		pad_lion.append(ln)
 	_bake_all()
