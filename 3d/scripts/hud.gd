@@ -630,9 +630,10 @@ func _float_money(text: String) -> void:
 	add_child(l)
 	# 돈 칸 바로 아래에서 살짝 내려가며 사라짐 (예전 자리는 포대 칸과 겹쳤음)
 	var mr: Rect2 = money_pill_ref.get_global_rect() if money_pill_ref else Rect2(14, 8, 300, 40)
-	l.position = Vector2(mr.position.x + 52.0, mr.end.y - 4.0)
+	# 12/17: 돈 칸 아래로 떨어지면 할 일 카드 머리글과 겹침 → 돈 칸 오른쪽 끝에서 위로
+	l.position = Vector2(mr.end.x - 96.0, mr.position.y + 4.0)
 	var tw := l.create_tween().set_parallel(true)
-	tw.tween_property(l, "position:y", mr.end.y + 14.0, 0.9)
+	tw.tween_property(l, "position:y", mr.position.y - 10.0, 0.9)
 	tw.tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.3)
 	tw.chain().tween_callback(l.queue_free)
 
