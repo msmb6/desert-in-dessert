@@ -516,6 +516,16 @@ func _ready() -> void:
 			_cyl(ln, 0.0, 0.12, 0.3, Vector3(x, 1.27, 0.45), flame_m)
 		ln.visible = false
 		pad_lion.append(ln)
+	_bake_all()
+
+
+## 최적화(12/17): 건물마다 상자·원기둥 수십 개 → 재질별 한 덩어리 (그리기 호출 수백 개 줄임)
+func _bake_all() -> void:
+	for k in roots:
+		MeshBaker.bake(roots[k] as Node3D, sack_meshes)
+	for arr in [pad_empty, pad_research, pad_kilns, pad_crafts, pad_priest, pad_lion]:
+		for n in arr:
+			MeshBaker.bake(n as Node3D, sack_meshes)
 
 
 ## 건설 직후: 부지가 통 튀어 오르며 반짝
