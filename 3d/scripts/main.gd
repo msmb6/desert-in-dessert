@@ -193,7 +193,7 @@ func _on_test_info(_args: Array) -> void:
 		"tipvis": hud.tip_card.visible if hud.tip_card != null and is_instance_valid(hud.tip_card) else false,
 		"mi": _mesh_counts(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks")},
-		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)],
+		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
 		"prog": field.progress(), "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
 
