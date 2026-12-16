@@ -580,7 +580,7 @@ func _check_shovel_unlock() -> void:
 
 ## 청소기 호스 끝 = 포대자루 (모래가 그리로 간다는 게 보이게)
 func _set_hose_end() -> void:
-	vacuum.hose_end = workshop.to_global(workshop.POS_SACKS + Vector3(0, 2.6, -0.95)   # 포대자루 뒤 깔때기 입구)
+	vacuum.hose_end = workshop.to_global(workshop.POS_SACKS + Vector3(0, 2.6, -0.95))   # 포대자루 뒤 깔때기 입구
 
 
 ## 아주 짧게 시간을 멈춤 (큰 순간에만). 되돌리는 타이머는 게임 속도와 상관없이 실제 시간으로
