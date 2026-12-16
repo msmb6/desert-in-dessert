@@ -93,7 +93,8 @@ func _mesh_counts() -> Dictionary:
 	for c in get_children():
 		var n := _count_mi(c)
 		if n > 0:
-			d[String(c.name)] = n
+			var sc: Script = c.get_script()
+			d[String(c.name) + ("(" + sc.resource_path.get_file() + ")" if sc != null else "")] = n
 	return d
 
 
