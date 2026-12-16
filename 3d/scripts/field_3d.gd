@@ -555,19 +555,37 @@ func _recalc_peak() -> void:
 
 ## 고양이용: 가까운 칸 (밑동부터 파도록 낮은 칸을 살짝 선호)
 func nearest_block(from: Vector3) -> Vector3:
+	# 최적화(12/17): 고양이 다섯 마리가 0.5초마다 밭 전체(2600칸)를 훑던 것 → 주변 창부터, 없으면 넓혀서
+	var cx := clampi(int(floor((from.x + half()) / CELL)), 0, N - 1)
+	var cz := clampi(int(floor((from.z + half()) / CELL)), 0, N - 1)
+	for win in [8, 18, N]:
+		var best := _nearest_in(from, cx, cz, win)
+		if best != Vector3.INF:
+			return best
+	return Vector3.INF
+
+
+func _nearest_in(from: Vector3, cx: int, cz: int, win: int) -> Vector3:
 	var best := Vector3.INF
 	var best_s := INF
 	var f := Vector2(from.x, from.z)
-	for i in range(0, top.size(), 2):   # 절반만 훑어도 충분
-		if top[i] <= 0 or not diggable(i):
-			continue
-		var p := col_pos(i)
-		var s := Vector2(p.x, p.z).distance_to(f) + top[i] * LAYER_H * 0.3
-		if top_type(i) != SAND:
-			s += 3.0
-		if s < best_s:
-			best_s = s
-			best = p
+	var x0 := clampi(cx - win, 0, N - 1)
+	var x1 := clampi(cx + win, 0, N - 1)
+	var z0 := clampi(cz - win, 0, N - 1)
+	var z1 := clampi(cz + win, 0, N - 1)
+	var step := 2 if win >= N else 1   # 밭 전체를 볼 땐 절반만
+	for z in range(z0, z1 + 1, step):
+		for x in range(x0, x1 + 1, step):
+			var i := z * N + x
+			if top[i] <= 0 or not diggable(i):
+				continue
+			var p := col_pos(i)
+			var s := Vector2(p.x, p.z).distance_to(f) + top[i] * LAYER_H * 0.3
+			if top_type(i) != SAND:
+				s += 3.0
+			if s < best_s:
+				best_s = s
+				best = p
 	return best
 
 
