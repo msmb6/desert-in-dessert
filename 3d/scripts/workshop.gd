@@ -521,11 +521,15 @@ func _ready() -> void:
 
 ## 최적화(12/17): 건물마다 상자·원기둥 수십 개 → 재질별 한 덩어리 (그리기 호출 수백 개 줄임)
 func _bake_all() -> void:
-	for k in roots:
-		MeshBaker.bake(roots[k] as Node3D, sack_meshes)
+	# 부지의 건물 모양(빈 부지·연구 책상·용광로…)은 보였다 숨었다 하니 각각 따로 합치고, 부지 바닥 합칠 땐 빼 둠
+	# (12/17 버그: 같이 합쳐서 새 게임인데 부지 다섯 곳에 용광로가 다 보였음)
+	var skip: Array = sack_meshes.duplicate()
 	for arr in [pad_empty, pad_research, pad_kilns, pad_crafts, pad_priest, pad_lion]:
 		for n in arr:
 			MeshBaker.bake(n as Node3D, sack_meshes)
+			skip.append(n)
+	for k in roots:
+		MeshBaker.bake(roots[k] as Node3D, skip)
 
 
 ## 건설 직후: 부지가 통 튀어 오르며 반짝
