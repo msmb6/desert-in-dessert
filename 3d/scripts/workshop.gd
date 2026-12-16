@@ -88,6 +88,23 @@ func _tor(parent: Node3D, inner: float, outer: float, pos: Vector3, mat: Materia
 	return mi
 
 
+## AI(ComfyUI Hunyuan3D)로 만든 모델 넣기: 정점 색 재질, 크기·돌림·위치. 파일이 없으면 false
+func _ai_model(parent: Node3D, path: String, scl: float, yaw: float, pos: Vector3) -> bool:
+	if not ResourceLoader.exists(path):
+		return false
+	var ps: PackedScene = load(path)
+	var m: Node3D = ps.instantiate()
+	m.scale = Vector3.ONE * scl
+	m.rotation_degrees = Vector3(0, yaw, 0)
+	m.position = pos
+	parent.add_child(m)
+	var sm := StandardMaterial3D.new()
+	sm.vertex_color_use_as_albedo = true
+	sm.roughness = 0.9
+	_override_mat(m, sm)
+	return true
+
+
 const SACK_MODEL := "res://assets/models/sack_ai.glb"
 var _sack_scene: PackedScene = null
 
@@ -427,22 +444,24 @@ func _ready() -> void:
 		# 용광로: 벽돌 돔 + 굴뚝 + 불빛 나는 아궁이
 		var kiln := Node3D.new()
 		pad.add_child(kiln)
-		var dome := MeshInstance3D.new()
-		var sph := SphereMesh.new()
-		sph.radius = 0.85
-		sph.height = 1.7
-		sph.material = brick
-		dome.mesh = sph
-		dome.position = Vector3(0, 0.2, 0)
-		dome.scale = Vector3(1.0, 0.9, 1.0)
-		kiln.add_child(dome)
-		_cyl(kiln, 0.18, 0.22, 0.9, Vector3(0.3, 1.25, -0.25), brick)      # 굴뚝
+		# 12/17: ComfyUI Hunyuan3D로 만든 용광로(테라코타 돔·굴뚝·돌 받침, 앞 그림 색을 비춰 입힘). 없으면 예전 도형
+		if not _ai_model(kiln, "res://assets/models/kiln_ai.glb", 1.75, 90.0, Vector3(0, 0.12, 0)):
+			var dome := MeshInstance3D.new()
+			var sph := SphereMesh.new()
+			sph.radius = 0.85
+			sph.height = 1.7
+			sph.material = brick
+			dome.mesh = sph
+			dome.position = Vector3(0, 0.2, 0)
+			dome.scale = Vector3(1.0, 0.9, 1.0)
+			kiln.add_child(dome)
+			_cyl(kiln, 0.18, 0.22, 0.9, Vector3(0.3, 1.25, -0.25), brick)      # 굴뚝
 		var fire_mat := StandardMaterial3D.new()
 		fire_mat.albedo_color = Color(1, 0.5, 0.15)
 		fire_mat.emission_enabled = true
 		fire_mat.emission = Color(1, 0.45, 0.1)
 		fire_mat.emission_energy_multiplier = 0.4
-		var mouth := _box(kiln, Vector3(0.55, 0.42, 0.12), Vector3(0, 0.45, 0.8), fire_mat)   # 아궁이
+		var mouth := _box(kiln, Vector3(0.36, 0.3, 0.05), Vector3(0, 0.55, 0.16), fire_mat) if kiln.get_child_count() == 1 else _box(kiln, Vector3(0.55, 0.42, 0.12), Vector3(0, 0.45, 0.8), fire_mat)   # 아궁이 불빛
 		pad_kilns.append(kiln)
 		pad_fires.append(mouth)
 		pad_fire_mats.append(fire_mat)
