@@ -52,6 +52,9 @@ const CELL := 0.4             # 칸 크기 (m) → 밭 28.8m
 const LAYER_H := 0.3          # 한 층 높이 (m)
 const CHUNK := 12             # 그리기 조각 크기 (칸)
 const MAX_SLOPE := 2          # 이웃과 이 층수보다 높이 차이가 나면 흘러내림 (안식각)
+const MESH_PER_FRAME := 1     # 한 프레임에 다시 만드는 그리기 조각 수 (최적화)
+var _rr := 0                  # 돌아가며 다시 만들 다음 조각
+var _full_rebuild := false    # 새 산을 만들었을 땐 한 번에 전부 (조각조각 나타나지 않게)
 const SLIDES_PER_FRAME := 600 # 한 프레임에 처리할 흘러내림 검사 수 (클수록 빨리 무너짐)
 const PYR_LAYERS := 20        # 마지막 스테이지 피라미드 높이(층)
 ## 피라미드는 계단처럼 위에서부터 깨짐 — 예전엔 '전체 맨 위 층'만 깰 수 있어서 먼 곳 한 칸이 전부 막았음(봇: 1%에 50초)
@@ -308,6 +311,7 @@ func generate(s: int) -> void:
 	_recalc_peak()
 	_update_all_caps()
 	chunk_dirty.fill(1)
+	_full_rebuild = true
 	progress_changed.emit(progress())
 
 
@@ -366,6 +370,7 @@ func load_state() -> bool:
 	_recalc_peak()
 	_update_all_caps()
 	chunk_dirty.fill(1)
+	_full_rebuild = true
 	progress_changed.emit(progress())
 	return true
 
@@ -653,15 +658,23 @@ func _process_body(delta: float) -> void:
 
 	GameState.prof_add("field.slide", _t_sl)
 	var _t_mesh := Time.get_ticks_usec()
+	# 최적화(12/17): 바뀐 조각을 한 프레임에 다 다시 만들면 조각마다 ~3ms (고양이들이 여기저기 파서 매 프레임 2~3개 → 6~9ms)
+	# → 한 프레임에 하나씩 돌아가며 (60fps면 초당 60조각, 다 바뀌어도 0.6초 안에 따라잡음)
 	var nc := N / CHUNK
 	var any := false
 	var nre := 0
-	for k in nc * nc:
+	var total := nc * nc
+	for step in total:
+		var k := (_rr + step) % total
 		if chunk_dirty[k] == 1:
 			chunk_dirty[k] = 0
 			_rebuild_chunk(k % nc, k / nc)
 			any = true
 			nre += 1
+			_rr = (k + 1) % total
+			if nre >= MESH_PER_FRAME and not _full_rebuild:
+				break
+	_full_rebuild = false
 	GameState.prof_add("field.mesh", _t_mesh)
 	GameState.prof["field.chunks"] = float(GameState.prof.get("field.chunks", 0.0)) + float(nre) * 1000.0
 	var _t_pk := Time.get_ticks_usec()
