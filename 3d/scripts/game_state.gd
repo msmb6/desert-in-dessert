@@ -485,7 +485,7 @@ func bless_mult(who: String) -> float:
 func blessing_text() -> String:
 	if blessing_left() <= 0.0:
 		return ""
-	var what := "모래 값" if blessing == "nefer" else "흡입 속도"
+	var what := "모래 값" if blessing == "nefer" else "흡입·고양이 속도"
 	var nm := "네페르" if blessing == "nefer" else "세크메트"
 	return "%s의 축복: %s +%d%% (%d:%02d)" % [nm, what, int(round(blessing_power * 100.0)), int(blessing_left()) / 60, int(blessing_left()) % 60]
 const FRENZY_TIME := 20.0

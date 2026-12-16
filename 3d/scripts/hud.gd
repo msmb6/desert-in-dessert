@@ -1117,7 +1117,7 @@ const MERCHANT_TALK := [
 	["laugh", "용광로에서 포대로 선물을 구울 수 있대요. 누구 주려고요? 후훗.", "kiln"],
 	["wow", "제단 밑에서 바늘 조각을 찾았다면서요? 사막에 소문 다 났어요!", "needle"],
 	["think", "보물상자에서 나온 건 도감에 모아 둬요. 한 종류 모을 때마다 모래 값이 조금씩 올라요~", "dex"],
-	["laugh", "모래 폭풍이 불면 장사가 잘돼요. 다들 모래를 털러 오거든요!", "ult"],
+	["laugh", "모래 폭풍이 불면 장사가 잘돼요. 다들 모래를 털러 오거든요!", "storm"],
 	["smile", "모래산 밑바닥엔 낡은 제단이 있대요. 거기까지 파 보면 뭔가 있을지도요?", "no_needle"],
 	["think", "업그레이드는 작업대에서, 건물은 건설 부지에서요. 저는 사고파는 것만 해요~", ""],
 ]
@@ -1132,7 +1132,7 @@ func _talk_ok(cond: String) -> bool:
 		"needle": return G.stat("needles") >= 1.0 or G.stage >= 2 or G.loop > 1
 		"no_needle": return G.stat("needles") < 1.0 and G.stage == 1 and G.loop <= 1
 		"dex": return G.dex.size() > 0
-		"ult": return G.equipped_ult != ""
+		"storm": return G.has_skill("ult_storm")
 	return true
 
 
