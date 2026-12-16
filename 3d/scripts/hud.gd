@@ -81,6 +81,7 @@ var dock_list := VBoxContainer.new()
 var dock_title := Label.new()
 var dock_rows: Array = []          # [{key, row, name, eff, btn}]
 var dock_folded := false
+var dock_fold_btn: Button = null
 var dock_allowed := false          # 튜토리얼 초반엔 숨김
 var _dock_t := 0.0
 const DOCK_ROWS := 3         # 한 번에 고를 것이 너무 많으면 헷갈림 → 싼 순서로 3개까지 (12/14 4 → 3)
@@ -337,14 +338,14 @@ func _build_bottom() -> void:
 	bt.visible = false     # 통 그림만으로 충분 (이름은 마우스를 올리면)
 	bin_view.tooltip_text = "모래 통 — 가득 차면 눌러서 포대에 담아요"
 	add_child(bt)
-	var help := _label(Label.new(), 14, Color(1, 0.95, 0.85, 0.95))
+	var help := _label(Label.new(), 12, Color(1, 0.95, 0.85, 0.95))
 	controls_help = help    # 처음 3분만 보이고 사라짐 (익숙해지면 글자만 차지함. F1 도움말에 그대로 있음)
 	help.text = "Space 손 떼고 계속  ·  WASD 이동  ·  휠 확대  ·  우클릭 회전"
 	help.add_theme_constant_override("outline_size", 6)
 	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help.position = Vector2(180, 700)
-	help.size = Vector2(1100, 18)
+	help.position = Vector2(180, 704)   # 단축바 바로 밑에 붙어 겹쳐 보이던 것 (12/17)
+	help.size = Vector2(1100, 14)
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	help.name = "Help"
 	add_child(help)
@@ -2755,6 +2756,7 @@ func _build_dock() -> void:
 		GameState.settings["dock_folded"] = dock_folded     # 접은 상태 기억
 		GameState.save_settings())
 	th.add_child(fold)
+	dock_fold_btn = fold
 	dock_folded = bool(GameState.settings.get("dock_folded", false))
 	fold.text = "▼" if dock_folded else "▲"
 	dock_list.add_theme_constant_override("separation", 5)
@@ -3158,6 +3160,8 @@ func set_guide(title: String, text: String, prog: float, target: String, tutoria
 	guide_text.text = text
 	guide_bar.visible = prog >= 0.0
 	guide_bar.value = clampf(prog, 0.0, 1.0)
+	if target.begins_with("dock:") and target != guide_target and dock_folded and dock_fold_btn != null:
+		dock_fold_btn.pressed.emit()   # 할 일이 상점을 가리키는데 접혀 있으면 펴 줌 (12/17 — 접힌 채로 '오른쪽에서 사기'만 떠 있었음)
 	guide_target = target
 	guide_tutorial = tutorial
 	guide_panel.visible = text != "" and not tree_open() and not popup_open() and not window.visible and not dessert_open
