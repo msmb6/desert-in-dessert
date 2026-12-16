@@ -2651,7 +2651,10 @@ func show_toast(icon_name: String, title: String, sub: String) -> void:
 func _on_achievement(id: String) -> void:
 	# 튜토리얼 중엔 업적 알림을 띄우지 않음 (보상은 나중에 업적 창에서 받음)
 	if true:     # 늘 띄움 (예전엔 튜토리얼 동안 숨겨서 거의 못 봄)
-		show_toast("ach", "업적 달성!  " + String(GameState.achievement(id)["name"]), String(GameState.achievement(id)["desc"]))
+		# 보상은 바로 받음 (12/17 — '업적 보상 받기 (11)'처럼 쌓여서 아무도 안 누르던 것. 달성 알림이 곧 보상 순간)
+		var rw := GameState.reward_text(GameState.achievement(id)["reward"])
+		GameState.claim(id)
+		show_toast("ach", "업적 달성!  " + String(GameState.achievement(id)["name"]), String(GameState.achievement(id)["desc"]) + ("   ·   " + rw if rw != "" else ""))
 		Sfx.play("jingle_ach", 1.0, -3.0)
 	refresh()
 	_refresh_achievements()
