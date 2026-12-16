@@ -88,6 +88,17 @@ func _tor(parent: Node3D, inner: float, outer: float, pos: Vector3, mat: Materia
 	return mi
 
 
+const SACK_MODEL := "res://assets/models/sack_ai.glb"
+var _sack_scene: PackedScene = null
+
+
+func _override_mat(node: Node, mat: Material) -> void:
+	if node is MeshInstance3D:
+		(node as MeshInstance3D).material_override = mat
+	for c in node.get_children():
+		_override_mat(c, mat)
+
+
 ## 포대 하나: 아래가 넓적한 자루 몸통 + 좁아지는 어깨 + 끈으로 묶은 목 + 위로 벌어진 매듭 + 앞 줄무늬 인쇄
 ## (예전엔 납작한 공 하나라 "떡 같다" — 12/16). yaw = 돌림, tilt = 눕힘(°)
 func _sack(parent: Node3D, pos: Vector3, scl: float, tint: Color, yaw: float, tilt: float) -> Node3D:
@@ -96,6 +107,19 @@ func _sack(parent: Node3D, pos: Vector3, scl: float, tint: Color, yaw: float, ti
 	n.rotation_degrees = Vector3(0, yaw, tilt)
 	n.scale = Vector3.ONE * scl
 	parent.add_child(n)
+	# ComfyUI Hunyuan3D 2.1로 만든 포대 모델 (12/16) — 정점 색에 끈 띠·바닥 그늘, 색은 재질로
+	if _sack_scene == null and ResourceLoader.exists(SACK_MODEL):
+		_sack_scene = load(SACK_MODEL)
+	if _sack_scene != null:
+		var m: Node3D = _sack_scene.instantiate()
+		m.scale = Vector3.ONE * 0.85
+		n.add_child(m)
+		var sm := StandardMaterial3D.new()
+		sm.vertex_color_use_as_albedo = true
+		sm.albedo_color = tint
+		sm.roughness = 1.0
+		_override_mat(m, sm)
+		return n
 	var cloth := _mat(tint, 1.0)
 	var cloth_dark := _mat(tint.darkened(0.18), 1.0)
 	var rope := _mat(Color(0.42, 0.28, 0.14), 0.9)

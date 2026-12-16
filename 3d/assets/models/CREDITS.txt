@@ -4,3 +4,5 @@
   Tower Defense Kit 1: detail_crystal*
 받은 곳: https://github.com/ETdoFresh/kenney.nl (Kenney 에셋 미러)
 - ship_wreck, formationLarge_stone, plant: Kenney Pirate Kit 1.1 (CC0)
+
+sack_ai.glb — ComfyUI(Hunyuan3D 2.1, 로컬 생성)로 만든 포대 모델. 참고 그림은 WAI-Illustrious로 생성 → 3D 변환 → 바닥판 제거·정리(정점 색). 2026-12-16
