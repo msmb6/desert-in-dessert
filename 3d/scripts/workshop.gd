@@ -37,7 +37,20 @@ var pad_fire_mats: Array = []
 var _t := 0.0
 
 
+## 같은 색·질감이면 같은 재질을 같이 씀 → 합칠 때 면 수(그리기 호출)가 줄어듦 (12/17 최적화)
+## 나중에 색을 바꾸는 재질(테두리 등)은 _mat_unique로
+var _mat_cache := {}
+
 func _mat(c: Color, rough := 0.85, metal := 0.0) -> StandardMaterial3D:
+	var key := "%s|%.2f|%.2f" % [c.to_html(), rough, metal]
+	if _mat_cache.has(key):
+		return _mat_cache[key]
+	var m := _mat_unique(c, rough, metal)
+	_mat_cache[key] = m
+	return m
+
+
+func _mat_unique(c: Color, rough := 0.85, metal := 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
 	m.roughness = rough
@@ -217,7 +230,7 @@ func _station(kind: String, index: int, pos: Vector3, pick_size: Vector3, label_
 		# 오른쪽 건물은 테두리가 없어서 모래 바닥에 묻혀 보임 (12/16) → 진한 테두리 + 밝은 돌판 받침
 		var w := pick_size.x / MODEL_SCALE + 0.5
 		var d := pick_size.z / MODEL_SCALE + 0.5
-		var rim := _mat(RIM_COLOR, 0.9)
+		var rim := _mat_unique(RIM_COLOR, 0.9)
 		rim.emission_enabled = true
 		rim.emission = Color.BLACK
 		_box(model, Vector3(w, 0.1, d), Vector3(0, 0.05, 0), rim)
