@@ -123,6 +123,8 @@ func _on_test_do(args: Array) -> void:
 					economy.order_gift(i, p[1])
 					break
 		"cam":     # ddDo("cam:18.5:0:7:60") 시험용 카메라 (x, z, 거리, 돌림°)
+			_follow = false
+			_intro_t = -1.0
 			cam_target = Vector3(float(p[1]), 1.5, float(p[2]))
 			cam_dist = float(p[3])
 			cam_yaw = deg_to_rad(float(p[4]))
