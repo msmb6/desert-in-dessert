@@ -64,6 +64,7 @@ var _was_full := false
 var _field_save_t := 10.0
 var _chest_hit = null      # 지난 프레임에 직접 빨던 지점 (보물상자 열기용)
 var _sparkle_cd := 30.0   # 첫 반짝이는 빨리
+var _dry_t := 0.0          # 살 수 있는 게 없던 시간
 var _sparkle_life := 0.0
 const SPARKLE_LIFE := 25.0
 
@@ -1418,8 +1419,11 @@ func _goal_text() -> String:
 func _update_sparkle(delta: float) -> void:
 	if input_blocked or dessert.visible:
 		return
+	# 살 게 하나도 없는 구간이 45초 넘으면 반짝이가 3배 빨리 옴 (긴 대기 구간을 반짝이로 메우기 — 리텐션 학습 12/17)
+	var can := GameState.any_affordable("workbench") or GameState.any_affordable("merchant") or GameState.any_affordable("sack")
+	_dry_t = 0.0 if can else _dry_t + delta
 	if sparkle == null:
-		_sparkle_cd -= delta
+		_sparkle_cd -= delta * (3.0 if _dry_t > 45.0 else 1.0)
 		if _sparkle_cd <= 0.0:
 			_spawn_sparkle()
 		return
