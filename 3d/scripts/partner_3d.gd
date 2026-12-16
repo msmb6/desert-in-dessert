@@ -3,7 +3,7 @@ extends Node3D
 ## 스테이지를 깰 때마다 한 마리씩 늘어납니다.
 ## ▶ 이미지 교체 (투명 PNG 추천, 크기 자동 조절)
 ##   1번 고양이: assets/partner/partner.png
-##   2번~5번:   assets/partner/partner2.png ~ partner5.png  (없으면 1번 그림에 색만 바꿔서 사용)
+##   2번~5번:   assets/partner/partner2.png ~ partner5.png  (주황 미우 / 흰 고양이 / 검은 고양이 / 회색 줄무늬 / 삼색이 — 12/17 다시 그림)
 
 const PARTNER_TEXTURE := "res://assets/partner/partner.png"
 const PARTNER_TEXTURE_N := "res://assets/partner/partner%d.png"
@@ -94,7 +94,8 @@ func _apply_costume() -> void:
 	var own := PARTNER_TEXTURE_N % (index + 1)
 	var base_tint := Color(1, 1, 1)
 	# 고양이마다 따로 그린 복장 그림: assets/partner/outfits/<복장id>_<번호>.png (번호 1~4)
-	var per_cat := "res://assets/partner/outfits/%s_%d.png" % [GameState.equipped.get("cat", ""), index % 4 + 1]
+	# 12/17: 고양이 다섯 마리를 같은 그림체로 다시 그림 (ComfyUI arca-dot) → 복장 그림도 다섯 마리 각각
+	var per_cat := "res://assets/partner/outfits/%s_%d.png" % [GameState.equipped.get("cat", ""), index % 5 + 1]
 	if ResourceLoader.exists(per_cat):
 		sprite.texture = load(per_cat)
 		sprite.modulate = Color(1, 1, 1)
