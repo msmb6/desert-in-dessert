@@ -159,6 +159,9 @@ func _on_test_do(args: Array) -> void:
 			cam_dist = float(p[3])
 			cam_yaw = deg_to_rad(float(p[4]))
 		"close": dessert.close()
+		"pyrwin":  # ddDo("pyrwin") 디버그만: 피라미드 위 모래 걷고 한꺼번에 무너뜨려 엔딩 흐름 시험
+			if GameState.debug and field.is_final:
+				field.debug_crumble_all()
 		"ult": _use_ult()
 		"skip":    # 만화 건너뛰기
 			if cutscene.visible:

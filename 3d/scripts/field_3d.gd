@@ -412,6 +412,24 @@ func _crumble_rest(value: float) -> float:
 	return g
 
 
+## 디버그: 피라미드를 덮은 모래를 걷고 남은 돌을 한꺼번에 무너뜨림 (엔딩 흐름 시험)
+func debug_crumble_all() -> void:
+	for i in top.size():
+		if top[i] > solid[i]:
+			sand_removed += top[i] - solid[i]
+			top[i] = solid[i]
+			_mark_dirty(i)
+			_update_cap(i)
+	var g := _crumble_rest(1.0)
+	_recalc_pyr_top()
+	progress_changed.emit(progress())
+	absorbed.emit(g, Vector3.ZERO)
+	if not pyr_destroyed:
+		pyr_destroyed = true
+		pyr_top = -1
+		pyramid_destroyed.emit()
+
+
 ## 시험용: 지금 바로 깰 수 있는(모래가 걷힌) 피라미드 돌 칸 수
 func diggable_stone_count() -> int:
 	var n := 0
