@@ -45,6 +45,8 @@ const PROPS := [
 ]
 
 var campfire_light := OmniLight3D.new()
+var probe: Array = []        # 시험용: [이름, 노드] (구운 뒤엔 AABB만 남김)
+var probe_info: Array = []
 var _t := 0.0
 
 
@@ -59,6 +61,7 @@ func _ready() -> void:
 		inst.scale = Vector3.ONE * float(p[2])
 		inst.rotation_degrees.y = float(p[3])
 		add_child(inst)
+		probe.append([p[0], inst])
 	# 모닥불 불빛 (깜빡임)
 	campfire_light.position = Vector3(-12.5, 0.8, 21)
 	campfire_light.light_color = Color(1.0, 0.6, 0.25)
@@ -79,6 +82,10 @@ func _ready() -> void:
 	cone.material = fm
 	flame.mesh = cone
 	flame.position = Vector3(-12.5, 0.45, 21)
+	for e in probe:
+		var bb := _aabb_of(e[1] as Node3D)
+		probe_info.append([e[0], snappedf(bb.get_center().x, 0.1), snappedf(bb.get_center().z, 0.1), snappedf(bb.size.y, 0.1)])
+	probe.clear()
 	flame.name = "Flame"
 	add_child(flame)
 	MeshBaker.bake(self, [flame])   # 최적화(12/17): 야자수·선인장·바위 수십 개 → 재질별 한 덩어리
@@ -96,3 +103,18 @@ func _process_body(delta: float) -> void:
 	var f: Node3D = get_node_or_null("Flame")
 	if f:
 		f.scale = Vector3(1.0, 1.0 + sin(_t * 11.0) * 0.12 + sin(_t * 27.0) * 0.06, 1.0)
+
+
+## 시험용: 노드 아래 메시들의 월드 AABB
+func _aabb_of(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for c in n.find_children("*", "MeshInstance3D", true, false):
+		var m := c as MeshInstance3D
+		var bb: AABB = m.global_transform * m.get_aabb()
+		if first:
+			out = bb
+			first = false
+		else:
+			out = out.merge(bb)
+	return out

@@ -24,6 +24,7 @@ var fx = preload("res://scripts/fx_3d.gd").new()
 var vacuum = preload("res://scripts/vacuum.gd").new()
 const PartnerScript := preload("res://scripts/partner_3d.gd")
 var partners: Array = []
+var decor_node: Node3D = null
 var hud = preload("res://scripts/hud.gd").new()
 var economy = preload("res://scripts/economy.gd").new()
 var workshop = preload("res://scripts/workshop.gd").new()
@@ -273,6 +274,7 @@ func _on_test_info(_args: Array) -> void:
 		"big": _big_meshes(),
 		"spire": _spire_info(),
 		"catgrid": _cat_grid(1),
+		"decor": decor_node.get("probe_info") if decor_node else [],
 		"kids": get_children().map(func(c: Node) -> String:
 			var sc: Script = c.get_script()
 			return String(c.name) + (":" + sc.resource_path.get_file() if sc != null else "") + ("" if not (c is Node3D) else (":on" if (c as Node3D).visible else ":off"))),
@@ -448,7 +450,8 @@ func _build_world() -> void:
 		dune.scale = Vector3(rng.randf_range(4, 9), rng.randf_range(0.8, 2.2), rng.randf_range(3, 6))
 		add_child(dune)
 	# 야자수·선인장·바위·옛 석상·야영지 (Kenney CC0 모델)
-	add_child(preload("res://scripts/decor.gd").new())
+	decor_node = preload("res://scripts/decor.gd").new()
+	add_child(decor_node)
 	add_child(treasure)
 	add_child(dessert_world)
 	if GameState.game_cleared:
