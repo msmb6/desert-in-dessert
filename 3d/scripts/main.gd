@@ -158,6 +158,13 @@ func _on_test_do(args: Array) -> void:
 			cam_target = Vector3(float(p[1]), 1.5, float(p[2]))
 			cam_dist = float(p[3])
 			cam_yaw = deg_to_rad(float(p[4]))
+		"catcam":  # ddDo("catcam:0:6") 시험용: n번째 고양이를 가까이서 (거리)
+			if partners.size() > int(p[1]):
+				var cp: Vector3 = (partners[int(p[1])] as Node3D).global_position
+				_follow = false
+				_intro_t = -1.0
+				cam_target = cp + Vector3(0, 1.0, 0)
+				cam_dist = float(p[2]) if p.size() > 2 else 6.0
 		"close": dessert.close()
 		"pyrwin":  # ddDo("pyrwin") 디버그만: 피라미드 위 모래 걷고 한꺼번에 무너뜨려 엔딩 흐름 시험
 			if GameState.debug and field.is_final:
