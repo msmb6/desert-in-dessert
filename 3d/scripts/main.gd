@@ -109,6 +109,24 @@ func _mesh_counts() -> Dictionary:
 	return d
 
 
+## 시험용: 모래밭 안에 서 있는 키 큰(2.5m+) 물체 — 정체 모를 기둥 찾기 (12/18)
+func _big_meshes() -> Array:
+	var out: Array = []
+	_find_big(self, out)
+	return out
+
+
+func _find_big(n: Node, out: Array) -> void:
+	if n is GeometryInstance3D and (n as Node3D).is_visible_in_tree():
+		var g := n as GeometryInstance3D
+		var bb: AABB = g.global_transform * g.get_aabb()
+		var c := bb.get_center()
+		if bb.size.y > 2.5 and absf(c.x) < SandField3D.half() and absf(c.z) < SandField3D.half() and bb.size.x < 6.0:
+			out.append([str(n.get_path()).right(80), snappedf(c.x, 0.1), snappedf(c.z, 0.1), snappedf(bb.size.y, 0.1)])
+	for ch in n.get_children():
+		_find_big(ch, out)
+
+
 func _count_mi(n: Node) -> int:
 	var k := 1 if n is MeshInstance3D or n is MultiMeshInstance3D or n is GPUParticles3D or n is CPUParticles3D else 0
 	for c in n.get_children():
@@ -212,6 +230,7 @@ func _on_test_info(_args: Array) -> void:
 		"peak": field.max_surface(), "altar_left": field.top[field.needle_col] if field.needle_col >= 0 else -1, "tips": GameState.tips_seen, "tip_t": _tip_t, "tipcard": hud.tip_card != null and is_instance_valid(hud.tip_card),
 		"tipvis": hud.tip_card.visible if hud.tip_card != null and is_instance_valid(hud.tip_card) else false,
 		"mi": _mesh_counts(),
+		"big": _big_meshes(),
 		"prof": _prof_read(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks")},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
