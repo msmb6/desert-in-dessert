@@ -3275,7 +3275,8 @@ func _update_rhythm() -> void:
 	_update_bless_pill()
 	bt = ""     # 축복은 위쪽 줄 작은 칸에 (아래 가운데는 넓은 상인 창과 겹쳤음 — 12/14)
 	rhythm_box.visible = (GameState.rhythm > 0.01 or frenzy or bt != "") and not dessert_open \
-			and not (pointer.visible and _pointer_target != "bin") and not ach_root.visible and not tree_open() and not popup_open()    # 단축바를 가리키는 화살표와 겹치지 않게
+			and not (pointer.visible and _pointer_target != "bin") and not ach_root.visible and not tree_open() and not popup_open() \
+			and not (window.visible and window_kind == "merchant")    # 단축바 화살표·넓은 상인 창 아래 버튼과 겹치지 않게 (12/18)
 	rhythm_bar.value = GameState.rhythm
 	var t := "연속 ×%s" % str(GameState.RHYTHM_MULTS[tier])   # 짧게 (12/14 UI 줄이기)
 	if tier >= GameState.RHYTHM_MULTS.size() - 1:
