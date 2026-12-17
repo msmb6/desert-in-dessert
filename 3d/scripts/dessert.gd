@@ -590,7 +590,8 @@ func _on_talk() -> void:
 
 func _refresh_talk_btn() -> void:
 	if talk_btn:
-		talk_btn.text = "대화하기  ♥%d" % GameState.talks_left(who)
+		var n := GameState.talks_left(who)   # '♥0'만 보이면 뭔지 몰라서 풀어 씀 (12/18)
+		talk_btn.text = ("대화하기  ♥+1 (오늘 %d번 남음)" % n) if n > 0 else "대화하기  (호감은 내일 또 올라요)"
 		talk_btn.tooltip_text = "호감도는 대화 하루 3번까지 올라요"
 
 
@@ -615,7 +616,7 @@ func _on_gift(id: String) -> void:
 	_hop()
 	var gline: String = H().GIFT_LINES.get(id, "고마워!")
 	_sek_face("spin" if _gift_mult(id) > 1.0 else _guess_face(gline, "grin"))
-	_after_affection(gline, ups)
+	_after_affection(gline + ("   ♥+%d" % int(round(gain))), ups)   # 선물도 대화처럼 얼마 올랐는지 보여 줌 (12/18)
 
 
 func _after_affection(line: String, ups: int) -> void:
