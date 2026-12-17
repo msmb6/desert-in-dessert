@@ -1404,6 +1404,8 @@ func _update_guide() -> void:
 			_complete_quest(q)
 			return
 		var qtext := String(q["text"])
+		if String(q["id"]) == "s3_drill" and not GameState.drill_unlocked:
+			qtext = "모래를 파서 벽돌 층 찾기 (닿으면 드릴이 생겨요)"   # 드릴이 아직 없는데 'C로 부수기'라 막막하던 것 (12/18)
 		if String(q["kind"]) == "progress":
 			qtext += "  (지금 %d%%)" % int(field.progress() * 100.0)   # 막대만으론 얼마 남았는지 감이 안 옴
 		hud.set_guide("%s  ·  미우의 부탁 %d / %d" % [_stage_title(), qs.find(q) + 1, qs.size()], qtext, qp, String(q.get("target", "")), false, String(q["icon"]))
