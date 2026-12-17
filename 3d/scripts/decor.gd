@@ -61,6 +61,12 @@ func _ready() -> void:
 		inst.scale = Vector3.ONE * float(p[2])
 		inst.rotation_degrees.y = float(p[3])
 		add_child(inst)
+		# 일부 모델(formation_rock·ship_wreck 등)은 원점에서 멀리 떨어진 곳에 메시가 있어서, 돌리면 엉뚱한 곳에 섬
+		# → formation_rock 하나가 모래밭 앞(-7, 11)에 서서 '모래 기둥'처럼 보였음 (12/18). 메시 가운데를 지정 위치로 맞춤
+		var bb0 := _aabb_of(inst)
+		if bb0.size != Vector3.ZERO:
+			var cc := bb0.get_center()
+			inst.position += Vector3(p[1].x - cc.x, 0.0, p[1].z - cc.z)
 		probe.append([p[0], inst])
 	# 모닥불 불빛 (깜빡임)
 	campfire_light.position = Vector3(-12.5, 0.8, 21)
