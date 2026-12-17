@@ -2177,6 +2177,7 @@ func toggle_tree() -> void:
 	close_window()
 	ach_root.visible = false
 	tree_root.visible = not tree_root.visible
+	_refresh_ult()
 	_refresh_tree()
 
 
@@ -2281,6 +2282,7 @@ func toggle_achievements() -> void:
 	close_window()
 	tree_root.visible = false
 	ach_root.visible = not ach_root.visible
+	_refresh_ult()
 	_refresh_achievements()
 
 
@@ -2700,7 +2702,7 @@ func _build_ult_gauge() -> void:
 
 func _refresh_ult() -> void:
 	var id := GameState.equipped_ult
-	ult_panel.visible = id != "" and not dessert_open
+	ult_panel.visible = id != "" and not dessert_open and not tree_open()   # 스킬트리 오른쪽 아래 카드(대지진)를 가리던 것 (12/18)
 	if id == "":
 		return
 	ult_name.text = "필살기: %s" % GameState.SKILLS[id]["name"]
@@ -3269,6 +3271,7 @@ func _pulse_guide_target(delta: float) -> void:
 const RHYTHM_COLORS := [Color(0.85, 0.8, 0.7), Color(0.6, 0.9, 1.0), Color(0.75, 1.0, 0.5), Color(1.0, 0.6, 0.3)]
 
 func _update_rhythm() -> void:
+	ult_panel.visible = GameState.equipped_ult != "" and not dessert_open and not tree_open()
 	var tier := GameState.rhythm_tier()
 	var frenzy := GameState.frenzy_left > 0.0
 	var bt := GameState.blessing_text()
