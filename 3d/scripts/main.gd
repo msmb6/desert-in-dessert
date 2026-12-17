@@ -610,7 +610,7 @@ func set_tool(t: String) -> void:
 		return
 	if t == "vacuum" and not GameState.has_vacuum():
 		if GameState.stage >= 2:
-			hud.show_banner("청소기는 작업대에서 살 수 있어요")
+			hud.show_banner("청소기는 오른쪽 업그레이드 칸에서 살 수 있어요")
 		return
 	if t == "drill" and not GameState.drill_unlocked:
 		return
@@ -1445,7 +1445,7 @@ const QUESTS := {
 		{"id": "s1_cap", "text": "업그레이드 하나를 한계(Lv3)까지", "icon": "arrow_up", "kind": "cap"},
 	],
 	2: [
-		{"id": "s2_vacuum", "text": "작업대에서 '청소기' 사기", "icon": "tool_vacuum", "kind": "level", "key": "vacuum", "n": 1, "target": "dock:vacuum"},
+		{"id": "s2_vacuum", "text": "업그레이드 칸에서 '청소기' 사기", "icon": "tool_vacuum", "kind": "level", "key": "vacuum", "n": 1, "target": "dock:vacuum"},
 		{"id": "s2_radius", "text": "흡입구 크기를 Lv2까지", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 2, "target": "dock:radius"},
 		{"id": "s2_lion", "text": "건설에서 '사자 제단' 짓기", "icon": "build", "kind": "build", "key": "lion", "target": "build"},
 		{"id": "s2_ult", "text": "스킬트리에서 필살기 배우기", "icon": "ult", "kind": "ult", "target": "skill"},
