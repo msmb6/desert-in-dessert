@@ -603,6 +603,15 @@ func _nearest_in(from: Vector3, cx: int, cz: int, win: int) -> Vector3:
 			var s := Vector2(p.x, p.z).distance_to(f) + top[i] * LAYER_H * 0.3
 			if top_type(i) != SAND:
 				s += 3.0
+			# 우뚝 선 모래 기둥(이웃보다 2층 넘게 높음)은 먼저 — 고양이가 낮은 곳만 파서 둘레에
+			# 안식각(56°) 그대로 버티는 기둥이 높게 남던 것 (12/18)
+			var lo := top[i]
+			if x > 0: lo = mini(lo, top[i - 1])
+			if x < N - 1: lo = mini(lo, top[i + 1])
+			if z > 0: lo = mini(lo, top[i - N])
+			if z < N - 1: lo = mini(lo, top[i + N])
+			if top[i] - lo >= 2:
+				s -= 2.5
 			if s < best_s:
 				best_s = s
 				best = p
