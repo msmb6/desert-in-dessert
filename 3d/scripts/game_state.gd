@@ -934,7 +934,7 @@ func upgrade_visible(key: String) -> bool:
 		return stage >= int(sh.substr(6)) or loop > 1
 	match sh:
 		"never": return false
-		"stage2": return stage >= BRICK_START_STAGE or loop > 1
+		"stage2": return (stage >= BRICK_START_STAGE and drill_unlocked) or loop > 1   # 드릴을 받기 전엔 '드릴' 업그레이드도 숨김 (12/18)
 		"kiln": return kiln_count() > 0
 		"craft": return building_count("craft") > 0
 		"shovel": return shovel_unlocked
