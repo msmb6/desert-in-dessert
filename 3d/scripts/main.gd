@@ -109,6 +109,23 @@ func _mesh_counts() -> Dictionary:
 	return d
 
 
+## 시험용: 이웃보다 4층 넘게 높은 칸들 (위치·높이·바닥 단단한 층·종류)
+func _spire_info() -> Array:
+	var out: Array = []
+	var N := SandField3D.N
+	for i in N * N:
+		var x := i % N
+		var z := i / N
+		if x == 0 or z == 0 or x == N - 1 or z == N - 1:
+			continue
+		var t: int = field.top[i]
+		var lo := mini(mini(field.top[i - 1], field.top[i + 1]), mini(field.top[i - N], field.top[i + N]))
+		if t - lo >= 4 and out.size() < 12:
+			var p := field.col_pos(i)
+			out.append([snappedf(p.x, 0.1), snappedf(p.z, 0.1), t, lo, field.solid[i], field.top_type(i), field.diggable(i)])
+	return out
+
+
 ## 시험용: 모래밭 안에 서 있는 키 큰(2.5m+) 물체 — 정체 모를 기둥 찾기 (12/18)
 func _big_meshes() -> Array:
 	var out: Array = []
@@ -231,6 +248,7 @@ func _on_test_info(_args: Array) -> void:
 		"tipvis": hud.tip_card.visible if hud.tip_card != null and is_instance_valid(hud.tip_card) else false,
 		"mi": _mesh_counts(),
 		"big": _big_meshes(),
+		"spire": _spire_info(),
 		"prof": _prof_read(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks")},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
