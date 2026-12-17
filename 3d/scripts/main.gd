@@ -109,6 +109,24 @@ func _mesh_counts() -> Dictionary:
 	return d
 
 
+## 시험용: n번째 고양이 둘레 9×9칸 높이 (층)
+func _cat_grid(n: int) -> Array:
+	if partners.size() <= n:
+		return []
+	var cp: Vector3 = (partners[n] as Node3D).global_position
+	var ci := field.index_at(cp)
+	var N := SandField3D.N
+	var rows: Array = []
+	for dz in range(-4, 5):
+		var row := PackedInt32Array()
+		for dx in range(-4, 5):
+			var x := ci % N + dx
+			var z := ci / N + dz
+			row.append(field.top[z * N + x] if x >= 0 and z >= 0 and x < N and z < N else -1)
+		rows.append(row)
+	return [snappedf(cp.x, 0.1), snappedf(cp.z, 0.1), rows]
+
+
 ## 시험용: 이웃보다 4층 넘게 높은 칸들 (위치·높이·바닥 단단한 층·종류)
 func _spire_info() -> Array:
 	var out: Array = []
@@ -249,6 +267,7 @@ func _on_test_info(_args: Array) -> void:
 		"mi": _mesh_counts(),
 		"big": _big_meshes(),
 		"spire": _spire_info(),
+		"catgrid": _cat_grid(1),
 		"prof": _prof_read(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks")},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
