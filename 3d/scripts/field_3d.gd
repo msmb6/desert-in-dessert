@@ -670,7 +670,9 @@ func _process(delta: float) -> void:
 func _process_body(delta: float) -> void:
 	# 흘러내림 처리 (프레임마다 조금씩 → 우르르 무너지는 모습)
 	var _t_sl := Time.get_ticks_usec()
-	var budget := SLIDES_PER_FRAME
+	# 느린 기기(프레임이 드문드문)·배속에선 프레임당 시간이 길어 흘러내림이 파는 속도를 못 따라가
+	# 모래 기둥이 우뚝 서 있던 것 (12/18) → 지난 시간에 맞춰 처리량 늘림 (최대 4배)
+	var budget := int(SLIDES_PER_FRAME * clampf(delta * 60.0, 1.0, 4.0))
 	var slid_at := -1
 	while budget > 0 and _qhead < _queue.size():
 		budget -= 1
