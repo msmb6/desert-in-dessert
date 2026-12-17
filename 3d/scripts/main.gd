@@ -138,7 +138,8 @@ func _spire_info() -> Array:
 			continue
 		var t: int = field.top[i]
 		var lo := mini(mini(field.top[i - 1], field.top[i + 1]), mini(field.top[i - N], field.top[i + N]))
-		if t - lo >= 3 and out.size() < 12:
+		var pp := field.col_pos(i)
+		if (t - lo >= 3 or (t >= 6 and maxf(absf(pp.x), absf(pp.z)) > 10.0)) and out.size() < 16:
 			var p := field.col_pos(i)
 			out.append([snappedf(p.x, 0.1), snappedf(p.z, 0.1), t, lo, field.solid[i], field.top_type(i), field.diggable(i)])
 	return out
