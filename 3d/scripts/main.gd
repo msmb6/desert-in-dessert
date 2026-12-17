@@ -219,6 +219,10 @@ func _on_test_do(args: Array) -> void:
 				_intro_t = -1.0
 				cam_target = cp + Vector3(0, 1.0, 0)
 				cam_dist = float(p[2]) if p.size() > 2 else 6.0
+		"hide":  # ddDo("hide:k") 시험용: k번째 자식 보이기/숨기기 (정체 모를 물체 찾기)
+			var hk := int(p[1])
+			if hk < get_child_count() and get_child(hk) is Node3D:
+				(get_child(hk) as Node3D).visible = not (get_child(hk) as Node3D).visible
 		"close": dessert.close()
 		"pyrwin":  # ddDo("pyrwin") 디버그만: 피라미드 위 모래 걷고 한꺼번에 무너뜨려 엔딩 흐름 시험
 			if GameState.debug and field.is_final:
@@ -269,6 +273,9 @@ func _on_test_info(_args: Array) -> void:
 		"big": _big_meshes(),
 		"spire": _spire_info(),
 		"catgrid": _cat_grid(1),
+		"kids": get_children().map(func(c: Node) -> String:
+			var sc: Script = c.get_script()
+			return String(c.name) + (":" + sc.resource_path.get_file() if sc != null else "") + ("" if not (c is Node3D) else (":on" if (c as Node3D).visible else ":off"))),
 		"prof": _prof_read(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks")},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
