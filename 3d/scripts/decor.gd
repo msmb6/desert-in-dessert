@@ -40,7 +40,7 @@ const PROPS := [
 	["grass_large.glb", Vector3(-17, 0, -12), 3.0, 0], ["grass_large.glb", Vector3(22, 0, 12), 3.0, 50],
 	["grass_large.glb", Vector3(-23, 0, -17), 3.4, 20], ["grass_large.glb", Vector3(-24.5, 0, 12), 3.0, 90],
 	# 모래에 반쯤 묻힌 난파선 (사막은 옛날 바다였다…) + 바위 무리
-	["ship_wreck.gltf", Vector3(27, -0.6, 25), 3.2, 35], ["formationLarge_stone.gltf", Vector3(-30, 0, 22), 4.0, 120],
+	["ship_wreck.gltf", Vector3(27, -0.6, 25), 3.2, 35], ["formationLarge_stone.gltf", Vector3(-34, 0, 29), 2.8, 120],
 	["plant.gltf", Vector3(-22, 0, -21), 3.0, 0], ["plant.gltf", Vector3(23, 0, -16), 2.6, 90], ["plant.gltf", Vector3(-27, 0, 9), 2.8, 45],
 ]
 
