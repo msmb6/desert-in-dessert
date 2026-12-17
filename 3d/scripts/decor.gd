@@ -94,7 +94,7 @@ func _ready() -> void:
 	probe.clear()
 	flame.name = "Flame"
 	add_child(flame)
-	MeshBaker.bake(self, [flame])   # 최적화(12/17): 야자수·선인장·바위 수십 개 → 재질별 한 덩어리
+	MeshBaker.bake(self, [flame], true)   # 최적화(12/17): 야자수·선인장·바위 수십 개 → 재질별 한 덩어리
 
 
 func _process(delta: float) -> void:

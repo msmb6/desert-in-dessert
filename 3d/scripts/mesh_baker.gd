@@ -6,10 +6,14 @@ extends RefCounted
 
 
 ## root 아래 MeshInstance3D를 합침. skip에 든 노드(와 그 아래)는 그대로 둠 (보였다 숨었다 하는 것들)
-static func bake(root: Node3D, skip: Array = []) -> int:
+## same_look = true면 모양이 같은 재질(색·그림·투명 등)끼리도 하나로 묶음 — 모델 파일마다 재질이 따로라
+## 장식 60개가 재질 100개 넘게 나뉘던 것 (12/18). 재질을 바꾸는 연출이 있는 곳(작업장)에선 쓰지 말 것
+static func bake(root: Node3D, skip: Array = [], same_look := false) -> int:
 	var groups := {}          # Material -> SurfaceTool
 	var order: Array = []
 	var done: Array = []
+	_alias = {}
+	_same = same_look
 	_collect(root, root, Transform3D.IDENTITY, skip, groups, order, done, true)
 	if done.size() < 2:
 		return 0
@@ -51,6 +55,8 @@ static func _collect(root: Node3D, n: Node, xf: Transform3D, skip: Array, groups
 						mat = (mi.mesh as PrimitiveMesh).material
 					if mat == null:
 						mat = _default_mat()
+					if _same:
+						mat = _canon(mat)
 					if not groups.has(mat):
 						var st := SurfaceTool.new()
 						st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -68,3 +74,19 @@ static func _default_mat() -> StandardMaterial3D:
 	if _def == null:
 		_def = StandardMaterial3D.new()
 	return _def
+
+
+static var _alias := {}      # 모양 열쇠 -> 처음 본 재질
+static var _same := false
+
+static func _canon(mat: Material) -> Material:
+	if not (mat is BaseMaterial3D):
+		return mat
+	var b: BaseMaterial3D = mat
+	var tex := b.albedo_texture
+	var key := "%s|%s|%s|%.2f|%.2f|%d|%d|%s|%s" % [b.albedo_color.to_html(), str(tex.get_rid()) if tex else "-",
+		b.vertex_color_use_as_albedo, b.metallic, b.roughness, b.transparency, b.cull_mode,
+		b.emission_enabled, b.emission.to_html() if b.emission_enabled else "-"]
+	if not _alias.has(key):
+		_alias[key] = mat
+	return _alias[key]

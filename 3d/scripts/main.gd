@@ -1255,7 +1255,7 @@ func _feature_tips() -> Array:
 			"스킬트리가 열렸어요", "포인트로 능력을 하나 배워 보세요.", "skill", "스킬트리 열기"],
 		["help", G.has_building("research") and G.tips_seen.has("research"),
 			"막히면 언제든", "F1 또는 ESC 메뉴의 '도움말'.", "help", "도움말 보기"],
-		["bricks", G.stage >= G.BRICK_START_STAGE,
+		["bricks", G.drill_unlocked,     # 예전엔 stage>=3이면 '이미 써 봄'으로 처리돼 한 번도 안 떴음 (12/18)
 			"벽돌 층", "벽돌은 드릴(C)로 빨리 깨져요.", "workbench", "업그레이드 보기"],
 		["kiln", G.build_unlocked("kiln"),
 			"용광로를 지을 수 있어요", "포대로 히로인 선물을 구워요.", "build", "건설 열기"],
@@ -1282,7 +1282,7 @@ func _tip_already_used(id: String) -> bool:
 		"spacelock": return _suck_lock
 		"haggle": return G.stat("haggles") > 0.0
 		"research": return G.stage >= 3
-		"bricks": return G.stage >= 3
+		"bricks": return G.stat("bricks") >= 60.0
 	return false
 
 func _check_feature_tips(delta: float) -> void:
