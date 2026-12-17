@@ -31,7 +31,7 @@ const DATA := {
 	"clear_1": [
 		{"image": "res://assets/comics/stage4_1.png", "speaker": "", "text": "모래산 밑바닥에서 낡은 돌 제단이 드러났다. 바늘 조각을 올리자, 제단이 금빛으로 깨어났다."},
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "그건 '태양의 바늘' 조각이에요! 남은 조각도 모래산 밑 제단에 하나씩 잠들어 있어요. …계속 도와주시겠어요?"},
-		{"image": "res://assets/comics/stage4_2.png", "speaker": "", "text": "신전 고양이 한 마리가 더 따라나섰다! 레일라 말로는, 이제 작업대에서 '청소기'를 살 수 있다고 한다."},
+		{"image": "res://assets/comics/stage4_2.png", "speaker": "", "text": "신전 고양이 한 마리가 더 따라나섰다! 레일라 말로는, 이제 '청소기'를 살 수 있다고 한다. (오른쪽 업그레이드 칸)"},
 	],
 	"dessert_unlock": [
 		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "어머, 이 제단 네가 지었어? 사자 제단엔 내가 빠질 수 없지~ 난 무희 세크메트야."},
@@ -42,7 +42,7 @@ const DATA := {
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "벌써 두 개나! 고양이들이 당신을 정말 잘 따르네요. 한 아이 더 데려가세요. 다음 산 속엔 벽돌이 묻혀 있대요."},
 	],
 	"clear_3": [
-		{"image": "res://assets/comics/stage10_1.png", "speaker": "", "text": "세 번째 제단. 세 조각이 같은 곳을 가리키며 가늘게 떨리기 시작했다."},
+		{"image": "res://assets/comics/stage10_0.png", "speaker": "", "text": "세 번째 제단이 깨어났다. 금빛 줄기가 하늘로 솟고, 세 조각이 같은 곳을 가리키며 가늘게 떨리기 시작했다."},
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "마지막 조각은… 옛 피라미드 속 제단에 봉인되어 있대요. 조심하세요."},
 	],
 	"pyramid": [
