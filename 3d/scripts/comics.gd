@@ -116,7 +116,7 @@ const DATA := {
 		{"image": "res://assets/events/sek_spin.png", "speaker": "세크메트", "text": "어때, 신났지? 미우도 따라 하네! 앞으로도 잘 부탁해, 내 단골 관객님!"},
 	],
 	"ev_sek_3": [
-		{"image": "res://assets/events/sek_wink.png", "speaker": "", "text": "저녁 무렵, 세크메트가 장부를 덮고 기지개를 켰다."},
+		{"image": "res://assets/events/sek_wink.png", "speaker": "", "text": "저녁 무렵, 춤 연습을 마친 세크메트가 발목 방울을 풀며 기지개를 켰다."},
 		{"image": "res://assets/events/sek_wink.png", "speaker": "세크메트", "text": "있잖아, 나도 원래는 어느 신전의 무희였어. 근데 춤만 추는 건 심심해서 뛰쳐나왔지."},
 		{"image": "res://assets/events/sek_wink.png", "speaker": "세크메트", "text": "네페르? 아~ 그 성실한 견습 신관. 걔한테는 비밀이야. 잔소리 들을 것 같거든."},
 		{"image": "res://assets/events/sek_wink.png", "speaker": "세크메트", "text": "(찡긋) 대신 너한테는 특별히 알려 준 거야. 다른 사람한텐 비밀이다?"},
