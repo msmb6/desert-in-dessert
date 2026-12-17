@@ -1448,10 +1448,15 @@ func _stage_title() -> String:
 	return t
 
 
+## 청소기가 있는지 (1장은 삽뿐이라 '빨아들여요' 문구가 어긋남, 12/18)
+func _has_vac() -> bool:
+	return GameState.level("vacuum") >= 1
+
+
 func _goal_text() -> String:
 	var parts: Array = []     # 제단·피라미드는 할 일 카드 본문에 있으니 여기선 곁가지 목표만
 	if treasure.exposed_count() > 0:
-		parts.append("드러난 보물상자를 빨아서 여세요!")
+		parts.append("드러난 보물상자를 %s 여세요!" % ("빨아서" if _has_vac() else "파서"))
 
 	return "다음 목표:  " + "   ·   ".join(PackedStringArray(parts)) if parts.size() > 0 else ""
 
@@ -1516,7 +1521,7 @@ func _spawn_sparkle() -> void:
 			sparkle.position = Vector3(p.x, field.surface_height(p) + 0.45, p.z)
 			add_child(sparkle)
 			_sparkle_life = SPARKLE_LIFE
-			hud.show_banner("반짝이 등장!  근처를 빨아들여요")
+			hud.show_banner("반짝이 등장!  근처를 %s" % ("빨아들여요" if _has_vac() else "파 보세요"))
 			Sfx.play("chime", 1.5, -6.0)
 			return
 
@@ -1661,8 +1666,8 @@ func _on_chest_exposed(pos: Vector3) -> void:
 	Sfx.play("chest", 1.0, -2.0)
 	fx.spawn_burst(pos + Vector3(0, 0.3, 0), Color(1.0, 0.9, 0.6), 18, 4.0)
 	add_trauma(0.15)
-	hud.show_banner("보물상자 등장!  근처를 빨아들여요")
-	miu_say("chest_seen", "상자다냥! 그 근처를 꾹 빨아들이면 열릴 거다냥!", true)
+	hud.show_banner("보물상자 등장!  근처를 %s" % ("빨아들여요" if _has_vac() else "파 보세요"))
+	miu_say("chest_seen", "상자다냥! 그 근처를 %s 열릴 거다냥!" % ("꾹 빨아들이면" if _has_vac() else "푹푹 파면"), true)
 
 
 func _on_chest_opened(pos: Vector3, rarity: String) -> void:
