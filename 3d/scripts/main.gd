@@ -1753,7 +1753,7 @@ func _on_chest_opened(pos: Vector3, rarity: String) -> void:
 		hit_stop(0.08)
 		if rarity == "epic":
 			_slowmo(0.8, 0.4)
-			miu_say("", "우와아… 전설 보물이다냥!! 네페르한테 자랑하자냥!", true)
+			miu_say("", "우와아… 전설 보물이다냥!! " + ("네페르한테 자랑하자냥!" if GameState.heroine_unlocked("nefer") else "도감에 꼭 넣어 두자냥!"), true)
 		else:
 			miu_say("", "파란빛… 희귀한 거다냥!", true)
 	var item: Dictionary = res["item"]
