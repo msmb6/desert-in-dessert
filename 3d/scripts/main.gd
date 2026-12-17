@@ -1420,7 +1420,7 @@ func _update_guide() -> void:
 	if field.is_final and field.pyr_left >= field.pyr_total and field.pyr_cover_left() > 0:
 		# 피라미드가 모래에 묻혀 있는 동안은 0%에 멈춰 보여서 막힌 줄 앎 → 덮은 모래부터 안내 (12/16 봇 플레이)
 		var cov := field.pyr_cover_left()
-		hud.set_guide(_stage_title(), "피라미드 꼭대기까지 모래 %d층 걷기" % cov, 1.0 - float(cov) / maxf(1.0, float(field.depth_max + 3)), "", false, "needle")
+		hud.set_guide(_stage_title(), "피라미드 꼭대기까지 모래 %d층 걷어 내기" % cov, 1.0 - float(cov) / maxf(1.0, float(field.depth_max + 3)), "", false, "needle")
 	elif field.is_final:
 		hud.set_guide(_stage_title(), "피라미드 무너뜨리기  %d%%" % int(field.progress() * 100.0), field.progress(), "", false, "build")
 	elif field.needle_col >= 0 and not field.needle_done:
