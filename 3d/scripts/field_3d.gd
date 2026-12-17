@@ -373,6 +373,12 @@ func load_state() -> bool:
 	_update_all_caps()
 	chunk_dirty.fill(1)
 	_full_rebuild = true
+	# 흘러내리던 중에 저장된 칸은 불러온 뒤 다시 검사 안 해서 가파른 모래 기둥으로 남던 것 (12/18)
+	_queued.fill(0)
+	_queue = PackedInt32Array()
+	_qhead = 0
+	for i in top.size():
+		_enqueue(i)
 	progress_changed.emit(progress())
 	return true
 
