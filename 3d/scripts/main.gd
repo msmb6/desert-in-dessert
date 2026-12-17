@@ -138,7 +138,7 @@ func _find_big(n: Node, out: Array) -> void:
 		var g := n as GeometryInstance3D
 		var bb: AABB = g.global_transform * g.get_aabb()
 		var c := bb.get_center()
-		if bb.size.y > 2.5 and absf(c.x) < SandField3D.half() and absf(c.z) < SandField3D.half() and bb.size.x < 6.0:
+		if bb.size.y > 1.8 and absf(c.x) < 22.0 and absf(c.z) < 22.0 and not (n.get_parent() == field):
 			out.append([str(n.get_path()).right(80), snappedf(c.x, 0.1), snappedf(c.z, 0.1), snappedf(bb.size.y, 0.1)])
 	for ch in n.get_children():
 		_find_big(ch, out)
