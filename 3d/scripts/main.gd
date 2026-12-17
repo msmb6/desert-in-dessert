@@ -1308,6 +1308,9 @@ func _update_guide() -> void:
 				var vs := get_viewport().get_visible_rect().size
 				var sp := camera.unproject_position(p) * (Vector2(1280, 720) / vs)
 				sp = sp.clamp(Vector2(200, 200), Vector2(1080, 560))
+				# 할 일 카드(왼쪽 위) 글자 위에 겹쳐 "...삽으로여기를 누른 채로..."처럼 보이던 것 (12/18)
+				if sp.x < 680.0 and sp.y < 290.0:
+					sp.y = 290.0
 				hud.set_pointer(sp, "여기를 누른 채로 문지르기!")
 			else:
 				hud.set_pointer(Vector2.ZERO, "")
