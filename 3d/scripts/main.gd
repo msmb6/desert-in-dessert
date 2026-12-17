@@ -432,11 +432,14 @@ func _build_world() -> void:
 		pm.material = sand_mat
 		piece.mesh = pm
 		piece.position = Vector3(r.position.x + r.size.x * 0.5, 0.0, r.position.y + r.size.y * 0.5)
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # 평평한 바닥은 그림자를 받기만 (12/18)
 		add_child(piece)
 
 	# 멀리 보이는 모래언덕
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
+	var dunes := Node3D.new()     # 언덕 14개 → 한 덩어리 (그리기 호출 줄이기 12/18)
+	add_child(dunes)
 	for k in 14:
 		var dune := MeshInstance3D.new()
 		var sp := SphereMesh.new()
@@ -448,7 +451,11 @@ func _build_world() -> void:
 		var dist := rng.randf_range(27.0, 44.0)
 		dune.position = Vector3(cos(ang) * dist, -0.4, sin(ang) * dist)
 		dune.scale = Vector3(rng.randf_range(4, 9), rng.randf_range(0.8, 2.2), rng.randf_range(3, 6))
-		add_child(dune)
+		dunes.add_child(dune)
+	MeshBaker.bake(dunes)
+	for c in dunes.get_children():
+		if c is GeometryInstance3D:
+			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# 야자수·선인장·바위·옛 석상·야영지 (Kenney CC0 모델)
 	decor_node = preload("res://scripts/decor.gd").new()
 	add_child(decor_node)
