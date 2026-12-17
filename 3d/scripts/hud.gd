@@ -51,7 +51,7 @@ var popup_title := Label.new()
 var popup_body := Label.new()
 var _popup_box: PanelContainer
 var _popup_loop: HBoxContainer
-const LOOP_STEPS := [["sand", "모래산 빨기"], ["sack", "통 → 포대"], ["merchant", "상인에게 팔기"], ["coin", "돈"], ["arrow_up", "업그레이드"], ["needle", "제단에 바늘"]]
+const LOOP_STEPS := [["sand", "모래산 파기"], ["sack", "통 → 포대"], ["merchant", "상인에게 팔기"], ["coin", "돈"], ["arrow_up", "업그레이드"], ["needle", "제단에 바늘"]]
 var popup_buttons := HBoxContainer.new()
 
 var tree_root := Control.new()
@@ -226,7 +226,7 @@ func _update_bless_pill() -> void:
 		_bless_who = G.blessing
 		var ic: TextureRect = bless_pill.get_child(0).get_child(0)
 		ic.texture = UISkin.icon("heart")
-	var what := "모래 값" if G.blessing == "nefer" else "흡입"
+	var what := "모래 값" if G.blessing == "nefer" else "흡입·고양이"
 	bless_label.text = "%s +%d%%  %d:%02d" % [what, int(round(G.blessing_power * 100.0)), int(G.blessing_left()) / 60, int(G.blessing_left()) % 60]
 	bless_pill.tooltip_text = G.blessing_text()
 
@@ -2499,7 +2499,7 @@ func _refresh_achievements() -> void:
 		var rows := [
 			["플레이 시간", GameState.fmt_time(GameState.stat("playtime"))],
 			["지금 스테이지", "%d / %d%s%s" % [GameState.stage, GameState.MAX_STAGE, "  (클리어함)" if GameState.game_cleared else "", "  · %d회차" % GameState.loop if GameState.loop > 1 else ""]],
-			["빨아들인 모래", GameState.fmt(GameState.stat("sand"))],
+			["파낸 모래", GameState.fmt(GameState.stat("sand"))],
 			["찾은 바늘 조각", GameState.fmt(GameState.stat("needles"))],
 			["만든 포대", GameState.fmt(GameState.stat("sacks"))],
 			["구운 선물", GameState.fmt(GameState.stat("crafts"))],

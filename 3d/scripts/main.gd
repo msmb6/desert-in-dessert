@@ -765,7 +765,7 @@ func _on_brick_reached() -> void:
 		hud.set_tool(tool)
 		return
 	hud.show_banner("벽돌 층에 도달했다!")
-	miu_say("brick", "냥! 딱딱해… 벽돌이다냥. 여러 번 빨아야 깨져!", true)
+	miu_say("brick", "냥! 딱딱해… 벽돌이다냥. 드릴(C)로 깨면 금방이다냥!", true)
 
 
 func _try_comic(id: String) -> bool:
