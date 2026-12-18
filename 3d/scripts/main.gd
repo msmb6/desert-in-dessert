@@ -83,7 +83,9 @@ func _setup_test_hook() -> void:
 	JavaScriptBridge.get_interface("window").ddHold = _test_cb
 	_test_cb2 = JavaScriptBridge.create_callback(_on_test_info)
 	JavaScriptBridge.get_interface("window").ddInfo = _test_cb2
-	_test_cb3 = JavaScriptBridge.create_callback(func(a: Array) -> void: Engine.time_scale = float(a[0]))
+	_test_cb3 = JavaScriptBridge.create_callback(func(a: Array) -> void:
+		GameState.base_time_scale = float(a[0])    # 슬로모션 뒤에도 배속 유지 (12/18)
+		Engine.time_scale = float(a[0]))
 	JavaScriptBridge.get_interface("window").ddSpeed = _test_cb3
 	_test_cb4 = JavaScriptBridge.create_callback(_on_test_do)
 	JavaScriptBridge.get_interface("window").ddDo = _test_cb4
