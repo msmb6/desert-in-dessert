@@ -1465,7 +1465,7 @@ const QUESTS := {
 	4: [
 		{"id": "s4_blocks", "text": "피라미드 돌 300개 부수기", "icon": "tool_drill", "kind": "stat", "key": "pyr_blocks", "n": 300, "need": "open"},
 		{"id": "s4_ult", "text": "필살기(R) 2번 쓰기", "icon": "ult", "kind": "stat", "key": "ults", "n": 2, "need": "open"},
-		{"id": "s4_chest", "text": "보물상자 2개 열기", "icon": "medal", "kind": "stat", "key": "chests", "n": 2, "need": "open"},
+		{"id": "s4_sparkle", "text": "반짝이 2개 줍기", "icon": "pearl", "kind": "stat", "key": "sparkles", "n": 2, "need": "open"},   # 피라미드 산엔 보물상자가 없음
 	],
 }
 
