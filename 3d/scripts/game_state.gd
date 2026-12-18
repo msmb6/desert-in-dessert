@@ -124,10 +124,10 @@ const ULT_CHARGE_TIME := 60.0     # 직접 흡입을 이만큼(초) 하면 게�
 # stat: 아래 stats 키, goal: 목표 값
 # reward: money = 그 시점 모래 1단위 가격 × 값 (스테이지가 올라도 의미 있게), pearls = 사막 진주, costume = 복장 해금 (옷장에서 진주로 구매)
 const ACHIEVEMENTS := [
-	{"id": "sand_1",    "name": "모래 한 줌",     "desc": "모래 1,000 흡입",        "stat": "sand",      "goal": 1000,    "reward": {"money": 500, "pearls": 1}},
-	{"id": "sand_2",    "name": "모래 한 수레",   "desc": "모래 20,000 흡입",       "stat": "sand",      "goal": 20000,   "reward": {"money": 3000, "pearls": 2}},
-	{"id": "sand_3",    "name": "작은 사구",      "desc": "모래 200,000 흡입",      "stat": "sand",      "goal": 200000,  "reward": {"pearls": 3, "costume": "cat_scarf"}},
-	{"id": "sand_4",    "name": "사막 청소부",    "desc": "모래 1,000,000 흡입",    "stat": "sand",      "goal": 1000000, "reward": {"pearls": 5, "costume": "hero_modern"}},
+	{"id": "sand_1",    "name": "모래 한 줌",     "desc": "모래 1,000 모으기",        "stat": "sand",      "goal": 1000,    "reward": {"money": 500, "pearls": 1}},
+	{"id": "sand_2",    "name": "모래 한 수레",   "desc": "모래 20,000 모으기",       "stat": "sand",      "goal": 20000,   "reward": {"money": 3000, "pearls": 2}},
+	{"id": "sand_3",    "name": "작은 사구",      "desc": "모래 200,000 모으기",      "stat": "sand",      "goal": 200000,  "reward": {"pearls": 3, "costume": "cat_scarf"}},
+	{"id": "sand_4",    "name": "사막 청소부",    "desc": "모래 1,000,000 모으기",    "stat": "sand",      "goal": 1000000, "reward": {"pearls": 5, "costume": "hero_modern"}},
 	{"id": "needle_1",  "name": "첫 바늘 조각",   "desc": "바늘 조각 1개 찾기",      "stat": "needles",   "goal": 1,       "reward": {"pearls": 2}},
 	{"id": "needle_4",  "name": "바늘 네 조각",   "desc": "바늘 조각 4개 찾기",      "stat": "needles",   "goal": 4,       "reward": {"pearls": 4, "costume": "cat_goggles"}},
 	{"id": "sack_1",    "name": "포대 장인",      "desc": "포대 20개 만들기",        "stat": "sacks",     "goal": 20,      "reward": {"money": 800, "pearls": 1}},
@@ -158,7 +158,7 @@ const ACHIEVEMENTS := [
 	{"id": "chest_2",   "name": "보물 사냥꾼",    "desc": "보물상자 15개 열기",      "stat": "chests",    "goal": 15,      "reward": {"pearls": 3}},
 	{"id": "dex_half",  "name": "반쯤 찬 도감",   "desc": "도감 6종 모으기",         "stat": "dex",       "goal": 6,       "reward": {"pearls": 3}},
 	{"id": "dex_full",  "name": "사막 박물관",    "desc": "도감 12종 모두 모으기",    "stat": "dex",       "goal": 12,      "reward": {"pearls": 8}},
-	{"id": "clear",     "name": "바늘 완성",      "desc": "피라미드를 다 빨아들이기", "stat": "cleared",   "goal": 1,       "reward": {"pearls": 10, "costume": "hero_festival"}},
+	{"id": "clear",     "name": "바늘 완성",      "desc": "피라미드를 끝까지 무너뜨리기", "stat": "cleared",   "goal": 1,       "reward": {"pearls": 10, "costume": "hero_festival"}},
 ]
 
 # ── 보물 도감 (보물상자에서 나옴, 처음부터 해도 유지) ─────────────

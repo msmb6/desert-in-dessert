@@ -1045,7 +1045,7 @@ func _show_victory() -> void:
 	hud.show_banner("…어라? 하늘에서 디저트가?!")
 	await get_tree().create_timer(4.5).timeout
 	hud.show_popup("클리어!",
-		"피라미드를 다 빨아들이고 바늘을 완성했다!\n총 흡수한 모래: %s" % GameState.fmt(GameState.stat("sand")),
+		"피라미드를 무너뜨리고 바늘을 완성했다!\n지금까지 모은 모래: %s" % GameState.fmt(GameState.stat("sand")),
 		[["%d회차 시작 (강화 유지, 모래 값 +25%%, 새 규칙)" % (GameState.loop + 1), _new_game_plus], ["피라미드 다시", _replay_final]])
 
 
