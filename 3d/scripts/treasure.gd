@@ -103,10 +103,31 @@ func _make_chest(c: Dictionary) -> void:
 	l.omni_range = 3.0
 	l.position = Vector3(0, 0.8, 0)
 	root.add_child(l)
+	# 12/18: 멀리서도 '저기 상자!'가 보이게 하늘로 솟는 빛기둥 (봇·사람 모두 드러난 상자를 몰라 한참 둠)
+	var beam := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.06
+	cyl.bottom_radius = 0.22
+	cyl.height = 6.0
+	cyl.radial_segments = 8
+	cyl.rings = 1
+	beam.mesh = cyl
+	var bm := StandardMaterial3D.new()
+	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var col: Color = RARITY_COLOR[c["rarity"]]
+	bm.albedo_color = Color(col.r, col.g, col.b, 0.35)
+	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam.material_override = bm
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beam.position = Vector3(0, 3.2, 0)
+	root.add_child(beam)
 	root.rotation.y = randf() * TAU
 	add_child(root)
 	c["node"] = root
 	c["light"] = l
+	c["beam"] = beam
 
 
 ## 매 프레임: 드러났는지 확인, 드러난 상자는 모래 표면을 따라 내려감.
@@ -161,6 +182,8 @@ func tick(delta: float, suck_at, radius: float, fx) -> void:
 				n.position.z = p.z
 			if c["light"]:
 				(c["light"] as OmniLight3D).light_energy = 1.3 + sin(_t * 3.0) * 0.4
+			if c.has("beam") and is_instance_valid(c["beam"]):
+				(c["beam"] as MeshInstance3D).scale = Vector3(1.0 + 0.15 * sin(_t * 4.0), 1.0, 1.0 + 0.15 * sin(_t * 4.0))
 	if _check_cd <= 0.0:
 		_check_cd = 0.25
 
