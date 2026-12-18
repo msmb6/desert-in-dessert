@@ -3338,7 +3338,7 @@ func _update_money_counter(delta: float) -> void:
 		_shown_money = target
 	else:
 		_shown_money = lerpf(_shown_money, target, clampf(delta * 6.0, 0.0, 1.0))
-	money_label.text = GameState.fmt(_shown_money)
+	money_label.text = GameState.fmt(floorf(_shown_money))   # 돈 칸은 소수점 없이 ("4.1" 같은 표시 방지)
 	_money_pop = maxf(0.0, _money_pop - delta * 4.0)
 	money_label.pivot_offset = money_label.size * 0.5
 	money_label.scale = Vector2.ONE * (1.0 + 0.12 * _money_pop)
