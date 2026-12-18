@@ -225,6 +225,7 @@ func _on_test_do(args: Array) -> void:
 			if hk < get_child_count() and get_child(hk) is Node3D:
 				(get_child(hk) as Node3D).visible = not (get_child(hk) as Node3D).visible
 		"close": dessert.close()
+		"welcome": hud.show_welcome(5 * 3600.0, 123456.0, func(): pass)   # 다녀오셨어요 창 모양 확인용 (돈은 안 줌)
 		"pyrwin":  # ddDo("pyrwin") 디버그만: 피라미드 위 모래 걷고 한꺼번에 무너뜨려 엔딩 흐름 시험
 			if GameState.debug and field.is_final:
 				field.debug_crumble_all()
