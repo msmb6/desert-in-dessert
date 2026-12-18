@@ -51,6 +51,7 @@ var popup_title := Label.new()
 var popup_body := Label.new()
 var _popup_box: PanelContainer
 var _popup_loop: HBoxContainer
+var _popup_img: TextureRect      # 팝업 위 그림 (다녀오셨어요 등, 평소엔 숨김)
 const LOOP_STEPS := [["sand", "모래산 파기"], ["sack", "통 → 포대"], ["merchant", "상인에게 팔기"], ["coin", "돈"], ["arrow_up", "업그레이드"], ["needle", "제단에 바늘"]]
 var popup_buttons := HBoxContainer.new()
 
@@ -3338,6 +3339,13 @@ func _build_popup() -> void:
 	_label(popup_title, 30, Color(0.75, 0.35, 0.1))
 	popup_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(popup_title)
+	_popup_img = TextureRect.new()
+	_popup_img.custom_minimum_size = Vector2(608, 416)
+	_popup_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_popup_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_popup_img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_popup_img.visible = false
+	v.add_child(_popup_img)
 	# 도움말용 그림 줄: 모래산 → 모래 통 → 포대 → 상인 → 업그레이드
 	_popup_loop = HBoxContainer.new()
 	_popup_loop.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -3370,6 +3378,22 @@ func _build_popup() -> void:
 	v.add_child(popup_buttons)
 
 
+## 12/18 도파민: 돌아왔을 때 '다녀오셨어요!'를 글 한 줄 대신 그림 + 돈이 차오르는 숫자로
+func show_welcome(secs: float, money: float, cb: Callable) -> void:
+	show_popup("다녀오셨어요!", "", [["받기", cb]])
+	var path := "res://assets/ui/welcome.png"
+	if ResourceLoader.exists(path):
+		_popup_img.texture = load(path)
+		_popup_img.visible = true
+	_popup_box.custom_minimum_size = Vector2(660, 0)
+	var head := "고양이들이 %s 동안 일했어요\n" % GameState.fmt_time(secs)
+	popup_body.add_theme_font_size_override("font_size", 22)
+	var tw := popup_body.create_tween()
+	tw.tween_method(func(x: float): popup_body.text = head + "돈 +" + GameState.fmt(x), 0.0, money, 1.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func(): Sfx.play("cash", 1.0, -4.0))
+	_popup_box.reset_size()
+
+
 ## buttons = [["버튼 글자", Callable], ...]
 ## 도움말 한 장: 핵심 순환, 화면 구역, 조작
 func show_help() -> void:
@@ -3393,6 +3417,7 @@ func show_popup(title: String, body: String, buttons: Array) -> void:
 	popup_body.text = body
 	_popup_box.custom_minimum_size = Vector2(440, 0)
 	_popup_loop.visible = false
+	_popup_img.visible = false
 	popup_body.custom_minimum_size = Vector2(0, 0)
 	popup_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	popup_body.add_theme_font_size_override("font_size", 18)

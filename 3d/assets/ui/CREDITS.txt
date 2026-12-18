@@ -6,3 +6,4 @@ UI 스킨 (패널·버튼·막대·탭·배지)
   Kenney "Game Icons" / "Game Icons Expansion" (CC0, www.kenney.nl) 실루엣에 색·외곽선을 입힘
 - sack, dessert, sand, needle, build, glass, cat, ult: tools/make_ui.py 로 직접 그림
 nefer.png / sekhmet.png — 사용자 ComfyUI 그림 얼굴을 동그랗게 잘라 금테 (상인·디저트 아이콘)
+welcome.png (다녀오셨어요 그림) — ComfyUI arca-dot (cluade) 설정(WAI-Illustrious + pixel-art-xl), seed 4201, 304x208 → 2배 (12/18)

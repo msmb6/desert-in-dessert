@@ -364,9 +364,7 @@ func _on_title_start() -> void:
 	var off := GameState.take_offline()
 	if not off.is_empty() and float(off["secs"]) >= 300.0:   # 5분 미만이면 조용히 정산만
 		_set_blocked(true)
-		hud.show_popup("다녀오셨어요!",
-			"고양이들이 %s 일해서  돈 +%s" % [GameState.fmt_time(float(off["secs"])), GameState.fmt(float(off["money"]))],
-			[["좋아요", _after_offline]])
+		hud.show_welcome(float(off["secs"]), float(off["money"]), _after_offline)
 		return
 	_continue_start()
 
