@@ -963,6 +963,7 @@ func _on_needle_found(at: Vector3) -> void:
 
 
 func _after_needle_popup() -> void:
+	hud.coin_fly(get_viewport().get_visible_rect().size * 0.5, 16)
 	if not _try_comic("clear_%d" % GameState.stage):
 		_advance_stage()
 
@@ -1530,6 +1531,7 @@ func _complete_quest(q: Dictionary) -> void:
 	var done_line := "이제 피라미드를 끝까지 무너뜨려요!" if field.is_final else "이제 산 가운데를 파서 제단까지! (제단을 깨우면 장비 한계가 풀려요)"
 	var line := "다음 부탁: " + String(nxt["text"]) if not nxt.is_empty() else done_line
 	hud.show_item_card(UISkin.icon(String(q["icon"])), "부탁 완료!  돈 +%s" % G.fmt(reward), line, Color(0.7, 1.0, 0.6))
+	hud.coin_fly(Vector2(160, 190), 8)
 	Sfx.play("jingle_build", 1.1, -3.0)
 	miu_say("", ["고맙다냥! 역시 믿음직하다냥!", "잘했다냥! 다음 것도 부탁한다냥~", "최고다냥! 상으로 돈 좀 챙겨 줬다냥!"].pick_random(), true)
 	G.save_game()

@@ -3299,6 +3299,33 @@ func _update_rhythm() -> void:
 	(rhythm_bar.get_theme_stylebox("fill") as StyleBoxTexture).modulate_color = col
 
 
+## 12/18 도파민: 큰 보상(부탁 완료·다녀오셨어요·스테이지 클리어)은 동전이 화면에서 돈 칸으로 날아 들어감
+func coin_fly(from: Vector2, count: int = 10) -> void:
+	var to := money_label.get_global_rect().get_center()
+	var tex := UISkin.icon("coin")
+	for k in count:
+		var c := TextureRect.new()
+		c.texture = tex
+		c.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		c.size = Vector2(26, 26)
+		c.pivot_offset = Vector2(13, 13)
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.position = from - Vector2(13, 13)
+		c.z_index = 100
+		add_child(c)
+		var spread := Vector2(randf_range(-70, 70), randf_range(-60, 30))
+		var tw := c.create_tween()
+		tw.tween_interval(0.035 * k)
+		tw.tween_property(c, "position", from + spread - Vector2(13, 13), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(c, "position", to - Vector2(13, 13), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(c, "scale", Vector2.ONE * 0.6, 0.45)
+		tw.tween_callback(func():
+			_money_pop = 1.0
+			if k % 3 == 0:
+				Sfx.play("coins", randf_range(1.0, 1.3), -14.0))
+		tw.tween_callback(c.queue_free)
+
+
 ## 돈은 바로 바뀌지 않고 굴러 올라감. 늘어날 때 살짝 커졌다 돌아옴
 func _update_money_counter(delta: float) -> void:
 	var target := GameState.money
@@ -3380,7 +3407,9 @@ func _build_popup() -> void:
 
 ## 12/18 도파민: 돌아왔을 때 '다녀오셨어요!'를 글 한 줄 대신 그림 + 돈이 차오르는 숫자로
 func show_welcome(secs: float, money: float, cb: Callable) -> void:
-	show_popup("다녀오셨어요!", "", [["받기", cb]])
+	show_popup("다녀오셨어요!", "", [["받기", func():
+		coin_fly(get_viewport().get_visible_rect().size * 0.5, 14)
+		cb.call()]])
 	var path := "res://assets/ui/welcome.png"
 	if ResourceLoader.exists(path):
 		_popup_img.texture = load(path)
