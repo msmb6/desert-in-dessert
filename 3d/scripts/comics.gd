@@ -56,7 +56,7 @@ const DATA := {
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "몇 번을 파도 와 주시네요. 설탕 사막도 이제 당신 발소리를 알아요."},
 	],
 	"ending_cats": [
-		{"image": "res://assets/comics/ending_1.png", "speaker": "", "text": "고양이 대행진이 지나간 자리. 피라미드는 흔적도 없다."},
+		{"image": "res://assets/comics/end_cats.png", "speaker": "", "text": "고양이들이 줄지어 피라미드 앞에 앉자, 마지막 돌들이 스르르 무너져 내렸다."},
 		{"image": "res://assets/comics/stage1_3.png", "speaker": "미우", "text": "냐앙~! (이번엔 자기들이 다 했다는 듯 꼬리를 세우고 줄지어 걷는다)"},
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "고양이들 행진, 내 춤보다 인기 많았던 거 알아? …다음엔 나도 같이 걸을래."},
 	],
