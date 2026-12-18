@@ -2613,6 +2613,7 @@ func _claim_all() -> void:
 	if n > 0:
 		Sfx.play("coins", 1.0, -3.0)
 		show_banner("업적 보상 %d개 받음!" % n)
+		coin_fly(get_viewport().get_visible_rect().size * 0.5, mini(6 + 2 * n, 20))
 
 
 func _on_claim(id: String) -> void:
@@ -2620,6 +2621,8 @@ func _on_claim(id: String) -> void:
 		var r: Dictionary = GameState.achievement(id)["reward"]
 		if r.has("costume"):
 			show_banner("복장 '%s' 해금!" % GameState.costume_label(r["costume"]))
+		if r.has("money") and get_viewport().gui_get_hovered_control() != null:
+			coin_fly(get_viewport().gui_get_hovered_control().get_global_rect().get_center(), 6)
 		refresh()
 		_refresh_achievements()
 
