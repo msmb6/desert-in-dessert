@@ -1295,7 +1295,7 @@ func _tip_already_used(id: String) -> bool:
 		"autosell": return G.auto_sell
 		"spacelock": return _suck_lock
 		"haggle": return G.stat("haggles") > 0.0
-		"research": return G.stage >= 3
+		"research": return G.stage >= 3 or G.skills.size() > 0   # 12/18: 1장 부탁으로 이미 스킬을 배웠는데 2장에서 "스킬트리가 열렸어요"가 뜸
 		"bricks": return G.stat("bricks") >= 60.0
 	return false
 
