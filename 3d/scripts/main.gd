@@ -970,7 +970,7 @@ func _advance_stage() -> void:
 	if GameState.cat_count() > before:
 		hud.show_banner("고양이 친구 합류!  (%d마리)" % GameState.cat_count())
 	if GameState.loop <= 1:
-		hud.show_item_card(UISkin.icon("arrow_up"), "장비 한계 풀림!", "이번 산에선 업그레이드를 Lv%d까지" % GameState.level_cap("radius"), Color(0.6, 0.85, 1.0))
+		hud.show_item_card(UISkin.icon("arrow_up"), "장비 한계 풀림!", ("이번 산에선 업그레이드를 Lv%d까지" % GameState.level_cap("radius")) if GameState.stage < GameState.MAX_STAGE else "마지막 산! 이제 업그레이드 한계가 없어요", Color(0.6, 0.85, 1.0))
 	hud.refresh()   # (디저트는 히로인 건물을 지으면 열림 — 12/15)
 
 
