@@ -1467,7 +1467,8 @@ const QUESTS := {
 	3: [
 		{"id": "s3_drill", "text": "드릴(C)로 벽돌 40개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 40},
 		{"id": "s3_clear", "text": "모래산을 35% 치우기", "icon": "sand", "kind": "progress", "n": 0.35},
-		{"id": "s3_cap", "text": "흡입 속도를 Lv7까지", "icon": "tool_vacuum", "kind": "level", "key": "speed", "n": 7, "target": "dock:speed"},
+		# 12/18: '흡입 속도 Lv7'(4만)은 수입 +175/초 무렵이라 몇 분씩 아무것도 못 하고 기다리는 부탁이었음 → 직접 움직이는 부탁으로
+		{"id": "s3_chest", "text": "보물상자 2개 열기", "icon": "medal", "kind": "stat", "key": "chests", "n": 2},
 	],
 	# 12/18 도파민: 마지막 산은 부탁이 없어 '무너뜨리기 n%'만 길게 이어졌음 → 피라미드 꼭대기가 드러난 뒤 짧은 부탁 3개 ("open")
 	4: [
