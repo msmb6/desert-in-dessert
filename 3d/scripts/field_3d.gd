@@ -419,6 +419,18 @@ func _crumble_rest(value: float) -> float:
 
 
 ## 디버그: 피라미드를 덮은 모래를 걷고 남은 돌을 한꺼번에 무너뜨림 (엔딩 흐름 시험)
+## 디버그: 피라미드 위 모래만 걷기 (피라미드 모양·색 확인용, 12/18)
+func debug_strip_sand() -> void:
+	for i in top.size():
+		if top[i] > solid[i] and solid[i] > 0:
+			sand_removed += top[i] - solid[i]
+			top[i] = solid[i]
+			_mark_dirty(i)
+			_update_cap(i)
+	_recalc_pyr_top()
+	progress_changed.emit(progress())
+
+
 func debug_crumble_all() -> void:
 	for i in top.size():
 		if top[i] > solid[i]:

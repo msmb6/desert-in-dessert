@@ -231,6 +231,9 @@ func _on_test_do(args: Array) -> void:
 			var rk: String = p[1] if p.size() > 1 and GameState.LOOP_RULES.has(p[1]) else "sparkle"
 			hud.show_picture_popup("2회차 규칙: " + String(GameState.LOOP_RULES[rk][0]), "res://assets/comics/loop_%s.png" % rk, GameState.LOOP_RULES[rk][1], "좋아!", func(): pass)
 		"welcome": hud.show_welcome(5 * 3600.0, 123456.0, func(): pass)   # 다녀오셨어요 창 모양 확인용 (돈은 안 줌)
+		"pyrsand":   # 디버그만: 피라미드 위 모래만 걷기
+			if GameState.debug and field.is_final:
+				field.debug_strip_sand()
 		"pyrwin":  # ddDo("pyrwin") 디버그만: 피라미드 위 모래 걷고 한꺼번에 무너뜨려 엔딩 흐름 시험
 			if GameState.debug and field.is_final:
 				field.debug_crumble_all()
