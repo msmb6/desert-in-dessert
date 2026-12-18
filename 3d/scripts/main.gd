@@ -1416,7 +1416,7 @@ func _update_guide() -> void:
 			qtext += "  (지금 %d%%)" % int(field.progress() * 100.0)   # 막대만으론 얼마 남았는지 감이 안 옴
 		hud.set_guide("%s  ·  미우의 부탁 %d / %d" % [_stage_title(), qs.find(q) + 1, qs.size()], qtext, qp, String(q.get("target", "")), false, String(q["icon"]))
 		return
-	if field.is_final and field.pyr_left >= field.pyr_total and field.pyr_cover_left() > 0:
+	if field.is_final and field.pyr_cover_left() > 0 and field.progress() < 0.05:   # 12/18: 가장자리 돌 몇 개만 깨져도 "무너뜨리기 0%"로 바뀌어 피라미드가 안 보이는데 무너뜨리라고 함
 		# 피라미드가 모래에 묻혀 있는 동안은 0%에 멈춰 보여서 막힌 줄 앎 → 덮은 모래부터 안내 (12/16 봇 플레이)
 		var cov := field.pyr_cover_left()
 		hud.set_guide(_stage_title(), "피라미드 꼭대기까지 모래 %d층 걷어 내기" % cov, 1.0 - float(cov) / maxf(1.0, float(field.depth_max + 3)), "", false, "needle")
