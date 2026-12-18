@@ -960,10 +960,11 @@ func _on_needle_found(at: Vector3) -> void:
 	hud.show_popup("제단이 깨어났다!",
 		"스테이지 %d 클리어!\n돈 +%s     스킬 포인트 +%d" % [GameState.stage, GameState.fmt(bonus), sp],
 		[["계속 ▶", _after_needle_popup]])
+	if bonus > 0.0:
+		hud.coin_fly(get_viewport().get_visible_rect().size * 0.5, 16)   # 클리어 창 위로 바로 (다음 만화가 덮기 전에)
 
 
 func _after_needle_popup() -> void:
-	hud.coin_fly(get_viewport().get_visible_rect().size * 0.5, 16)
 	if not _try_comic("clear_%d" % GameState.stage):
 		_advance_stage()
 
