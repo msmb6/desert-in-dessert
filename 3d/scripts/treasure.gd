@@ -107,7 +107,7 @@ func _make_chest(c: Dictionary) -> void:
 	var beam := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 0.06
-	cyl.bottom_radius = 0.22
+	cyl.bottom_radius = 0.3
 	cyl.height = 6.0
 	cyl.radial_segments = 8
 	cyl.rings = 1
@@ -117,7 +117,7 @@ func _make_chest(c: Dictionary) -> void:
 	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	bm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	var col: Color = RARITY_COLOR[c["rarity"]]
-	bm.albedo_color = Color(col.r, col.g, col.b, 0.35)
+	bm.albedo_color = Color(col.r, col.g, col.b, 0.55)
 	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	beam.material_override = bm
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
