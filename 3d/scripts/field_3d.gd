@@ -66,8 +66,8 @@ enum { SAND, BRICK, STONE, ROCK }
 const SAND_LIGHT := Color(0.86, 0.7, 0.47)
 const SAND_DARK := Color(0.66, 0.48, 0.28)
 const BRICK_COLOR := Color(0.7, 0.32, 0.22)
-const STONE_A := Color(0.88, 0.74, 0.46)
-const STONE_B := Color(0.8, 0.65, 0.38)
+const STONE_A := Color(0.93, 0.89, 0.78)   # 12/18: 예전 색(0.88,0.74,0.46)은 모래(0.86,0.70,0.47)와 거의 같아 피라미드가 안 보였음 → 연회색 석회암
+const STONE_B := Color(0.79, 0.74, 0.63)
 const ROCK_COLOR := Color(0.8, 0.65, 0.43)    # 다 치운 땅바닥 (바깥 사막과 비슷하게)
 
 var top := PackedInt32Array()      # 칸의 현재 꼭대기 높이(층). 땅 = 0
@@ -772,7 +772,7 @@ func _col_color_fast(i: int, prog: float, hs: float) -> Color:
 		BRICK:
 			return BRICK_COLOR.lerp(Color(0.85, 0.7, 0.5), 0.15)
 		STONE:
-			return STONE_A
+			return STONE_A if (top[i] % 2) == 0 else STONE_B     # 층마다 줄무늬 = 계단 피라미드
 	return ROCK_COLOR
 
 
@@ -790,7 +790,7 @@ func _col_color(i: int) -> Color:
 		BRICK:
 			return BRICK_COLOR.lerp(Color(0.85, 0.7, 0.5), 0.15)
 		STONE:
-			return STONE_A
+			return STONE_A if (top[i] % 2) == 0 else STONE_B     # 층마다 줄무늬 = 계단 피라미드
 	return ROCK_COLOR
 
 
