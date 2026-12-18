@@ -677,6 +677,8 @@ func _shovel_dig(hit: Vector3) -> void:
 
 
 ## 드릴 한 번: 벽돌·피라미드 돌에 아주 강하고, 모래는 거의 못 얻음 (빠르게 연달아)
+var _drill_sand_nag := 0
+
 func _drill(hit: Vector3) -> void:
 	vacuum.swing()
 	field.suck(hit, 0.35, GameState.drill_damage() * 4.0, 0.15)
@@ -686,6 +688,12 @@ func _drill(hit: Vector3) -> void:
 	if randf() < 0.25:
 		Sfx.play("brick", randf_range(1.2, 1.4), -10.0)
 	add_trauma(0.03)
+	# 12/18: 벽돌은 산 가운데 깊이 묻혀 있는데 드릴로 모래를 긁고만 있으면 거의 안 파짐 → 한 번 알려 줌
+	var ci := field.index_at(hit)
+	if ci >= 0 and field.top_type(ci) == SandField3D.SAND:
+		_drill_sand_nag += 1
+		if _drill_sand_nag == 30:
+			miu_say("drill_sand", "드릴은 모래엔 약하다냥! 모래는 청소기(Z)로 파고, 빨간 벽돌이 보이면 드릴이다냥!", true)
 
 
 func _on_milestone(key: String, lv: int, title: String, desc: String) -> void:
@@ -1466,7 +1474,7 @@ const QUESTS := {
 		{"id": "s2_cap", "text": "흡입구 크기를 Lv5까지", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 5, "target": "dock:radius"},
 	],
 	3: [
-		{"id": "s3_drill", "text": "드릴(C)로 벽돌 40개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 40},
+		{"id": "s3_drill", "text": "가운데 벽돌을 드릴(C)로 40개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 40},
 		{"id": "s3_clear", "text": "모래산을 35% 치우기", "icon": "sand", "kind": "progress", "n": 0.35},
 		# 12/18: '흡입 속도 Lv7'(4만)은 수입 +175/초 무렵이라 몇 분씩 아무것도 못 하고 기다리는 부탁이었음 → 직접 움직이는 부탁으로
 		{"id": "s3_chest", "text": "보물상자 2개 열기", "icon": "medal", "kind": "stat", "key": "chests", "n": 2},
