@@ -1136,6 +1136,8 @@ func _on_block_hit(at: Vector3, broken: bool, color: Color) -> void:
 	fx.spawn_debris(at, color, 8 if broken else 1)
 	if broken and color == SandField3D.BRICK_COLOR:
 		GameState.add_stat("bricks", 1)
+	elif broken and field.is_final:
+		GameState.add_stat("pyr_blocks", 1)
 	if broken:
 		# 내 청소기가 깬 것만 흔들림·소리 크게 (고양이가 깬 건 작게)
 		var mine := _holding and Vector2(at.x - vacuum.global_position.x, at.z - vacuum.global_position.z).length() < GameState.suction_radius() + 1.0
@@ -1459,6 +1461,12 @@ const QUESTS := {
 		{"id": "s3_clear", "text": "모래산을 35% 치우기", "icon": "sand", "kind": "progress", "n": 0.35},
 		{"id": "s3_cap", "text": "흡입 속도를 Lv7까지", "icon": "tool_vacuum", "kind": "level", "key": "speed", "n": 7, "target": "dock:speed"},
 	],
+	# 12/18 도파민: 마지막 산은 부탁이 없어 '무너뜨리기 n%'만 길게 이어졌음 → 피라미드 꼭대기가 드러난 뒤 짧은 부탁 3개 ("open")
+	4: [
+		{"id": "s4_blocks", "text": "피라미드 돌 300개 부수기", "icon": "tool_drill", "kind": "stat", "key": "pyr_blocks", "n": 300, "need": "open"},
+		{"id": "s4_ult", "text": "필살기(R) 2번 쓰기", "icon": "ult", "kind": "stat", "key": "ults", "n": 2, "need": "open"},
+		{"id": "s4_chest", "text": "보물상자 2개 열기", "icon": "medal", "kind": "stat", "key": "chests", "n": 2, "need": "open"},
+	],
 }
 
 ## 다음 산에서 열리는 것 미리 보여 주기 (기대감 — 12/15 다른 인크리멘탈 비교)
@@ -1478,6 +1486,8 @@ func _quests_for(st: int) -> Array:
 func _current_quest() -> Dictionary:
 	for q in _quests_for(GameState.stage):
 		if GameState.stat("q_" + String(q["id"])) <= 0.0:
+			if String(q.get("need", "")) == "open" and field.is_final and field.pyr_cover_left() > 0 and field.progress() < 0.05:
+				return {}     # 피라미드가 아직 모래 속이면 '모래 n층 걷어 내기' 안내가 먼저
 			# 횟수 부탁은 부탁을 받은 뒤부터 셈 (12/17: 1·2장에서 이미 깬 벽돌 467개 때문에 '벽돌 40개 부수기'가 3장 시작하자마자 끝났음)
 			if String(q["kind"]) == "stat" and not GameState.stats.has("q_b_" + String(q["id"])):
 				GameState.stats["q_b_" + String(q["id"])] = GameState.stat(String(q["key"]))
@@ -1510,7 +1520,8 @@ func _complete_quest(q: Dictionary) -> void:
 	var reward := maxf(G.needle_bonus() * 0.15, G.sand_price() * G.sack_size() * 4.0)
 	G.add_money(reward)
 	var nxt := _current_quest()
-	var line := "다음 부탁: " + String(nxt["text"]) if not nxt.is_empty() else "이제 산 가운데를 파서 제단까지! (제단을 깨우면 장비 한계가 풀려요)"
+	var done_line := "이제 피라미드를 끝까지 무너뜨려요!" if field.is_final else "이제 산 가운데를 파서 제단까지! (제단을 깨우면 장비 한계가 풀려요)"
+	var line := "다음 부탁: " + String(nxt["text"]) if not nxt.is_empty() else done_line
 	hud.show_item_card(UISkin.icon(String(q["icon"])), "부탁 완료!  돈 +%s" % G.fmt(reward), line, Color(0.7, 1.0, 0.6))
 	Sfx.play("jingle_build", 1.1, -3.0)
 	miu_say("", ["고맙다냥! 역시 믿음직하다냥!", "잘했다냥! 다음 것도 부탁한다냥~", "최고다냥! 상으로 돈 좀 챙겨 줬다냥!"].pick_random(), true)
