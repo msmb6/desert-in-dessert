@@ -684,6 +684,8 @@ func set_rate(per_sec: float) -> void:
 	var dt := get_process_delta_time()
 	_rate_smooth += (per_sec - _rate_smooth) * clampf(dt / 40.0, 0.0, 1.0)
 	income_rate = _rate_smooth
+	if _rate_smooth > 1.0:
+		GameState.stats["active_rate"] = _rate_smooth    # 오프라인 보상 상한용 (12/18)
 	# 표시도 평균값으로: 팔 때만 확 튀고 평소엔 "+0/초"로 보이면 고장 난 것처럼 보임. 아직 수입이 없으면 숨김
 	rate_label.text = ("+%s/초" % GameState.fmt(_rate_smooth)) if _rate_smooth >= 1.0 else ""
 	rate_label.tooltip_text = _income_breakdown()

@@ -30,6 +30,7 @@ signal milestone_reached(key: String, lv: int, title: String, desc: String)
 const SETTINGS_PATH := "user://settings.json"
 const OFFLINE_MAX_HOURS := 8.0     # 자리 비운 시간은 최대 이만큼만 쳐 줌
 const OFFLINE_RATE := 0.5          # 자리 비운 동안은 고양이 효율의 절반
+const OFFLINE_CAP_SECS := 1200.0   # 자리 비운 보상 상한 = 직접 할 때 평균 수입 × 이 초
 
 const SAVE_PATH_MAIN := "user://save.json"
 ## 테스트용 샌드박스: 주소에 ?sandbox 를 붙이면 따로 저장(본 세이브는 안 건드림), 2스테이지·자원 넉넉하게 시작
@@ -1483,6 +1484,10 @@ func _calc_offline() -> void:
 	if secs < 60.0 or (stage < 2 and loop <= 1):    # 1장은 고양이가 일하지 않음
 		return
 	var money_gain := cat_sand_rate() * secs * OFFLINE_RATE * sand_price()
+	# 12/18: 8시간 비우면 업그레이드 값의 70배(6.5M)가 들어와 4장 한계 없는 업그레이드가 한꺼번에 뚫림
+	# (게임 전체가 80분 남짓) → 직접 할 때 수입의 20분어치까지만. 기록이 없는 옛 세이브는 어림값의 1/4
+	var act := stat("active_rate")
+	money_gain = minf(money_gain, act * OFFLINE_CAP_SECS) if act > 0.0 else money_gain * 0.25
 	if money_gain <= 0.0:
 		return
 	pending_offline = {"secs": secs, "money": money_gain}
