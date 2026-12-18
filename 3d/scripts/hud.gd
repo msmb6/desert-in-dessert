@@ -3394,6 +3394,17 @@ func show_welcome(secs: float, money: float, cb: Callable) -> void:
 	_popup_box.reset_size()
 
 
+## 그림 한 장 + 글 + 버튼 하나짜리 창 (회차 규칙 등, 12/18)
+func show_picture_popup(title: String, img_path: String, body: String, button: String, cb: Callable) -> void:
+	show_popup(title, body, [[button, cb]])
+	if ResourceLoader.exists(img_path):
+		_popup_img.texture = load(img_path)
+		_popup_img.visible = true
+	_popup_box.custom_minimum_size = Vector2(660, 0)
+	popup_body.add_theme_font_size_override("font_size", 20)
+	_popup_box.reset_size()
+
+
 ## buttons = [["버튼 글자", Callable], ...]
 ## 도움말 한 장: 핵심 순환, 화면 구역, 조작
 func show_help() -> void:

@@ -227,6 +227,9 @@ func _on_test_do(args: Array) -> void:
 			if hk < get_child_count() and get_child(hk) is Node3D:
 				(get_child(hk) as Node3D).visible = not (get_child(hk) as Node3D).visible
 		"close": dessert.close()
+		"loopcard":   # 회차 규칙 창 모양 확인용 (ddDo("loopcard:gold"))
+			var rk: String = p[1] if p.size() > 1 and GameState.LOOP_RULES.has(p[1]) else "sparkle"
+			hud.show_picture_popup("2회차 규칙: " + String(GameState.LOOP_RULES[rk][0]), "res://assets/comics/loop_%s.png" % rk, GameState.LOOP_RULES[rk][1], "좋아!", func(): pass)
 		"welcome": hud.show_welcome(5 * 3600.0, 123456.0, func(): pass)   # 다녀오셨어요 창 모양 확인용 (돈은 안 줌)
 		"pyrwin":  # ddDo("pyrwin") 디버그만: 피라미드 위 모래 걷고 한꺼번에 무너뜨려 엔딩 흐름 시험
 			if GameState.debug and field.is_final:
@@ -1056,7 +1059,8 @@ func _new_game_plus() -> void:
 	start_stage()
 	await get_tree().create_timer(3.5).timeout   # '스테이지 1' 배너·업적 알림과 한꺼번에 겹치지 않게
 	var r: Array = GameState.LOOP_RULES[GameState.loop_rule()]
-	hud.show_item_card(UISkin.icon("medal"), "%d회차 규칙: %s" % [GameState.loop, r[0]], r[1], Color(1.0, 0.85, 0.4))
+	# 12/18 도파민: 작은 카드 대신 그림 한 장으로 '이번 회차는 이게 다르다'를 크게 보여 줌
+	hud.show_picture_popup("%d회차 규칙: %s" % [GameState.loop, r[0]], "res://assets/comics/loop_%s.png" % GameState.loop_rule(), r[1], "좋아!", func(): pass)
 
 
 func _replay_final() -> void:

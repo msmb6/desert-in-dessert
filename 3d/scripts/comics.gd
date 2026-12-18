@@ -51,7 +51,7 @@ const DATA := {
 	],
 	# 12/17 도파민(회차마다 서사 보상도 새로): 2회차부터는 짧은 엔딩, 그 회차 규칙에 맞춘 한마디
 	"ending_sparkle": [
-		{"image": "res://assets/comics/ending_1.png", "speaker": "", "text": "피라미드가 또 한 번 무너졌다. 이번엔 반짝이가 눈보라처럼 흩날린다."},
+		{"image": "res://assets/comics/loop_sparkle.png", "speaker": "", "text": "피라미드가 또 한 번 무너졌다. 이번엔 반짝이가 눈보라처럼 흩날린다."},
 		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "반짝이가 이렇게 쏟아지다니… 이번 장부는 금가루로 써야겠어요! 다음에도 꼭 저한테 팔아요?"},
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "몇 번을 파도 와 주시네요. 설탕 사막도 이제 당신 발소리를 알아요."},
 	],
@@ -61,7 +61,7 @@ const DATA := {
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "고양이들 행진, 내 춤보다 인기 많았던 거 알아? …다음엔 나도 같이 걸을래."},
 	],
 	"ending_gold": [
-		{"image": "res://assets/comics/ending_1.png", "speaker": "", "text": "황금 모래가 걷히자, 금빛 피라미드가 와르르 무너져 내렸다."},
+		{"image": "res://assets/comics/loop_gold.png", "speaker": "", "text": "황금 모래가 걷히자, 금빛 피라미드가 와르르 무너져 내렸다."},
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "금빛 모래 위에서 추는 춤이라니, 무희 인생 최고의 무대야! 오늘 밤 축제는 두 배로 길게~"},
 		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "황금 모래 시세는… 아, 계산기가 모자라요! 단골손님, 다음 회차도 기대할게요."},
 	],
