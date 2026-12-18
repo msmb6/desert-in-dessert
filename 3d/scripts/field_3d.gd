@@ -286,7 +286,7 @@ func generate(s: int) -> void:
 			sh = maxi(0, PYR_LAYERS - pd)                           # 계단식 돌 피라미드
 			st = STONE
 			# 모래에 살짝 묻혀 있음 — 예전엔 64층 산 아래 묻혀서 바깥 돌 위에 모래 30층+ → 끝판이 '모래 파기'로 늘어짐(봇 1%에 2분, 12/16)
-			h = sh + 3 + int(round(depth_max * 0.2 * shape + noise.get_noise_2d(x, z) * 1.5))
+			h = sh + 3 + int(round(depth_max * 0.13 * shape + noise.get_noise_2d(x, z) * 1.5))   # 12/18: 꼭대기 위 16층 → 약 11층 (봇 기준 모래만 8분 걷던 것)
 			pyr_left += sh
 		elif brick_frac > 0.0:
 			# 산 속 아래쪽에 벽돌 덩어리 (가운데일수록 높게, 울퉁불퉁)
