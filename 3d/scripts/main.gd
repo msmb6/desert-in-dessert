@@ -693,7 +693,7 @@ func _drill(hit: Vector3) -> void:
 	if ci >= 0 and field.top_type(ci) == SandField3D.SAND:
 		_drill_sand_nag += 1
 		if _drill_sand_nag == 30:
-			miu_say("drill_sand", "드릴은 모래엔 약하다냥! 모래는 청소기(Z)로 파고, 빨간 벽돌이 보이면 드릴이다냥!", true)
+			miu_say("drill_sand", "드릴은 모래엔 약하다냥! 모래는 청소기(Z)로 파고, " + ("하얀 피라미드 돌" if field.is_final else "빨간 벽돌") + "이 보이면 드릴이다냥!", true)
 
 
 func _on_milestone(key: String, lv: int, title: String, desc: String) -> void:
@@ -1168,7 +1168,7 @@ func _on_block_hit(at: Vector3, broken: bool, color: Color) -> void:
 			and Vector2(at.x - vacuum.global_position.x, at.z - vacuum.global_position.z).length() < GameState.suction_radius() + 1.0:
 		_brick_nag += 1
 		if _brick_nag == 40:
-			miu_say("drill_hint", "벽돌엔 드릴(C)이 훨씬 빠르다냥!", true)
+			miu_say("drill_hint", ("피라미드 돌엔" if field.is_final else "벽돌엔") + " 드릴(C)이 훨씬 빠르다냥!", true)
 
 
 func _on_built(pad: int) -> void:
