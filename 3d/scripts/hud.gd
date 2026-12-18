@@ -2621,8 +2621,8 @@ func _on_claim(id: String) -> void:
 		var r: Dictionary = GameState.achievement(id)["reward"]
 		if r.has("costume"):
 			show_banner("복장 '%s' 해금!" % GameState.costume_label(r["costume"]))
-		if r.has("money") and get_viewport().gui_get_hovered_control() != null:
-			coin_fly(get_viewport().gui_get_hovered_control().get_global_rect().get_center(), 6)
+		if r.has("money"):
+			coin_fly(get_viewport().get_mouse_position(), 6)     # 누른 '받기' 버튼 자리에서
 		refresh()
 		_refresh_achievements()
 
