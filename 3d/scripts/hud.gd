@@ -261,7 +261,7 @@ func _build_top_bar() -> void:
 	for e in [["sack", "포대 — 모래 통을 비우면 생겨요. 상인 수레에서 팔거나 주문에 납품, 용광로에 넣어요."],
 			["glass", "유리 — 용광로에서 포대를 녹여 만들어요. 포대보다 비싸게 팔리고 공방 재료가 돼요."],
 			["dessert", "선물 — 용광로에서 포대로 구워요. 디저트 모드에서 히로인에게."],
-			["pearl", "사막 진주 — 업적·보물상자·출석·오늘의 특가로 얻어요. 옷장에서 히로인 옷을 사요."]]:
+			["pearl", "사막 진주 — 업적·보물상자·오늘의 특가로 얻어요. 옷장에서 히로인 옷을 사요."]]:
 		var l := Label.new()
 		var p := _pill(e[0], l, 18)
 		p.tooltip_text = e[1]
@@ -2294,7 +2294,7 @@ func toggle_achievements() -> void:
 const ACH_ICON := {"sand": "sand", "needles": "needle", "sacks": "sack", "builds": "build", "glass": "glass",
 	"affection": "nefer", "both_love": "sekhmet", "blessings": "nefer", "gifts": "dessert", "events": "leila",
 	"orders": "merchant", "sales": "coin", "chests": "ach", "dex": "ach", "bricks": "build", "crafts": "glass",
-	"pets": "miu", "logins": "pearl", "ults": "ult", "sparkles": "skill", "loop": "flag", "cleared": "flag"}
+	"pets": "miu", "ults": "ult", "sparkles": "skill", "loop": "flag", "cleared": "flag"}
 
 func craft_tex(id: String) -> Texture2D:
 	var path := "res://assets/ui/craft/%s.png" % id
@@ -2523,7 +2523,6 @@ func _refresh_achievements() -> void:
 			["도감", "%d / %d" % [GameState.dex_count(), GameState.DEX.size()]],
 			["누적 판매액", GameState.fmt(GameState.total_sales)],
 			["자리 비운 동안 번 돈", GameState.fmt(GameState.stat("offline_money"))],
-			["출석 (연속)", "%d일 (%d일째)" % [int(GameState.stat("logins")) + 1, maxi(1, GameState.login_streak)]],
 			["업적", "%d / %d" % [GameState.achieved.size(), GameState.ACHIEVEMENTS.size()]],
 			["복장", "%d / %d" % [GameState.owned_costumes.size(), GameState.COSTUMES.size()]],
 		]

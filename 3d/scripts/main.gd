@@ -230,10 +230,6 @@ func _on_test_do(args: Array) -> void:
 		"loopcard":   # 회차 규칙 창 모양 확인용 (ddDo("loopcard:gold"))
 			var rk: String = p[1] if p.size() > 1 and GameState.LOOP_RULES.has(p[1]) else "sparkle"
 			hud.show_picture_popup("2회차 규칙: " + String(GameState.LOOP_RULES[rk][0]), "res://assets/comics/loop_%s.png" % rk, GameState.LOOP_RULES[rk][1], "좋아!", func(): pass)
-		"daily":   # 출석 카드 확인용 (ddDo("daily:연속일수")) — 어제 온 것처럼 바꾸고 다시 받기
-			GameState.login_day = GameState._yesterday()
-			GameState.login_streak = (int(p[1]) - 1) if p.size() > 1 else 1
-			_give_daily()
 		"welcome": hud.show_welcome(5 * 3600.0, 123456.0, func(): pass)   # 다녀오셨어요 창 모양 확인용 (돈은 안 줌)
 		"pyrsand":   # 디버그만: 피라미드 위 모래만 걷기
 			if GameState.debug and field.is_final:
@@ -380,31 +376,6 @@ func _on_title_start() -> void:
 		hud.show_welcome(float(off["secs"]), float(off["money"]), _after_offline)
 		return
 	_continue_start()
-
-
-## 12/21 리텐션: 출석 선물 — 화면을 막지 않는 작은 카드 + 동전 (시작 배너와 겹치지 않게 조금 뒤에)
-func _give_daily() -> void:
-	var d := GameState.take_daily()
-	if d.is_empty():
-		return
-	await get_tree().create_timer(4.0).timeout
-	var waited := 0.0
-	while (cutscene.visible or hud.popup_open() or _title) and waited < 600.0:   # 만화·창 뒤에 가려지지 않게 끝난 뒤에
-		await get_tree().create_timer(0.5).timeout
-		waited += 0.5
-	if waited > 0.0:
-		await get_tree().create_timer(1.5).timeout
-	var st := int(d["streak"])
-	var line := "사막 진주 +%d · 돈 +%s" % [int(d["pearls"]), GameState.fmt(float(d["money"]))]
-	if st % 7 == 6:
-		line += "   (내일 오면 진주 듬뿍!)"
-	elif st % 3 == 2:
-		line += "   (내일 오면 진주 하나 더)"
-	hud.show_item_card(UISkin.icon("pearl"), "출석 %d일째!" % st if st > 1 else "오늘도 와 줬다냥!", line, Color(1.0, 0.85, 0.5), 5.0)
-	hud.coin_fly(get_viewport().get_visible_rect().size * Vector2(0.5, 0.35), 8 if st % 7 != 0 else 20)
-	Sfx.play("jingle_rare" if st % 7 == 0 else "chime", 1.0, -4.0)   # 7일째는 더 크게
-	if not partners.is_empty():
-		miu_say("daily", "또 왔다냥! 기다렸다냥~" if st > 1 else "오늘도 같이 파자냥!", true)
 
 
 func _after_offline() -> void:
@@ -804,7 +775,6 @@ func start_stage() -> void:
 
 
 func _continue_start() -> void:
-	_give_daily()
 	if GameState.stage == 1 and _try_comic("intro"):
 		return
 	if field.is_final and _try_comic("pyramid"):
