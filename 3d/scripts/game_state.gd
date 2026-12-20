@@ -1041,6 +1041,12 @@ func upgrade_preview(key: String) -> String:
 	levels[key] = level(key) + 1
 	var nxt := _effect_value(key)
 	levels[key] = level(key) - 1
+	# "포대 값 187 → 포대 값 218" → "포대 값 187 → 218" (12/21: 줄이 길어 상인 창에서 넘침)
+	var cut := nxt.rfind(" ")
+	while cut > 0 and not cur.begins_with(nxt.substr(0, cut + 1)):
+		cut = nxt.rfind(" ", cut - 1)
+	if cut > 0:
+		nxt = nxt.substr(cut + 1)
 	# 레벨 단계가 다음 레벨이면 강조, 아니면 다음 목표를 짧게 (사고 싶은 이유가 숫자 말고도 보이게)
 	var ms := milestone_next(key)
 	if not ms.is_empty():
@@ -1059,8 +1065,8 @@ func _effect_value(key: String) -> String:
 		"partner": return "초당 %.1f회" % (1.0 / partner_interval())
 		"drill": return "피해 " + fmt(drill_damage())
 		"pour": return "초당 " + fmt(pour_rate())
-		"sack": return "포대 " + fmt(sack_size())
-		"price": return "포대 " + fmt(sack_value())
+		"sack": return "한 포대 " + fmt(sack_size())     # 12/21: 둘 다 '포대 n'이라 개수인지 값인지 헷갈림
+		"price": return "포대 값 " + fmt(sack_value())
 		"glass_price": return "유리 " + fmt(glass_price())
 		"kiln_speed": return "굽기 ×%.1f" % (1.0 + 0.3 * level("kiln_speed"))
 		"craft_speed": return "×%.1f" % (1.0 + 0.3 * level("craft_speed"))
