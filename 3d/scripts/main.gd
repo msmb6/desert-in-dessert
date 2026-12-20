@@ -401,7 +401,8 @@ func _give_daily() -> void:
 	elif st % 3 == 2:
 		line += "   (내일 오면 진주 하나 더)"
 	hud.show_item_card(UISkin.icon("pearl"), "출석 %d일째!" % st if st > 1 else "오늘도 와 줬다냥!", line, Color(1.0, 0.85, 0.5), 5.0)
-	hud.coin_fly(get_viewport().get_visible_rect().size * Vector2(0.5, 0.35), 8)
+	hud.coin_fly(get_viewport().get_visible_rect().size * Vector2(0.5, 0.35), 8 if st % 7 != 0 else 20)
+	Sfx.play("jingle_rare" if st % 7 == 0 else "chime", 1.0, -4.0)   # 7일째는 더 크게
 	if not partners.is_empty():
 		miu_say("daily", "또 왔다냥! 기다렸다냥~" if st > 1 else "오늘도 같이 파자냥!", true)
 
