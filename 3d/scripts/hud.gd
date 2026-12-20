@@ -2294,7 +2294,7 @@ func toggle_achievements() -> void:
 const ACH_ICON := {"sand": "sand", "needles": "needle", "sacks": "sack", "builds": "build", "glass": "glass",
 	"affection": "nefer", "both_love": "sekhmet", "blessings": "nefer", "gifts": "dessert", "events": "leila",
 	"orders": "merchant", "sales": "coin", "chests": "ach", "dex": "ach", "bricks": "build", "crafts": "glass",
-	"pets": "miu", "ults": "ult", "sparkles": "skill", "loop": "flag", "cleared": "flag"}
+	"pets": "miu", "logins": "pearl", "ults": "ult", "sparkles": "skill", "loop": "flag", "cleared": "flag"}
 
 func craft_tex(id: String) -> Texture2D:
 	var path := "res://assets/ui/craft/%s.png" % id

@@ -148,6 +148,8 @@ const ACHIEVEMENTS := [
 	{"id": "sparkle_1", "name": "반짝이 사냥꾼",  "desc": "반짝이 10개 줍기",        "stat": "sparkles",  "goal": 10,      "reward": {"pearls": 2}},
 	{"id": "pet_1",     "name": "골골송",        "desc": "고양이 50번 쓰다듬기",     "stat": "pets",      "goal": 50,      "reward": {"pearls": 2}},
 	{"id": "order_1",   "name": "단골 손님",      "desc": "주문 10개 납품하기",       "stat": "orders",    "goal": 10,      "reward": {"pearls": 2, "costume": "sek_swim"}},
+	{"id": "login_3",   "name": "또 보자냥",      "desc": "3일 출석하기",            "stat": "logins",    "goal": 3,       "reward": {"pearls": 2}},   # 12/21 출석
+	{"id": "login_7",   "name": "사막의 단골",    "desc": "7일 출석하기",            "stat": "logins",    "goal": 7,       "reward": {"pearls": 4}},
 	# 숨은 업적 (달성 전엔 ??? 로 보임)
 	{"id": "bless_1",   "name": "축복받은 손",    "desc": "히로인의 축복 15번 받기",  "stat": "blessings", "goal": 15,      "reward": {"pearls": 3}, "hidden": true},
 	{"id": "both_love", "name": "두 마리 토끼",   "desc": "두 히로인 모두 호감도 Lv.4", "stat": "both_love", "goal": 4,      "reward": {"pearls": 5}, "hidden": true},
