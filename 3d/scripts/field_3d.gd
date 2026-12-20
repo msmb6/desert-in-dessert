@@ -398,7 +398,7 @@ func pyr_cover_left() -> int:
 
 
 ## 피라미드 마지막 몇 %: 남은 돌 몇 칸 찾아 헤매는 꼬리(봇: 마지막 10%에 3분 반) 대신 한꺼번에 무너짐 (12/16)
-const CRUMBLE_AT := 0.04
+const CRUMBLE_AT := 0.12   # 12/21: 0.04였을 땐 80%대부터 모래 밑 돌 찾기만 10분 (봇) → 88%에서 나머지가 무너짐
 
 func _crumble_rest(value: float) -> float:
 	var g := 0.0
