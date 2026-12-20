@@ -1236,6 +1236,10 @@ func _update_goal_and_hint(delta: float) -> void:
 		_check_shovel_unlock()
 		hud.set_goal(_goal_text())
 		_update_guide()
+		if _tool_before_storm != "" and GameState.ult_active != "ult_storm":
+			var back := _tool_before_storm
+			_tool_before_storm = ""
+			set_tool(back)
 	# 10%마다 마일스톤: 배너 + 소리 + 작은 보너스
 	if not field.is_final and not input_blocked:
 		var m := int(field.progress() * 10.0)
@@ -1860,6 +1864,8 @@ func _on_chest_opened(pos: Vector3, rarity: String) -> void:
 
 
 # ── 필살기 ────────────────────────────────────────────────
+var _tool_before_storm := ""
+
 func _use_ult() -> void:
 	if input_blocked or dessert.visible or hud.popup_open():
 		return
@@ -1867,6 +1873,8 @@ func _use_ult() -> void:
 	if id == "":
 		return
 	if id == "ult_storm":
+		if tool != "vacuum":
+			_tool_before_storm = tool   # 12/21: 드릴로 벽돌을 깨다 폭풍을 쓰면 끝난 뒤 다시 드릴로
 		set_tool("vacuum")     # 모래 폭풍은 청소기 흡입구·속도에 걸림 → 쓰는 동안 청소기로 고정
 	hud.show_banner("필살기!  %s" % GameState.SKILLS[id]["name"])
 	miu_say("ult_" + id, {"ult_storm": "모래 폭풍이다냥! 다 빨아들여라냥!", "ult_cats": "고양이 총출동이다냥! 냥냥냥!", "ult_quake": "땅이 흔들린다냥!! 모래가 와르르!"}.get(id, "필살기다냥!"), true)
