@@ -2523,6 +2523,7 @@ func _refresh_achievements() -> void:
 			["도감", "%d / %d" % [GameState.dex_count(), GameState.DEX.size()]],
 			["누적 판매액", GameState.fmt(GameState.total_sales)],
 			["자리 비운 동안 번 돈", GameState.fmt(GameState.stat("offline_money"))],
+			["출석 (연속)", "%d일 (%d일째)" % [int(GameState.stat("logins")) + 1, maxi(1, GameState.login_streak)]],
 			["업적", "%d / %d" % [GameState.achieved.size(), GameState.ACHIEVEMENTS.size()]],
 			["복장", "%d / %d" % [GameState.owned_costumes.size(), GameState.COSTUMES.size()]],
 		]
