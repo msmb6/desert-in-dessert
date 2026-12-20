@@ -1236,10 +1236,6 @@ func _update_goal_and_hint(delta: float) -> void:
 		_check_shovel_unlock()
 		hud.set_goal(_goal_text())
 		_update_guide()
-		if _tool_before_storm != "" and GameState.ult_active != "ult_storm":
-			var back := _tool_before_storm
-			_tool_before_storm = ""
-			set_tool(back)
 	# 10%마다 마일스톤: 배너 + 소리 + 작은 보너스
 	if not field.is_final and not input_blocked:
 		var m := int(field.progress() * 10.0)
@@ -1996,6 +1992,10 @@ func _process_body(delta: float) -> void:
 	_cash_cd -= delta
 	_brick_sfx_cd -= delta
 	GameState.tick_ult(delta)
+	if _tool_before_storm != "" and GameState.ult_active != "ult_storm":   # 폭풍이 끝나면 쓰던 도구로
+		var back := _tool_before_storm
+		_tool_before_storm = ""
+		set_tool(back)
 	GameState.tick_orders(delta)
 	GameState.tick_auto_sell(delta)
 	workshop.labels_visible = not _title and _intro_t < 0.0
