@@ -2832,7 +2832,8 @@ func _build_dock() -> void:
 		b.custom_minimum_size = Vector2(86, 34)
 		_style_button(b, 14, "green")
 		b.icon = UISkin.icon("coin")
-		b.expand_icon = true
+		b.expand_icon = false
+		b.add_theme_constant_override("icon_max_width", 16)   # 값이 '15.38K'처럼 길면 동전이 점처럼 찌그러지던 것 (12/21)
 		h.add_child(b)
 		var entry := {"key": "", "row": row, "icon": ic, "name": nm, "eff": ef, "btn": b}
 		b.pressed.connect(func(): _dock_buy(entry))
