@@ -388,6 +388,12 @@ func _give_daily() -> void:
 	if d.is_empty():
 		return
 	await get_tree().create_timer(4.0).timeout
+	var waited := 0.0
+	while (cutscene.visible or hud.popup_open() or _title) and waited < 600.0:   # 만화·창 뒤에 가려지지 않게 끝난 뒤에
+		await get_tree().create_timer(0.5).timeout
+		waited += 0.5
+	if waited > 0.0:
+		await get_tree().create_timer(1.5).timeout
 	var st := int(d["streak"])
 	var line := "사막 진주 +%d · 돈 +%s" % [int(d["pearls"]), GameState.fmt(float(d["money"]))]
 	if st % 7 == 6:
