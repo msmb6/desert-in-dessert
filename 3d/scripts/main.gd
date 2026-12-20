@@ -1481,7 +1481,7 @@ func _update_guide() -> void:
 			if _dsc_cd <= 0:     # 밭 전체를 훑으니 안내 갱신 4번에 한 번(1초)만
 				_dsc_cd = 4
 				_dsc = field.diggable_stone_count()
-		if field.progress() > 0.5 and _dsc < 40:
+		if field.progress() > 0.5 and field.pyr_left > 0 and _dsc < 40:
 			hint = "\n남은 돌은 모래 밑에 — 모래를 걷어 내요"
 		hud.set_guide(_stage_title(), "피라미드 무너뜨리기  %d%%" % int(field.progress() * 100.0) + hint, field.progress(), "", false, "build")
 	elif field.needle_col >= 0 and not field.needle_done:
