@@ -42,12 +42,15 @@ func _make(name: String, scale: float) -> Node3D:
 func scatter(count := 26) -> void:
 	_rng.seed = 777
 	for c in get_children():
+		remove_child(c)
 		c.queue_free()
 	_drops.clear()
 	for k in count:
 		var n := _make(FOODS[k % FOODS.size()], _rng.randf_range(4.0, 7.5))
 		if n:
 			n.position = _random_spot()
+	# 최적화(12/21): 클리어 뒤 2회차부터 디저트 26개가 따로따로라 그리기 호출이 ~660 → ~1080 → 한 덩어리
+	MeshBaker.bake(self, [], true)
 
 
 ## 하늘에서 쏟아짐
