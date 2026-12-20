@@ -94,7 +94,7 @@ func _ready() -> void:
 	probe.clear()
 	flame.name = "Flame"
 	add_child(flame)
-	MeshBaker.unmetal(self)   # 12/21: Kenney 모델이 metallic 1이라 거무스름하던 것
+	# (12/21 시험: 장식도 금속 0으로 해 봤더니 석상이 하얗게 뜨고 야자수가 민트색 → 원래 톤이 더 나아서 그대로)
 	MeshBaker.bake(self, [flame], true)   # 최적화(12/17): 야자수·선인장·바위 수십 개 → 재질별 한 덩어리
 
 
