@@ -1236,6 +1236,8 @@ func partner_damage() -> float:
 	return drill_damage() * (1.5 if level("partner") >= 8 else 0.5)
 
 func cat_count() -> int:
+	if loop > 1:
+		return MAX_CATS   # 12/21: 2회차 1장에 고양이가 1마리로 줄어 '강화 유지'인데 오히려 약해진 느낌 → 모은 고양이는 그대로
 	return clampi(stage, 1, MAX_CATS)   # 스테이지를 깰 때마다 한 마리씩 늘어남
 
 func bag_size() -> float:            # 봉투 하나에 담기는 모래
