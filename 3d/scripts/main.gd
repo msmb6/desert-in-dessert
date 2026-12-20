@@ -1442,7 +1442,11 @@ func _update_guide() -> void:
 		var cov := field.pyr_cover_left()
 		hud.set_guide(_stage_title(), "피라미드 꼭대기까지 모래 %d층 걷어 내기" % cov, 1.0 - float(cov) / maxf(1.0, float(field.depth_max + 3)), "", false, "needle")
 	elif field.is_final:
-		hud.set_guide(_stage_title(), "피라미드 무너뜨리기  %d%%" % int(field.progress() * 100.0), field.progress(), "", false, "build")
+		# 12/21 봇 플레이: 80%를 넘기면 남은 돌 대부분이 흘러내린 모래 밑에 묻혀 평평한 모래밭만 보임 → 할 일을 알려 줌
+		var hint := ""
+		if field.progress() > 0.5 and field.diggable_stone_count() < 40:
+			hint = "\n남은 돌은 모래 밑에 — 모래를 걷어 내요"
+		hud.set_guide(_stage_title(), "피라미드 무너뜨리기  %d%%" % int(field.progress() * 100.0) + hint, field.progress(), "", false, "build")
 	elif field.needle_col >= 0 and not field.needle_done:
 		hud.set_guide(_stage_title(), "가운데를 파서 제단까지!" + _next_teaser(), 1.0 - float(field.top[field.needle_col]) / maxf(1.0, float(field.depth_max)), "", false, "needle")   # 오른쪽 위 '제단까지 n층' 막대와 같은 값
 	else:
