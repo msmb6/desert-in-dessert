@@ -621,7 +621,9 @@ func _nearest_in(from: Vector3, cx: int, cz: int, win: int) -> Vector3:
 			var p := col_pos(i)
 			var s := Vector2(p.x, p.z).distance_to(f) + top[i] * LAYER_H * 0.3
 			if top_type(i) != SAND:
-				s += 3.0
+				# 마지막 산에선 피라미드 돌이 목표라 오히려 돌 먼저 (12/21 봇: 고양이 다섯 마리가 둘레 모래만 파고
+				# 드러난 돌 60개는 2분 넘게 아무도 안 건드림 → 손을 놓으면 진행이 멈춤)
+				s += -2.0 if (is_final and top_type(i) == STONE) else 3.0
 			# 우뚝 선 모래 기둥(이웃보다 2층 넘게 높음)은 먼저 — 고양이가 낮은 곳만 파서 둘레에
 			# 안식각(56°) 그대로 버티는 기둥이 높게 남던 것 (12/18)
 			var lo := top[i]
