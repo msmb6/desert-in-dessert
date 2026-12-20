@@ -32,6 +32,7 @@ func _make(name: String, scale: float) -> Node3D:
 	if not ResourceLoader.exists(path):
 		return null
 	var n: Node3D = (load(path) as PackedScene).instantiate()
+	MeshBaker.unmetal(n)   # Kenney 재질은 metallic 1이라 회색 돌덩이처럼 보였음 (12/21)
 	n.scale = Vector3.ONE * scale
 	n.rotation.y = _rng.randf() * TAU
 	add_child(n)

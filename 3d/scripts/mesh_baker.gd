@@ -90,3 +90,23 @@ static func _canon(mat: Material) -> Material:
 	if not _alias.has(key):
 		_alias[key] = mat
 	return _alias[key]
+
+
+## Kenney 모델(Food Kit·Nature Kit) 재질은 metallic 1이라 사막 하늘을 비춰 회색·거무스름하게 보였음 (12/21)
+## → 금속 0 사본으로 바꿔 끼움 (같은 재질은 사본 하나를 같이 씀 — 합치기도 그대로 됨)
+static var _mat_fix := {}
+
+static func unmetal(n: Node) -> void:
+	for c in n.get_children():
+		unmetal(c)
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh:
+		var mi := n as MeshInstance3D
+		for k in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(k)
+			if m is BaseMaterial3D and (m as BaseMaterial3D).metallic > 0.5:
+				if not _mat_fix.has(m):
+					var d: BaseMaterial3D = m.duplicate()
+					d.metallic = 0.0
+					d.roughness = 0.8
+					_mat_fix[m] = d
+				mi.set_surface_override_material(k, _mat_fix[m])
