@@ -90,6 +90,7 @@ var pyr_total := 0
 var pyr_destroyed := false   # 끝판 클리어 신호를 이미 보냈는지 (저장 안 함 — 불러온 뒤 0이면 다시 한 번 보냄)
 var peak := 0                 # 남은 가장 높은 층 (캐시)
 var _peak_dirty := false
+var _pyr_dirty := false
 var _peak_cd := 0.0
 var _brick_announced := false
 
@@ -525,7 +526,7 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 	if pyr_changed:
 		if is_final and pyr_left > 0 and float(pyr_left) <= float(pyr_total) * CRUMBLE_AT:
 			gained += _crumble_rest(value)
-		_recalc_pyr_top()
+		_pyr_dirty = true    # 최적화(12/21): 흡입할 때마다 밭 전체를 훑던 것 → 꼭대기 높이처럼 0.3초에 한 번 (값은 표시용)
 	progress_changed.emit(progress())
 	if gained > 0.0:
 		absorbed.emit(gained, center)
@@ -752,6 +753,9 @@ func _process_body(delta: float) -> void:
 		_peak_cd = 0.3
 		_peak_dirty = false
 		_recalc_peak()
+		if _pyr_dirty and not pyr_destroyed:
+			_pyr_dirty = false
+			_recalc_pyr_top()
 	GameState.prof_add("field.peak", _t_pk)
 
 
