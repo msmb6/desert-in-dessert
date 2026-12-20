@@ -1086,14 +1086,25 @@ func _show_victory() -> void:
 	dessert_world.rain(70)
 	hud.show_banner("…어라? 하늘에서 디저트가?!")
 	await get_tree().create_timer(4.5).timeout
+	# 12/21 도파민: 회차마다 '이번엔 얼마나 빨랐나'가 보이게
+	var took := GameState.stat("playtime") - GameState.stat("loop_start")
+	var best := GameState.stat("loop_best")
+	var tline := "이번 회차: %s" % GameState.fmt_time(took)
+	if best > 0.0 and took < best:
+		tline += "  — 최고 기록! (%s 단축)" % GameState.fmt_time(best - took)
+	elif best > 0.0:
+		tline += "  (최고 %s)" % GameState.fmt_time(best)
+	if took > 1.0 and (best <= 0.0 or took < best):
+		GameState.stats["loop_best"] = took
 	hud.show_popup("클리어!",
-		"피라미드를 무너뜨리고 바늘을 완성했다!\n지금까지 모은 모래: %s" % GameState.fmt(GameState.stat("sand")),
+		"피라미드를 무너뜨리고 바늘을 완성했다!\n%s\n지금까지 모은 모래: %s" % [tline, GameState.fmt(GameState.stat("sand"))],
 		[["%d회차 시작 (강화 유지, 모래 값 +25%%, 새 규칙)" % (GameState.loop + 1), _new_game_plus], ["피라미드 다시", _replay_final]])
 
 
 func _new_game_plus() -> void:
 	GameState.stage = 1
 	GameState.loop += 1
+	GameState.stats["loop_start"] = GameState.stat("playtime")
 	GameState.set_stat("loop", GameState.loop)
 	GameState.save_game()
 	SandField3D.clear_save()
