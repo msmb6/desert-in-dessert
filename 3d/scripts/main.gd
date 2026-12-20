@@ -1362,6 +1362,9 @@ func _check_feature_tips(delta: float) -> void:
 			return
 
 
+var _dsc := 999      # 드러난 피라미드 돌 수 (1초마다)
+var _dsc_cd := 0
+
 func _update_guide() -> void:
 	_check_feature_tips(0.25)
 	var G := GameState
@@ -1473,7 +1476,12 @@ func _update_guide() -> void:
 	elif field.is_final:
 		# 12/21 봇 플레이: 80%를 넘기면 남은 돌 대부분이 흘러내린 모래 밑에 묻혀 평평한 모래밭만 보임 → 할 일을 알려 줌
 		var hint := ""
-		if field.progress() > 0.5 and field.diggable_stone_count() < 40:
+		if field.progress() > 0.5:
+			_dsc_cd -= 1
+			if _dsc_cd <= 0:     # 밭 전체를 훑으니 안내 갱신 4번에 한 번(1초)만
+				_dsc_cd = 4
+				_dsc = field.diggable_stone_count()
+		if field.progress() > 0.5 and _dsc < 40:
 			hint = "\n남은 돌은 모래 밑에 — 모래를 걷어 내요"
 		hud.set_guide(_stage_title(), "피라미드 무너뜨리기  %d%%" % int(field.progress() * 100.0) + hint, field.progress(), "", false, "build")
 	elif field.needle_col >= 0 and not field.needle_done:
