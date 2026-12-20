@@ -115,6 +115,7 @@ var hot_btns := {}          # id -> Button
 var _hold_key := ""         # 업그레이드 버튼을 누르고 있는 중이면 그 키 (연속 구매)
 var _hold_t := 0.0
 var _shown_money := 0.0
+var _money_hold := 0.0     # 아직 '받기' 안 누른 보상 몫 — 돈 칸에서 빼고 보여 줌 (12/21: 다녀오셨어요 창 뒤에서 이미 늘어 있던 것)
 var _money_pop := 0.0
 
 var _sale_acc := 0.0
@@ -3331,7 +3332,7 @@ func coin_fly(from: Vector2, count: int = 10) -> void:
 
 ## 돈은 바로 바뀌지 않고 굴러 올라감. 늘어날 때 살짝 커졌다 돌아옴
 func _update_money_counter(delta: float) -> void:
-	var target := GameState.money
+	var target := maxf(0.0, GameState.money - _money_hold)
 	if target > _shown_money + 0.5:
 		_money_pop = 1.0
 	if absf(target - _shown_money) < 0.5 or target < _shown_money:
@@ -3410,8 +3411,11 @@ func _build_popup() -> void:
 
 ## 12/18 도파민: 돌아왔을 때 '다녀오셨어요!'를 글 한 줄 대신 그림 + 돈이 차오르는 숫자로
 func show_welcome(secs: float, money: float, cb: Callable) -> void:
+	_money_hold = money
+	_shown_money = maxf(0.0, GameState.money - money)
 	show_popup("다녀오셨어요!", "", [["받기", func():
 		coin_fly(get_viewport().get_visible_rect().size * 0.5, 14)
+		get_tree().create_timer(0.65).timeout.connect(func(): _money_hold = 0.0)   # 동전이 돈 칸에 닿을 무렵 굴러 올라감
 		cb.call()]])
 	var path := "res://assets/ui/welcome.png"
 	if ResourceLoader.exists(path):
