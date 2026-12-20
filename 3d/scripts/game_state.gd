@@ -424,6 +424,35 @@ func _today() -> String:
 	var d := Time.get_date_dict_from_system()
 	return "%04d-%02d-%02d" % [d["year"], d["month"], d["day"]]
 
+## 12/21 리텐션: 출석 — 하루 첫 접속에 작은 선물. 이어서 오면 3일째·7일째에 진주가 더
+var login_day := ""
+var login_streak := 0
+
+func _yesterday() -> String:
+	var d := Time.get_date_dict_from_system()
+	var u := Time.get_unix_time_from_datetime_dict({"year": d["year"], "month": d["month"], "day": d["day"], "hour": 12, "minute": 0, "second": 0}) - 86400
+	var y := Time.get_date_dict_from_unix_time(u)
+	return "%04d-%02d-%02d" % [y["year"], y["month"], y["day"]]
+
+## 오늘 처음이면 보상을 주고 {streak, pearls, money}, 아니면 {} (게임을 처음 시작한 날은 날짜만 적음)
+func take_daily() -> Dictionary:
+	var t := _today()
+	if login_day == t:
+		return {}
+	var first := login_day == ""
+	login_streak = login_streak + 1 if login_day == _yesterday() else 1
+	login_day = t
+	if first:
+		save_game()
+		return {}
+	var p := 1 + (1 if login_streak % 3 == 0 else 0) + (2 if login_streak % 7 == 0 else 0)
+	var m := floorf(sack_value() * 20.0)
+	pearls += p
+	add_money(m)
+	add_stat("logins", 1)
+	save_game()
+	return {"streak": login_streak, "pearls": p, "money": m}
+
 ## 대화로 오르는 호감도는 하루 3번까지 (그 뒤엔 대화만, 호감도는 안 오름 — 12/14)
 const TALK_DAILY := 3
 var talk_day := ""
@@ -1585,7 +1614,7 @@ func save_game() -> void:
 		"claimed": claimed,
 		"pearls": pearls,
 		"deal_day": deal_day, "deal_left": deal_left, "auto_sell": auto_sell,
-		"talk_day": talk_day, "talk_n": talk_n,
+		"talk_day": talk_day, "talk_n": talk_n, "login_day": login_day, "login_streak": login_streak,
 		"owned_costumes": owned_costumes,
 		"equipped": equipped,
 		"equipped_ult": equipped_ult,
@@ -1660,6 +1689,8 @@ func load_game() -> void:
 	deal_day = String(data.get("deal_day", ""))
 	deal_left = int(data.get("deal_left", DEAL_PER_DAY))
 	talk_day = String(data.get("talk_day", ""))
+	login_day = String(data.get("login_day", ""))
+	login_streak = int(data.get("login_streak", 0))
 	var tn = data.get("talk_n", {})
 	talk_n = tn if typeof(tn) == TYPE_DICTIONARY else {}
 	auto_sell = bool(data.get("auto_sell", false))
