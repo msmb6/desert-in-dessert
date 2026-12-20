@@ -340,14 +340,14 @@ func _build_bottom() -> void:
 	bt.visible = false     # 통 그림만으로 충분 (이름은 마우스를 올리면)
 	bin_view.tooltip_text = "모래 통 — 가득 차면 눌러서 포대에 담아요"
 	add_child(bt)
-	var help := _label(Label.new(), 12, Color(1, 0.95, 0.85, 0.95))
+	var help := _label(Label.new(), 14, Color(1, 0.97, 0.9, 1.0))   # 12→14: 모래 위 12px는 1024 창에서 거의 안 읽힘 (12/21)
 	controls_help = help    # 처음 3분만 보이고 사라짐 (익숙해지면 글자만 차지함. F1 도움말에 그대로 있음)
-	help.text = "Space 손 떼고 계속  ·  WASD 이동  ·  휠 확대  ·  우클릭 회전"
-	help.add_theme_constant_override("outline_size", 6)
-	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+	help.text = "Space = 손 떼도 계속 파기  ·  WASD 이동  ·  휠 확대  ·  우클릭 회전"
+	help.add_theme_constant_override("outline_size", 7)
+	help.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.03, 0.95))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help.position = Vector2(180, 704)   # 단축바 바로 밑에 붙어 겹쳐 보이던 것 (12/17)
-	help.size = Vector2(1100, 14)
+	help.position = Vector2(180, 701)   # 단축바 바로 밑에 붙어 겹쳐 보이던 것 (12/17)
+	help.size = Vector2(1100, 18)
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	help.name = "Help"
 	add_child(help)
