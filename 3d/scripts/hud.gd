@@ -2346,7 +2346,7 @@ func dex_tex(id: String) -> Texture2D:
 
 
 ## 보물 그림 카드: 상자를 열면 가운데 위에 그림 + 이름이 톡 튀어나왔다 사라짐 (글자 리본보다 한눈에)
-func show_item_card(tex: Texture2D, title: String, line: String, col: Color) -> void:
+func show_item_card(tex: Texture2D, title: String, line: String, col: Color, hold := 2.4) -> void:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", UISkin.window("", 12))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2380,7 +2380,7 @@ func show_item_card(tex: Texture2D, title: String, line: String, col: Color) -> 
 	p.scale = Vector2(0.3, 0.3)
 	var tw := p.create_tween()
 	tw.tween_property(p, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(2.4)
+	tw.tween_interval(hold)
 	tw.tween_property(p, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(p.queue_free)
 
