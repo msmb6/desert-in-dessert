@@ -3416,6 +3416,8 @@ func show_welcome(secs: float, money: float, cb: Callable) -> void:
 	_money_hold = money
 	_shown_money = maxf(0.0, GameState.money - money)
 	show_popup("다녀오셨어요!", "", [["받기", func():
+		if _body_tw and _body_tw.is_valid():
+			_body_tw.kill()
 		coin_fly(get_viewport().get_visible_rect().size * 0.5, 14)
 		get_tree().create_timer(0.65).timeout.connect(func(): _money_hold = 0.0)   # 동전이 돈 칸에 닿을 무렵 굴러 올라감
 		cb.call()]])
@@ -3427,6 +3429,7 @@ func show_welcome(secs: float, money: float, cb: Callable) -> void:
 	var head := "고양이들이 %s 동안 일했어요\n" % GameState.fmt_time(secs)
 	popup_body.add_theme_font_size_override("font_size", 22)
 	var tw := popup_body.create_tween()
+	_body_tw = tw
 	tw.tween_method(func(x: float): popup_body.text = head + "돈 +" + GameState.fmt(x), 0.0, money, 1.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func(): Sfx.play("cash", 1.0, -4.0))
 	_popup_box.reset_size()
@@ -3458,7 +3461,12 @@ func show_help() -> void:
 	_popup_box.reset_size()
 
 
+var _body_tw: Tween     # '다녀오셨어요' 숫자 차오르기 — 다음 창이 뜨면 멈춤 (12/21: 받기를 바로 누르면 남은 tween이 클리어 창 글을 덮어씀)
+
 func show_popup(title: String, body: String, buttons: Array) -> void:
+	if _body_tw and _body_tw.is_valid():
+		_body_tw.kill()
+	_body_tw = null
 	tree_root.visible = false
 	ach_root.visible = false
 	close_window()
