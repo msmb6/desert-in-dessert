@@ -54,9 +54,26 @@ func scatter(count := 26) -> void:
 	MeshBaker.bake(self, [], true)
 
 
+var _old: Array = []        # 지난 회차에 쏟아졌던 것
+var _settle := false
+
+## 다 떨어지면: 지난 회차 것은 치우고 이번 것만 한 덩어리로
+## (12/23: 회차마다 70개씩 쌓이기만 해서 7회차엔 그리기 호출이 660 → 4500이었음)
+func _settle_down() -> void:
+	_settle = false
+	for c in _old:
+		if is_instance_valid(c):
+			remove_child(c)
+			c.queue_free()
+	_old = []
+	MeshBaker.bake(self, [], true)
+
+
 ## 하늘에서 쏟아짐
 func rain(count := 60) -> void:
 	_rng.randomize()
+	_old = get_children()
+	_settle = true
 	for k in count:
 		var n := _make(FOODS[_rng.randi() % FOODS.size()], _rng.randf_range(4.0, 8.0))
 		if n == null:
@@ -74,6 +91,8 @@ func _process(delta: float) -> void:
 
 
 func _process_body(delta: float) -> void:
+	if _settle and _drops.is_empty():
+		_settle_down()
 	var fx = get_parent().get("fx")
 	for i in range(_drops.size() - 1, -1, -1):
 		var d: Dictionary = _drops[i]
