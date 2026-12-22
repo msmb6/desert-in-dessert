@@ -1254,7 +1254,14 @@ func _update_altar_marker(on: bool) -> void:
 		return
 	var p := field.to_global(field.col_pos(field.needle_col))
 	var left := int(field.top[field.needle_col])
-	_altar_marker.position = p + Vector3(0, 1.6 + 0.12 * sin(_clock * 3.0), 0)
+	# 12/22 사용자: 화살표가 좀 더 위에 — 멀리서 볼수록 높이 띄워 모래·고양이·말풍선과 안 겹치게.
+	# 가까이 보다가 화면 위로 나가면 보이는 높이까지만 내림
+	var vh := get_viewport().get_visible_rect().size.y
+	var bob := 0.12 * sin(_clock * 3.0)
+	for lift: float in [1.6 + cam_dist * 0.1, 1.6 + cam_dist * 0.05, 1.6]:
+		_altar_marker.position = p + Vector3(0, lift + bob, 0)
+		if not camera.is_position_behind(_altar_marker.global_position) and camera.unproject_position(_altar_marker.global_position).y > vh * 0.12:
+			break
 	_altar_marker.text = "▼ %d층" % left if left > 0 else "▼ 제단!"
 	# 화면 밖이면 가장자리에 방향 표시
 	var vs := get_viewport().get_visible_rect().size
