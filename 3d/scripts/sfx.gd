@@ -89,6 +89,9 @@ func _ready() -> void:
 			variants[name] = list
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
+		# Godot 4.3 웹판은 "샘플" 재생을 할 때마다 객체 3개를 영영 안 버림 → 한 시간쯤 하면 게임이 멈춤 (12/23 원인 확인).
+		# 자주 나는 효과음만 스트림 방식으로. 음악·흡입·모래 소리는 몇 번 안 켜지므로 끊김에 강한 샘플 그대로 둠
+		p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 		add_child(p)
 		_players.append(p)
 	_loop.stream = streams["suction"]

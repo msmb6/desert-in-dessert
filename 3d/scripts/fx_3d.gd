@@ -46,31 +46,50 @@ func _make_layer(name: String, tex_path: String, additive: bool) -> void:
 	mi.multimesh = lm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
-	var L := {"mm": lm, "pos": PackedVector3Array(), "vel": PackedVector3Array(), "life": PackedFloat32Array(),
-		"max": PackedFloat32Array(), "size": PackedFloat32Array(), "grow": PackedFloat32Array(),
-		"col": PackedColorArray(), "grav": PackedFloat32Array(), "next": 0}
-	for k in ["pos", "vel"]:
-		(L[k] as PackedVector3Array).resize(FX_POOL)
-	for k in ["life", "max", "size", "grow", "grav"]:
-		(L[k] as PackedFloat32Array).resize(FX_POOL)
-	(L["col"] as PackedColorArray).resize(FX_POOL)
+	# 12/23: 예전엔 Dictionary 속 배열을 `(L[k] as PackedVector3Array).resize()`로 늘렸는데 복사본만 커져서 크기가 0 →
+	# 별·먼지·빛 고리가 한 번도 안 나왔음 (웹 배포판은 스크립트 오류를 안 보여 줘서 몰랐음)
+	var L := Layer.new()
+	L.mm = lm
+	L.setup(FX_POOL)
 	for i in FX_POOL:
 		lm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 	layers[name] = L
 
 
+class Layer:
+	var mm: MultiMesh
+	var pos := PackedVector3Array()
+	var vel := PackedVector3Array()
+	var life := PackedFloat32Array()
+	var maxl := PackedFloat32Array()
+	var size := PackedFloat32Array()
+	var grow := PackedFloat32Array()
+	var grav := PackedFloat32Array()
+	var col := PackedColorArray()
+	var next := 0
+	func setup(n: int) -> void:
+		pos.resize(n)
+		vel.resize(n)
+		life.resize(n)
+		maxl.resize(n)
+		size.resize(n)
+		grow.resize(n)
+		grav.resize(n)
+		col.resize(n)
+
+
 func _emit(name: String, at: Vector3, v: Vector3, life_s: float, size: float, grow: float, col: Color, grav := 0.0) -> void:
-	var L: Dictionary = layers[name]
-	var i: int = L["next"]
-	L["next"] = (i + 1) % FX_POOL
-	L["pos"][i] = at
-	L["vel"][i] = v
-	L["life"][i] = life_s
-	L["max"][i] = life_s
-	L["size"][i] = size
-	L["grow"][i] = grow
-	L["col"][i] = col
-	L["grav"][i] = grav
+	var L: Layer = layers[name]
+	var i := L.next
+	L.next = (i + 1) % FX_POOL
+	L.pos[i] = at
+	L.vel[i] = v
+	L.life[i] = life_s
+	L.maxl[i] = life_s
+	L.size[i] = size
+	L.grow[i] = grow
+	L.col[i] = col
+	L.grav[i] = grav
 
 
 ## 반짝이는 별 (축하·보물·제단)
@@ -96,30 +115,27 @@ func spawn_flash(at: Vector3, color: Color, size := 2.5) -> void:
 
 func _tick_layers(delta: float) -> void:
 	for name in layers:
-		var L: Dictionary = layers[name]
-		var lm: MultiMesh = L["mm"]
-		var life_a: PackedFloat32Array = L["life"]
+		var L: Layer = layers[name]
+		var lm := L.mm
+		var spark: bool = name == "spark"
 		for i in FX_POOL:
-			if life_a[i] <= 0.0:
+			if L.life[i] <= 0.0:
 				continue
-			life_a[i] -= delta
-			if life_a[i] <= 0.0:
+			L.life[i] -= delta
+			if L.life[i] <= 0.0:
 				lm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 				continue
-			var v: Vector3 = L["vel"][i]
-			v = v * (1.0 - delta * 1.8) + Vector3(0, -float(L["grav"][i]) * delta, 0)
-			L["vel"][i] = v
-			var p: Vector3 = L["pos"][i] + v * delta
-			L["pos"][i] = p
-			var sz: float = maxf(0.01, float(L["size"][i]) + float(L["grow"][i]) * delta)
-			L["size"][i] = sz
-			var t: float = life_a[i] / float(L["max"][i])
-			var c: Color = L["col"][i]
-			var a := c.a * clampf(t * 2.5, 0.0, 1.0)
-			var sc := sz * (1.0 + (0.25 * sin(_t * 20.0 + i) if name == "spark" else 0.0))
+			var v := L.vel[i] * maxf(0.0, 1.0 - delta * 1.8) + Vector3(0, -L.grav[i] * delta, 0)
+			L.vel[i] = v
+			var p := L.pos[i] + v * delta
+			L.pos[i] = p
+			var sz := maxf(0.01, L.size[i] + L.grow[i] * delta)
+			L.size[i] = sz
+			var t := L.life[i] / L.maxl[i]
+			var c := L.col[i]
+			var sc := sz * (1.0 + (0.25 * sin(_t * 20.0 + i) if spark else 0.0))
 			lm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(sc, sc, sc)), p))
-			lm.set_instance_color(i, Color(c.r, c.g, c.b, a))
-		L["life"] = life_a
+			lm.set_instance_color(i, Color(c.r, c.g, c.b, c.a * clampf(t * 2.5, 0.0, 1.0)))
 
 
 func _ready() -> void:
