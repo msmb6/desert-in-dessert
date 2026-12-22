@@ -187,6 +187,7 @@ func _on_test_do(args: Array) -> void:
 			for i in GameState.orders.size():
 				if GameState.fill_order(i):
 					break
+		"goods": GameState.buy_goods(p[1])     # ddDo("goods:vacuum") 상점 상품 사기
 		"first":     # 팝업 첫 버튼 (클리어 창에서 다음 회차로)
 			if hud.popup_open():
 				for c in hud.popup_buttons.get_children():
@@ -627,7 +628,7 @@ func set_tool(t: String) -> void:
 		return
 	if t == "vacuum" and not GameState.has_vacuum():
 		if GameState.stage >= 2:
-			hud.show_banner("청소기는 오른쪽 업그레이드 칸에서 살 수 있어요")
+			hud.show_banner("청소기는 레일라 상점에서 살 수 있어요")
 		return
 	if t == "drill" and not GameState.drill_unlocked:
 		return
@@ -722,10 +723,19 @@ func _check_shovel_unlock() -> void:
 		GameState.save_game()
 		set_tool("vacuum")
 		hud.show_item_card(UISkin.icon("tool_vacuum"), "새 도구: 청소기!", "Z = 청소기 (넓게, 돈이 잘 벌림) · X = 삽 (좁고 깊게)", Color(1.0, 0.85, 0.35))
+		hud.close_window()
 		miu_say("vacuum", "우와 청소기다냥! 이제 모래가 쑥쑥 빨려 들어간다냥!", true)
 		Sfx.play("jingle_rare", 1.0, -2.0)
 	if tool == "vacuum" and not GameState.has_vacuum():
 		set_tool("shovel")
+	if GameState.drill_unlocked and GameState.stage >= 3 and GameState.stat("drill_card") <= 0.0:
+		GameState.add_stat("drill_card", 1)
+		GameState.save_game()
+		hud.close_window()
+		hud.show_item_card(UISkin.icon("tool_drill"), "새 도구: 드릴!", "C = 드릴 (벽돌·돌을 빠르게 부숨, 모래는 거의 안 나옴)", Color(1.0, 0.85, 0.35))
+		miu_say("drill_new", "드릴이다냥! 벽돌이 나오면 C키로 바꿔 드르륵이다냥!", true)
+		Sfx.play("jingle_rare", 1.0, -2.0)
+		hud.set_tool(tool)
 
 
 ## 청소기 호스 끝 = 포대자루 (모래가 그리로 간다는 게 보이게)
@@ -857,12 +867,7 @@ func _open_heroine(who: String) -> void:
 
 func _on_brick_reached() -> void:
 	if not GameState.drill_unlocked:
-		GameState.drill_unlocked = true
-		GameState.save_game()
-		hud.show_item_card(UISkin.icon("tool_drill"), "새 도구: 드릴!", "C = 드릴 (벽돌·돌을 빠르게 부숨, 모래는 거의 안 나옴)", Color(1.0, 0.85, 0.35))
-		miu_say("brick", "냥! 딱딱한 벽돌이다냥. 레일라가 드릴을 빌려줬다냥! (C키)", true)
-		Sfx.play("jingle_rare", 1.0, -2.0)
-		hud.set_tool(tool)
+		miu_say("brick", "냥! 딱딱한 벽돌이다냥. 레일라 상점에서 드릴을 사 오자냥!", true)
 		return
 	hud.show_banner("벽돌 층에 도달했다!")
 	miu_say("brick", "냥! 딱딱해… 벽돌이다냥. 드릴(C)로 깨면 금방이다냥!", true)
@@ -901,7 +906,7 @@ func _check_new_events(delta: float) -> void:
 				continue   # 전에 이미 알려 줌 (단축바 빨간 점으로는 계속 보임)
 			GameState.events_announced.append(id)
 			GameState.save_game()
-			var where := "상인 수레" if e["who"] == "레일라" else "디저트 모드"
+			var where := "레일라 상점" if e["who"] == "레일라" else "디저트 모드"
 			var ico: String = {"네페르": "nefer", "세크메트": "sekhmet", "레일라": "leila"}.get(e["who"], "nefer")
 			hud.show_toast(ico, "새 이벤트!", "%s — '%s'  (%s)" % [e["who"], e["title"], where])
 			Sfx.play("jingle_love", 1.0, -4.0)
@@ -1322,7 +1327,7 @@ func _feature_tips() -> Array:
 		["quicksell", G.total_sales > 0.0 and G.has_building("research") and G.sacks >= 5,
 			"바로 팔기", "위쪽 포대 숫자를 누르면 바로 팔려요.", "none", "알겠어요"],
 		["autosell", G.auto_sell_unlocked(),
-			"자동 판매 계약", "켜 두면 레일라가 포대를 알아서 팔아 줘요.", "merchant", "상인 수레 열기"],
+			"자동 판매 계약", "켜 두면 레일라가 포대를 알아서 팔아 줘요.", "merchant", "상점 열기"],
 	]
 
 
@@ -1399,7 +1404,7 @@ func _update_guide() -> void:
 		target = "bin"
 	elif G.total_sales <= 0.0:
 		step = 3
-		text = "상인 수레에서 포대 팔기"
+		text = "상점에서 포대 팔기"
 		target = "merchant"
 	elif G.level("shovel") < 1:
 		step = 4
@@ -1463,8 +1468,20 @@ func _update_guide() -> void:
 			_complete_quest(q)
 			return
 		var qtext := String(q["text"])
-		if String(q["id"]) == "s3_drill" and not GameState.drill_unlocked:
-			qtext = "모래를 파서 벽돌 층 찾기 (닿으면 드릴이 생겨요)"   # 드릴이 아직 없는데 'C로 부수기'라 막막하던 것 (12/18)
+		# 설계도가 없으면 먼저 상점으로 (12/23). 돈이 모자라면 막대가 모은 만큼 참
+		var qtarget := String(q.get("target", ""))
+		var gid := ""
+		if String(q["kind"]) == "goods":
+			gid = String(q["key"])
+		elif String(q["kind"]) == "build" and not G.build_unlocked(String(q["key"])):
+			gid = "bp_" + String(q["key"])
+		elif String(q["id"]) == "s1_gift" and not G.build_unlocked("kiln"):
+			gid = "bp_kiln"
+		if gid != "" and not G.goods_item(gid).is_empty():
+			var gi := G.goods_item(gid)
+			qtext = "상점에서 '%s' 사기" % String(gi["name"])
+			qtarget = "merchant"
+			qp = 0.95 * minf(1.0, G.money / float(gi["cost"]))
 		if String(q["kind"]) == "progress":
 			qtext += "  (지금 %d%%)" % int(field.progress() * 100.0)   # 막대만으론 얼마 남았는지 감이 안 옴
 		if String(q["key"] if q.has("key") else "") == "orders":
@@ -1473,7 +1490,7 @@ func _update_guide() -> void:
 			if need_s > 0:
 				qtext = "포대를 %d개 모아 레일라 주문 납품  (%d / %d)" % [need_s, mini(G.sacks, need_s), need_s]
 				qp = 0.95 * minf(1.0, float(G.sacks) / float(need_s))
-		hud.set_guide("%s  ·  미우의 부탁 %d / %d" % [_stage_title(), qs.find(q) + 1, qs.size()], qtext, qp, String(q.get("target", "")), false, String(q["icon"]))
+		hud.set_guide("%s  ·  미우의 부탁 %d / %d" % [_stage_title(), qs.find(q) + 1, qs.size()], qtext, qp, qtarget, false, String(q["icon"]))
 		return
 	if field.is_final and field.pyr_cover_left() > 0 and field.progress() < 0.05:   # 12/18: 가장자리 돌 몇 개만 깨져도 "무너뜨리기 0%"로 바뀌어 피라미드가 안 보이는데 무너뜨리라고 함
 		# 피라미드가 모래에 묻혀 있는 동안은 0%에 멈춰 보여서 막힌 줄 앎 → 덮은 모래부터 안내 (12/16 봇 플레이)
@@ -1504,16 +1521,17 @@ const QUESTS := {
 		{"id": "s1_shovel_lv", "text": "삽 날 갈기를 Lv2까지", "icon": "tool_shovel", "kind": "level", "key": "shovel", "n": 2, "target": "dock:shovel"},
 		{"id": "s1_research", "text": "건설에서 '연구 책상' 짓기", "icon": "build", "kind": "build", "key": "research", "target": "build"},
 		{"id": "s1_skill", "text": "스킬 하나 배우기 (K)", "icon": "skill", "kind": "skill", "target": "skill"},
+		# 12/23 사용자: 청소기는 2장이 아니라 1장 중간에
+		{"id": "s1_vacuum", "text": "레일라 상점에서 '청소기' 사기", "icon": "tool_vacuum", "kind": "goods", "key": "vacuum", "target": "merchant"},
 		{"id": "s1_priest", "text": "건설에서 '제사장의 집' 짓기", "icon": "build", "kind": "build", "key": "priest", "target": "build"},
 		{"id": "s1_talk", "text": "디저트(Q)에서 네페르와 대화하기", "icon": "heart", "kind": "stat", "key": "talks", "n": 1, "target": "dessert"},
 		{"id": "s1_gift", "text": "용광로를 짓고 선물 1개 굽기", "icon": "dessert", "kind": "stat", "key": "crafts", "n": 1, "target": "build"},
 		# 12/15 자동 시험: 삽이 깊이 잘 파서 1장이 4분이면 끝남 → 산을 치우는 것(핵심 재미) 자체를 목표로
-		{"id": "s1_clear", "text": "모래산을 40% 치우기", "icon": "sand", "kind": "progress", "n": 0.40},
+		{"id": "s1_clear", "text": "모래산을 55% 치우기", "icon": "sand", "kind": "progress", "n": 0.55},
 		{"id": "s1_cap", "text": "업그레이드 하나를 한계(Lv3)까지", "icon": "arrow_up", "kind": "cap"},
 	],
 	2: [
-		{"id": "s2_vacuum", "text": "업그레이드 칸에서 '청소기' 사기", "icon": "tool_vacuum", "kind": "level", "key": "vacuum", "n": 1, "target": "dock:vacuum"},
-		{"id": "s2_radius", "text": "흡입구 크기를 Lv2까지", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 2, "target": "dock:radius"},
+		{"id": "s2_partner", "text": "'파트너 훈련' 하나 사기", "icon": "cat", "kind": "level", "key": "partner", "n": 1, "target": "dock:partner"},
 		{"id": "s2_lion", "text": "건설에서 '사자 제단' 짓기", "icon": "build", "kind": "build", "key": "lion", "target": "build"},
 		{"id": "s2_ult", "text": "스킬트리에서 필살기 배우기", "icon": "ult", "kind": "ult", "target": "skill"},
 		{"id": "s2_use", "text": "필살기(R) 써 보기", "icon": "ult", "kind": "stat", "key": "ults", "n": 1},
@@ -1521,6 +1539,7 @@ const QUESTS := {
 		{"id": "s2_cap", "text": "흡입구 크기를 Lv4까지 (쌍둥이 노즐)", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 4, "target": "dock:radius"},   # 12/22 상승률 ↑ → 시뮬 2장 끝 Lv4
 	],
 	3: [
+		{"id": "s3_buy", "text": "레일라 상점에서 '드릴' 사기", "icon": "tool_drill", "kind": "goods", "key": "drill", "target": "merchant"},
 		{"id": "s3_drill", "text": "가운데 벽돌을 드릴(C)로 40개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 40},
 		{"id": "s3_clear", "text": "모래산을 55% 치우기", "icon": "sand", "kind": "progress", "n": 0.55},
 		# 12/18: '흡입 속도 Lv7'(4만)은 수입 +175/초 무렵이라 몇 분씩 기다리기만 하는 부탁이었음 → 직접 하는 부탁으로.
@@ -1536,7 +1555,7 @@ const QUESTS := {
 }
 
 ## 다음 산에서 열리는 것 미리 보여 주기 (기대감 — 12/15 다른 인크리멘탈 비교)
-const NEXT_TEASER := {1: "청소기 · 고양이 파트너 · 세크메트", 2: "드릴 · 벽돌 층", 3: "피라미드"}
+const NEXT_TEASER := {1: "고양이 파트너 · 필살기 · 세크메트", 2: "드릴 · 벽돌 층", 3: "피라미드"}
 
 func _next_teaser() -> String:
 	if GameState.loop > 1 or not NEXT_TEASER.has(GameState.stage):
@@ -1576,6 +1595,7 @@ func _quest_progress(q: Dictionary) -> float:
 			return best
 		"stat": return (G.stat(String(q["key"])) - G.stat("q_b_" + String(q["id"]))) / float(q["n"])
 		"build": return 1.0 if G.has_building(String(q["key"])) else 0.0
+		"goods": return 1.0 if G.goods_owned(String(q["key"])) else 0.0
 		"skill": return 1.0 if G.skills.size() > 0 else 0.0
 		"ult": return 1.0 if G.equipped_ult != "" else 0.0
 	return 0.0

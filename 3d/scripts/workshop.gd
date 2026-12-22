@@ -350,7 +350,7 @@ func _ready() -> void:
 	_cyl(wb, 0.0, 0.08, 0.08, Vector3(0.85, B + 1.15, -0.25), iron)
 
 	# 상인 수레: 판자 짐칸 + 바큇살 바퀴 + 손잡이 + 줄무늬 차양(술 장식) + 짐(상자·항아리·양탄자·포대) + 등불·간판
-	var mc := _station("merchant", 0, POS_MERCHANT, Vector3(2.4, 2.4, 1.6), "상인 수레", 2.7)
+	var mc := _station("merchant", 0, POS_MERCHANT, Vector3(2.4, 2.4, 1.6), "레일라 상점", 2.7)
 	_box(mc, Vector3(2.0, 0.1, 1.15), Vector3(0, B + 0.72, 0), plank_b)                    # 바닥
 	for z in [-0.55, 0.55]:
 		for i in 2:

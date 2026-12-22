@@ -31,7 +31,7 @@ const DATA := {
 	"clear_1": [
 		{"image": "res://assets/comics/stage4_1.png", "speaker": "", "text": "모래산 밑바닥에서 낡은 돌 제단이 드러났다. 바늘 조각을 올리자, 제단이 금빛으로 깨어났다."},
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "그건 '태양의 바늘' 조각이에요! 남은 조각도 모래산 밑 제단에 하나씩 잠들어 있어요. …계속 도와주시겠어요?"},
-		{"image": "res://assets/comics/stage4_2.png", "speaker": "", "text": "신전 고양이 한 마리가 더 따라나섰다! 레일라 말로는, 이제 '청소기'를 살 수 있다고 한다. (오른쪽 업그레이드 칸)"},
+		{"image": "res://assets/comics/stage4_2.png", "speaker": "", "text": "신전 고양이 한 마리가 더 따라나섰다! 이제부터는 고양이들도 직접 모래를 파겠다고 나선다."},
 	],
 	"dessert_unlock": [
 		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "어머, 이 제단 네가 지었어? 사자 제단엔 내가 빠질 수 없지~ 난 무희 세크메트야."},

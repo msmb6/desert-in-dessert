@@ -258,7 +258,7 @@ func _build_top_bar() -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			show_popup("수입 내역", _income_breakdown(), [["닫기", func(): pass]]))
 	h.add_child(money_pill)
-	for e in [["sack", "포대 — 모래 통을 비우면 생겨요. 상인 수레에서 팔거나 주문에 납품, 용광로에 넣어요."],
+	for e in [["sack", "포대 — 모래 통을 비우면 생겨요. 상점에서 팔거나 주문에 납품, 용광로에 넣어요."],
 			["glass", "유리 — 용광로에서 포대를 녹여 만들어요. 포대보다 비싸게 팔리고 공방 재료가 돼요."],
 			["dessert", "선물 — 용광로에서 포대로 구워요. 디저트 모드에서 히로인에게."],
 			["pearl", "사막 진주 — 업적·보물상자·레일라 특가로 얻어요. 옷장에서 히로인 옷을 사요."]]:
@@ -356,7 +356,7 @@ func _build_bottom() -> void:
 
 ## 아래쪽 메뉴 바: 작업장까지 카메라를 옮기지 않아도 바로 열 수 있게. 할 일이 있으면 금색 테두리 + ●
 const HOTBAR := [
-	["workbench", "작업대", "1", "workbench"], ["sacks", "포대자루", "2", "sack"], ["merchant", "상인 수레", "3", "coin"],
+	["workbench", "작업대", "1", "workbench"], ["sacks", "포대자루", "2", "sack"], ["merchant", "상점", "3", "coin"],
 	["build", "건설", "4", "build"], ["skill", "스킬", "K", "skill"], ["ach", "업적", "J", "ach"], ["dessert", "디저트", "Q", "heart"]]
 var hot_badges := {}        # id -> 빨간 배지(할 일 있음)
 var _hot_state := {}        # id -> 마지막으로 칠한 상태 (매 프레임 다시 칠하지 않게)
@@ -425,7 +425,7 @@ func _hotbar_attention(id: String) -> bool:
 		"workbench": return false
 		"sacks": return economy != null and economy.is_full()
 		"merchant":
-			if GameState.new_event_count("레일라") > 0:
+			if GameState.new_event_count("레일라") > 0 or GameState.goods_ready():
 				return true
 			for i in GameState.orders.size():
 				if GameState.can_fill_order(i):
@@ -1149,7 +1149,7 @@ var _haggle_dir := 1.0
 var _haggle_zone := 0.5       # 초록 칸 가운데
 
 func _build_merchant() -> void:
-	window_title.text = "상인 수레"
+	window_title.text = "레일라 상점"
 	# 넓은 화면: 왼쪽 = 팔기·주문·업그레이드(스크롤), 오른쪽 = 레일라 큰 그림 + 대사 + 대화·흥정
 	var real_body := window_body
 	var wide := HBoxContainer.new()
@@ -1277,6 +1277,13 @@ func _build_merchant_right(right: VBoxContainer) -> void:
 	db.custom_minimum_size = Vector2(0, 34)
 	r2.add_child(db)
 	_w["m_deal"] = db
+	# 옷도 상점에서 (12/23: 업적 창 안 '옷장' 탭에만 있어 어디서 사는지 알기 어려웠음)
+	var cb := _button("옷 가게", _on_shop_clothes, 14)
+	_style_button(cb, 14, "pink")
+	cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cb.custom_minimum_size = Vector2(0, 34)
+	r2.add_child(cb)
+	_w["m_clothes"] = cb
 
 
 ## 열 때 인사: 지금 상황을 보고 말함 (가진 포대·납품 가능한 주문·흥정 중·새 이야기)
@@ -1422,6 +1429,10 @@ func _build_merchant_left() -> void:
 	var bc := _button("판매용 공예품 모두 팔기", func(): GameState.sell_crafts())
 	window_body.add_child(bc)
 	_w["sellcraft"] = bc
+	# 상품: 설계도·새 도구 (지금 살 수 있는 것만 줄로)
+	_w["goods"] = {}
+	for g in GameState.GOODS:
+		_goods_row(g)
 	# 주문 게시판
 	_sep()
 	_w["orders_sep"] = window_body.get_child(window_body.get_child_count() - 1)
@@ -1456,6 +1467,58 @@ func _build_merchant_left() -> void:
 	var _l3 := _text(13, Color(0.8, 0.75, 0.65))
 	_l3.visible = false    # 긴 설명 문장은 뺌 (글자가 너무 많다는 피드백)
 	_upgrade_rows("merchant")
+
+
+func _on_shop_clothes() -> void:
+	close_window()
+	if not ach_root.visible:
+		toggle_achievements()
+	_set_ach_tab("wardrobe")
+
+
+## 상점 상품 한 줄: 그림 + 이름·설명 + 값
+func _goods_row(g: Dictionary) -> void:
+	var id := String(g["id"])
+	var row := PanelContainer.new()
+	row.add_theme_stylebox_override("panel", UISkin.card("gold", 8))
+	window_body.add_child(row)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	row.add_child(h)
+	var pic: Control = _bld_pic(id.trim_prefix("bp_"), 48) if id.begins_with("bp_") else UISkin.icon_rect("tool_" + id, 48)
+	if pic:
+		h.add_child(pic)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(v)
+	var n := _label(Label.new(), 16, UISkin.TEXT_GOLD)
+	n.text = String(g["name"])
+	v.add_child(n)
+	var d := _label(Label.new(), 13)
+	d.text = String(g["desc"])
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(d)
+	var b := _button(GameState.fmt(float(g["cost"])), _on_buy_goods.bind(id), 15)
+	_style_button(b, 15, "green")
+	b.icon = UISkin.icon("coin")
+	b.expand_icon = false
+	b.add_theme_constant_override("icon_max_width", 18)
+	b.custom_minimum_size = Vector2(100, 42)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(b)
+	(_w["goods"] as Dictionary)[id] = {"row": row, "btn": b}
+
+
+func _on_buy_goods(id: String) -> void:
+	if not GameState.buy_goods(id):
+		return
+	Sfx.play("cash")
+	if id.begins_with("bp_"):
+		var type := id.trim_prefix("bp_")
+		show_banner("%s 설계도를 샀어요! 이제 지을 수 있어요" % GameState.BUILDINGS[type]["name"])
+		_merchant_face("wow", "설계도 잘 챙기세요! 포대만 있으면 바로 지을 수 있어요.")
+	_refresh_window()
 
 
 func _build_sacks() -> void:
@@ -1848,6 +1911,8 @@ func _refresh_window() -> void:
 				else:
 					db.text = "특가 완료 (다음 산에서)"
 					db.disabled = true
+			if _w.has("m_clothes"):
+				(_w["m_clothes"] as Button).visible = GameState.dessert_unlocked()
 			if _w.has("m_story"):
 				var sb := _w["m_story"] as Button
 				var nnew := GameState.new_event_count("레일라")
@@ -1891,6 +1956,10 @@ func _refresh_window() -> void:
 			(_w["sellcraft"] as Button).disabled = GameState.sale_craft_total() <= 0.0
 			(_w["sellcraft"] as Button).text = ("공예품 팔기  +%s" % GameState.fmt(GameState.sale_craft_total())) if GameState.sale_craft_total() > 0.0 else "공예품 없음"
 			(_w["sellcraft"] as Button).tooltip_text = (_w["craft_info"] as Label).text
+			for gid in _w["goods"]:
+				var gr: Dictionary = _w["goods"][gid]
+				(gr["row"] as Control).visible = GameState.goods_visible(gid)
+				(gr["btn"] as Button).disabled = not GameState.can_buy_goods(gid)
 			var orows: Array = _w["orders"]
 			var orders_on := (GameState.total_sales > 0.0 and GameState.level("shovel") >= 1) or GameState.total_sales >= 500.0 \
 					or GameState.stage >= 2 or GameState.tips_seen.has("orders")   # 첫 판매 직후엔 숨김 (한꺼번에 너무 많이 열리지 않게) → 첫 업그레이드 뒤부터
@@ -1934,20 +2003,21 @@ func _refresh_window() -> void:
 			if empty > 0:
 				var p := window_index if window_index >= 0 and GameState.pads[window_index]["type"] == "" else GameState.first_empty_pad()
 				where = "  →  %d번 부지에 지어져요" % (p + 1)
-			(_w["pads"] as Label).text = "빈 부지가 없어요" if empty <= 0 else ""
-			(_w["pads"] as Label).visible = empty <= 0      # 부지 안내는 꽉 찼을 때만 (12/14 UI 줄이기)
+			var any_bp := GameState.BUILD_ORDER.any(func(t): return GameState.build_unlocked(t))
+			(_w["pads"] as Label).text = "레일라 상점에서 설계도를 사면 지을 수 있어요" if not any_bp else ("빈 부지가 없어요" if empty <= 0 else "")
+			(_w["pads"] as Label).visible = empty <= 0 or not any_bp      # 부지 안내는 꽉 찼을 때만 (12/14 UI 줄이기)
 			for type in GameState.BUILD_ORDER:
 				var c: Dictionary = _w["card_" + type]
 				var b: Button = c["btn"]
 				var bd: Dictionary = GameState.BUILDINGS[type]
 				(c["name"] as Label).text = "%s   (%d / %d)" % [bd["name"], GameState.building_count(type), int(bd["max"])]
 				var mats: VBoxContainer = c["mats"]
-				# 1장 튜토리얼: 부탁이 아직 안 가리킨 건물은 아예 안 보임 (하나씩 열림)
-				var gated: bool = GameState.first_run() and GameState.BUILD_QUEST_GATE.has(type) and not GameState.build_unlocked(type)
+				# 설계도가 없는 건물은 안 보임 (상점에서 사면 나타남)
+				var gated: bool = not GameState.build_unlocked(type)
 				if c.has("root"):
 					(c["root"] as Control).visible = not gated
 				if not GameState.build_unlocked(type):
-					b.text = "%d스테이지 해금" % int(bd["unlock"])
+					b.text = "설계도 필요"
 					b.disabled = true
 					mats.visible = false
 				elif GameState.build_maxed(type):
@@ -3216,7 +3286,7 @@ func _suggestions() -> Array:
 	var G := GameState
 	var out: Array = []
 	# 미우의 부탁이 가리키는 곳이 있으면 그게 추천 1순위 (12/17 — '용광로 짓기' 부탁인데 추천은 '주문 납품하기'라 헷갈림)
-	const QUEST_GO := {"build": "건설 열기", "skill": "스킬트리 열기", "dessert": "디저트 열기", "merchant": "상인 수레 열기"}
+	const QUEST_GO := {"build": "건설 열기", "skill": "스킬트리 열기", "dessert": "디저트 열기", "merchant": "상점 열기"}
 	if QUEST_GO.has(guide_target):
 		if G.unclaimed_count() > 0:
 			out.append(["업적 보상 받기 (%d)" % G.unclaimed_count(), "claim_ach"])

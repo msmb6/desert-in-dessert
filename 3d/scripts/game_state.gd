@@ -49,7 +49,7 @@ const MAX_CATS := 4
 ## 조사 목표(1~2분마다 하나, 몰리지 않게)에 맞춰 상승률 +0.4 (값이 더 빨리 오름 → 덜 자주, 한 번 살 때 더 고민)
 const UPGRADES := {
 	# 12/15: 1장은 삽으로 시작 → 2장에서 청소기를 삼 (흡입구·속도는 청소기를 산 뒤)
-	"vacuum":      {"name": "청소기",     "desc": "넓게 빨아들이는 청소기 (Z) — 삽보다 훨씬 빠름", "base_cost": 1500.0, "growth": 1.0, "max": 1, "where": "workbench", "show": "stage:2"},
+	"vacuum":      {"name": "청소기",     "desc": "넓게 빨아들이는 청소기 (Z) — 삽보다 훨씬 빠름", "base_cost": 700.0, "growth": 1.0, "max": 1, "where": "workbench", "show": "never"},
 	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 450.0, "growth": 2.60, "max": 15, "where": "workbench", "show": "vacuum"},
 	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 600.0, "growth": 2.80, "max": 15, "where": "workbench", "show": "vacuum"},
 	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 200.0, "growth": 2.70, "max": 20, "where": "sack", "show": "always"},
@@ -620,9 +620,7 @@ func kiln_count() -> int:
 
 
 func build_unlocked(type: String) -> bool:
-	if first_run() and BUILD_QUEST_GATE.has(type) and stat(String(BUILD_QUEST_GATE[type])) <= 0.0 and building_count(type) == 0:
-		return false
-	return stage >= int(BUILDINGS[type]["unlock"]) or game_cleared
+	return goods.has("bp_" + type) or building_count(type) > 0     # 12/23: 레일라 상점에서 설계도를 사야 지을 수 있음
 
 
 func build_maxed(type: String) -> bool:
@@ -958,8 +956,60 @@ func first_run() -> bool:
 	return stage == 1 and loop <= 1 and not game_cleared and not debug
 
 
-## 1장 건물은 미우의 부탁이 그 건물을 가리킬 때 열림 (연구 책상 → 제사장의 집 → 용광로)
-const BUILD_QUEST_GATE := {"research": "q_s1_shovel_lv", "priest": "q_s1_skill", "kiln": "q_s1_talk"}
+# ── 레일라 상점의 상품 (12/23 사용자: 설계도를 사면 지을 수 있게, 새 도구도 상점에서) ──
+# gate: 1장(튜토리얼)에서는 이 부탁을 끝내야 진열됨 (한꺼번에 다 보이면 뭘 살지 모름)
+const GOODS := [
+	{"id": "bp_research", "name": "연구 책상 설계도",   "desc": "스킬트리를 열 수 있는 책상",      "cost": 80.0,   "stage": 1, "gate": "q_s1_shovel_lv"},
+	{"id": "vacuum",      "name": "청소기",             "desc": "모래를 넓게 빨아들이는 새 도구 (Z)", "cost": 700.0,  "stage": 1, "gate": "q_s1_skill"},
+	{"id": "bp_priest",   "name": "제사장의 집 설계도", "desc": "네페르를 만날 수 있는 집",        "cost": 200.0,  "stage": 1, "gate": "q_s1_vacuum"},
+	{"id": "bp_kiln",     "name": "용광로 설계도",      "desc": "포대로 히로인 선물을 구움",       "cost": 300.0,  "stage": 1, "gate": "q_s1_talk"},
+	{"id": "bp_lion",     "name": "사자 제단 설계도",   "desc": "춤추는 세크메트가 찾아옴",        "cost": 1500.0, "stage": 2, "gate": ""},
+	{"id": "drill",       "name": "드릴",               "desc": "벽돌과 돌을 빠르게 부수는 도구 (C)", "cost": 3000.0, "stage": 3, "gate": ""},
+]
+var goods: Array = []       # 산 설계도 id
+
+func goods_item(id: String) -> Dictionary:
+	for g in GOODS:
+		if g["id"] == id:
+			return g
+	return {}
+
+func goods_owned(id: String) -> bool:
+	match id:
+		"vacuum": return has_vacuum()
+		"drill": return drill_unlocked
+	return goods.has(id) or building_count(id.trim_prefix("bp_")) > 0
+
+func goods_visible(id: String) -> bool:
+	var g := goods_item(id)
+	if g.is_empty() or goods_owned(id):
+		return false
+	if loop <= 1 and not game_cleared and stage < int(g["stage"]):
+		return false
+	return not first_run() or String(g["gate"]) == "" or stat(String(g["gate"])) > 0.0
+
+func can_buy_goods(id: String) -> bool:
+	return goods_visible(id) and money >= float(goods_item(id)["cost"])
+
+## 지금 살 수 있는 상품이 있는지 (상점 버튼 표시용)
+func goods_ready() -> bool:
+	for g in GOODS:
+		if can_buy_goods(String(g["id"])):
+			return true
+	return false
+
+func buy_goods(id: String) -> bool:
+	if not can_buy_goods(id):
+		return false
+	money -= float(goods_item(id)["cost"])
+	match id:
+		"vacuum": levels["vacuum"] = 1
+		"drill": drill_unlocked = true
+		_: goods.append(id)
+	money_changed.emit(money)
+	upgrades_changed.emit()
+	save_game()
+	return true
 
 
 ## n레벨을 한 번에 살 때 드는 돈 (최대 레벨까지만)
@@ -1605,7 +1655,7 @@ func save_game() -> void:
 		"achieved": achieved,
 		"claimed": claimed,
 		"pearls": pearls,
-		"deal_key": deal_key, "auto_sell": auto_sell,
+		"deal_key": deal_key, "goods": goods, "auto_sell": auto_sell,
 		"topics": topics,
 		"owned_costumes": owned_costumes,
 		"equipped": equipped,
@@ -1679,6 +1729,13 @@ func load_game() -> void:
 	claimed = data.get("claimed", [])
 	pearls = int(data.get("pearls", 0))
 	deal_key = String(data.get("deal_key", ""))
+	goods = data.get("goods", [])
+	if not data.has("goods") and drill_unlocked:
+		stats["drill_card"] = 1
+	if not data.has("goods") and stage >= 2:      # 예전 세이브: 이미 열려 있던 건물은 설계도를 가진 걸로
+		for g in GOODS:
+			if String(g["id"]).begins_with("bp_") and stage >= int(g["stage"]):
+				goods.append(g["id"])
 	var tn = data.get("topics", {})
 	for k in topics:
 		topics[k] = clampi(int(tn.get(k, 2)), 0, TOPIC_MAX) if typeof(tn) == TYPE_DICTIONARY else 2
@@ -1728,6 +1785,7 @@ func reset_all() -> void:
 	sek_affection_level = 0
 	topics = {"nefer": 2, "sekhmet": 2}
 	deal_key = ""
+	goods = []
 	seen_comics = []
 	game_cleared = false
 	loop = 1
@@ -1738,7 +1796,7 @@ func reset_all() -> void:
 	# 업적·진주·복장은 처음부터 해도 유지
 	# 단, 미우의 부탁 진행(q_*)과 부탁이 세는 횟수는 판마다 새로 — 남아 있으면 처음부터 해도 부탁이 다 끝난 걸로 쳐서 제단 문이 바로 열림 (12/16)
 	for k in stats.keys():
-		if String(k).begins_with("q_") or k in ["talks", "crafts", "bricks", "ults", "vacuum_card", "stage_start", "stage_start_for"]:
+		if String(k).begins_with("q_") or k in ["talks", "crafts", "bricks", "ults", "vacuum_card", "drill_card", "stage_start", "stage_start_for"]:
 			stats.erase(k)
 	save_game()
 	money_changed.emit(money)

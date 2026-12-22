@@ -166,6 +166,9 @@ func _unlock_all() -> void:
 func _unlock_tools() -> void:
 	GameState.shovel_unlocked = true
 	GameState.drill_unlocked = true
+	for g in GameState.GOODS:
+		if String(g["id"]).begins_with("bp_") and not GameState.goods.has(g["id"]):
+			GameState.goods.append(g["id"])
 	GameState.levels["vacuum"] = 1      # 청소기도 (12/15부터 2장에서 사는 물건)
 	GameState.save_game()
 	if main and main.get("hud"):
