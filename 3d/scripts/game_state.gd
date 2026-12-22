@@ -49,15 +49,15 @@ const MAX_CATS := 4
 const UPGRADES := {
 	# 12/15: 1장은 삽으로 시작 → 2장에서 청소기를 삼 (흡입구·속도는 청소기를 산 뒤)
 	"vacuum":      {"name": "청소기",     "desc": "넓게 빨아들이는 청소기 (Z) — 삽보다 훨씬 빠름", "base_cost": 1500.0, "growth": 1.0, "max": 1, "where": "workbench", "show": "stage:2"},
-	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 450.0, "growth": 2.75, "max": 15, "where": "workbench", "show": "vacuum"},
-	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 600.0, "growth": 2.60, "max": 15, "where": "workbench", "show": "vacuum"},
-	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 200.0, "growth": 2.50, "max": 20, "where": "sack", "show": "always"},
-	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 1000.0, "growth": 2.60, "max": 20, "where": "workbench", "show": "stage:2"},
-	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 150.0, "growth": 2.45, "max": 12, "where": "workbench", "show": "shovel"},
-	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 3000.0, "growth": 2.55, "max": 40, "where": "workbench", "show": "stage2"},
-	"pour":        {"name": "붓기 속도",   "desc": "통을 포대에 비우는 속도 ↑",   "base_cost": 280.0, "growth": 2.50, "max": 15, "where": "sack", "show": "always"},
+	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 450.0, "growth": 2.95, "max": 15, "where": "workbench", "show": "vacuum"},
+	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 600.0, "growth": 2.80, "max": 15, "where": "workbench", "show": "vacuum"},
+	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 200.0, "growth": 2.70, "max": 20, "where": "sack", "show": "always"},
+	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 1000.0, "growth": 2.80, "max": 20, "where": "workbench", "show": "stage:2"},
+	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 150.0, "growth": 2.65, "max": 12, "where": "workbench", "show": "shovel"},
+	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 3000.0, "growth": 2.75, "max": 40, "where": "workbench", "show": "stage2"},
+	"pour":        {"name": "붓기 속도",   "desc": "통을 포대에 비우는 속도 ↑",   "base_cost": 280.0, "growth": 2.70, "max": 15, "where": "sack", "show": "always"},
 	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 400.0, "growth": 2.10, "max": 20, "where": "sack", "show": "never"},   # 12/22: 포대가 커지는 만큼 개수가 줄어 돈은 그대로(건설 재료는 오히려 비싸짐) — 효과 없는 업그레이드라 뺌
-	"price":       {"name": "단골 거래",   "desc": "모래 포대 판매 가격 ↑",       "base_cost": 900.0, "growth": 2.65, "max": 30, "where": "merchant", "show": "always"},
+	"price":       {"name": "단골 거래",   "desc": "모래 포대 판매 가격 ↑",       "base_cost": 900.0, "growth": 2.85, "max": 30, "where": "merchant", "show": "always"},
 	"glass_price": {"name": "유리 감정",   "desc": "유리 판매 가격 ↑",           "base_cost": 500.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "never"},
 	"kiln_speed":  {"name": "화력",       "desc": "선물 굽는 시간 ↓",   "base_cost": 300.0, "growth": 1.85, "max": 20, "where": "kiln", "show": "kiln"},
 	"craft_speed": {"name": "손재주",     "desc": "공예품 만드는 시간 ↓",        "base_cost": 800.0, "growth": 1.85, "max": 20, "where": "craft", "show": "never"},
@@ -1203,7 +1203,7 @@ func brick_hp(s: int = stage) -> float:
 	return 4.0 * pow(2.6, s - BRICK_START_STAGE)
 
 func pyramid_block_hp() -> float:
-	return brick_hp(MAX_STAGE) * 1.2   # 0.6이면 드릴 Lv5 한 방 → 끝판 피라미드가 4분이면 끝남(12/16 봇, 3장 14분과 비교) → 두 방
+	return brick_hp(MAX_STAGE) * 1.8   # 12/22 봇: 1.2면 끝판이 6분 → 드릴 Lv4~5 세 방, Lv6부터 두 방 (업그레이드가 느껴지게).  예전 메모: 0.6이면 드릴 Lv5 한 방 → 끝판 피라미드가 4분이면 끝남(12/16 봇, 3장 14분과 비교) → 두 방
 
 func partner_interval() -> float:
 	return 1.0 / (1.5 * (1.0 + 0.45 * level("partner"))) / (3.0 if ult_active == "ult_cats" else 1.0) / bless_mult("sekhmet") / (1.5 if loop_rule() == "cats" else 1.0)
@@ -1273,7 +1273,7 @@ var stage_sand_total := 60000.0     # 지금 산의 모래 양 (main이 산을 �
 func stage_value() -> float:          # 이 산 모래를 전부 팔면 받을 돈 (지금 값 기준)
 	# 한 층을 파는 데 '경도'만큼 흡입하고 흡입할 때마다 모래가 들어오므로, 산 하나의 모래 = 층 수 × 평균 경도
 	# (평균 경도 ≈ 2 × 1.8^(장-1) × 회차 보정 + 깊이 보정 0.5)
-	var avg_h := 2.0 * pow(1.8, mini(stage, 3) - 1) * (1.5 if loop_rule() == "gold" else 1.0) + 0.5
+	var avg_h := 2.0 * pow(1.8, stage - 1) * (1.5 if loop_rule() == "gold" else 1.0) + 0.5
 	return sand_price() * maxf(stage_sand_total, 40000.0) * avg_h
 
 func needle_bonus() -> float:          # 제단 보상 = 이 산 값의 6% (예전 포대 30개 값 = 1장 18% · 3장 39%)
