@@ -2175,6 +2175,8 @@ func _process(delta: float) -> void:
 		if _rest_topic_t >= 30.0:
 			_rest_topic_t = 0.0
 			GameState.add_topics()
+			if dessert.visible:      # 화면에 떠 있는 '새 이야기 n'도 바로 맞춤
+				dessert._refresh_talk_btn()
 	_process_body(delta)
 	GameState.prof_add("main", _pt0)
 
