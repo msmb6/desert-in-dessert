@@ -247,7 +247,7 @@ func generate(s: int) -> void:
 	if mini_pile:
 		depth_max = 7     # 시험(12/15): 12층이면 산을 고루 파는 사람은 3분이 넘게 걸림 → 7층 + 더 좁게
 	# 벽돌은 3장부터 (12/17: 2장 산에도 벽돌 심이 있어서 2장에 드릴이 열리고, '3장 드릴·벽돌' 순서가 어긋났음)
-	var brick_frac: float = [0.0, 0.0, 0.46, 0.0][clampi(s - 1, 0, 3)]
+	var brick_frac: float = [0.0, 0.0, 0.42, 0.0][clampi(s - 1, 0, 3)]
 	_brick_announced = false
 	needle_done = false
 	_rng.randomize()
@@ -520,10 +520,12 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 				cur[i] -= damage
 				var col: Color = BRICK_COLOR if t == BRICK else STONE_A
 				var cleared := cur[i] <= 0.0
+				var crushed := false
 				block_hit.emit(p, cleared, col)
 				if cleared:
 					solid[i] -= 1        # 고정 층이 하나 줄어듦
 					if t == BRICK:
+						crushed = true   # 부서진 벽돌 = 한 번에 빨려 들어오는 고운 모래 (단단한 모래로 바뀌면 같은 층을 두 번 파는 셈, 3장이 24분 걸림 12/23)
 						sand_total += 1  # 깨진 벽돌은 그 자리에서 모래가 됨 (나중에 망치 기능으로 바뀔 부분)
 					else:
 						top[i] -= 1      # 돌은 빨려 들어감
@@ -532,7 +534,7 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 						pyr_left -= 1
 						pyr_changed = true
 						_enqueue_around(i)
-					cur[i] = layer_max(i)
+					cur[i] = 1.0 if crushed else layer_max(i)
 			if i == needle_col and top[i] <= 0 and not needle_done and _gate_ok():
 				needle_done = true
 				found = true

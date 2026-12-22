@@ -189,6 +189,7 @@ func _on_test_do(args: Array) -> void:
 			for i in GameState.orders.size():
 				if GameState.fill_order(i):
 					break
+		"machine": hud.bin_view.clicked.emit()     # 통을 누른 것과 같음
 		"goods": GameState.buy_goods(p[1])     # ddDo("goods:vacuum") 상점 상품 사기
 		"first":     # 팝업 첫 버튼 (클리어 창에서 다음 회차로)
 			if hud.popup_open():
@@ -952,6 +953,8 @@ func _on_comic_finished(id: String) -> void:
 
 func _set_blocked(b: bool) -> void:
 	input_blocked = b
+	if b:
+		hud.machine.close()
 	hud.input_blocked = b      # 만화·연출 중엔 단축키(3=상인 등)로 창이 뒤에서 열리지 않게
 	for c in partners:
 		c.active = not b
@@ -1342,9 +1345,9 @@ func _feature_tips() -> Array:
 	return [
 		["orders", G.orders.size() > 0 and ((G.total_sales > 0.0 and G.level("shovel") >= 1) or G.total_sales >= 500.0),
 			"주문 게시판", "모아서 납품하면 더 비싸게 사 줘요.", "merchant", "주문 보러 가기"],
-		["research", G.has_building("research"),
+		["research", false,     # 12/23: 바로 위 할 일 카드(스킬 하나 배우기)와 같은 말이 동시에 떠서 뺌
 			"스킬트리가 열렸어요", "포인트로 능력을 하나 배워 보세요.", "skill", "스킬트리 열기"],
-		["help", G.has_building("research") and G.tips_seen.has("research"),
+		["help", G.has_building("research") and G.skills.size() > 0,
 			"막히면 언제든", "F1 또는 ESC 메뉴의 '도움말'.", "help", "도움말 보기"],
 		["bricks", G.drill_unlocked,     # 예전엔 stage>=3이면 '이미 써 봄'으로 처리돼 한 번도 안 떴음 (12/18)
 			"벽돌 층", "벽돌은 드릴(C)로만 깨져요.", "workbench", "업그레이드 보기"],
@@ -1415,7 +1418,7 @@ func _update_guide() -> void:
 			hud.set_pointer_target("bin")
 		else:
 			hud.set_pointer(Vector2.ZERO, "")
-		hud.set_guide("미우: 할 일", "모래 통이 가득! 눌러서 비우세요.", -1.0, "bin", G.stat("sacks") < 3.0 or (tut_on and G.level("shovel") < 1), "sack")
+		hud.set_guide("미우: 할 일", "모래 통이 가득! 눌러서 기계에 부으세요.", -1.0, "bin", G.stat("sacks") < 3.0 or (tut_on and G.level("shovel") < 1), "sack")
 		return
 	var step := 0
 	var text := ""
@@ -1427,9 +1430,9 @@ func _update_guide() -> void:
 		step = 1
 		text = "누른 채로 모래산을 삽으로 파기!"
 		prog = G.stat("sand") / 300.0
-	elif G.stat("sacks") < 1.0:
+	elif G.stat("sacks") < 1.0 and G.total_sales <= 0.0:
 		step = 2
-		text = "모래 통을 눌러 포대에 담기"
+		text = "모래 통을 눌러 기계에 붓기"
 		prog = G.sack_fill / maxf(1.0, G.sack_size())
 		target = "bin"
 	elif G.total_sales <= 0.0:
@@ -1484,6 +1487,11 @@ func _update_guide() -> void:
 	# 튜토리얼 끝: 미우의 부탁(그 장의 새 기능 익히기) → 다 하면 큰 목표
 	_update_altar_marker(true)
 	var q := _current_quest()
+	G.quest_sacks = 0
+	if not q.is_empty() and String(q["id"]) == "s3_order":
+		G.quest_sacks = G.cheapest_order()
+	elif not q.is_empty() and String(q["id"]) == "s1_gift" and G.has_building("kiln"):
+		G.quest_sacks = 3
 	if not q.is_empty():
 		var qs: Array = _quests_for(G.stage)
 		var qp := _quest_progress(q)
@@ -1786,7 +1794,7 @@ const MIU_IDLE := [
 	["바늘은 분명 맨 아래 제단 근처에 있다냥.", ""],
 	["쉬지 않고 계속하면 점점 세진다냥!", ""],
 	["가끔 반짝이가 나타난다냥. 놓치지 마라냥!", ""],
-	["모래 통이 차면 왼쪽 아래 통을 눌러 비우라냥.", ""],
+	["모래 통이 차면 왼쪽 아래 통을 눌러 기계에 부으라냥. 짤랑짤랑이다냥!", ""],
 	["모래산 속엔 옛날 보물도 묻혀 있다냥…", ""],
 	["배고프다냥. 사막 말고 디저트였으면 좋겠다냥.", ""],
 	["깊이 팔수록 모래가 단단하다냥. 업그레이드를 잊지 말라냥!", ""],

@@ -23,6 +23,7 @@ var economy: Node:
 	set(v):
 		economy = v
 		bin_view.economy = v
+		machine.economy = v
 
 var stage_label := Label.new()
 var money_label := Label.new()
@@ -34,6 +35,7 @@ var dessert_btn := Button.new()
 var progress := ProgressBar.new()
 var progress_label := Label.new()
 var bin_view = BinView.new()
+var machine := SandMachine.new()
 
 # 상호작용 창
 var window := PanelContainer.new()
@@ -259,7 +261,7 @@ func _build_top_bar() -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			show_popup("수입 내역", _income_breakdown(), [["닫기", func(): pass]]))
 	h.add_child(money_pill)
-	for e in [["sack", "포대 — 모래 통을 비우면 생겨요. 상점에서 팔거나 주문에 납품, 용광로에 넣어요."],
+	for e in [["sack", "포대 — 판매 기계에서 '포대로' 담거나, 통이 저절로 비워질 때 생겨요. 상점에서 팔거나 주문에 납품, 용광로에 넣어요."],
 			["glass", "유리 — 용광로에서 포대를 녹여 만들어요. 포대보다 비싸게 팔리고 공방 재료가 돼요."],
 			["dessert", "선물 — 용광로에서 포대로 구워요. 디저트 모드에서 히로인에게."],
 			["pearl", "사막 진주 — 업적·보물상자·레일라 특가로 얻어요. 옷장에서 히로인 옷을 사요."]]:
@@ -329,6 +331,14 @@ func _build_top_bar() -> void:
 func _build_bottom() -> void:
 	bin_view.position = Vector2(24, 490)
 	add_child(bin_view)
+	machine.z_index = 60
+	add_child(machine)
+	bin_view.clicked.connect(func():
+		if machine.open_:
+			machine.close()
+		elif not popup_open() and not tree_open() and not dessert_open:
+			close_window()
+			machine.open(bin_view.position + Vector2(75, 92)))
 	_build_tool_bar()
 	var bt := _label(Label.new(), 15, UISkin.TEXT_GOLD)
 	bt.text = "모래 통"
@@ -339,7 +349,7 @@ func _build_bottom() -> void:
 	bt.size = Vector2(150, 20)
 	bt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bt.visible = false     # 통 그림만으로 충분 (이름은 마우스를 올리면)
-	bin_view.tooltip_text = "모래 통 — 가득 차면 눌러서 포대에 담아요"
+	bin_view.tooltip_text = "모래 통 — 차면 눌러서 판매 기계에 부어요"
 	add_child(bt)
 	var help := _label(Label.new(), 14, Color(1, 0.97, 0.9, 1.0))   # 12→14: 모래 위 12px는 1024 창에서 거의 안 읽힘 (12/21)
 	controls_help = help    # 처음 3분만 보이고 사라짐 (익숙해지면 글자만 차지함. F1 도움말에 그대로 있음)
@@ -467,7 +477,7 @@ func _refresh_hotbar_inner() -> void:
 			# 작업대(=오른쪽 업그레이드 상점과 같음)·포대자루(=왼쪽 아래 모래 통과 같음)는 겹쳐서 버튼에서 뺌. 단축키 1·2는 그대로
 			"sacks": b.visible = false
 			"workbench": b.visible = false
-			"merchant": b.visible = veteran or G.stat("sacks") >= 1.0
+			"merchant": b.visible = veteran or G.stat("sacks") >= 1.0 or G.total_sales > 0.0
 			"build": b.visible = veteran or G.build_unlocked("research") or G.has_building("research")
 			"ach": b.visible = veteran or (G.achieved.size() > 0 and G.has_building("research"))   # 튜토리얼 중엔 숨김 (할 일과 상관없는 새 메뉴가 끼어들지 않게)
 		match id:
@@ -878,6 +888,7 @@ func window_open() -> bool:
 
 ## 물건을 눌렀을 때 호출. 같은 물건을 다시 누르면 닫힘
 func open_window(kind: String, index: int) -> void:
+	machine.close()
 	if popup_open():
 		return
 	if kind == "pad":
@@ -3091,7 +3102,7 @@ func set_pointer_target(target: String) -> void:
 		return
 	var r := c.get_global_rect()
 	var top := r.position.y - (24.0 if target == "bin" else 0.0)    # 모래 통은 이름표 위로
-	set_pointer(Vector2(r.get_center().x, top), "여기!" if target != "bin" else "눌러서 비우기!")
+	set_pointer(Vector2(r.get_center().x, top), "여기!" if target != "bin" else "눌러서 팔기!")
 	_pointer_target = target
 
 

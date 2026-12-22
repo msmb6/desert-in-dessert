@@ -27,7 +27,7 @@ func _ready() -> void:
 	pivot_offset = Vector2(75, 168)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tooltip_text = "누르면 통을 비워요 (다시 누르면 멈춤)"
+	tooltip_text = "눌러서 판매 기계에 모래 붓기"
 	_font = get_theme_default_font()
 
 
@@ -52,9 +52,7 @@ func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var mb := e as InputEventMouseButton
 		if mb.pressed:
-			_draining = not _draining and GameState.bin > 0.0
-			Sfx.play("click", 1.0 if _draining else 0.8, -6.0)
-		_set_holding(mb.pressed)
+			clicked.emit()      # 판매 기계가 화면 가운데로 (12/23)
 		accept_event()   # 통 위 클릭은 모래를 빨아들이지 않음
 
 
@@ -196,7 +194,7 @@ func _draw() -> void:
 	if full and not pouring:
 		_center_text("가득! 누르기", mid, 15, Color(1, 0.75, 0.5))
 	elif r > 0.0 and r < 1.0 and hover and not pouring:
-		_center_text("눌러서 비우기", JAR.position.y + 14, 12, Color(1, 0.95, 0.85))
+		_center_text("눌러서 팔기", JAR.position.y + 14, 12, Color(1, 0.95, 0.85))
 
 
 func _center_text(t: String, y: float, fs: int, col: Color) -> void:

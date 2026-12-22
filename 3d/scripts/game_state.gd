@@ -645,6 +645,17 @@ func material_have(m: String) -> float:
 	return 0.0
 
 
+## 지금 짓거나 납품하려면 모자란 포대 수 (설계도를 샀는데 아직 안 지은 건물 + 할 일 카드의 부탁)
+var quest_sacks := 0
+
+func sacks_short() -> int:
+	var need := quest_sacks
+	for t in BUILD_ORDER:
+		if build_unlocked(t) and not build_maxed(t):
+			need = maxi(need, int(build_cost(t).get("bundle", 0)))
+	return maxi(0, need - sacks)
+
+
 func can_build(type: String) -> bool:
 	if not build_unlocked(type) or build_maxed(type):
 		return false

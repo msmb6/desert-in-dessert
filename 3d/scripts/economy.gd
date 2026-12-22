@@ -13,6 +13,13 @@ var key_pour := false           # E키 (포대자루 창이 열려 있을 때만
 var bin_pour := false           # 화면 왼쪽 아래 모래 통을 누르고 있는 중
 var bellows_held := false       # 용광로 창의 풀무 버튼
 var key_bellows := false        # F키
+# 판매 기계 (machine.gd): 통의 모래를 기계에 붓는 중
+var machine_pour := false
+var machine_boost := 1.0
+var machine_sack := false       # true면 돈 대신 포대로
+var machine_out := 0.0          # 기계가 가져갈 모래 (돈으로 바뀜)
+var _mach_sand := 0.0
+
 var pouring := false            # 이번 프레임에 실제로 붓는 중인지 (연출용)
 var auto_pouring := false
 var _press_poured := 0.0      # 이번에 누르고 있는 동안 비운 양
@@ -146,7 +153,7 @@ func _update_pour(delta: float) -> void:
 		auto_pouring = false
 
 	# 누르고 있는 동안 계속 빨아들여도 한 번 누를 때 통 하나 분량까지만 비움 (12/15)
-	var held := manual_pour or key_pour or bin_pour
+	var held := manual_pour or key_pour or bin_pour or machine_pour
 	if not held:
 		_press_poured = 0.0
 	var manual := held and _press_poured < GameState.bin_capacity()
@@ -157,11 +164,21 @@ func _update_pour(delta: float) -> void:
 	var rate := GameState.pour_rate() * (0.45 + 0.55 * (1.0 - fill_ratio()))
 	if not manual:
 		rate *= (0.65 if GameState.has_skill("auto_pour") else 0.3) + (0.35 if GameState.level("pour") >= 4 else 0.0)   # 자동은 직접보다 느림 (스킬 없으면 아주 천천히), 붓기 Lv4 '깔때기'로 빨라짐
+	if machine_pour:
+		rate *= machine_boost
 	var amount := minf(GameState.bin, rate * delta)
 	GameState.bin -= amount
 	if manual:
 		_press_poured += amount
 	var packed: float = amount * (1.3 if (manual and GameState.has_skill("press_pack")) else 1.0)
+	if machine_pour and not machine_sack:
+		machine_out += packed
+		_mach_sand += packed          # '포대 만들기' 업적은 기계로 팔아도 같이 셈
+		var ms := GameState.sack_size()
+		if _mach_sand >= ms:
+			GameState.add_stat("sacks", floorf(_mach_sand / ms))
+			_mach_sand = fmod(_mach_sand, ms)
+		return
 	GameState.sack_fill += packed
 	var size := GameState.sack_size()
 	while GameState.sack_fill >= size:
