@@ -352,13 +352,13 @@ func _build_bottom() -> void:
 	bt.visible = false     # 통 그림만으로 충분 (이름은 마우스를 올리면)
 	bin_view.tooltip_text = "모래 통 — 차면 눌러서 판매 기계에 부어요"
 	add_child(bt)
-	var help := _label(Label.new(), 14, Color(1, 0.97, 0.9, 1.0))   # 12→14: 모래 위 12px는 1024 창에서 거의 안 읽힘 (12/21)
+	var help := _label(Label.new(), 13, Color(1, 0.97, 0.9, 1.0))   # 12→14: 모래 위 12px는 1024 창에서 거의 안 읽힘 (12/21)
 	controls_help = help    # 처음 3분만 보이고 사라짐 (익숙해지면 글자만 차지함. F1 도움말에 그대로 있음)
 	help.text = "Space = 손 떼도 계속 파기  ·  WASD 이동  ·  휠 확대  ·  우클릭 회전"
 	help.add_theme_constant_override("outline_size", 7)
 	help.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.03, 0.95))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help.position = Vector2(180, 696)   # 단축바 바로 밑에 붙어 겹쳐 보이던 것 (12/17)
+	help.position = Vector2(180, 699)   # 단축바 바로 밑에 붙어 겹쳐 보이던 것 (12/17)
 	help.size = Vector2(1100, 18)
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	help.name = "Help"
@@ -695,11 +695,18 @@ func _on_saved() -> void:
 	tw.tween_property(_saved_label, "modulate:a", 0.0, 0.6)
 
 var _rate_smooth := 0.0
+var _rate_sum := 0.0
+var _rate_w := 0.0
 
 func set_rate(per_sec: float) -> void:
 	# "약 n초 후"는 순간 수입 말고 약 40초 평균으로 (한 번 판 걸로 '5초 후'라고 속이지 않게)
 	var dt := get_process_delta_time()
-	_rate_smooth += (per_sec - _rate_smooth) * clampf(dt / 40.0, 0.0, 1.0)
+	# 첫 판매부터 평균을 냄. 처음엔 모인 시간만큼만으로 나눔 — 0에서 천천히 올라와 '약 7분 후'라고 겁주던 것 (12/23, 실제 20초)
+	if per_sec > 0.0 or _rate_w > 0.0:
+		var k := clampf(dt / 40.0, 0.0, 1.0)
+		_rate_sum += (per_sec - _rate_sum) * k
+		_rate_w += (1.0 - _rate_w) * k
+	_rate_smooth = _rate_sum / maxf(0.12, _rate_w)
 	income_rate = _rate_smooth
 	if _rate_smooth > 1.0:
 		GameState.stats["active_rate"] = _rate_smooth    # 오프라인 보상 상한용 (12/18)
@@ -827,6 +834,9 @@ func _spawn_banner(text: String) -> void:
 
 func _tick_banners(delta: float) -> void:
 	_banners = _banners.filter(func(b): return is_instance_valid(b))
+	if _toast_queue.size() > 0 and not machine.open_ and _toasts.size() < 2:
+		var tq: Array = _toast_queue.pop_front()
+		show_toast(tq[0], tq[1], tq[2])
 	if _banners.is_empty() and _banner_queue.size() > 0 and not machine.open_:
 		_spawn_banner(_banner_queue.pop_front())
 	# 위에서부터 업적 카드 → 리본 → 그림 카드 순서로 쌓아 서로 겹치지 않게 (12/23)
@@ -2777,7 +2787,12 @@ var _toasts: Array = []
 var _cards: Array = []
 
 ## 오른쪽에서 미끄러져 들어오는 알림 카드 (업적·이벤트)
+var _toast_queue: Array = []
+
 func show_toast(icon_name: String, title: String, sub: String) -> void:
+	if machine.open_:      # 판매 기계 양동이 뒤에 깔려 못 읽던 것 → 닫힌 뒤에
+		_toast_queue.append([icon_name, title, sub])
+		return
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", UISkin.card("gold", 10))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2890,7 +2905,7 @@ func _build_goal_and_rhythm() -> void:
 	goal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gh.add_child(goal_label)
 	rhythm_box.position = Vector2(540, 596)
-	rhythm_box.custom_minimum_size = Vector2(200, 0)
+	rhythm_box.custom_minimum_size = Vector2(180, 0)
 	rhythm_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(rhythm_box)
 	rhythm_box.add_to_group("hide_on_pause")
@@ -2899,7 +2914,7 @@ func _build_goal_and_rhythm() -> void:
 	rhythm_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	rhythm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rhythm_box.add_child(rhythm_label)
-	rhythm_bar.custom_minimum_size = Vector2(200, 14)
+	rhythm_bar.custom_minimum_size = Vector2(180, 14)
 	rhythm_bar.max_value = 1.0
 	rhythm_bar.show_percentage = false
 	UISkin.bar(rhythm_bar, Color(1.0, 0.8, 0.35))
@@ -3435,6 +3450,8 @@ func _update_rhythm() -> void:
 			and not (pointer.visible and _pointer_target != "bin") and not ach_root.visible and not tree_open() and not popup_open() \
 			and not (window.visible and window_kind == "merchant")    # 단축바 화살표·넓은 상인 창 아래 버튼과 겹치지 않게 (12/18)
 	rhythm_bar.value = GameState.rhythm
+	# 단축바 바로 오른쪽 (예전 자리는 건설 부지·건물 위라 글자가 겹쳤음 — 12/23)
+	rhythm_box.position = Vector2((hotbar.get_parent() as Control).get_global_rect().end.x + 16.0, 650.0)
 	var t := "연속 ×%s" % str(GameState.RHYTHM_MULTS[tier])   # 짧게 (12/14 UI 줄이기)
 	if tier >= GameState.RHYTHM_MULTS.size() - 1:
 		t += "!"
