@@ -141,8 +141,24 @@ func _spawn(v: float, sack := false) -> void:
 	var to := _seat(sack)
 	to.y = maxf(to.y, TUBE_B + 24.0)
 	var from := Vector2(CX + randf_range(-10, 10), TUBE_B - 14.0)
-	_coins.append({"v": v, "sack": sack, "from": from, "to": to, "t": 0.0, "dur": FALL * sqrt((to.y - from.y) / (FLOOR_Y - from.y)),
-		"r0": randf_range(-0.35, 0.35), "rot": randf_range(-0.14, 0.14), "paid": false, "pos": from, "a": 0.0})
+	# 꼭대기 근처에 떨어진 뒤 비탈을 타고 제자리로 흘러내림 (12/23 사용자: 옆으로 흘러내려야 함)
+	var hit := Vector2(CX + clampf(to.x - CX, -22.0, 22.0) + randf_range(-8.0, 8.0), 0.0)
+	hit.y = minf(to.y, _surface(hit.x, sack))
+	_coins.append({"v": v, "sack": sack, "from": from, "hit": hit, "to": to, "t": 0.0, "dur": maxf(0.12, FALL * sqrt(maxf(0.02, (hit.y - from.y) / (FLOOR_Y - from.y)))),
+		"r0": randf_range(-0.3, 0.3), "rot": randf_range(-0.14, 0.14), "paid": false, "set": false, "sp": 60.0, "pos": from, "a": 0.0})
+
+
+## 그 자리에 쌓인 더미의 윗면 (새 동전 가운데가 놓일 높이)
+func _surface(x: float, sack: bool) -> float:
+	var y := FLOOR_Y - (40.0 if sack else 13.0)
+	for c in _coins:
+		if c["set"]:
+			var p: Vector2 = c["pos"]
+			var reach := 50.0 if c["sack"] else 34.0
+			var dx := absf(p.x - x)
+			if dx < reach:
+				y = minf(y, p.y - (50.0 if sack else 13.0) * sqrt(1.0 - (dx / reach) * (dx / reach)))
+	return maxf(y, TUBE_B + 14.0)
 
 
 ## 산을 가리는 큰 기계가 떠 있는지 (작은 자동 기계는 아님)
@@ -285,7 +301,7 @@ func _run(delta: float) -> void:
 	_sacks_seen = GameState.sacks
 	_move_coins(delta)
 	_sum.text = ("+%s" % GameState.fmt(_got)) if _got > 0.0 else ("포대 +%d" % _got_sacks if mode == "sack" else "")
-	var busy := pouring or _pend > 0.0 or _queue.size() > 0 or _coins.any(func(c): return not c["paid"])
+	var busy := pouring or _pend > 0.0 or _queue.size() > 0 or _coins.any(func(c): return not c["set"])
 	_end_t = 0.0 if busy else _end_t + delta
 	if _end_t > 1.3:
 		close()
@@ -293,17 +309,35 @@ func _run(delta: float) -> void:
 
 func _move_coins(delta: float) -> void:
 	for c in _coins:
-		if c["paid"]:
+		if c["set"]:
 			continue
-		c["t"] = float(c["t"]) + delta
-		var f := minf(1.0, float(c["t"]) / float(c["dur"]))
-		var from: Vector2 = c["from"]
 		var to: Vector2 = c["to"]
-		c["pos"] = Vector2(lerpf(from.x, to.x, f), lerpf(from.y, to.y, f * f))
-		c["a"] = lerpf(float(c["r0"]), float(c["rot"]), f)
-		if f >= 1.0:
-			c["paid"] = true      # 앉으면 끝 — 다시 움직이지 않음
-			_land(to, c)
+		if not c["paid"]:      # 떨어지는 중
+			c["t"] = float(c["t"]) + delta
+			var f := minf(1.0, float(c["t"]) / float(c["dur"]))
+			var from: Vector2 = c["from"]
+			var hit: Vector2 = c["hit"]
+			c["pos"] = Vector2(lerpf(from.x, hit.x, f), lerpf(from.y, hit.y, f * f))
+			c["a"] = lerpf(float(c["r0"]), 0.0, f)
+			if f >= 1.0:
+				c["paid"] = true
+				_land(hit, c)
+			continue
+		# 비탈을 타고 미끄러짐: 점점 빨라지고, 더미 윗면을 따라 내려가기만 함
+		var p: Vector2 = c["pos"]
+		c["sp"] = minf(420.0, float(c["sp"]) + 620.0 * delta)
+		var nx := move_toward(p.x, to.x, float(c["sp"]) * delta)
+		var ny := minf(to.y, maxf(p.y, _surface(nx, c["sack"])))
+		ny = minf(ny, p.y + float(c["sp"]) * 1.3 * delta)
+		if absf(nx - to.x) < 0.5:
+			ny = move_toward(p.y, to.y, 420.0 * delta)
+		var lean := clampf((ny - p.y) / maxf(1.0, absf(nx - p.x)), 0.0, 1.0) * 0.55 * signf(to.x - p.x)
+		c["a"] = lerpf(float(c["a"]), lean if absf(nx - to.x) >= 0.5 else float(c["rot"]), minf(1.0, delta * 14.0))
+		c["pos"] = Vector2(nx, ny)
+		if Vector2(nx, ny).distance_to(to) < 0.6:
+			c["pos"] = to
+			c["a"] = c["rot"]
+			c["set"] = true      # 앉으면 끝 — 다른 동전이 와도 안 밀림
 
 
 func _land(p: Vector2, c: Dictionary) -> void:
@@ -376,7 +410,7 @@ func _draw() -> void:
 	# ── 돈통 속 동전 (물리)
 	for landed in [true, false]:
 		for c in _coins:
-			if bool(c["paid"]) != landed:
+			if bool(c["set"]) != landed:
 				continue
 			draw_set_transform(off + (c["pos"] as Vector2), float(c["a"]), Vector2.ONE)
 			if c["sack"]:
