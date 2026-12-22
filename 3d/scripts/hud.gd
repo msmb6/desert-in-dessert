@@ -333,6 +333,7 @@ func _build_bottom() -> void:
 	add_child(bin_view)
 	machine.z_index = 60
 	add_child(machine)
+	machine.payout_done.connect(coin_fly)
 	bin_view.clicked.connect(func():
 		if machine.open_:
 			machine.close()

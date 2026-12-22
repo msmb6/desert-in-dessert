@@ -69,6 +69,9 @@ gear(12,9,'gear_a.png'); gear(8,7,'gear_b.png')
 c=Image.new('RGBA',(12,12)); q=ImageDraw.Draw(c); q.ellipse([0,0,11,11],fill=K); q.ellipse([1,1,10,10],fill=G2); q.arc([1,1,10,10],150,320,fill=G1); q.rectangle([5,3,6,8],fill=G4); q.point((4,3),fill=G4); c.save(O+'coin.png')
 # 모래 붓는 통 (기울어지는 항아리)
 j=Image.new('RGBA',(44,34)); q=ImageDraw.Draw(j); q.rounded_rectangle([3,3,38,30],4,fill=K); q.rounded_rectangle([5,5,36,28],3,fill=B2); q.line([(6,6),(34,6)],fill=B1); q.rectangle([5,13,36,16],fill=G2); q.line([(5,13),(36,13)],fill=G1); q.rectangle([36,1,42,32],fill=K); q.rectangle([37,2,41,31],fill=G3); j.save(O+'jar.png')
-if __name__=='__main__':
-    s=Image.new('RGBA',(W,H),(120,86,60,255)); [s.alpha_composite(Image.open(O+n)) for n in('tray_back.png','body.png','glass.png','tray_front.png')]
-    a=Image.open(O+'gear_a.png'); s.alpha_composite(a,(75-20,111-17)); s.alpha_composite(Image.open(O+'gear_b.png'),(77,112)); s.alpha_composite(Image.open(O+'jar.png'),(20,2)); s.resize((W*4,H*4),0).save('/tmp/mach.png')
+# 12/23 사용자: 가운데 몸통은 안 보여도 됨 → 위(깔때기)와 아래(주둥이·돈받이)만 크게
+im.crop((24,34,126,74)).save(O+'top.png')
+sp=Image.new('RGBA',(30,24)); q=ImageDraw.Draw(sp)
+q.rectangle([6,0,23,14],fill=K); q.rectangle([7,0,22,13],fill=G3); q.rectangle([9,0,12,13],fill=G1); q.rectangle([13,0,17,13],fill=G2)
+q.rectangle([2,13,27,22],fill=K); q.rectangle([3,14,26,21],fill=G2); q.line([(3,14),(26,14)],fill=G1); q.line([(3,21),(26,21)],fill=G4); q.rectangle([6,19,23,22],fill=(40,20,14,255)); sp.save(O+'spout.png')
+for n in ('body.png','glass.png','gear_a.png','gear_b.png'): os.remove(O+n)
