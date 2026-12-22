@@ -198,7 +198,9 @@ func top_type(i: int) -> int:
 
 func sand_hardness() -> float:
 	# 많이 치울수록(산 속 모래일수록) 단단해짐 + 스테이지 보정
-	return float(1 + int(progress() * 3.0)) * pow(1.8, stage - 1) * (1.5 if GameState.loop_rule() == "gold" else 1.0)
+	# 12/22: 2회차부터 강화를 그대로 들고 시작해서 1장이 1회차의 4분의 1 시간에 끝남 → 회차마다 산이 50%씩 더 단단하게
+	# (조사 목표: 2회차는 1회차의 절반쯤 — 빨라진 건 느껴지되 거저는 아니게)
+	return float(1 + int(progress() * 3.0)) * pow(1.8, stage - 1) * (1.0 + 0.5 * float(GameState.loop - 1)) * (1.5 if GameState.loop_rule() == "gold" else 1.0)
 
 
 ## 깊이 보정: 산 밑바닥(제단 쪽)으로 갈수록 모래가 다져져 단단함 → 제단까지 파는 데 시간이 걸리게

@@ -267,6 +267,8 @@ var research_sp_given := false
 const NEEDLE_SKILL_POINTS := 2
 
 func needle_skill_points() -> int:
+	if loop > 1:
+		return 0   # 12/22: 영구 재화는 주 재화보다 한 자릿수 느리게 — 2회차부터 제단마다 2점씩 쌓여 스킬 포인트가 남아돌았음
 	return NEEDLE_SKILL_POINTS if stage < MAX_STAGE else 1
 
 
@@ -797,7 +799,7 @@ func sell_sacks(n: int) -> void:
 	add_sales(n * sack_value(), "sand")
 
 
-# ── 주문 게시판 (상인 수레): 정해진 양을 납품하면 보통 판매가의 1.6~2.2배 + 가끔 진주 ──
+# ── 주문 게시판 (상인 수레): 정해진 양을 납품하면 보통 판매가의 1.15~1.4배 + 가끔 진주 (12/22: 1.6~2.2배는 같은 포대로 두 배 가까이 벌어서 줄임) ──
 const ORDER_SLOTS := 3
 const ORDER_REFRESH := 150.0      # 비거나 완료된 칸이 새 주문으로 채워지는 시간(초)
 var orders: Array = []            # {kind:"sack"/"glass", need:int, mult:float, pearl:bool, wait:float}
@@ -808,7 +810,7 @@ func _new_order() -> Dictionary:
 	# 주문은 포대만 (유리·공예품은 없앰 — 12/14)
 	var base := 3 + stage * 2
 	var need: int = base * randi_range(1, 3)
-	return {"kind": "sack", "need": need, "mult": snappedf(randf_range(1.6, 2.2), 0.1), "pearl": randf() < 0.12, "wait": 0.0}
+	return {"kind": "sack", "need": need, "mult": snappedf(randf_range(1.15, 1.4), 0.05), "pearl": randf() < 0.12, "wait": 0.0}
 
 
 func tick_orders(delta: float) -> void:
@@ -1205,8 +1207,6 @@ func partner_damage() -> float:
 	return drill_damage() * (1.5 if level("partner") >= 8 else 0.5)
 
 func cat_count() -> int:
-	if loop > 1:
-		return MAX_CATS   # 12/21: 2회차 1장에 고양이가 1마리로 줄어 '강화 유지'인데 오히려 약해진 느낌 → 모은 고양이는 그대로
 	return clampi(stage, 1, MAX_CATS)   # 스테이지를 깰 때마다 한 마리씩 늘어남
 
 func bag_size() -> float:            # 봉투 하나에 담기는 모래
@@ -1255,8 +1255,15 @@ func glass_per_sack() -> float:
 func glass_price() -> float:         # 유리 하나 판매가 (같은 양의 모래보다 1.7배)
 	return SAND_PER_GLASS * sand_price() * 1.7 * (1.0 + 0.2 * level("glass_price"))
 
-func needle_bonus() -> float:          # 포대 40개 값 (예전 400모래 = 포대 1.6개 값이라 "돈 +40"처럼 김빠지게 작았음)
-	return sand_price() * sack_size() * 30.0
+## 12/22 보상 재설계: 보상을 '포대 n개 값'으로 주면 큰 포대 업그레이드로 포대가 커질수록 보상도 같이 커져서
+## 공짜로 받는 돈이 직접 판 돈의 1.2배(1장)~3.9배(4장)까지 됐음 → 이 산 모래 전체 값의 몇 %로 (산 하나 = 판매 100%)
+var stage_sand_total := 60000.0     # 지금 산의 모래 양 (main이 산을 만들 때 넣음)
+
+func stage_value() -> float:          # 이 산 모래를 전부 팔면 받을 돈 (지금 값 기준)
+	return sand_price() * maxf(stage_sand_total, 40000.0)
+
+func needle_bonus() -> float:          # 제단 보상 = 이 산 값의 8% (예전 포대 30개 값 = 1장 18% · 3장 39%)
+	return stage_value() * 0.08
 
 
 # ── 흡입 리듬 / 광풍 ────────────────────────────────────────

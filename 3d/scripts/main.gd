@@ -754,6 +754,7 @@ func start_stage() -> void:
 	fx.clear_needle()
 	field.generate(GameState.stage)
 	var resumed: bool = field.load_state()   # 새로고침 전에 파던 산이 있으면 이어서
+	GameState.stage_sand_total = float(field.sand_total)   # 보상 기준 (산 값의 %)
 	if resumed and field.progress() > 0.01:
 		hud.show_banner("이어서 진행  (%d%%)" % int(field.progress() * 100.0))
 	altar.build(GameState.stage)
@@ -1212,9 +1213,8 @@ func _update_goal_and_hint(delta: float) -> void:
 		var m := int(field.progress() * 10.0)
 		if m > _milestone and m < 10:
 			_milestone = m
-			var bonus := maxf(GameState.needle_bonus() * 0.04, GameState.sand_price() * GameState.sack_size() * 6.0)   # 포대 6개 값 (1.6 같은 쥐꼬리 보너스는 오히려 김빠짐)
-			GameState.add_money(bonus)
-			hud.show_banner("모래산 %d%% 치움!  돈 +%s" % [m * 10, GameState.fmt(bonus)])
+			# 12/22: 10%마다 포대 6개 값을 주던 돈은 뺌 (산마다 54포대 = 1장 판매의 3분의 1이 공짜였음). 연출만
+			hud.show_banner("모래산 %d%% 치움!" % (m * 10))
 			if m == 5:
 				miu_say("half%d" % GameState.stage, "벌써 반이나 치웠다냥! 바늘 냄새가 난다냥…", true)
 			Sfx.play("chime", 1.0 + m * 0.05, -4.0)
@@ -1559,7 +1559,7 @@ func _quest_progress(q: Dictionary) -> float:
 func _complete_quest(q: Dictionary) -> void:
 	var G := GameState
 	G.add_stat("q_" + String(q["id"]), 1)
-	var reward := maxf(G.needle_bonus() * 0.15, G.sand_price() * G.sack_size() * 4.0)
+	var reward := G.stage_value() * 0.01   # 12/22: 포대 4개 값 → 이 산 값의 1% (부탁은 길잡이라 보상은 작게)
 	G.add_money(reward)
 	var nxt := _current_quest()
 	var done_line := "이제 피라미드를 끝까지 무너뜨려요!" if field.is_final else "이제 산 가운데를 파서 제단까지! (제단을 깨우면 장비 한계가 풀려요)"
@@ -1699,7 +1699,7 @@ func _try_collect_sparkle(at: Vector3) -> void:
 		var sum := 0.0
 		for e in _rate_window:
 			sum += float(e[1])
-		var gain := maxf(GameState.needle_bonus() * 0.15, sum / 5.0 * 30.0)   # 판매 30초치 또는 바늘 보너스의 15%
+		var gain := maxf(GameState.stage_value() * 0.005, sum / 5.0 * 12.0)   # 12/22: 판매 30초치 → 12초치 (또는 산 값의 0.5%)
 		GameState.add_money(gain)
 		hud.show_banner("반짝이!  돈 +%s" % GameState.fmt(gain))
 
