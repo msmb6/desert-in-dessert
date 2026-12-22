@@ -1119,13 +1119,13 @@ const MERCHANT_BIG := "res://assets/character/merchant/big_%s.png"   # 넓은 �
 ## [표정, 대사, 조건] — 조건이 맞을 때만 (12/17 "바늘도 안 찾았는데 바늘 얘기" 같은 어긋남 고침)
 const MERCHANT_TALK := [
 	["smile", "포대 한 아름씩 가져와 주는 손님은 처음이에요. 단골 장부 맨 앞에 적어 둘게요~", "sold"],   # 12/18: '포대 숫자 누르면 안 와도 된다'는 상인답지 않고 헷갈린다는 피드백
-	["think", "주문 게시판 포대는 모아서 납품하면 값을 두 배 가까이 쳐 드려요. 장사는 타이밍이죠~", "orders"],
+	["think", "주문 게시판 포대는 모아서 납품하면 값을 더 쳐 드려요. 장사는 타이밍이죠~", "orders"],
 	["laugh", "용광로에서 포대로 선물을 구울 수 있대요. 누구 주려고요? 후훗.", "kiln"],
 	["wow", "제단 밑에서 바늘 조각을 찾았다면서요? 사막에 소문 다 났어요!", "needle"],
 	["think", "보물상자에서 나온 건 도감에 모아 둬요. 한 종류 모을 때마다 모래 값이 조금씩 올라요~", "dex"],
 	["laugh", "모래 폭풍이 불면 장사가 잘돼요. 다들 모래를 털러 오거든요!", "storm"],
 	["smile", "모래산 밑바닥엔 낡은 제단이 있대요. 거기까지 파 보면 뭔가 있을지도요?", "no_needle"],
-	["think", "업그레이드는 오른쪽 칸이나 작업대에서, 건물은 건설 부지에서요. 저는 사고파는 것만 해요~", ""],
+	["think", "새 도구랑 건물 설계도는 제가 팔아요. 강화는 오른쪽 칸에서, 짓는 건 건설에서요~", ""],
 ]
 
 
@@ -1958,7 +1958,11 @@ func _refresh_window() -> void:
 			(_w["sellcraft"] as Button).tooltip_text = (_w["craft_info"] as Label).text
 			for gid in _w["goods"]:
 				var gr: Dictionary = _w["goods"][gid]
-				(gr["row"] as Control).visible = GameState.goods_visible(gid)
+				var on_sale := GameState.goods_visible(gid)
+				var soon := not on_sale and GameState.goods_soon(gid)     # 다음 산에서 들어올 상품 미리 보기
+				(gr["row"] as Control).visible = on_sale or soon
+				(gr["row"] as Control).modulate.a = 0.55 if soon else 1.0
+				(gr["btn"] as Button).text = "다음 산에서" if soon else GameState.fmt(float(GameState.goods_item(gid)["cost"]))
 				(gr["btn"] as Button).disabled = not GameState.can_buy_goods(gid)
 			var orows: Array = _w["orders"]
 			var orders_on := (GameState.total_sales > 0.0 and GameState.level("shovel") >= 1) or GameState.total_sales >= 500.0 \
@@ -3518,7 +3522,7 @@ func show_picture_popup(title: String, img_path: String, body: String, button: S
 ## 도움말 한 장: 핵심 순환, 화면 구역, 조작
 func show_help() -> void:
 	var t := "목표: 산 한가운데 밑바닥의 제단 찾기 (산 4개, 마지막은 피라미드).  위 그림 순서대로 돌아가요.\n\n"
-	t += "왼쪽 위 = 할 일     오른쪽 = 업그레이드     아래 = 상인 · 건설 · 스킬 · 업적 · 디저트\n위쪽 포대 숫자 = 누르면 바로 팔기     건물 위 '!' = 거기서 할 게 있어요\n\n"
+	t += "왼쪽 위 = 할 일     오른쪽 = 업그레이드     아래 = 상점 · 건설 · 스킬 · 업적 · 디저트\n위쪽 포대 숫자 = 누르면 바로 팔기     새 도구·설계도 = 상점에서\n\n"
 	t += "마우스 누르고 있기 = 파기·흡입  (Space = 손 떼도 계속)     WASD = 카메라     휠 = 확대     오른쪽 드래그 = 회전\nZ = 청소기 · X = 삽 · C = 드릴 (얻은 뒤)     R = 필살기     U = 맨 위 업그레이드 사기\nK = 스킬트리 · J = 업적 · Q = 디저트(얻은 뒤)     V = 도구 따라가기     ESC = 메뉴"
 	show_popup("도움말", t, [["닫기", func(): pass]])
 	_popup_box.custom_minimum_size = Vector2(860, 0)      # 도움말은 넓게, 왼쪽 정렬

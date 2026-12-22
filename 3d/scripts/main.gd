@@ -1311,14 +1311,14 @@ func _feature_tips() -> Array:
 	var G := GameState
 	return [
 		["orders", G.orders.size() > 0 and ((G.total_sales > 0.0 and G.level("shovel") >= 1) or G.total_sales >= 500.0),
-			"주문 게시판", "모아서 납품하면 2배 가까이 비싸요.", "merchant", "주문 보러 가기"],
+			"주문 게시판", "모아서 납품하면 더 비싸게 사 줘요.", "merchant", "주문 보러 가기"],
 		["research", G.has_building("research"),
 			"스킬트리가 열렸어요", "포인트로 능력을 하나 배워 보세요.", "skill", "스킬트리 열기"],
 		["help", G.has_building("research") and G.tips_seen.has("research"),
 			"막히면 언제든", "F1 또는 ESC 메뉴의 '도움말'.", "help", "도움말 보기"],
 		["bricks", G.drill_unlocked,     # 예전엔 stage>=3이면 '이미 써 봄'으로 처리돼 한 번도 안 떴음 (12/18)
 			"벽돌 층", "벽돌은 드릴(C)로 빨리 깨져요.", "workbench", "업그레이드 보기"],
-		["kiln", G.build_unlocked("kiln"),
+		["kiln", false,     # 12/23: 바로 위 할 일 카드(용광로 짓기 부탁)와 같은 말이라 뺌
 			"용광로를 지을 수 있어요", "포대로 히로인 선물을 구워요.", "build", "건설 열기"],
 		["craft", false,
 			"공방을 지을 수 있어요", "유리로 공예품을 만들어요. (팔거나 선물)", "build", "건설 열기"],
@@ -1527,7 +1527,7 @@ const QUESTS := {
 		{"id": "s1_talk", "text": "디저트(Q)에서 네페르와 대화하기", "icon": "heart", "kind": "stat", "key": "talks", "n": 1, "target": "dessert"},
 		{"id": "s1_gift", "text": "용광로를 짓고 선물 1개 굽기", "icon": "dessert", "kind": "stat", "key": "crafts", "n": 1, "target": "build"},
 		# 12/15 자동 시험: 삽이 깊이 잘 파서 1장이 4분이면 끝남 → 산을 치우는 것(핵심 재미) 자체를 목표로
-		{"id": "s1_clear", "text": "모래산을 55% 치우기", "icon": "sand", "kind": "progress", "n": 0.55},
+		{"id": "s1_clear", "text": "모래산을 45% 치우기", "icon": "sand", "kind": "progress", "n": 0.45},
 		{"id": "s1_cap", "text": "업그레이드 하나를 한계(Lv3)까지", "icon": "arrow_up", "kind": "cap"},
 	],
 	2: [
@@ -1764,7 +1764,7 @@ const MIU_IDLE := [
 	["건설 부지에 건물을 지으면 일이 편해진다냥.", "build"],
 	["필살기 게이지가 차면 R키다냥!", "ult"],
 	["나를 눌러서 쓰다듬어 주면 두 배로 힘낸다냥!", "cats"],
-	["레일라 언니 주문 게시판! 모아서 납품하면 훨씬 비싸게 쳐 준다냥.", "orders"],
+	["레일라 언니 주문 게시판! 모아서 납품하면 조금 더 쳐 준다냥.", "orders"],
 	["네페르한테 들러서 얘기하면 축복을 걸어 준다냥!", "nefer"],
 	["디저트 모드엔 세크메트 언니도 있다냥. 춤 구경 가자냥!", "sekhmet"],
 	["상인 레일라 언니는 귀가 나보다 크다냥…", ""],

@@ -988,6 +988,9 @@ func goods_visible(id: String) -> bool:
 		return false
 	return not first_run() or String(g["gate"]) == "" or stat(String(g["gate"])) > 0.0
 
+func goods_soon(id: String) -> bool:
+	return loop <= 1 and not goods_owned(id) and int(goods_item(id).get("stage", 0)) == stage + 1 and (stage > 1 or has_vacuum())
+
 func can_buy_goods(id: String) -> bool:
 	return goods_visible(id) and money >= float(goods_item(id)["cost"])
 
