@@ -54,7 +54,7 @@ const UPGRADES := {
 	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 200.0, "growth": 2.50, "max": 20, "where": "sack", "show": "always"},
 	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 600.0, "growth": 2.60, "max": 20, "where": "workbench", "show": "stage:2"},
 	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 150.0, "growth": 2.45, "max": 12, "where": "workbench", "show": "shovel"},
-	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 1200.0, "growth": 2.55, "max": 40, "where": "workbench", "show": "stage2"},
+	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 3000.0, "growth": 2.55, "max": 40, "where": "workbench", "show": "stage2"},
 	"pour":        {"name": "붓기 속도",   "desc": "통을 포대에 비우는 속도 ↑",   "base_cost": 280.0, "growth": 2.50, "max": 15, "where": "sack", "show": "always"},
 	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 400.0, "growth": 2.10, "max": 20, "where": "sack", "show": "never"},   # 12/22: 포대가 커지는 만큼 개수가 줄어 돈은 그대로(건설 재료는 오히려 비싸짐) — 효과 없는 업그레이드라 뺌
 	"price":       {"name": "단골 거래",   "desc": "모래 포대 판매 가격 ↑",       "base_cost": 600.0, "growth": 2.65, "max": 30, "where": "merchant", "show": "always"},
@@ -1264,7 +1264,7 @@ var stage_sand_total := 60000.0     # 지금 산의 모래 양 (main이 산을 �
 func stage_value() -> float:          # 이 산 모래를 전부 팔면 받을 돈 (지금 값 기준)
 	# 한 층을 파는 데 '경도'만큼 흡입하고 흡입할 때마다 모래가 들어오므로, 산 하나의 모래 = 층 수 × 평균 경도
 	# (평균 경도 ≈ 2 × 1.8^(장-1) × 회차 보정 + 깊이 보정 0.5)
-	var avg_h := 2.0 * pow(1.8, stage - 1) * (1.5 if loop_rule() == "gold" else 1.0) + 0.5
+	var avg_h := 2.0 * pow(1.8, mini(stage, 3) - 1) * (1.5 if loop_rule() == "gold" else 1.0) + 0.5
 	return sand_price() * maxf(stage_sand_total, 40000.0) * avg_h
 
 func needle_bonus() -> float:          # 제단 보상 = 이 산 값의 6% (예전 포대 30개 값 = 1장 18% · 3장 39%)

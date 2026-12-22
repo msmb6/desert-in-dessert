@@ -18,7 +18,7 @@ def layers(s):
     return t,b
 LAY={s:layers(s) for s in range(1,5)}
 U={"vacuum":(1500,1.0,1,2),"radius":(300,2.35,15,2),"speed":(360,2.20,15,2),"bin":(200,2.10,20,1),
-   "partner":(600,2.20,20,2),"shovel":(150,2.05,12,1),"drill":(1200,2.15,40,3),"pour":(280,2.10,15,1),
+   "partner":(600,2.20,20,2),"shovel":(150,2.05,12,1),"drill":(3000,2.15,40,3),"pour":(280,2.10,15,1),
    "sack":(400,2.10,20,1),"price":(600,2.25,30,1)}
 CAP=[3,6,10,99]
 def run(cfg, loop=1, start=None, verbose=False, seed=1):
@@ -44,7 +44,7 @@ def run(cfg, loop=1, start=None, verbose=False, seed=1):
             prog=removed/max(1,need) if s<4 else 1-(pyr/max(1,B))*(1-min(1,removed/max(1,need)))
             # 경도
             pall=removed/L
-            hard=(1+int(min(pall,0.99)*3))*1.8**(s-1)*hmult+0.5
+            hard=(1+int(min(pall,0.99)*3))*1.8**(min(s,3)-1)*hmult+0.5
             # 플레이어
             if lv["vacuum"]==0:
                 rad=0.55 if lv["shovel"]>=3 else 0.3
