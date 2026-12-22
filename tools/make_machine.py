@@ -57,3 +57,33 @@ for y in range(H2):
         if ell(x,y,cy,rx-5,ry-2.4): px[x,y]=G1
         if abs(y-cy)<0.6 and abs(x-(W2-1)/2)<3: px[x,y]=G3
 c.save(O+'coin_flat.png')
+# ── 포대 (게임에서 2배: 44x42 → 88x84). 둥근 몸통에 명암, 묶은 목, 앞 무늬 (12/23 사용자: 동전처럼 입체로, 크게)
+import math
+W3,H3=44,42
+c=Image.new('RGBA',(W3,H3)); px=c.load()
+T=[(92,58,34,255),(134,90,52,255),(178,128,76,255),(212,164,104,255),(238,200,140,255),(252,226,176,255)]
+def hw(y):            # 높이별 몸통 절반 너비
+    if y<6: return 5+ (6-y)*0.9                     # 묶고 남은 윗자락 (위로 벌어짐)
+    if y<10: return 5.0                              # 목
+    t=(y-10)/(H3-1-10); return 5+15.5*math.sin(min(1,t*1.55)*math.pi/2)**0.75 - (3.2*max(0,(t-0.82)/0.18)**2)
+cx=(W3-1)/2
+for y in range(H3):
+    w=hw(y)
+    for x in range(W3):
+        u=(x-cx)/w
+        if abs(u)>1: continue
+        nz=math.sqrt(max(0,1-u*u)); ny=-0.55+1.35*((y-10)/(H3-10)) if y>=10 else -0.2
+        l=0.62*nz-0.42*u-0.34*ny+0.10*math.sin(x*0.9+y*0.35)*(1 if 9<y<22 else 0.35)
+        k=max(0,min(5,int(1.0+l*4.6)))
+        px[x,y]=T[k]
+def inside(x,y): return 0<=x<W3 and 0<=y<H3 and px[x,y][3]>0
+edge=[(x,y) for y in range(H3) for x in range(W3) if inside(x,y) and not all(inside(x+a,y+b) for a,b in((1,0),(-1,0),(0,1),(0,-1)))]
+for p in edge: px[p]=K
+q=ImageDraw.Draw(c)
+q.rectangle([15,7,28,10],fill=K); q.rectangle([16,8,27,9],fill=(206,92,58,255)); q.line([(17,8),(23,8)],fill=(244,146,98,255))      # 끈
+for a,b in((28,10),(29,11),(29,12)): px[a,b]=(206,92,58,255)
+for y in range(20,35):                                                                    # 앞에 찍힌 동전 무늬
+    for x in range(12,32):
+        d=((x-cx)/7.2)**2+((y-27)/6.4)**2
+        if 0.62<d<=1.0 or (abs(x-cx)<1.2 and abs(y-27)<3): px[x,y]=T[1] if px[x,y] in(T[3],T[4],T[5]) else T[0]
+c.save(O+'sack_big.png')

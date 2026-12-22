@@ -64,7 +64,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	visible = false
-	for n in ["back", "front", "coin_flat"]:
+	for n in ["back", "front", "coin_flat", "sack_big"]:
 		_tex[n] = load(P % n)
 	var hit := _hit          # 기계를 누르고 있으면 더 빨리
 	hit.position = Vector2(400, 48)
@@ -103,8 +103,8 @@ func _ready() -> void:
 
 # ── 쌓기: 벽돌처럼 어긋난 자리. 아래 두 자리가 찬 곳에만 앉고, 낮고 가운데인 자리부터 → 산 모양 ──
 func _seat(sack: bool) -> Vector2:
-	var dx := 58.0 if sack else 47.0
-	var dy := 34.0 if sack else 13.0
+	var dx := 80.0 if sack else 47.0
+	var dy := 50.0 if sack else 13.0
 	var tag := "s" if sack else "c"
 	var hw := TANK_HW - dx * 0.5 - 2.0
 	var best := Vector2i(-1, 0)
@@ -120,14 +120,14 @@ func _seat(sack: bool) -> Vector2:
 				var lo := col if row % 2 else col - 1
 				if not _heap.has([tag, row - 1, lo]) and not _heap.has([tag, row - 1, lo + 1]):
 					continue
-			var s := row * dy * 0.62 + absf(x) + randf() * 24.0      # 높이 : 옆 = 1.6 : 1 로 뾰족한 산
+			var s := row * dy * 1.2 + absf(x) + randf() * 24.0      # 0.62는 너무 뾰족, 두 자리 다 받치면 너무 납작 → 그 사이 (12/23 사용자)
 			if s < best_s:
 				best_s = s
 				best = Vector2i(row, col)
 	if best.x < 0:
 		best = Vector2i(23, 0)
 	_heap[[tag, best.x, best.y]] = true
-	return Vector2(CX + (best.y + (0.5 if best.x % 2 else 0.0)) * dx + randf_range(-9.0, 9.0), FLOOR_Y - (20.0 if sack else 13.0) - best.x * dy + randf_range(-2.5, 2.5))
+	return Vector2(CX + (best.y + (0.5 if best.x % 2 else 0.0)) * dx + randf_range(-7.0, 7.0), FLOOR_Y - (40.0 if sack else 13.0) - best.x * dy + randf_range(-2.5, 2.5))
 
 
 func _clear_coins() -> void:
@@ -136,11 +136,13 @@ func _clear_coins() -> void:
 
 
 func _spawn(v: float, sack := false) -> void:
+	if sack and _coins.filter(func(c): return c["sack"]).size() >= 14:      # 통이 꽉 차면 숫자만 올라감
+		return
 	var to := _seat(sack)
 	to.y = maxf(to.y, TUBE_B + 24.0)
 	var from := Vector2(CX + randf_range(-10, 10), TUBE_B - 14.0)
 	_coins.append({"v": v, "sack": sack, "from": from, "to": to, "t": 0.0, "dur": FALL * sqrt((to.y - from.y) / (FLOOR_Y - from.y)),
-		"r0": randf_range(-0.35, 0.35), "rot": randf_range(-0.17, 0.17), "paid": false, "pos": from, "a": 0.0})
+		"r0": randf_range(-0.35, 0.35), "rot": randf_range(-0.14, 0.14), "paid": false, "pos": from, "a": 0.0})
 
 
 ## 산을 가리는 큰 기계가 떠 있는지 (작은 자동 기계는 아님)
@@ -378,7 +380,7 @@ func _draw() -> void:
 				continue
 			draw_set_transform(off + (c["pos"] as Vector2), float(c["a"]), Vector2.ONE)
 			if c["sack"]:
-				draw_texture_rect(UISkin.icon("sack"), Rect2(-29, -29, 58, 58), false)
+				draw_texture_rect(_tex["sack_big"], Rect2(-44, -42, 88, 84), false)
 			else:
 				draw_texture_rect(_tex["coin_flat"], Rect2(-COIN * 0.5, COIN), false)
 	draw_set_transform(off, 0.0, Vector2.ONE)
