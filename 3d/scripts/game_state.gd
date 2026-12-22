@@ -867,6 +867,15 @@ func can_fill_order(i: int) -> bool:
 	return order_have(o) >= int(o["need"])
 
 
+## 지금 받을 수 있는 주문 중 가장 적은 포대 수 (없으면 0)
+func cheapest_order() -> int:
+	var best := 0
+	for o in orders:
+		if float(o["wait"]) <= 0.0 and String(o["kind"]) == "sack" and (best == 0 or int(o["need"]) < best):
+			best = int(o["need"])
+	return best
+
+
 func fill_order(i: int) -> bool:
 	if not can_fill_order(i):
 		return false

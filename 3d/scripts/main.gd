@@ -183,6 +183,16 @@ func _on_test_do(args: Array) -> void:
 	var p := a.split(":")
 	match p[0]:
 		"sell": GameState.sell_sacks(GameState.sacks)
+		"order":
+			for i in GameState.orders.size():
+				if GameState.fill_order(i):
+					break
+		"first":     # 팝업 첫 버튼 (클리어 창에서 다음 회차로)
+			if hud.popup_open():
+				for c in hud.popup_buttons.get_children():
+					if not c.is_queued_for_deletion():
+						c.pressed.emit()
+						break
 		"ok":
 			if hud.popup_open():
 				var last: Button = null
@@ -1456,6 +1466,12 @@ func _update_guide() -> void:
 			qtext = "모래를 파서 벽돌 층 찾기 (닿으면 드릴이 생겨요)"   # 드릴이 아직 없는데 'C로 부수기'라 막막하던 것 (12/18)
 		if String(q["kind"]) == "progress":
 			qtext += "  (지금 %d%%)" % int(field.progress() * 100.0)   # 막대만으론 얼마 남았는지 감이 안 옴
+		if String(q["key"] if q.has("key") else "") == "orders":
+			# 12/22 봇: 나오는 대로 팔면 포대가 안 모여 이 부탁에 11분 묶임 → 몇 개 모아야 하는지 보여 줌
+			var need_s := G.cheapest_order()
+			if need_s > 0:
+				qtext = "포대를 %d개 모아 레일라 주문 납품  (%d / %d)" % [need_s, mini(G.sacks, need_s), need_s]
+				qp = 0.95 * minf(1.0, float(G.sacks) / float(need_s))
 		hud.set_guide("%s  ·  미우의 부탁 %d / %d" % [_stage_title(), qs.find(q) + 1, qs.size()], qtext, qp, String(q.get("target", "")), false, String(q["icon"]))
 		return
 	if field.is_final and field.pyr_cover_left() > 0 and field.progress() < 0.05:   # 12/18: 가장자리 돌 몇 개만 깨져도 "무너뜨리기 0%"로 바뀌어 피라미드가 안 보이는데 무너뜨리라고 함
