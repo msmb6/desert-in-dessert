@@ -60,6 +60,7 @@ func _ready() -> void:
 		inst.position = p[1]
 		inst.scale = Vector3.ONE * float(p[2])
 		inst.rotation_degrees.y = float(p[3])
+		_tone(inst)
 		add_child(inst)
 		# 일부 모델(formation_rock·ship_wreck 등)은 원점에서 멀리 떨어진 곳에 메시가 있어서, 돌리면 엉뚱한 곳에 섬
 		# → formation_rock 하나가 모래밭 앞(-7, 11)에 서서 '모래 기둥'처럼 보였음 (12/18). 메시 가운데를 지정 위치로 맞춤
@@ -94,8 +95,38 @@ func _ready() -> void:
 	probe.clear()
 	flame.name = "Flame"
 	add_child(flame)
-	# (12/21 시험: 장식도 금속 0으로 해 봤더니 석상이 하얗게 뜨고 야자수가 민트색 → 원래 톤이 더 나아서 그대로)
 	MeshBaker.bake(self, [flame], true)   # 최적화(12/17): 야자수·선인장·바위 수십 개 → 재질별 한 덩어리
+	for c in get_children():       # 외곽선 (12/23 사용자: 3D 모델들이 눈에 잘 안 띔)
+		if c is MeshInstance3D and c != flame:
+			MeshBaker.add_outline(c)
+
+
+## 모델 재질이 금속 1이라 해를 등진 면이 새까맸음 → 금속 0 + 색을 진하게(그냥 0이면 석상이 하얗고 야자수가 민트색), 석상은 사암색
+## 재질 이름이 같으면 사본 하나를 같이 씀 (합치기가 그대로 되게)
+const TONES := {
+	"leafsGreen": Color(0.16, 0.42, 0.24), "grass": Color(0.36, 0.48, 0.22), "foliage": Color(0.18, 0.42, 0.26),
+	"woodBark": Color(0.48, 0.30, 0.17), "woodBarkDark": Color(0.38, 0.23, 0.13), "wood": Color(0.55, 0.35, 0.20), "woodDark": Color(0.40, 0.25, 0.14), "woodInner": Color(0.76, 0.58, 0.38),
+	"stone": Color(0.72, 0.60, 0.44), "stoneDark": Color(0.56, 0.45, 0.32), "dirt": Color(0.66, 0.46, 0.29), "colorRed": Color(0.66, 0.16, 0.14),
+}
+static var _toned := {}
+
+func _tone(n: Node) -> void:
+	for c in n.get_children():
+		_tone(c)
+	if not (n is MeshInstance3D) or (n as MeshInstance3D).mesh == null:
+		return
+	var mi := n as MeshInstance3D
+	for k in mi.mesh.get_surface_count():
+		var m := mi.mesh.surface_get_material(k)
+		if not (m is BaseMaterial3D) or (m as BaseMaterial3D).metallic < 0.5:
+			continue
+		if not _toned.has(m):
+			var d: BaseMaterial3D = m.duplicate()
+			d.albedo_color = TONES.get(String(m.resource_name), Color(d.albedo_color.srgb_to_linear() * 0.95, 1.0))
+			d.metallic = 0.0
+			d.roughness = 0.9
+			_toned[m] = d
+		mi.set_surface_override_material(k, _toned[m])
 
 
 func _process(delta: float) -> void:

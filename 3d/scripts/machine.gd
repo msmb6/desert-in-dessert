@@ -116,22 +116,18 @@ func _seat(sack: bool) -> Vector2:
 			if absf(x) > hw or _heap.has([tag, row, col]):
 				continue
 			if row > 0:      # 아래 줄의 양쪽 (벽에 붙은 쪽은 없어도 됨)
+				# 아래 두 자리 중 하나만 차 있어도 걸터앉음 (둘 다 필요하면 벽돌 피라미드처럼 낮고 넓게만 쌓임 — 사용자 "산처럼 세로로")
 				var lo := col if row % 2 else col - 1
-				var ok := true
-				for c2 in [lo, lo + 1]:
-					var x2: float = (c2 + (0.0 if row % 2 else 0.5)) * dx
-					if absf(x2) <= hw and not _heap.has([tag, row - 1, c2]):
-						ok = false
-				if not ok:
+				if not _heap.has([tag, row - 1, lo]) and not _heap.has([tag, row - 1, lo + 1]):
 					continue
-			var s := row * dy + absf(x) * 0.95 + randf() * 26.0
+			var s := row * dy * 0.62 + absf(x) + randf() * 24.0      # 높이 : 옆 = 1.6 : 1 로 뾰족한 산
 			if s < best_s:
 				best_s = s
 				best = Vector2i(row, col)
 	if best.x < 0:
 		best = Vector2i(23, 0)
 	_heap[[tag, best.x, best.y]] = true
-	return Vector2(CX + (best.y + (0.5 if best.x % 2 else 0.0)) * dx + randf_range(-4.0, 4.0), FLOOR_Y - (20.0 if sack else 13.0) - best.x * dy + randf_range(-1.0, 1.0))
+	return Vector2(CX + (best.y + (0.5 if best.x % 2 else 0.0)) * dx + randf_range(-9.0, 9.0), FLOOR_Y - (20.0 if sack else 13.0) - best.x * dy + randf_range(-2.5, 2.5))
 
 
 func _clear_coins() -> void:
@@ -144,7 +140,7 @@ func _spawn(v: float, sack := false) -> void:
 	to.y = maxf(to.y, TUBE_B + 24.0)
 	var from := Vector2(CX + randf_range(-10, 10), TUBE_B - 14.0)
 	_coins.append({"v": v, "sack": sack, "from": from, "to": to, "t": 0.0, "dur": FALL * sqrt((to.y - from.y) / (FLOOR_Y - from.y)),
-		"r0": randf_range(-0.35, 0.35), "rot": randf_range(-0.09, 0.09), "paid": false, "pos": from, "a": 0.0})
+		"r0": randf_range(-0.35, 0.35), "rot": randf_range(-0.17, 0.17), "paid": false, "pos": from, "a": 0.0})
 
 
 ## 산을 가리는 큰 기계가 떠 있는지 (작은 자동 기계는 아님)
@@ -182,7 +178,7 @@ func open(is_auto := false) -> void:
 	_set_mode("sack" if GameState.sacks_short() > 0 else _pref)
 	# 통이 클수록 붓는 시간이 길고 동전도 많이, 붓기 속도가 빠를수록 동전도 빨리 (12/23 사용자)
 	var fill := GameState.bin / maxf(1.0, GameState.bin_capacity())
-	var n := clampf(roundf((34.0 + 5.0 * GameState.level("bin")) * fill), 12.0, 95.0)     # 95개면 산 꼭대기가 구멍 바로 밑
+	var n := clampf(roundf((40.0 + 5.0 * GameState.level("bin")) * fill), 14.0, 95.0)     # 95개면 산 꼭대기가 구멍 바로 밑
 	_coin_val = maxf(0.01, GameState.bin * GameState.sand_price() * GameState.haggle_bonus() * (1.3 if GameState.has_skill("press_pack") and not auto else 1.0) / n)
 	var dur := GameState.bin / maxf(1.0, GameState.pour_rate() * 0.72 * float(economy.machine_speed()))      # 붓는 데 걸리는 시간 (가득 찰수록 느린 것 평균)
 	_gap = clampf(dur / n, 0.02, 0.13)

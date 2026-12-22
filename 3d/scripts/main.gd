@@ -281,6 +281,8 @@ func _on_test_do(args: Array) -> void:
 		"ach": hud.toggle_achievements()
 		"pause": menu.open_pause()
 		"help": hud.show_help()
+		"mus":     # 시험용 음악 크기
+			GameState.settings["music"] = float(p[1])
 		"set": menu._open_settings("pause" if not _title else "title")
 		"credits": menu._open_credits()
 		"clothes": hud._on_shop_clothes()
@@ -2163,8 +2165,16 @@ func _mouse_ground() -> Variant:
 	return null
 
 
+var _rest_topic_t := 0.0
+
 func _process(delta: float) -> void:
 	var _pt0 := Time.get_ticks_usec()   # 시험용 프레임 시간 측정 (12/17)
+	# 무한 모드에서 쉬는 동안엔 산을 안 파도 새 이야기가 생김 — 못 끝낸 디저트 모드를 마저 할 수 있게 (12/23 사용자)
+	if GameState.resting and not _title:
+		_rest_topic_t += delta
+		if _rest_topic_t >= 30.0:
+			_rest_topic_t = 0.0
+			GameState.add_topics()
 	_process_body(delta)
 	GameState.prof_add("main", _pt0)
 

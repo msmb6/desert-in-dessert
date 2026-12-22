@@ -210,7 +210,7 @@ func _process_body(delta: float) -> void:
 	if _sand_vol > 0.001:
 		if not _sand.playing:
 			_sand.play()
-		_sand.volume_db = linear_to_db(_sand_vol) - 9.0
+		_sand.volume_db = linear_to_db(_sand_vol) - 5.0
 		_sand.pitch_scale = lerpf(_sand.pitch_scale, pour_pitch, clampf(delta * 5.0, 0.0, 1.0))
 	elif _sand.playing:
 		_sand.stop()
