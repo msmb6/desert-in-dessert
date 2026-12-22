@@ -1494,7 +1494,7 @@ const QUESTS := {
 		{"id": "s2_ult", "text": "스킬트리에서 필살기 배우기", "icon": "ult", "kind": "ult", "target": "skill"},
 		{"id": "s2_use", "text": "필살기(R) 써 보기", "icon": "ult", "kind": "stat", "key": "ults", "n": 1},
 		{"id": "s2_clear", "text": "모래산을 35% 치우기", "icon": "sand", "kind": "progress", "n": 0.35},
-		{"id": "s2_cap", "text": "흡입구 크기를 Lv5까지", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 5, "target": "dock:radius"},
+		{"id": "s2_cap", "text": "흡입구 크기를 Lv4까지 (쌍둥이 노즐)", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 4, "target": "dock:radius"},   # 12/22 상승률 ↑ → 시뮬 2장 끝 Lv4
 	],
 	3: [
 		{"id": "s3_drill", "text": "가운데 벽돌을 드릴(C)로 40개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 40},
@@ -1559,7 +1559,7 @@ func _quest_progress(q: Dictionary) -> float:
 func _complete_quest(q: Dictionary) -> void:
 	var G := GameState
 	G.add_stat("q_" + String(q["id"]), 1)
-	var reward := G.stage_value() * 0.01   # 12/22: 포대 4개 값 → 이 산 값의 1% (부탁은 길잡이라 보상은 작게)
+	var reward := G.stage_value() * 0.008   # 12/22: 포대 4개 값 → 이 산 값의 0.8% (부탁은 길잡이라 보상은 작게)
 	G.add_money(reward)
 	var nxt := _current_quest()
 	var done_line := "이제 피라미드를 끝까지 무너뜨려요!" if field.is_final else "이제 산 가운데를 파서 제단까지! (제단을 깨우면 장비 한계가 풀려요)"
@@ -1699,7 +1699,7 @@ func _try_collect_sparkle(at: Vector3) -> void:
 		var sum := 0.0
 		for e in _rate_window:
 			sum += float(e[1])
-		var gain := maxf(GameState.stage_value() * 0.005, sum / 5.0 * 12.0)   # 12/22: 판매 30초치 → 12초치 (또는 산 값의 0.5%)
+		var gain := maxf(GameState.stage_value() * 0.003, sum / 5.0 * 12.0)   # 12/22: 판매 30초치 → 12초치 (또는 산 값의 0.5%)
 		GameState.add_money(gain)
 		hud.show_banner("반짝이!  돈 +%s" % GameState.fmt(gain))
 
