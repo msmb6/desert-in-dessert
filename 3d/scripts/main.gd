@@ -268,6 +268,11 @@ func _on_test_do(args: Array) -> void:
 		"tree": hud.toggle_tree()
 		"ach": hud.toggle_achievements()
 		"pause": menu.open_pause()
+		"help": hud.show_help()
+		"achtab":
+			if not hud.ach_root.visible:
+				hud.toggle_achievements()
+			hud._set_ach_tab(p[1])
 		"loopcard":   # 회차 규칙 창 모양 확인용 (ddDo("loopcard:gold"))
 			var rk: String = p[1] if p.size() > 1 and GameState.LOOP_RULES.has(p[1]) else "sparkle"
 			hud.show_picture_popup("2회차 규칙: " + String(GameState.LOOP_RULES[rk][0]), "res://assets/comics/loop_%s.png" % rk, GameState.LOOP_RULES[rk][1], "좋아!", func(): pass)
@@ -1169,7 +1174,7 @@ func _on_reset_requested() -> void:
 	if input_blocked:
 		return
 	_set_blocked(true)
-	hud.show_popup("처음부터 다시?", "모든 진행도와 업그레이드가 사라져요.",
+	hud.show_popup("처음부터 다시?", "모든 진행도와 업그레이드가 사라져요.\n(본 이야기는 갤러리에 남아요)",
 		[["초기화", _do_reset], ["취소", _cancel_reset]])
 
 

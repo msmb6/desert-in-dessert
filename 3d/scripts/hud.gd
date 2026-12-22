@@ -55,7 +55,7 @@ var popup_body := Label.new()
 var _popup_box: PanelContainer
 var _popup_loop: HBoxContainer
 var _popup_img: TextureRect      # 팝업 위 그림 (다녀오셨어요 등, 평소엔 숨김)
-const LOOP_STEPS := [["sand", "모래산 파기"], ["sack", "통 → 포대"], ["merchant", "상인에게 팔기"], ["coin", "돈"], ["arrow_up", "업그레이드"], ["needle", "제단에 바늘"]]
+const LOOP_STEPS := [["sand", "모래산 파기"], ["sack", "통 눌러 붓기"], ["coin", "돈"], ["arrow_up", "업그레이드"], ["needle", "제단에 바늘"]]
 var popup_buttons := HBoxContainer.new()
 
 var tree_root := Control.new()
@@ -591,6 +591,7 @@ func _process_body(delta: float) -> void:
 				_hold_t = 0.09
 				_on_buy(_hold_key)
 	_sale_cd -= delta
+	_gain_t -= delta
 	if _sale_acc > 0.0 and _sale_cd <= 0.0:
 		_sale_cd = 0.5
 		_float_money("+" + GameState.fmt(_sale_acc))
@@ -643,21 +644,16 @@ func _on_sold(amount: float, _kind: String) -> void:
 		_merchant_face("laugh", ["감사합니다~ 또 오세요!", "음~ 고운 모래네요. 주판이 신나요!", "이걸로 카라반 낙타 간식 사야지~"].pick_random())
 
 
+## 판 돈 표시: 돈 칸 안의 '+n/초' 자리에 잠깐 '+판 돈'을 보여 줌
+## (떠오르는 글자는 돈·초당 수입·할 일 카드 중 하나와 늘 겹쳤음 — 12/23)
+var _gain_text := ""
+var _gain_t := 0.0
+
 func _float_money(text: String) -> void:
-	var l := _label(Label.new(), 22, Color(0.7, 1, 0.55))
-	l.text = text
-	l.add_theme_constant_override("outline_size", 6)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(l)
-	# 돈 칸 바로 아래에서 살짝 내려가며 사라짐 (예전 자리는 포대 칸과 겹쳤음)
-	var mr: Rect2 = money_pill_ref.get_global_rect() if money_pill_ref else Rect2(14, 8, 300, 40)
-	# 12/17: 돈 칸 아래로 떨어지면 할 일 카드 머리글과 겹침 → 돈 칸 오른쪽 끝에서 위로
-	l.position = Vector2(mr.end.x - 96.0, mr.position.y + 4.0)
-	var tw := l.create_tween().set_parallel(true)
-	tw.tween_property(l, "position:y", mr.position.y - 10.0, 0.9)
-	tw.tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.3)
-	tw.chain().tween_callback(l.queue_free)
+	if machine.open_:     # 판매 기계가 떠 있으면 거기 큰 숫자가 있음
+		return
+	_gain_text = text
+	_gain_t = 0.9
 
 
 func _on_skill_point(n: int) -> void:
@@ -702,6 +698,10 @@ func set_rate(per_sec: float) -> void:
 		GameState.stats["active_rate"] = _rate_smooth    # 오프라인 보상 상한용 (12/18)
 	# 표시도 평균값으로: 팔 때만 확 튀고 평소엔 "+0/초"로 보이면 고장 난 것처럼 보임. 아직 수입이 없으면 숨김
 	rate_label.text = ("+%s/초" % GameState.fmt(_rate_smooth)) if _rate_smooth >= 1.0 else ""
+	if _gain_t > 0.0:
+		rate_label.text = _gain_text
+	rate_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4) if _gain_t > 0.0 else Color(0.75, 1.0, 0.6))
+	rate_label.custom_minimum_size.x = 62.0 if rate_label.text != "" else 0.0
 	rate_label.tooltip_text = _income_breakdown()
 
 
@@ -2626,6 +2626,9 @@ func _refresh_achievements() -> void:
 			var b := _label(Label.new(), 17, Color(1, 0.95, 0.85))
 			b.text = r[1]
 			h.add_child(b)
+			var gap := Control.new()     # 스크롤 막대에 숫자가 붙던 것
+			gap.custom_minimum_size = Vector2(12, 0)
+			h.add_child(gap)
 	else:
 		var info := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
 		info.text = "옷 한 벌마다 호감도 +10%%   (네페르 +%d%% · 세크메트 +%d%%)" % [int(round(GameState.wardrobe_bonus("nefer") * 100.0)), int(round(GameState.wardrobe_bonus("sekhmet") * 100.0))]
@@ -3540,7 +3543,7 @@ func show_picture_popup(title: String, img_path: String, body: String, button: S
 ## 도움말 한 장: 핵심 순환, 화면 구역, 조작
 func show_help() -> void:
 	var t := "목표: 산 한가운데 밑바닥의 제단 찾기 (산 4개, 마지막은 피라미드).  위 그림 순서대로 돌아가요.\n\n"
-	t += "왼쪽 위 = 할 일     오른쪽 = 업그레이드     아래 = 상점 · 건설 · 스킬 · 업적 · 디저트\n위쪽 포대 숫자 = 누르면 바로 팔기     새 도구·설계도 = 상점에서\n\n"
+	t += "왼쪽 위 = 할 일     오른쪽 = 업그레이드     아래 = 상점 · 건설 · 스킬 · 업적 · 디저트\n왼쪽 아래 모래 통 = 누르면 판매 기계 (돈으로 / 포대로)     포대 = 건설·선물·주문 재료\n위쪽 포대 숫자 = 누르면 바로 팔기     새 도구·설계도 = 상점에서\n\n"
 	t += "마우스 누르고 있기 = 파기·흡입  (Space = 손 떼도 계속)     WASD = 카메라     휠 = 확대     오른쪽 드래그 = 회전\nZ = 청소기 · X = 삽 · C = 드릴 (얻은 뒤)     R = 필살기     U = 맨 위 업그레이드 사기\nK = 스킬트리 · J = 업적 · Q = 디저트(얻은 뒤)     V = 도구 따라가기     ESC = 메뉴"
 	show_popup("도움말", t, [["닫기", func(): pass]])
 	_popup_box.custom_minimum_size = Vector2(860, 0)      # 도움말은 넓게, 왼쪽 정렬
