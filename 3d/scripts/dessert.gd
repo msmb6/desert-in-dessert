@@ -148,7 +148,7 @@ func _ready() -> void:
 		h.add_child(b)
 		gift_rows[id] = {"label": l, "btn": b}
 	var hint := _lab(Label.new(), 12, Color(0.55, 0.45, 0.45))
-	hint.text = "선물은 용광로(3장부터)에서 포대로 구워요."
+	hint.text = "선물은 용광로에서 포대로 구워요."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gift_panel.add_child(hint)
 	event_btn = _btn("이벤트", _toggle_events)
@@ -201,6 +201,7 @@ func _ready() -> void:
 func _toggle_events() -> void:
 	event_scroll.visible = not event_scroll.visible
 	gift_panel.visible = false
+	dress_btn.visible = not event_scroll.visible      # 목록을 펼치면 '사막으로' 버튼에 반쯤 가렸음 (12/23)
 	_refresh_events()
 
 
@@ -604,6 +605,7 @@ func _gift_mult(id: String) -> float:
 func _toggle_gifts() -> void:
 	gift_panel.visible = not gift_panel.visible
 	event_scroll.visible = false
+	dress_btn.visible = true
 
 
 func _on_gift(id: String) -> void:

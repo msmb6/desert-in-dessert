@@ -834,7 +834,11 @@ func _spawn_banner(text: String) -> void:
 
 func _tick_banners(delta: float) -> void:
 	_banners = _banners.filter(func(b): return is_instance_valid(b))
-	if _toast_queue.size() > 0 and not machine.open_ and _toasts.size() < 2:
+	var covered := ach_root.visible or tree_open() or (window.visible and window_kind == "merchant")     # 화면을 덮는 창의 탭·제목을 가리지 않게
+	for t in _toasts:
+		if is_instance_valid(t):
+			(t as Control).visible = not covered
+	if _toast_queue.size() > 0 and not machine.open_ and not covered and _toasts.size() < 2:
 		var tq: Array = _toast_queue.pop_front()
 		show_toast(tq[0], tq[1], tq[2])
 	if _banners.is_empty() and _banner_queue.size() > 0 and not machine.open_:
@@ -2790,7 +2794,7 @@ var _cards: Array = []
 var _toast_queue: Array = []
 
 func show_toast(icon_name: String, title: String, sub: String) -> void:
-	if machine.open_:      # 판매 기계 양동이 뒤에 깔려 못 읽던 것 → 닫힌 뒤에
+	if machine.open_ or ach_root.visible or tree_open() or (window.visible and window_kind == "merchant"):      # 판매 기계 양동이 뒤에 깔려 못 읽던 것 → 닫힌 뒤에
 		_toast_queue.append([icon_name, title, sub])
 		return
 	var p := PanelContainer.new()

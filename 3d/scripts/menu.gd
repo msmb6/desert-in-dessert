@@ -26,12 +26,12 @@ const CREDITS_TEXT := """[b]Desert in Dessert[/b]
 기획·감독: msmb6   ·   개발: Claude (Anthropic)
 엔진: Godot Engine 4.3 (MIT)
 
-[b]캐릭터 그림[/b]  ComfyUI로 직접 생성 (Illustrious-XL v2.0 + pixel-art-xl LoRA, OpenRAIL-M)
+[b]캐릭터 그림[/b]  ComfyUI로 직접 생성 (Illustrious-XL 계열 + pixel-art-xl LoRA, OpenRAIL-M)
 [b]3D 모델·효과음·파티클·이모트·아이콘[/b]  Kenney (www.kenney.nl) — CC0
    Nature Kit, Pirate Kit, Food Kit, Particle Pack, Emotes Pack, Game Icons,
    Impact / Interface / RPG Audio, Music Jingles
 [b]UI 스킨·배경 음악[/b]  코드로 직접 그리고 합성한 오리지널 (tools/make_ui.py, make_bgm.py)
-[b]글꼴[/b]  Noto Sans KR (SIL Open Font License)
+[b]글꼴[/b]  Noto Sans KR, 갈무리 Galmuri © Lee Minseo (SIL Open Font License)
 
 자세한 목록은 각 에셋 폴더의 CREDITS.txt 에 있어요."""
 var _settings_from := ""        # 환경설정을 어디서 열었는지 (뒤로 가기용)

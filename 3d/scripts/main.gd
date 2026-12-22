@@ -274,6 +274,12 @@ func _on_test_do(args: Array) -> void:
 		"ach": hud.toggle_achievements()
 		"pause": menu.open_pause()
 		"help": hud.show_help()
+		"set": menu._open_settings("pause" if not _title else "title")
+		"credits": menu._open_credits()
+		"clothes": hud._on_shop_clothes()
+		"devents": dessert._toggle_events()
+		"dgifts": dessert._toggle_gifts()
+		"ddress": dessert._toggle_dress_menu()
 		"achtab":
 			if not hud.ach_root.visible:
 				hud.toggle_achievements()
@@ -2013,8 +2019,15 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton:
 		var mb := e as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed and not input_blocked and not hud.tree_open() and not dessert.visible and _try_pet(mb.position):
-				return   # 고양이를 쓰다듬었으면 흡입하지 않음
+			if mb.pressed and not input_blocked and not hud.tree_open() and not dessert.visible and _cat_at(mb.position) != null:
+				_pet_wait = 0.22      # 짧게 누르면 쓰다듬기, 누르고 있으면 파기 (12/23: 친해진 고양이가 파는 곳에 붙어서 파기가 막힐 수 있음)
+				_pet_pos = mb.position
+				return
+			if not mb.pressed and _pet_wait > 0.0:
+				_pet_wait = 0.0
+				if mb.position.distance_to(_pet_pos) < 14.0:
+					_try_pet(_pet_pos)
+				return
 			if mb.pressed and not input_blocked and not hud.tree_open() and not dessert.visible \
 					and workshop.click(camera.project_ray_origin(mb.position), camera.project_ray_normal(mb.position)):
 				return   # 작업장 물건을 눌렀으면 흡입하지 않음
@@ -2061,28 +2074,42 @@ func _on_cat_level(i: int, lv: int) -> void:
 			_try_comic("cat_%d" % (i + 1))
 
 
-func _try_pet(screen: Vector2) -> bool:
+var _pet_wait := 0.0
+var _pet_pos := Vector2.ZERO
+
+## 누른 자리에서 가장 가까운 고양이 (없으면 null)
+func _cat_at(screen: Vector2) -> Node3D:
+	var best: Node3D = null
+	var best_d := INF
 	for c in partners:
 		var head: Vector3 = c.global_position + Vector3(0, PartnerScript.PARTNER_HEIGHT * 0.5, 0)     # 몸 가운데 (12/23: SD 캐릭터로 커진 뒤 발치만 눌리던 것)
 		if camera.is_position_behind(head):
 			continue
-		var sp := camera.unproject_position(head)
-		var radius := clampf(900.0 / maxf(1.0, camera.global_position.distance_to(head)), 24.0, 110.0)
-		if sp.distance_to(screen) < radius:
-			c.happy = 8.0
-			c._squish = 1.0
-			var i: int = c.index
-			var pr := GameState.pet_cat(i)
-			var lines: Array = PET_LINES if int(pr["level"]) < 1 else CAT_LINES[i]
-			var line := "간식이다냥!! 냠냠" if pr["ate"] else String(lines.pick_random())
-			c.say("%s\n%s %s%s" % [line, GameState.CAT_NAMES[i], GameState.cat_hearts(i), "  +%d" % int(pr["gain"]) if int(pr["gain"]) > 0 else ""], 2.6, "hearts")
-			if pr["up"]:
-				_on_cat_level(i, int(pr["level"]))
-			fx.spawn_spark(head + Vector3(0, 0.3, 0), Color(1.0, 0.55, 0.7), 8, 2.5)
-			Sfx.play("pop", randf_range(1.3, 1.6), -4.0)
-			GameState.add_stat("pets", 1)
-			return true
-	return false
+		var d := camera.unproject_position(head).distance_to(screen)
+		if d < clampf(900.0 / maxf(1.0, camera.global_position.distance_to(head)), 24.0, 110.0) and d < best_d:
+			best_d = d
+			best = c
+	return best
+
+
+func _try_pet(screen: Vector2) -> bool:
+	var c = _cat_at(screen)
+	if c == null:
+		return false
+	var head: Vector3 = c.global_position + Vector3(0, PartnerScript.PARTNER_HEIGHT * 0.5, 0)
+	c.happy = 8.0
+	c._squish = 1.0
+	var i: int = c.index
+	var pr := GameState.pet_cat(i)
+	var lines: Array = PET_LINES if int(pr["level"]) < 1 else CAT_LINES[i]
+	var line := "간식이다냥!! 냠냠" if pr["ate"] else String(lines.pick_random())
+	c.say("%s\n%s %s%s" % [line, GameState.CAT_NAMES[i], GameState.cat_hearts(i), GameState.cat_progress(i)], 2.6, "hearts")
+	if pr["up"]:
+		_on_cat_level(i, int(pr["level"]))
+	fx.spawn_spark(head + Vector3(0, 0.3, 0), Color(1.0, 0.55, 0.7), 8, 2.5)
+	Sfx.play("pop", randf_range(1.3, 1.6), -4.0)
+	GameState.add_stat("pets", 1)
+	return true
 
 
 ## 마우스가 가리키는 지형 지점 (광선을 조금씩 전진시키며 지형과 만나는 곳 찾기)
@@ -2170,6 +2197,10 @@ func _process_body(delta: float) -> void:
 		_holding = false
 	if _test_hold or _suck_lock:
 		_holding = true
+	if _pet_wait > 0.0:
+		_pet_wait -= delta / maxf(Engine.time_scale, 0.01)
+		if _pet_wait <= 0.0 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			_holding = true
 	var sucking: bool = in_field and (_holding or _pending_click)
 	for c in partners:
 		c.follow = _my_hit if (sucking or _suck_lock) and _my_hit.x < 900.0 else Vector3.INF

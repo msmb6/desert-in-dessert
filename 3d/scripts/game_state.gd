@@ -508,6 +508,10 @@ func buy_snack() -> bool:
 	save_game()
 	return true
 
+func cat_progress(i: int) -> String:     # " 4/8" (다 찼으면 빈 글자)
+	var lv := cat_level(i)
+	return "" if lv >= 3 else "  %d/%d" % [int(cat_bond[i]), CAT_BOND_NEED[lv + 1]]
+
 func cat_hearts(i: int) -> String:
 	var lv := cat_level(i)
 	return "♥".repeat(lv) + "♡".repeat(3 - lv)
