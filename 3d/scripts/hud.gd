@@ -773,7 +773,7 @@ func show_banner(text: String) -> void:
 			bp.create_tween().tween_property(bp, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			bp.set_meta("hold", 1.6)
 			return
-	if _banners.size() > 0:
+	if _banners.size() > 0 or machine.open_:     # 판매 기계 깔때기와 겹치지 않게 닫힌 뒤에
 		if not _banner_queue.has(text):
 			_banner_queue.append(text)
 		return
@@ -820,6 +820,8 @@ func _spawn_banner(text: String) -> void:
 
 func _tick_banners(delta: float) -> void:
 	_banners = _banners.filter(func(b): return is_instance_valid(b))
+	if _banners.is_empty() and _banner_queue.size() > 0 and not machine.open_:
+		_spawn_banner(_banner_queue.pop_front())
 	for b in _banners:
 		var p := b as PanelContainer
 		p.visible = not popup_open() and not tree_open() and not (window.visible and window_kind == "merchant")      # 팝업·스킬트리·업적·넓은 상인 화면 위로 리본이 겹치지 않게

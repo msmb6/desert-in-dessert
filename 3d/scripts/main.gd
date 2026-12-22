@@ -191,6 +191,9 @@ func _on_test_do(args: Array) -> void:
 					break
 		"machine": hud.bin_view.clicked.emit()     # 통을 누른 것과 같음
 		"goods": GameState.buy_goods(p[1])     # ddDo("goods:vacuum") 상점 상품 사기
+		"start":     # 시험용: 첫 화면에서 시작
+			if _title:
+				menu._on_start()
 		"first":     # 팝업 첫 버튼 (클리어 창에서 다음 회차로)
 			if hud.popup_open():
 				for c in hud.popup_buttons.get_children():

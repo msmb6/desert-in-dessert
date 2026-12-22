@@ -10,8 +10,8 @@ signal payout_done(from: Vector2, coins: int)
 const U := 4.0
 const P := "res://assets/ui/machine/%s.png"
 const CX := 640.0
-const RIM_Y := 128.0            # 깔때기 테 위쪽
-const SPOUT_Y := 366.0          # 주둥이 위쪽
+const RIM_Y := 172.0            # 깔때기 테 위쪽
+const SPOUT_Y := 378.0          # 주둥이 위쪽
 const TRAY_Y := 522.0           # 돈받이 위쪽
 const FLOOR_Y := 574.0
 const TRAY_HW := 196.0          # 돈받이 안쪽 절반 너비
@@ -61,7 +61,7 @@ func _ready() -> void:
 	visible = false
 	for n in ["top", "spout", "tray_back", "tray_front", "coin", "jar"]:
 		_tex[n] = load(P % n)
-	for r in [Rect2(420, 0, 440, 280), Rect2(400, 360, 480, 270)]:     # 이 두 곳을 꾹 누르면 더 빨리
+	for r in [Rect2(420, 0, 440, 320), Rect2(400, 360, 480, 270)]:     # 이 두 곳을 꾹 누르면 더 빨리
 		var hit := Control.new()
 		hit.position = r.position
 		hit.size = r.size
@@ -95,7 +95,7 @@ func _ready() -> void:
 	_sum.add_theme_font_size_override("font_size", 34)
 	_sum.add_theme_color_override("font_color", Color(1.0, 0.9, 0.42))
 	_hint.size = Vector2(300, 26)
-	_hint.position = Vector2(CX - 150, 252)
+	_hint.position = Vector2(CX - 150, 334)
 	_hint.add_theme_font_size_override("font_size", 16)
 
 
@@ -122,7 +122,7 @@ func open(_from := Vector2.ZERO) -> void:
 	_set_mode("sack" if GameState.sacks_short() > 0 else "money")
 	# 통이 클수록 붓는 시간이 길고 동전도 많이, 붓기 속도가 빠를수록 동전도 빨리 (12/23 사용자)
 	var fill := GameState.bin / maxf(1.0, GameState.bin_capacity())
-	var n := clampf(roundf((12.0 + 6.0 * GameState.level("bin")) * fill), 4.0, 90.0)
+	var n := clampf(roundf((22.0 + 8.0 * GameState.level("bin")) * fill), 6.0, 110.0)
 	_coin_val = maxf(0.01, GameState.bin * GameState.sand_price() * GameState.haggle_bonus() * (1.3 if GameState.has_skill("press_pack") else 1.0) / n)
 	var dur := GameState.bin / maxf(1.0, GameState.pour_rate() * 0.72)      # 붓는 데 걸리는 시간 (가득 찰수록 느린 것 평균)
 	_gap = clampf(dur / n, 0.018, 0.16)
@@ -327,9 +327,9 @@ func _draw() -> void:
 		_draw_stream()
 	_img("top", Vector2(CX - 204, RIM_Y - 12))
 	var rot := lerpf(0.0, 1.05, _tilt) + sin(_t * 26.0) * 0.035 * _tilt
-	var jp := Vector2(CX - 128, 62) + Vector2(0, sin(_t * 9.0) * 3.0 * _tilt)
+	var jp := Vector2(CX - 104, 52) + Vector2(0, sin(_t * 9.0) * 3.0 * _tilt)
 	draw_set_transform(jp + Vector2(0, ty) + jit, rot, Vector2.ONE)
-	var js: Vector2 = _tex["jar"].get_size() * U
+	var js: Vector2 = _tex["jar"].get_size() * 3.0
 	draw_texture_rect(_tex["jar"], Rect2(-js * 0.5, js), false)
 	draw_set_transform(Vector2(0, ty), 0.0, Vector2.ONE)
 	for d in _dust:
@@ -367,7 +367,7 @@ func _draw() -> void:
 
 ## 통 주둥이 → 깔때기로 떨어지는 굵은 모래 줄기 (겉은 흩어지는 알갱이, 속은 꽉 찬 줄기)
 func _draw_stream() -> void:
-	var from := Vector2(CX - 84, 104)
+	var from := Vector2(CX - 66, 104)
 	var to := Vector2(CX, _sand_top() - 8.0)
 	var w := (30.0 if _boost else 20.0) * (_tilt - 0.4) * 1.6
 	var left := PackedVector2Array()
