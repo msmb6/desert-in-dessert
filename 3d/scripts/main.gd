@@ -298,7 +298,7 @@ func _on_test_info(_args: Array) -> void:
 			var sc: Script = c.get_script()
 			return String(c.name) + (":" + sc.resource_path.get_file() if sc != null else "") + ("" if not (c is Node3D) else (":on" if (c as Node3D).visible else ":off"))),
 		"prof": _prof_read(),
-		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks")},
+		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks"), "sand": GameState.stat("sand"), "orders": GameState.stat("orders"), "ults": GameState.stat("ults"), "chests": GameState.stat("chests"), "sparkles": GameState.stat("sparkles"), "topics": GameState.topics},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
 		"prog": field.progress(), "tool": tool, "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
@@ -800,7 +800,7 @@ func _on_progress(r: float) -> void:
 		# 오른쪽 위도 할 일 카드와 같은 말로: "제단까지 n층" (산 치운 % 는 툴팁으로)
 		var left := int(field.top[field.needle_col])
 		var depth_r := 1.0 - float(left) / maxf(1.0, float(field.depth_max))
-		hud.set_progress(depth_r, "제단까지 %d층" % left, "모래산을 %d%% 치웠어요 — 10%%마다 보너스 돈" % int(r * 100.0))
+		hud.set_progress(depth_r, "제단까지 %d층" % left, "모래산을 %d%% 치웠어요 — 10%%마다 히로인과 나눌 새 이야기" % int(r * 100.0))
 	else:
 		hud.set_progress(r, "모래산 치움")
 
@@ -1223,6 +1223,7 @@ func _update_goal_and_hint(delta: float) -> void:
 		var m := int(field.progress() * 10.0)
 		if m > _milestone and m < 10:
 			_milestone = m
+			GameState.add_topics()
 			# 12/22: 10%마다 포대 6개 값을 주던 돈은 뺌 (산마다 54포대 = 1장 판매의 3분의 1이 공짜였음). 연출만
 			hud.show_banner("모래산 %d%% 치움!" % (m * 10))
 			if m == 5:

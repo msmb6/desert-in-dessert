@@ -574,10 +574,10 @@ func _on_talk() -> void:
 	_sek_face(_guess_face(line, "wink"))
 	var ups := 0
 	GameState.add_stat("talks", 1)
-	if GameState.talks_left(who) > 0:      # 하루 3번까지만 호감도가 오름
+	if GameState.talks_left(who) > 0:      # 이야깃거리가 있을 때만 호감도가 오름
 		GameState.use_talk(who)
-		ups = GameState.add_affection(1.0, who)
-		line += "   ♥+1"
+		ups = GameState.add_affection(GameState.TALK_AFFECTION, who)
+		line += "   ♥+%d" % int(GameState.TALK_AFFECTION)
 	# 축복(잠깐 버프)은 예전처럼 45초마다
 	var blv := GameState.aff_level(who)
 	if blv >= 1 and now - GameState.last_talk >= GameState.TALK_COOLDOWN:
@@ -591,8 +591,8 @@ func _on_talk() -> void:
 func _refresh_talk_btn() -> void:
 	if talk_btn:
 		var n := GameState.talks_left(who)   # '♥0'만 보이면 뭔지 몰라서 풀어 씀 (12/18)
-		talk_btn.text = ("대화하기  ♥+1 (오늘 %d번 남음)" % n) if n > 0 else "대화하기  (호감은 내일 또 올라요)"
-		talk_btn.tooltip_text = "호감도는 대화 하루 3번까지 올라요"
+		talk_btn.text = ("대화하기  ♥+%d  (새 이야기 %d)" % [int(GameState.TALK_AFFECTION), n]) if n > 0 else "대화하기  (모래를 파면 새 이야기)"
+		talk_btn.tooltip_text = "산을 10%% 치울 때마다 새 이야기가 하나 생겨요 (최대 %d개). 선물은 언제든 줄 수 있어요" % GameState.TOPIC_MAX
 
 
 ## 취향: 좋아하는 선물은 호감도 ×1.5, 덜 좋아하는 건 ×0.8

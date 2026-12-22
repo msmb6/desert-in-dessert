@@ -261,7 +261,7 @@ func _build_top_bar() -> void:
 	for e in [["sack", "포대 — 모래 통을 비우면 생겨요. 상인 수레에서 팔거나 주문에 납품, 용광로에 넣어요."],
 			["glass", "유리 — 용광로에서 포대를 녹여 만들어요. 포대보다 비싸게 팔리고 공방 재료가 돼요."],
 			["dessert", "선물 — 용광로에서 포대로 구워요. 디저트 모드에서 히로인에게."],
-			["pearl", "사막 진주 — 업적·보물상자·오늘의 특가로 얻어요. 옷장에서 히로인 옷을 사요."]]:
+			["pearl", "사막 진주 — 업적·보물상자·레일라 특가로 얻어요. 옷장에서 히로인 옷을 사요."]]:
 		var l := Label.new()
 		var p := _pill(e[0], l, 18)
 		p.tooltip_text = e[1]
@@ -1271,7 +1271,7 @@ func _build_merchant_right(right: VBoxContainer) -> void:
 	sb.custom_minimum_size = Vector2(0, 34)
 	r2.add_child(sb)
 	_w["m_story"] = sb
-	var db := _button("오늘의 특가", _on_deal, 14)
+	var db := _button("진주 특가", _on_deal, 14)
 	_style_button(db, 14, "gold")
 	db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	db.custom_minimum_size = Vector2(0, 34)
@@ -1839,15 +1839,14 @@ func _refresh_window() -> void:
 				else:
 					hgb.text = "흥정하기"
 			if _w.has("m_deal"):
-				GameState.deal_refresh()
 				var db := _w["m_deal"] as Button
 				db.visible = GameState.dessert_unlocked()   # 진주는 옷을 살 수 있을 때부터 쓸모 있음
-				if GameState.deal_left > 0:
-					db.text = "진주 특가 %s  (%d)" % [GameState.fmt(GameState.deal_price()), GameState.deal_left]
-					db.tooltip_text = "오늘의 특가: 돈으로 사막 진주 1개 (하루 %d번)" % GameState.DEAL_PER_DAY
+				db.tooltip_text = "산마다 한 번, 돈으로 사막 진주 1개"
+				if GameState.deal_ready():
+					db.text = "진주 특가 %s" % GameState.fmt(GameState.deal_price())
 					db.disabled = GameState.money < GameState.deal_price()
 				else:
-					db.text = "특가 매진 (내일)"
+					db.text = "특가 완료 (다음 산에서)"
 					db.disabled = true
 			if _w.has("m_story"):
 				var sb := _w["m_story"] as Button

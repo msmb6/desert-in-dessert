@@ -30,7 +30,8 @@ signal milestone_reached(key: String, lv: int, title: String, desc: String)
 const SETTINGS_PATH := "user://settings.json"
 const OFFLINE_MAX_HOURS := 8.0     # 자리 비운 시간은 최대 이만큼만 쳐 줌
 const OFFLINE_RATE := 0.5          # 자리 비운 동안은 고양이 효율의 절반
-const OFFLINE_CAP_SECS := 1200.0   # 자리 비운 보상 상한 = 직접 할 때 평균 수입 × 이 초
+const OFFLINE_CAP_SECS := 300.0    # 12/23: 20분치는 1회차(약 40~60분)의 절반을 공짜로 주는 셈 → 5분치
+#   # 자리 비운 보상 상한 = 직접 할 때 평균 수입 × 이 초
 
 const SAVE_PATH_MAIN := "user://save.json"
 ## 테스트용 샌드박스: 주소에 ?sandbox 를 붙이면 따로 저장(본 세이브는 안 건드림), 2스테이지·자원 넉넉하게 시작
@@ -137,23 +138,23 @@ const ACHIEVEMENTS := [
 	{"id": "build_1",   "name": "첫 건설",        "desc": "건물 1채 짓기",           "stat": "builds",    "goal": 1,       "reward": {"money": 300, "pearls": 1}},
 	{"id": "build_5",   "name": "사막 마을",      "desc": "건물 4채 모두 짓기",      "stat": "builds",    "goal": 4,       "reward": {"pearls": 3, "costume": "sek_modern"}},
 	{"id": "glass_1",   "name": "첫 굽기",        "desc": "용광로에서 선물 3개 굽기",  "stat": "crafts",    "goal": 3,     "reward": {"pearls": 2}},
-	{"id": "craft_1",   "name": "선물 장인",      "desc": "선물 15개 굽기",      "stat": "crafts",    "goal": 15,      "reward": {"pearls": 2}},
-	{"id": "glass_2",   "name": "선물 공방",      "desc": "선물 40개 굽기",          "stat": "crafts",    "goal": 40,    "reward": {"pearls": 3, "costume": "hero_sleep"}},
+	{"id": "craft_1",   "name": "선물 장인",      "desc": "선물 10개 굽기",      "stat": "crafts",    "goal": 10,      "reward": {"pearls": 2}},
+	{"id": "glass_2",   "name": "선물 공방",      "desc": "선물 20개 굽기",          "stat": "crafts",    "goal": 20,    "reward": {"pearls": 3, "costume": "hero_sleep"}},
 	{"id": "gift_1",    "name": "첫 선물",        "desc": "선물 1번 주기",           "stat": "gifts",     "goal": 1,       "reward": {"pearls": 1}},
-	{"id": "gift_2",    "name": "선물 공세",      "desc": "선물 20번 주기",          "stat": "gifts",     "goal": 20,      "reward": {"pearls": 3, "costume": "sek_sleep"}},
+	{"id": "gift_2",    "name": "선물 공세",      "desc": "선물 12번 주기",          "stat": "gifts",     "goal": 12,      "reward": {"pearls": 3, "costume": "sek_sleep"}},
 	{"id": "love_3",    "name": "가까워진 사이",  "desc": "호감도 Lv.3",             "stat": "affection", "goal": 3,       "reward": {"pearls": 2}},
 	{"id": "love_7",    "name": "특별한 사이",    "desc": "호감도 Lv.7",             "stat": "affection", "goal": 7,       "reward": {"pearls": 5, "costume": "hero_swim"}},
 	{"id": "brick_1",   "name": "벽돌 부수기",    "desc": "벽돌 300개 부수기",       "stat": "bricks",    "goal": 300,     "reward": {"pearls": 2, "costume": "cat_helmet"}},
 	{"id": "ult_1",     "name": "필살!",          "desc": "필살기 1번 쓰기",         "stat": "ults",      "goal": 1,       "reward": {"pearls": 1}},
-	{"id": "ult_2",     "name": "필살기 달인",    "desc": "필살기 30번 쓰기",        "stat": "ults",      "goal": 30,      "reward": {"pearls": 3, "costume": "cat_cape"}},
+	{"id": "ult_2",     "name": "필살기 달인",    "desc": "필살기 15번 쓰기",        "stat": "ults",      "goal": 15,      "reward": {"pearls": 3, "costume": "cat_cape"}},
 	{"id": "sales_1",   "name": "큰손 상인",      "desc": "누적 판매 100K",          "stat": "sales",     "goal": 100000,  "reward": {"pearls": 3}},
 	{"id": "sparkle_1", "name": "반짝이 사냥꾼",  "desc": "반짝이 10개 줍기",        "stat": "sparkles",  "goal": 10,      "reward": {"pearls": 2}},
 	{"id": "pet_1",     "name": "골골송",        "desc": "고양이 50번 쓰다듬기",     "stat": "pets",      "goal": 50,      "reward": {"pearls": 2}},
-	{"id": "order_1",   "name": "단골 손님",      "desc": "주문 10개 납품하기",       "stat": "orders",    "goal": 10,      "reward": {"pearls": 2, "costume": "sek_swim"}},
+	{"id": "order_1",   "name": "단골 손님",      "desc": "주문 8개 납품하기",       "stat": "orders",    "goal": 8,      "reward": {"pearls": 2, "costume": "sek_swim"}},
 	# 숨은 업적 (달성 전엔 ??? 로 보임)
-	{"id": "bless_1",   "name": "축복받은 손",    "desc": "히로인의 축복 15번 받기",  "stat": "blessings", "goal": 15,      "reward": {"pearls": 3}, "hidden": true},
+	{"id": "bless_1",   "name": "축복받은 손",    "desc": "히로인의 축복 8번 받기",  "stat": "blessings", "goal": 8,      "reward": {"pearls": 3}, "hidden": true},
 	{"id": "both_love", "name": "두 마리 토끼",   "desc": "두 히로인 모두 호감도 Lv.4", "stat": "both_love", "goal": 4,      "reward": {"pearls": 5}, "hidden": true},
-	{"id": "pet_2",     "name": "고양이 집사",    "desc": "고양이 300번 쓰다듬기",    "stat": "pets",      "goal": 300,     "reward": {"pearls": 4}, "hidden": true},
+	{"id": "pet_2",     "name": "고양이 집사",    "desc": "고양이 100번 쓰다듬기",    "stat": "pets",      "goal": 100,     "reward": {"pearls": 4}, "hidden": true},
 	{"id": "loop_2",    "name": "또 왔네?",       "desc": "2회차 시작하기",           "stat": "loop",      "goal": 2,       "reward": {"pearls": 5}, "hidden": true},
 	{"id": "event_all", "name": "추억 수집가",    "desc": "캐릭터 이벤트 12개 모두 보기", "stat": "events", "goal": 12,     "reward": {"pearls": 5, "costume": "sek_festival"}},
 	{"id": "chest_1",   "name": "첫 보물",        "desc": "보물상자 1개 열기",       "stat": "chests",    "goal": 1,       "reward": {"pearls": 1}},
@@ -315,10 +316,10 @@ const EVENTS := [
 	{"id": "ev_sek_2",   "who": "세크메트", "title": "금화의 춤",     "need": {"affection_sek": 2}},
 	{"id": "ev_sek_3",   "who": "세크메트", "title": "베일 아래",     "need": {"affection_sek": 3}},
 	{"id": "ev_sek_4",   "who": "세크메트", "title": "사자의 미소",   "need": {"affection_sek": 4}},
-	{"id": "ev_leila_1", "who": "레일라",   "title": "여우의 주판",   "need": {"orders": 3}},
-	{"id": "ev_leila_2", "who": "레일라",   "title": "모닥불 장부",   "need": {"orders": 12}},
-	{"id": "ev_leila_3", "who": "레일라",   "title": "낡은 지도",     "need": {"orders": 25}},
-	{"id": "ev_leila_4", "who": "레일라",   "title": "지도에 없는 오아시스", "need": {"orders": 40}},
+	{"id": "ev_leila_1", "who": "레일라",   "title": "여우의 주판",   "need": {"orders": 2}},
+	{"id": "ev_leila_2", "who": "레일라",   "title": "모닥불 장부",   "need": {"orders": 5}},
+	{"id": "ev_leila_3", "who": "레일라",   "title": "낡은 지도",     "need": {"orders": 8}},
+	{"id": "ev_leila_4", "who": "레일라",   "title": "지도에 없는 오아시스", "need": {"orders": 12}},
 ]
 
 
@@ -419,50 +420,41 @@ func bless(who: String, lv: int) -> void:
 	blessing_until = _now() + BLESS_TIME
 	add_stat("blessings", 1)
 
-# ── 레일라의 오늘의 특가: 하루 3번, 돈으로 사막 진주 1개 ──
-const DEAL_PER_DAY := 3
-var deal_day := ""
-var deal_left := DEAL_PER_DAY
+# 12/23: 한 판이 1시간이 안 되는 게임이라 '하루 n번 / 내일 또'는 안 맞음 (사용자) → 날짜 대신 산을 파는 만큼 새로 생김
+# ── 레일라의 특가: 산마다 한 번, 돈으로 사막 진주 1개 ──
+var deal_key := ""      # 마지막으로 산 산 ("회차_장")
 
-func _today() -> String:
-	var d := Time.get_date_dict_from_system()
-	return "%04d-%02d-%02d" % [d["year"], d["month"], d["day"]]
-
-## 대화로 오르는 호감도는 하루 3번까지 (그 뒤엔 대화만, 호감도는 안 오름 — 12/14)
-const TALK_DAILY := 3
-var talk_day := ""
-var talk_n := {}      # who -> 오늘 호감도가 오른 대화 수
-
-func talks_left(who: String) -> int:
-	if talk_day != _today():
-		talk_day = _today()
-		talk_n = {}
-	return maxi(0, TALK_DAILY - int(talk_n.get(who, 0)))
-
-func use_talk(who: String) -> void:
-	talks_left(who)
-	talk_n[who] = int(talk_n.get(who, 0)) + 1
-
-
-func deal_refresh() -> void:
-	if deal_day != _today():
-		deal_day = _today()
-		deal_left = DEAL_PER_DAY
+func deal_ready() -> bool:
+	return deal_key != "%d_%d" % [loop, stage]
 
 func deal_price() -> float:
-	return floorf(6000.0 * sand_price() * float(DEAL_PER_DAY - deal_left + 1))   # 살수록 비싸짐
+	return floorf(12000.0 * sand_price())
 
 func buy_deal() -> bool:
-	deal_refresh()
-	if deal_left <= 0 or money < deal_price():
+	if not deal_ready() or money < deal_price():
 		return false
 	money -= deal_price()
-	deal_left -= 1
+	deal_key = "%d_%d" % [loop, stage]
 	pearls += 1
 	money_changed.emit(money)
 	pearls_changed.emit()
 	save_game()
 	return true
+
+## 이야깃거리: 산을 10% 치울 때마다 히로인마다 하나씩 (최대 3개). 대화하면 하나 쓰고 호감도가 오름
+const TOPIC_MAX := 3
+const TALK_AFFECTION := 2.0
+var topics := {"nefer": 2, "sekhmet": 2}
+
+func talks_left(who: String) -> int:
+	return int(topics.get(who, 0))
+
+func use_talk(who: String) -> void:
+	topics[who] = maxi(0, talks_left(who) - 1)
+
+func add_topics() -> void:
+	for k in topics:
+		topics[k] = mini(TOPIC_MAX, int(topics[k]) + 1)
 
 
 ## 회차 보너스: 2회차부터 모래 값 +25%씩
@@ -1514,7 +1506,7 @@ func _calc_offline() -> void:
 		return
 	var money_gain := cat_sand_rate() * secs * OFFLINE_RATE * sand_price()
 	# 12/18: 8시간 비우면 업그레이드 값의 70배(6.5M)가 들어와 4장 한계 없는 업그레이드가 한꺼번에 뚫림
-	# (게임 전체가 80분 남짓) → 직접 할 때 수입의 20분어치까지만. 기록이 없는 옛 세이브는 어림값의 1/4
+	# (게임 전체가 80분 남짓) → 직접 할 때 수입의 5분어치(OFFLINE_CAP_SECS)까지만. 기록이 없는 옛 세이브는 어림값의 1/4
 	var act := stat("active_rate")
 	money_gain = minf(money_gain, act * OFFLINE_CAP_SECS) if act > 0.0 else money_gain * 0.25
 	if money_gain <= 0.0:
@@ -1613,8 +1605,8 @@ func save_game() -> void:
 		"achieved": achieved,
 		"claimed": claimed,
 		"pearls": pearls,
-		"deal_day": deal_day, "deal_left": deal_left, "auto_sell": auto_sell,
-		"talk_day": talk_day, "talk_n": talk_n,
+		"deal_key": deal_key, "auto_sell": auto_sell,
+		"topics": topics,
 		"owned_costumes": owned_costumes,
 		"equipped": equipped,
 		"equipped_ult": equipped_ult,
@@ -1686,11 +1678,10 @@ func load_game() -> void:
 	achieved = data.get("achieved", [])
 	claimed = data.get("claimed", [])
 	pearls = int(data.get("pearls", 0))
-	deal_day = String(data.get("deal_day", ""))
-	deal_left = int(data.get("deal_left", DEAL_PER_DAY))
-	talk_day = String(data.get("talk_day", ""))
-	var tn = data.get("talk_n", {})
-	talk_n = tn if typeof(tn) == TYPE_DICTIONARY else {}
+	deal_key = String(data.get("deal_key", ""))
+	var tn = data.get("topics", {})
+	for k in topics:
+		topics[k] = clampi(int(tn.get(k, 2)), 0, TOPIC_MAX) if typeof(tn) == TYPE_DICTIONARY else 2
 	auto_sell = bool(data.get("auto_sell", false))
 	var loaded_owned: Array = data.get("owned_costumes", [])
 	owned_costumes = ["hero_default", "sek_default", "cat_default"]
@@ -1735,6 +1726,8 @@ func reset_all() -> void:
 	affection_level = 0
 	sek_affection = 0.0
 	sek_affection_level = 0
+	topics = {"nefer": 2, "sekhmet": 2}
+	deal_key = ""
 	seen_comics = []
 	game_cleared = false
 	loop = 1
