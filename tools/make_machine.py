@@ -41,9 +41,19 @@ for x in (4,118):                             # 돈통 기둥
 d.rectangle([2,133,125,147],fill=K); d.rectangle([3,134,124,146],fill=B2); d.line([(3,134),(124,134)],fill=G1); d.rectangle([3,135,124,135],fill=G2); d.line([(3,136),(124,136)],fill=K); d.line([(3,145),(124,145)],fill=B3)
 d.line([(12,70),(12,96)],fill=(235,252,255,46)); d.line([(14,70),(14,84)],fill=(235,252,255,34)); d.line([(113,104),(113,130)],fill=(235,252,255,26))
 f.save(O+'front.png')
-# ── 눕힌 동전 (게임에서 2배로: 26x9 → 52x18). 윗면 + 옆 테두리
-c=Image.new('RGBA',(26,9)); q=ImageDraw.Draw(c)
-q.ellipse([0,2,25,8],fill=K); q.rectangle([0,3,25,5],fill=K); q.ellipse([1,2,24,7],fill=G3); q.rectangle([1,3,24,4],fill=G3)
-for x in range(3,24,3): q.line([(x,5),(x,6)],fill=G4)
-q.ellipse([0,0,25,6],fill=K); q.ellipse([1,0,24,5],fill=G2); q.arc([1,0,24,5],170,330,fill=G1); q.ellipse([7,2,18,3],fill=G1); q.line([(11,3),(14,3)],fill=G3)
+# ── 눕힌 동전 (게임에서 2배: 28x16 → 56x32). 타원 윗면 + 두툼한 옆면
+W2,H2,TOP,TH=28,16,9,6
+c=Image.new('RGBA',(W2,H2)); px=c.load()
+def ell(x,y,cy,rx,ry): return ((x-(W2-1)/2)/rx)**2+((y-cy)/ry)**2<=1.0
+for y in range(H2):
+    for x in range(W2):
+        cy=(TOP-1)/2; rx,ry=W2/2,TOP/2
+        body=any(ell(x,y,cy+k,rx,ry) for k in range(TH+2)); inner=any(ell(x,y,cy+k,rx-1.1,ry-1.0) for k in range(1,TH+1))
+        if body: px[x,y]=K
+        if inner: px[x,y]=G4 if x%4==1 else (G2 if x<9 else G3)
+        if ell(x,y,cy,rx,ry): px[x,y]=K
+        if ell(x,y,cy,rx-1.1,ry-1.0): px[x,y]=G2
+        if ell(x,y,cy,rx-1.1,ry-1.0) and not ell(x,y,cy+1,rx-1.1,ry-1.0): px[x,y]=G1
+        if ell(x,y,cy,rx-5,ry-2.4): px[x,y]=G1
+        if abs(y-cy)<0.6 and abs(x-(W2-1)/2)<3: px[x,y]=G3
 c.save(O+'coin_flat.png')

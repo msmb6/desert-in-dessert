@@ -110,3 +110,65 @@ static func unmetal(n: Node) -> void:
 					d.roughness = 0.8
 					_mat_fix[m] = d
 				mi.set_surface_override_material(k, _mat_fix[m])
+
+
+## 외곽선 (12/23 사용자: 건물이 밋밋해서 눈에 안 띔). 같은 자리 꼭짓점의 법선을 평균 내어 부풀린 뒤 뒷면만 그림
+## (그냥 재질 grow만 쓰면 상자 모서리마다 선이 끊어짐)
+static var _outline_mat: ShaderMaterial = null
+
+static func add_outline(n: Node) -> void:
+	for c in n.get_children():
+		if String(c.name) != "Outline":
+			add_outline(c)
+	if not (n is MeshInstance3D) or (n as MeshInstance3D).mesh == null or n.has_node("Outline"):
+		return
+	var src: Mesh = (n as MeshInstance3D).mesh
+	var ids := {}
+	var pos := PackedVector3Array()
+	var nor := PackedVector3Array()
+	var idx := PackedInt32Array()
+	for s in src.get_surface_count():
+		var a := src.surface_get_arrays(s)
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		if a[Mesh.ARRAY_NORMAL] == null:
+			continue
+		var ns: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var remap := PackedInt32Array()
+		remap.resize(vs.size())
+		for i in vs.size():
+			var key := (vs[i] * 200.0).round()
+			if not ids.has(key):
+				ids[key] = pos.size()
+				pos.append(vs[i])
+				nor.append(Vector3.ZERO)
+			remap[i] = ids[key]
+			nor[remap[i]] += ns[i]
+		if a[Mesh.ARRAY_INDEX] != null:
+			for i in (a[Mesh.ARRAY_INDEX] as PackedInt32Array):
+				idx.append(remap[i])
+		else:
+			for i in vs.size():
+				idx.append(remap[i])
+	if idx.is_empty():
+		return
+	for i in pos.size():
+		nor[i] = nor[i].normalized()
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = pos
+	arr[Mesh.ARRAY_NORMAL] = nor
+	arr[Mesh.ARRAY_INDEX] = idx
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	if _outline_mat == null:
+		# 뒷면만 부풀려 그리되 카메라에서 조금 뒤로 밀어서, 안쪽 주름·얇은 판에는 선이 안 생기고 바깥 윤곽만 남음
+		var sh := Shader.new()
+		sh.code = "shader_type spatial;\nrender_mode unshaded, cull_front, skip_vertex_transform, shadows_disabled;\nuniform float w = 0.05;\nvoid vertex(){ vec3 v = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; vec3 n = normalize(MODELVIEW_NORMAL_MATRIX * (NORMAL + vec3(0.0001))); v += n * max(w, length(v) * 0.0032); VERTEX = v + normalize(v) * 0.45; NORMAL = n; }\nvoid fragment(){ ALBEDO = vec3(0.028, 0.009, 0.004); }"
+		_outline_mat = ShaderMaterial.new()
+		_outline_mat.shader = sh
+	var o := MeshInstance3D.new()
+	o.name = "Outline"
+	o.mesh = am
+	o.material_override = _outline_mat
+	o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(o)

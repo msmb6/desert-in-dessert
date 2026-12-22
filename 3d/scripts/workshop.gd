@@ -671,6 +671,12 @@ func _bake_all() -> void:
 			skip.append(n)
 	for k in roots:
 		MeshBaker.bake(roots[k] as Node3D, skip)
+	for arr in [pad_research, pad_kilns, pad_priest, pad_lion, pad_lodge]:
+		for n in arr:
+			MeshBaker.add_outline(n as Node3D)
+	for k in ["workbench", "merchant", "sacks"]:
+		if roots.has(k):
+			MeshBaker.add_outline(roots[k] as Node3D)
 
 
 ## 건설 직후: 부지가 통 튀어 오르며 반짝

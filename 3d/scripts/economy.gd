@@ -16,6 +16,8 @@ var key_bellows := false        # F키
 # 판매 기계 (machine.gd): 통의 모래를 기계에 붓는 중
 var machine_pour := false
 var machine_boost := 1.0
+var machine_auto := false       # 자동 배출로 뜬 작은 기계 (직접보다 조금 느리고 꾹꾹 담기 보너스 없음)
+var away := false               # 디저트 모드 등 기계를 볼 수 없는 화면 (이때만 조용히 포대로 비움)
 var machine_sack := false       # true면 돈 대신 포대로
 var machine_out := 0.0          # 기계가 가져갈 모래 (돈으로 바뀜)
 var _mach_sand := 0.0
@@ -137,15 +139,20 @@ func _process_body(delta: float) -> void:
 		bin_full_changed.emit(full)
 
 
-## 튜토리얼이 끝나면(연구 책상) 통이 가득 찰 때 고양이가 아주 천천히라도 비워 줌 — 통을 누르는 잔일이 한참 이어지지 않게.
-## '자동 배출' 스킬은 그 속도를 두 배 넘게 올림
-func _base_auto_pour() -> bool:
-	return GameState.has_building("research") or GameState.stage >= 2 or GameState.loop > 1
+## 12/23 사용자: 강화하고 나면 동전 기계가 안 나옴 → 통을 몰래 비우던 기능(기본 자동 배출)을 없애고 모래는 늘 기계를 거침.
+## '자동 배출' 스킬 = 통이 차면 작은 기계가 저절로 떠서 부음 (hud가 이 값을 보고 엶)
+func wants_auto_machine() -> bool:
+	return GameState.has_skill("auto_pour") and GameState.bin > 0.0 and (is_full() or (GameState.level("pour") >= 8 and fill_ratio() >= 0.5))
+
+
+## 기계가 붓는 속도 배수
+func machine_speed() -> float:
+	return (1.3 if GameState.level("pour") >= 4 else 1.0) * (0.75 if machine_auto else 1.0)
 
 
 func _update_pour(delta: float) -> void:
-	if GameState.has_skill("auto_pour") or _base_auto_pour():
-		if is_full() or (GameState.level("pour") >= 8 and fill_ratio() >= 0.5):   # 붓기 Lv8 '컨베이어': 반만 차도 알아서
+	if GameState.has_skill("auto_pour") and away:
+		if is_full():
 			auto_pouring = true
 		elif GameState.bin <= 0.0:
 			auto_pouring = false
@@ -163,14 +170,14 @@ func _update_pour(delta: float) -> void:
 	# 무거울수록(가득 찰수록) 천천히 쏟아짐
 	var rate := GameState.pour_rate() * (0.45 + 0.55 * (1.0 - fill_ratio()))
 	if not manual:
-		rate *= (0.65 if GameState.has_skill("auto_pour") else 0.3) + (0.35 if GameState.level("pour") >= 4 else 0.0)   # 자동은 직접보다 느림 (스킬 없으면 아주 천천히), 붓기 Lv4 '깔때기'로 빨라짐
+		rate *= 0.65
 	if machine_pour:
-		rate *= machine_boost
+		rate *= machine_boost * machine_speed()
 	var amount := minf(GameState.bin, rate * delta)
 	GameState.bin -= amount
 	if manual:
 		_press_poured += amount
-	var packed: float = amount * (1.3 if (manual and GameState.has_skill("press_pack")) else 1.0)
+	var packed: float = amount * (1.3 if (manual and GameState.has_skill("press_pack") and not (machine_pour and machine_auto)) else 1.0)
 	if machine_pour and not machine_sack:
 		machine_out += packed
 		_mach_sand += packed          # '포대 만들기' 업적은 기계로 팔아도 같이 셈

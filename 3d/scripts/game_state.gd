@@ -113,7 +113,7 @@ const TALK_COOLDOWN := 45.0                                     # 대화로 호�
 const SKILLS := {
 	"compress":  {"name": "통 압축",     "desc": "모래 통 용량 ×2",                                     "cost": 1, "req": [],           "branch": 0, "kind": "neutral"},
 	"press_pack":{"name": "꾹꾹 담기",    "desc": "직접 비울 때 포대에 1.3배로 눌러 담김",                  "cost": 2, "req": ["compress"], "branch": 0, "kind": "direct"},
-	"auto_pour": {"name": "자동 배출",    "desc": "통이 가득 차면 알아서 비우는 속도 ×2 (스킬이 없으면 아주 천천히)",    "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle"},
+	"auto_pour": {"name": "자동 배출",    "desc": "통이 가득 차면 작은 판매 기계가 저절로 떠서 부어 줘요",    "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle"},
 	"big_kiln":  {"name": "큰 용광로",   "desc": "용광로 굽는 속도 ×1.6",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
 	"bellows":   {"name": "풀무",        "desc": "풀무 성공 보너스가 더 크고 길게 (×2.5 / ×4, 45초)", "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "direct"},
 	"auto_feed": {"name": "자동 투입",    "desc": "용광로가 비면 마지막 선물을 알아서 다시 구움",      "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "idle"},
@@ -1293,7 +1293,7 @@ const MILESTONES := {
 	"radius": {4: ["쌍둥이 노즐", "빨아들이는 곳이 두 군데로"], 8: ["세 갈래 노즐", "세 군데에서 한꺼번에"]},
 	"speed": {4: ["터보 모터", "8번마다 크게 휘몰아 빨아들임"], 8: ["터보 모터 II", "5번마다 크게 휘몰아 빨아들임"]},
 	"partner": {4: ["고양이 수레", "고양이가 모은 모래가 두 배"], 8: ["고양이 굴착대", "고양이가 벽돌을 세 배 세게 깸"]},
-	"pour": {4: ["깔때기", "통이 가득 차면 알아서 붓는 속도가 두 배 넘게"], 8: ["컨베이어", "통이 반만 차도 알아서 포대에 담음"]},
+	"pour": {4: ["큰 깔때기", "판매 기계가 붓는 속도 ×1.3"], 8: ["컨베이어", "자동 배출이 통이 반만 차도 시작"]},
 	"shovel": {3: ["넓은 삽날", "삽이 옆 칸까지 같이 팜"], 6: ["황금 삽", "삽으로 판 모래 값 두 배"]},
 }
 func milestone_next(key: String) -> Array:      # [레벨, 이름, 설명] 또는 []

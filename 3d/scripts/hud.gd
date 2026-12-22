@@ -336,11 +336,12 @@ func _build_bottom() -> void:
 	add_child(machine)
 	machine.payout_done.connect(coin_fly)
 	bin_view.clicked.connect(func():
-		if machine.open_:
+		if machine.open_ and not machine.auto:
 			machine.close()
 		elif not popup_open() and not tree_open() and not dessert_open:
 			close_window()
-			machine.open(bin_view.position + Vector2(75, 92)))
+			machine.close()      # 작은 자동 기계가 떠 있으면 큰 기계로
+			machine.open())
 	_build_tool_bar()
 	var bt := _label(Label.new(), 15, UISkin.TEXT_GOLD)
 	bt.text = "모래 통"
@@ -592,6 +593,9 @@ func _process_body(delta: float) -> void:
 				_hold_t = 0.09
 				_on_buy(_hold_key)
 	_sale_cd -= delta
+	machine.economy.away = dessert_open
+	if machine.economy.wants_auto_machine() and not machine.open_ and not dessert_open and not popup_open() and not input_blocked and visible:
+		machine.open(true)
 	_gain_t -= delta
 	if _sale_acc > 0.0 and _sale_cd <= 0.0:
 		_sale_cd = 0.5
@@ -658,7 +662,7 @@ var _gain_text := ""
 var _gain_t := 0.0
 
 func _float_money(text: String) -> void:
-	if machine.open_:     # 판매 기계가 떠 있으면 거기 큰 숫자가 있음
+	if machine.covering():     # 판매 기계가 떠 있으면 거기 큰 숫자가 있음
 		return
 	_gain_text = text
 	_gain_t = 0.9
@@ -788,7 +792,7 @@ func show_banner(text: String) -> void:
 			bp.create_tween().tween_property(bp, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			bp.set_meta("hold", 1.6)
 			return
-	if _banners.size() > 0 or machine.open_:     # 판매 기계 깔때기와 겹치지 않게 닫힌 뒤에
+	if _banners.size() > 0 or machine.covering():     # 판매 기계 깔때기와 겹치지 않게 닫힌 뒤에
 		if not _banner_queue.has(text):
 			_banner_queue.append(text)
 		return
@@ -839,10 +843,13 @@ func _tick_banners(delta: float) -> void:
 	for t in _toasts:
 		if is_instance_valid(t):
 			(t as Control).visible = not covered
-	if _toast_queue.size() > 0 and not machine.open_ and not covered and _toasts.size() < 2:
+	if _card_queue.size() > 0 and not machine.covering() and not covered and not popup_open() and _cards.is_empty():
+		var cq: Array = _card_queue.pop_front()
+		show_item_card(cq[0], cq[1], cq[2], cq[3], cq[4])
+	if _toast_queue.size() > 0 and not machine.covering() and not covered and _toasts.size() < 2:
 		var tq: Array = _toast_queue.pop_front()
 		show_toast(tq[0], tq[1], tq[2])
-	if _banners.is_empty() and _banner_queue.size() > 0 and not machine.open_:
+	if _banners.is_empty() and _banner_queue.size() > 0 and not machine.covering():
 		_spawn_banner(_banner_queue.pop_front())
 	# 위에서부터 업적 카드 → 리본 → 그림 카드 순서로 쌓아 서로 겹치지 않게 (12/23)
 	_toasts = _toasts.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion())
@@ -2516,6 +2523,9 @@ func dex_tex(id: String) -> Texture2D:
 
 ## 보물 그림 카드: 상자를 열면 가운데 위에 그림 + 이름이 톡 튀어나왔다 사라짐 (글자 리본보다 한눈에)
 func show_item_card(tex: Texture2D, title: String, line: String, col: Color, hold := 2.4) -> void:
+	if machine.covering():      # 판매 기계 뒤에 깔리지 않게 닫힌 뒤에
+		_card_queue.append([tex, title, line, col, hold])
+		return
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", UISkin.window("", 12))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2790,12 +2800,13 @@ func _on_claim(id: String) -> void:
 
 var _toasts: Array = []
 var _cards: Array = []
+var _card_queue: Array = []
 
 ## 오른쪽에서 미끄러져 들어오는 알림 카드 (업적·이벤트)
 var _toast_queue: Array = []
 
 func show_toast(icon_name: String, title: String, sub: String) -> void:
-	if machine.open_ or ach_root.visible or tree_open() or (window.visible and window_kind == "merchant"):      # 판매 기계 양동이 뒤에 깔려 못 읽던 것 → 닫힌 뒤에
+	if machine.covering() or ach_root.visible or tree_open() or (window.visible and window_kind == "merchant"):      # 판매 기계 양동이 뒤에 깔려 못 읽던 것 → 닫힌 뒤에
 		_toast_queue.append([icon_name, title, sub])
 		return
 	var p := PanelContainer.new()
