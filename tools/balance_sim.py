@@ -1,4 +1,5 @@
 """Desert in Dessert 난이도 시뮬 (12/22) — game_state.gd·field_3d.gd·main.gd 공식을 옮김.
+⚠ 장 길이는 실측과 크게 다름(12/22: 2장 시뮬 19분, 실측 6분). 장 길이·구매 간격은 브라우저 봇으로 잴 것 (browser_test.md).
 사람 모델: 흡입 70%(잘못 빠는 곳·창 보기), 살 수 있으면 가장 싼 것부터 삼(반응 지연 react초), 팔기는 바로."""
 import math, random
 N=72; CELL=0.4
