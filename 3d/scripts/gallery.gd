@@ -14,9 +14,9 @@ const STORY := [
 	["clear_3", "세 번째 제단", "3장을 끝내면"],
 	["pyramid", "잠든 피라미드", "4장에 들어서면"],
 	["ending", "설탕 사막", "피라미드를 무너뜨리면"],
-	["ending_sparkle", "반짝이 축제의 끝", "반짝이 축제 회차를 끝내면"],
-	["ending_cats", "고양이 대행진의 끝", "고양이 대행진 회차를 끝내면"],
-	["ending_gold", "황금 모래의 끝", "황금 모래 회차를 끝내면"],
+	["ending_sparkle", "반짝이 축제의 끝", "무한 모드 4번째 산을 끝내면"],
+	["ending_cats", "고양이 대행진의 끝", "무한 모드 8번째 산을 끝내면"],
+	["ending_gold", "황금 모래의 끝", "무한 모드 12번째 산을 끝내면"],
 ]
 const TABS := [["story", "일반 스토리", "needle"], ["네페르", "네페르", "nefer"], ["세크메트", "세크메트", "sekhmet"], ["레일라", "레일라", "leila"], ["cats", "고양이들", "miu"]]
 
@@ -28,6 +28,7 @@ var root := Control.new()
 var grid := GridContainer.new()
 var count_l := Label.new()
 var tab_btns := {}
+var unlock_btn: Button      # 엔딩을 본 뒤 모두 열기 (12/23 사용자)
 
 
 func _ready() -> void:
@@ -58,7 +59,7 @@ func _ready() -> void:
 		var b := _button(String(t[1]), 18)
 		b.icon = UISkin.icon(String(t[2]))
 		b.add_theme_constant_override("icon_max_width", 26)
-		b.custom_minimum_size = Vector2(142, 44)
+		b.custom_minimum_size = Vector2(128, 44)
 		b.pressed.connect(_set_tab.bind(String(t[0])))
 		head.add_child(b)
 		tab_btns[t[0]] = b
@@ -68,6 +69,10 @@ func _ready() -> void:
 	count_l.add_theme_font_size_override("font_size", 17)
 	count_l.add_theme_color_override("font_color", UISkin.TEXT_GOLD)
 	head.add_child(count_l)
+	unlock_btn = _button("전체 해금", 16)
+	unlock_btn.custom_minimum_size = Vector2(104, 44)
+	unlock_btn.pressed.connect(_unlock_all)
+	head.add_child(unlock_btn)
 	var x := _button("닫기", 16)
 	UISkin.button(x, "red", 16)
 	x.custom_minimum_size = Vector2(80, 44)
@@ -108,6 +113,17 @@ func _set_tab(t: String) -> void:
 	_refresh()
 
 
+func _unlock_all() -> void:
+	if not GameState.ending_seen():
+		return
+	for id in all_ids():
+		if not GameState.gallery.has(id):
+			GameState.gallery.append(id)
+	GameState.save_game()
+	Sfx.play("jingle_build", 1.1, -3.0)
+	_refresh()
+
+
 ## [id, 제목, 여는 조건] 목록
 func _entries(t: String) -> Array:
 	if t == "story":
@@ -136,6 +152,10 @@ func _refresh() -> void:
 			seen += 1
 		grid.add_child(_card(String(e[0]), String(e[1]), String(e[2]), ok))
 	count_l.text = "%d / %d  " % [seen, list.size()]
+	var all_open: bool = all_ids().all(func(id): return GameState.gallery.has(id))
+	unlock_btn.visible = not all_open
+	unlock_btn.disabled = not GameState.ending_seen()
+	unlock_btn.tooltip_text = "아직 못 본 장면까지 모두 열어요" if GameState.ending_seen() else "엔딩을 보면 누를 수 있어요"
 
 
 func _card(id: String, title: String, need: String, ok: bool) -> Control:
@@ -154,7 +174,7 @@ func _card(id: String, title: String, need: String, ok: bool) -> Control:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
 	var pic := TextureRect.new()
-	pic.custom_minimum_size = Vector2(0, 108)
+	pic.custom_minimum_size = Vector2(0, 108 if ok else 92)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if ok else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.clip_contents = true

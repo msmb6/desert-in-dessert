@@ -158,7 +158,7 @@ const ACHIEVEMENTS := [
 	{"id": "bless_1",   "name": "축복받은 손",    "desc": "히로인의 축복 8번 받기",  "stat": "blessings", "goal": 8,      "reward": {"pearls": 3}, "hidden": true},
 	{"id": "both_love", "name": "두 마리 토끼",   "desc": "두 히로인 모두 호감도 Lv.4", "stat": "both_love", "goal": 4,      "reward": {"pearls": 5}, "hidden": true},
 	{"id": "pet_2",     "name": "고양이 집사",    "desc": "고양이 50번 쓰다듬기",     "stat": "pets",      "goal": 50,      "reward": {"pearls": 4}, "hidden": true},
-	{"id": "loop_2",    "name": "또 왔네?",       "desc": "2회차 시작하기",           "stat": "loop",      "goal": 2,       "reward": {"pearls": 5}, "hidden": true},
+	{"id": "loop_2",    "name": "또 왔네?",       "desc": "무한 모드에서 다음 모래산 부르기",           "stat": "loop",      "goal": 2,       "reward": {"pearls": 5}, "hidden": true},
 	{"id": "event_all", "name": "추억 수집가",    "desc": "캐릭터 이벤트 12개 모두 보기", "stat": "events", "goal": 12,     "reward": {"pearls": 5, "costume": "sek_festival"}},
 	{"id": "chest_1",   "name": "첫 보물",        "desc": "보물상자 1개 열기",       "stat": "chests",    "goal": 1,       "reward": {"pearls": 1}},
 	{"id": "chest_2",   "name": "보물 사냥꾼",    "desc": "보물상자 8개 열기",       "stat": "chests",    "goal": 8,       "reward": {"pearls": 3}},
@@ -374,6 +374,16 @@ func finish_event(id: String) -> bool:
 	save_game()
 	return true
 var game_cleared: bool = false
+## 무한 모드 (12/23 사용자: 엔딩에서 끝내지 말고 그 상태로 계속). true = 피라미드가 사라진 사막에서 쉬는 중 (디저트 모드·건물·고양이 그대로)
+## 다음 모래산을 부르면 loop가 오르고 산이 끝없이 이어짐
+var resting: bool = false
+
+## 무한 모드에서 몇 번째 산인지 (엔딩 뒤 첫 산 = 1, 아직 엔딩 전이면 0)
+func endless_no() -> int:
+	return 0 if loop <= 1 else (loop - 2) * MAX_STAGE + stage
+
+func ending_seen() -> bool:
+	return game_cleared or loop > 1 or gallery.has("ending")
 var loop: int = 1                   # 회차 (클리어 후 '처음부터(강화 유지)'를 고르면 +1, 회차마다 모래 값 +25%)
 # 업적 / 진주 / 복장 (처음부터 해도 유지되는 계정 단위 기록)
 var stats: Dictionary = {}          # sand, needles, sacks, builds, glass, crafts, gifts, affection, bricks, ults, sales, cleared
@@ -525,9 +535,9 @@ func loop_mult() -> float:
 ## 회차마다 규칙이 조금씩 바뀜 (프레스티지 변주 — 같은 걸 빠르게 반복만 하면 질림, 12/16)
 ## 2회차 반짝이 축제 / 3회차 고양이 대행진 / 4회차 황금 모래 / 그 뒤로 돌아가며
 const LOOP_RULES := {
-	"sparkle": ["반짝이 축제", "반짝이가 두 배로 자주 나타나요"],
-	"cats": ["고양이 대행진", "고양이가 1.5배 빨리 파요 (대신 내 흡입은 조금 약하게)"],
-	"gold": ["황금 모래", "모래 값 ×1.5 (대신 모래가 1.5배 단단해요)"],
+	"sparkle": ["반짝이 축제", "다음 산 네 개 동안 반짝이가 두 배로 자주 나타나요"],
+	"cats": ["고양이 대행진", "다음 산 네 개 동안 고양이가 1.5배 빨리 파요 (대신 내 흡입은 조금 약하게)"],
+	"gold": ["황금 모래", "다음 산 네 개 동안 모래 값 ×1.5 (대신 모래가 1.5배 단단해요)"],
 }
 
 func loop_rule() -> String:
@@ -1352,7 +1362,7 @@ func partner_damage() -> float:
 	return drill_damage() * 0.5 if has_building("lodge") else 0.0     # 12/23: 벽돌은 드릴 몫, 고양이는 숙소(곡괭이)를 지어야
 
 func cat_count() -> int:
-	if loop > 1:
+	if loop > 1 or resting:
 		return MAX_CATS + 1     # 12/23: 2회차에 미우만 남고 친구들이 사라지던 것. 다섯 번째(카라멜)는 엔딩 뒤 합류
 	return clampi(stage, 1, MAX_CATS)   # 스테이지를 깰 때마다 한 마리씩 늘어남
 
@@ -1746,7 +1756,7 @@ func save_game() -> void:
 		"events_announced": events_announced,
 		"tips_seen": tips_seen,
 		"orders": orders,
-		"game_cleared": game_cleared,
+		"game_cleared": game_cleared, "resting": resting,
 		"loop": loop,
 		"research_sp_given": research_sp_given, "shovel_unlocked": shovel_unlocked, "drill_unlocked": drill_unlocked,
 		"stats": stats,
@@ -1822,6 +1832,7 @@ func load_game() -> void:
 	tips_seen = data.get("tips_seen", [])
 	orders = data.get("orders", [])
 	game_cleared = bool(data.get("game_cleared", false))
+	resting = bool(data.get("resting", false))
 	loop = int(data.get("loop", 1))
 	research_sp_given = bool(data.get("research_sp_given", has_building("research")))
 	shovel_unlocked = true     # 12/15: 삽으로 시작
@@ -1899,6 +1910,7 @@ func reset_all() -> void:
 	goods = []
 	seen_comics = []
 	game_cleared = false
+	resting = false
 	loop = 1
 	equipped_ult = ""
 	ult_gauge = 0.0

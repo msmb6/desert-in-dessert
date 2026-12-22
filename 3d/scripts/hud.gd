@@ -16,6 +16,7 @@ var suck_lock := false     # main.gd가 알려 줌 (리듬 막대에 표시)
 signal built(pad: int)
 signal event_requested(id: String)
 signal gallery_requested(tab: String)
+signal next_mountain_requested
 
 const BinView := preload("res://scripts/bin_view.gd")
 
@@ -529,7 +530,7 @@ func _refresh_hotbar_inner() -> void:
 
 
 func refresh() -> void:
-	stage_label.text = "%d / %d" % [GameState.stage, GameState.MAX_STAGE] + ("  ·%d회차" % GameState.loop if GameState.loop > 1 else "")
+	stage_label.text = "%d / %d" % [GameState.stage, GameState.MAX_STAGE]
 	_refresh_tree()
 	_refresh_ult()
 
@@ -746,7 +747,7 @@ func _income_breakdown() -> String:
 	if G.bless_mult("nefer") > 1.0:
 		lines.append("· 네페르의 축복  ×%s" % str(snappedf(G.bless_mult("nefer"), 0.01)))
 	if G.loop > 1:
-		lines.append("· %d회차  ×%s" % [G.loop, str(snappedf(G.loop_mult(), 0.01))])
+		lines.append("· 무한 모드 보너스  ×%s" % str(snappedf(G.loop_mult(), 0.01)))
 	lines.append("")
 	lines.append("연속 ×%s (쉬지 않고 계속하면 올라가요)" % str(G.RHYTHM_MULTS[G.rhythm_tier()]))
 	lines.append("포대 1개 = 모래 %s = %s" % [G.fmt(G.sack_size()), G.fmt(G.sack_value())])
@@ -2659,7 +2660,7 @@ func _refresh_achievements() -> void:
 	elif ach_tab == "stats":
 		var rows := [
 			["플레이 시간", GameState.fmt_time(GameState.stat("playtime"))],
-			["지금 스테이지", "%d / %d%s%s" % [GameState.stage, GameState.MAX_STAGE, "  (클리어함)" if GameState.game_cleared else "", "  · %d회차" % GameState.loop if GameState.loop > 1 else ""]],
+			["지금 스테이지", "%d / %d" % [GameState.stage, GameState.MAX_STAGE] if not GameState.ending_seen() or (GameState.loop <= 1 and not GameState.resting) else ("무한 모드" + ("  %d번째 산" % GameState.endless_no() if GameState.loop > 1 else ""))],
 			["파낸 모래", GameState.fmt(GameState.stat("sand"))],
 			["찾은 바늘 조각", GameState.fmt(GameState.stat("needles"))],
 			["만든 포대", GameState.fmt(GameState.stat("sacks"))],
@@ -3382,6 +3383,11 @@ func _suggestions() -> Array:
 	var G := GameState
 	var out: Array = []
 	# 미우의 부탁이 가리키는 곳이 있으면 그게 추천 1순위 (12/17 — '용광로 짓기' 부탁인데 추천은 '주문 납품하기'라 헷갈림)
+	if G.resting:      # 무한 모드에서 쉬는 중: 새 이벤트가 있으면 같이
+		out.append(["다음 모래산 부르기", "next_mountain"])
+		if G.new_event_count("네페르") + G.new_event_count("세크메트") > 0:
+			out.append(["히로인 새 이벤트", "dessert"])
+		return out
 	const QUEST_GO := {"build": "건설 열기", "skill": "스킬트리 열기", "dessert": "디저트 열기", "merchant": "상점 열기"}
 	if QUEST_GO.has(guide_target):
 		if G.unclaimed_count() > 0:
@@ -3426,6 +3432,8 @@ func _on_suggestion(i: int) -> void:
 		var t := String(_suggs[i][1])
 		if t == "claim_ach":
 			_claim_all()      # 업적 창을 열고 받고 닫을 필요 없이 바로 받기
+		elif t == "next_mountain":
+			next_mountain_requested.emit()
 		elif t == "sell_sacks":
 			GameState.sell_sacks(GameState.sacks)     # 상인 창을 열 필요 없이 바로 팔기
 		else:

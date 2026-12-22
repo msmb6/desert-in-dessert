@@ -194,6 +194,9 @@ func _on_test_do(args: Array) -> void:
 			if not hud.machine.open_:
 				hud.bin_view.clicked.emit()
 		"goods": GameState.buy_goods(p[1])     # ddDo("goods:vacuum") 상점 상품 사기
+		"next":      # 무한 모드에서 다음 모래산 부르기
+			if GameState.resting:
+				_new_game_plus()
 		"start":     # 시험용: 첫 화면에서 시작
 			if _title:
 				menu._on_start()
@@ -253,6 +256,10 @@ func _on_test_do(args: Array) -> void:
 			if GameState.debug:
 				hud.open_window(p[1], int(p[2]) if p.size() > 2 else 0)
 		"closewin": hud.close_window()
+		"gal0":    # 디버그만: 갤러리를 그대로 열기 ("gal0:1"이면 엔딩 본 것으로)
+			if GameState.debug:
+				GameState.game_cleared = p.size() > 1
+				gallery.open("네페르")
 		"gal":     # 디버그만: 장면을 모두 본 것으로 치고 갤러리 열기 (ddDo("gal:세크메트"))
 			if GameState.debug:
 				for e in Gallery.all_ids():
@@ -286,7 +293,7 @@ func _on_test_do(args: Array) -> void:
 			hud._set_ach_tab(p[1])
 		"loopcard":   # 회차 규칙 창 모양 확인용 (ddDo("loopcard:gold"))
 			var rk: String = p[1] if p.size() > 1 and GameState.LOOP_RULES.has(p[1]) else "sparkle"
-			hud.show_picture_popup("2회차 규칙: " + String(GameState.LOOP_RULES[rk][0]), "res://assets/comics/loop_%s.png" % rk, GameState.LOOP_RULES[rk][1], "좋아!", func(): pass)
+			hud.show_picture_popup("이번 바람: " + String(GameState.LOOP_RULES[rk][0]), "res://assets/comics/loop_%s.png" % rk, GameState.LOOP_RULES[rk][1], "좋아!", func(): pass)
 		"welcome": hud.show_welcome(5 * 3600.0, 123456.0, func(): pass)   # 다녀오셨어요 창 모양 확인용 (돈은 안 줌)
 		"pyrsand":   # 디버그만: 피라미드 위 모래만 걷기
 			if GameState.debug and field.is_final:
@@ -406,6 +413,7 @@ func _ready() -> void:
 		cutscene.play(id))
 	menu.gallery_requested.connect(gallery.open)
 	hud.gallery_requested.connect(gallery.open)
+	hud.next_mountain_requested.connect(_new_game_plus)
 	hud.ult_requested.connect(_use_ult)
 	_set_hose_end.call_deferred()
 	tool = "vacuum" if GameState.has_vacuum() else "shovel"
@@ -553,7 +561,7 @@ func _start_view() -> Dictionary:
 
 func _begin_intro() -> void:
 	_intro_pending = false
-	hud.show_banner("스테이지 %d" % GameState.stage)
+	hud.show_banner("무한 모드" if GameState.resting else ("무한 모드  %d번째 산" % GameState.endless_no() if GameState.loop > 1 else "스테이지 %d" % GameState.stage))
 	if bool(GameState.settings.get("intro", true)):
 		_intro_t = 0.0
 	else:
@@ -832,8 +840,10 @@ func start_stage() -> void:
 	fx.clear_needle()
 	field.generate(GameState.stage)
 	var resumed: bool = field.load_state()   # 새로고침 전에 파던 산이 있으면 이어서
+	if GameState.resting and not resumed:      # 쉬던 사막 저장이 없으면 새 피라미드가 서므로 쉬는 상태를 풂
+		GameState.resting = false
 	GameState.stage_sand_total = float(field.sand_total)   # 보상 기준 (산 값의 %)
-	if resumed and field.progress() > 0.01:
+	if resumed and field.progress() > 0.01 and not GameState.resting:
 		hud.show_banner("이어서 진행  (%d%%)" % int(field.progress() * 100.0))
 	altar.build(GameState.stage)
 	treasure.setup(field, GameState.stage)
@@ -854,9 +864,9 @@ func start_stage() -> void:
 
 
 func _continue_start() -> void:
-	if GameState.stage == 1 and _try_comic("intro"):
+	if GameState.stage == 1 and GameState.loop <= 1 and _try_comic("intro"):
 		return
-	if field.is_final and _try_comic("pyramid"):
+	if field.is_final and not GameState.resting and _try_comic("pyramid"):
 		return
 	_begin_intro()
 
@@ -881,6 +891,7 @@ func debug_go_stage(s: int) -> void:
 	hud.close_window()
 	hud.tree_root.visible = false
 	GameState.stage = clampi(s, 1, GameState.MAX_STAGE)
+	GameState.resting = false
 	GameState.stats.erase("needle_paid_%d_%d" % [GameState.stage, GameState.loop])   # 다시 와도 제단 보상·다음 산 넘김이 꼬이지 않게
 	GameState.save_game()
 	SandField3D.clear_save()   # 디버그 이동은 늘 새 산으로
@@ -1048,7 +1059,7 @@ func _on_needle_found(at: Vector3) -> void:
 		GameState.give_skill_points(sp)
 	GameState.save_game()
 	hud.show_popup("제단이 깨어났다!",
-		"스테이지 %d 클리어!\n돈 +%s     스킬 포인트 +%d" % [GameState.stage, GameState.fmt(bonus), sp],
+		("%d번째 산 클리어!" % GameState.endless_no() if GameState.loop > 1 else "스테이지 %d 클리어!" % GameState.stage) + "\n돈 +%s" % GameState.fmt(bonus) + ("     스킬 포인트 +%d" % sp if sp > 0 else ""),
 		[["계속 ▶", _after_needle_popup]])
 	if bonus > 0.0:
 		hud.coin_fly(get_viewport().get_visible_rect().size * 0.5, 16)   # 클리어 창 위로 바로 (다음 만화가 덮기 전에)
@@ -1142,7 +1153,7 @@ func _show_victory() -> void:
 	# 12/21 도파민: 회차마다 '이번엔 얼마나 빨랐나'가 보이게
 	var took := GameState.stat("playtime") - GameState.stat("loop_start")
 	var best := GameState.stat("loop_best")
-	var tline := "이번 회차: %s" % GameState.fmt_time(took)
+	var tline := "걸린 시간: %s" % GameState.fmt_time(took)
 	if best > 0.0 and took < best:
 		tline += "  — 최고 기록! (%s 단축)" % GameState.fmt_time(best - took)
 	elif best > 0.0:
@@ -1150,11 +1161,30 @@ func _show_victory() -> void:
 	if took > 1.0 and (best <= 0.0 or took < best):
 		GameState.stats["loop_best"] = took
 	hud.show_popup("클리어!",
-		"피라미드를 무너뜨리고 바늘을 완성했다!\n%s\n지금까지 모은 모래: %s" % [tline, GameState.fmt(GameState.stat("sand"))],
-		[["%d회차 시작 (강화 유지, 모래 값 +25%%, 새 규칙)" % (GameState.loop + 1), _new_game_plus], ["피라미드 다시", _replay_final]])
+		("피라미드를 무너뜨리고 바늘을 완성했다!" if GameState.loop <= 1 else "피라미드를 또 하나 무너뜨렸다!") + "\n%s\n지금까지 모은 모래: %s" % [tline, GameState.fmt(GameState.stat("sand"))],
+		[["무한 모드로 계속 ▶", _enter_rest]])
+
+
+## 엔딩 뒤: 디저트가 쏟아진 사막 그대로 계속 (12/23 사용자). 산은 준비되면 '다음 모래산 부르기'로
+func _enter_rest() -> void:
+	var first := GameState.loop <= 1 and not GameState.resting
+	GameState.resting = true
+	GameState.save_game()
+	field.save_state()
+	_set_blocked(false)
+	_end_intro()
+	if first:
+		_spawn_cats()
+		hud.show_banner("무한 모드 시작!  끝은 없어요")
+		hud.show_banner("새 대원 %s 합류!  이제 다섯이 함께해요" % GameState.CAT_NAMES[4])
+	hud.refresh()
 
 
 func _new_game_plus() -> void:
+	if input_blocked and not hud.popup_open():
+		return
+	hud.close_window()
+	GameState.resting = false
 	GameState.stage = 1
 	GameState.loop += 1
 	GameState.stats["loop_start"] = GameState.stat("playtime")
@@ -1163,19 +1193,10 @@ func _new_game_plus() -> void:
 	SandField3D.clear_save()
 	_set_blocked(false)
 	start_stage()
-	if GameState.loop == 2:
-		hud.show_banner("새 대원 %s 합류!  이제 다섯이 함께해요" % GameState.CAT_NAMES[4])
 	await get_tree().create_timer(3.5).timeout   # '스테이지 1' 배너·업적 알림과 한꺼번에 겹치지 않게
 	var r: Array = GameState.LOOP_RULES[GameState.loop_rule()]
 	# 12/18 도파민: 작은 카드 대신 그림 한 장으로 '이번 회차는 이게 다르다'를 크게 보여 줌
-	hud.show_picture_popup("%d회차 규칙: %s" % [GameState.loop, r[0]], "res://assets/comics/loop_%s.png" % GameState.loop_rule(), r[1], "좋아!", func(): pass)
-
-
-func _replay_final() -> void:
-	GameState.stats["stage_start_for"] = -1   # 다시 하는 피라미드도 시간 새로 재기
-	SandField3D.clear_save()   # (12/16) 무너지기 직전 저장본을 다시 불러와 바로 또 클리어되던 것 → 새 피라미드
-	_set_blocked(false)
-	start_stage()
+	hud.show_picture_popup("이번 바람: %s" % r[0], "res://assets/comics/loop_%s.png" % GameState.loop_rule(), r[1], "좋아!", func(): pass)
 
 
 func _on_menu_button() -> void:
@@ -1541,6 +1562,10 @@ func _update_guide() -> void:
 			hud.set_pointer(Vector2.ZERO, "")
 		return
 	hud.set_pointer(Vector2.ZERO, "")
+	if G.resting:
+		_update_altar_marker(false)
+		hud.set_guide("무한 모드", "디저트 모드도 꾸미기도 마음껏!\n준비되면 다음 모래산으로", -1.0, "", false, "heart")
+		return
 	# 튜토리얼 끝: 미우의 부탁(그 장의 새 기능 익히기) → 다 하면 큰 목표
 	_update_altar_marker(true)
 	var q := _current_quest()
@@ -1713,10 +1738,9 @@ func _complete_quest(q: Dictionary) -> void:
 
 ## 할 일 카드 머리글: 위쪽 스테이지 칸을 빼고 여기로 (12/14)
 func _stage_title() -> String:
-	var t := "스테이지 %d / %d" % [GameState.stage, GameState.MAX_STAGE]
 	if GameState.loop > 1:
-		t += "  ·  %d회차" % GameState.loop
-	return t
+		return "무한 모드  ·  %d번째 산" % GameState.endless_no()
+	return "스테이지 %d / %d" % [GameState.stage, GameState.MAX_STAGE]
 
 
 ## 청소기가 있는지 (1장은 삽뿐이라 '빨아들여요' 문구가 어긋남, 12/18)

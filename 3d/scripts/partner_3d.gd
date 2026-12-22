@@ -246,7 +246,11 @@ func _process_body(delta: float) -> void:
 		if follow != Vector3.INF and GameState.cat_level(index) >= 2:
 			from = follow + Vector3(cos(index * 1.26), 0, sin(index * 1.26)) * 1.8
 		target = field.nearest_block(from)
-	var goal: Vector3 = target if target != Vector3.INF else Vector3.ZERO
+	# 팔 모래가 없으면(무한 모드에서 쉴 때) 각자 흩어져 어슬렁 — 한가운데 한 점에 겹쳐 서던 것 (12/23)
+	var goal: Vector3 = target
+	if goal == Vector3.INF:
+		var wa := _t * 0.05 * (1.0 if index % 2 == 0 else -1.0) + index * TAU / 5.0
+		goal = Vector3(cos(wa), 0, sin(wa)) * (3.6 + sin(_t * 0.11 + index * 2.0) * 1.4)
 	var flat := Vector3(position.x, 0, position.z)
 	var gflat := Vector3(goal.x, 0, goal.z)
 	var moving := flat.distance_to(gflat) > GameState.partner_radius() * 0.5

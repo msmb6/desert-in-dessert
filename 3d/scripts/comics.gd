@@ -63,7 +63,7 @@ const DATA := {
 	"ending_gold": [
 		{"image": "res://assets/comics/loop_gold.png", "speaker": "", "text": "황금 모래가 걷히자, 금빛 피라미드가 와르르 무너져 내렸다."},
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "금빛 모래 위에서 추는 춤이라니, 무희 인생 최고의 무대야! 오늘 밤 축제는 두 배로 길게~"},
-		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "황금 모래 시세는… 아, 주판알이 모자라요! 단골손님, 다음 회차도 기대할게요."},
+		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "황금 모래 시세는… 아, 주판알이 모자라요! 단골손님, 다음 산도 기대할게요."},
 	],
 	"ending": [
 		{"image": "res://assets/comics/ending_1.png", "speaker": "", "text": "피라미드가 사라진 자리, 마지막 제단이 깨어나며 네 조각이 하나로 모였다. '태양의 바늘'이 다시 빛난다."},
