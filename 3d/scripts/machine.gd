@@ -353,10 +353,10 @@ func _draw() -> void:
 	draw_set_transform(off, 0.0, Vector2.ONE)
 	_img("back", ORG)
 	# ── 깔때기 속 모래: 가운데가 움푹 꺼지며 줄어듦
-	if _hop > 0.01:
+	if _hop > 0.02:
 		var top := lerpf(FUN_B - 4.0, FUN_T + 4.0, sqrt(_hop))
 		var hw := lerpf(34.0, 158.0, (FUN_B - top) / (FUN_B - FUN_T))
-		var dip := 12.0 * _flow
+		var dip := minf(12.0 * _flow, (FUN_B - top) * 0.3)      # 바닥 가까이에선 모양이 꼬여 그리기 오류가 났음
 		draw_colored_polygon(PackedVector2Array([Vector2(CX - hw, top), Vector2(CX - hw * 0.45, top - 6.0 + dip * 0.6), Vector2(CX, top - 8.0 + dip * 2.0), Vector2(CX + hw * 0.45, top - 6.0 + dip * 0.6), Vector2(CX + hw, top), Vector2(CX + 32, FUN_B), Vector2(CX - 32, FUN_B)]), SAND)
 		for k in 44:       # 가운데로 흘러내리는 알갱이
 			var f := fmod(_t * (0.9 if _flow > 0.1 else 0.0) + k * 0.0228, 1.0)
