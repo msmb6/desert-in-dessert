@@ -358,7 +358,7 @@ func _build_bottom() -> void:
 	help.add_theme_constant_override("outline_size", 7)
 	help.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.03, 0.95))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help.position = Vector2(180, 701)   # 단축바 바로 밑에 붙어 겹쳐 보이던 것 (12/17)
+	help.position = Vector2(180, 696)   # 단축바 바로 밑에 붙어 겹쳐 보이던 것 (12/17)
 	help.size = Vector2(1100, 18)
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	help.name = "Help"
@@ -822,6 +822,18 @@ func _tick_banners(delta: float) -> void:
 	_banners = _banners.filter(func(b): return is_instance_valid(b))
 	if _banners.is_empty() and _banner_queue.size() > 0 and not machine.open_:
 		_spawn_banner(_banner_queue.pop_front())
+	# 위에서부터 업적 카드 → 리본 → 그림 카드 순서로 쌓아 서로 겹치지 않게 (12/23)
+	_toasts = _toasts.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion())
+	_cards = _cards.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion())
+	var top := 104.0 if _toasts.is_empty() else 64.0 + 68.0 * _toasts.size()
+	for b in _banners:
+		var bp := b as PanelContainer
+		bp.position.y = lerpf(bp.position.y, top, minf(1.0, delta * 12.0))
+	var cy := maxf(150.0, top + (52.0 if _banners.size() > 0 else 0.0))
+	for c in _cards:
+		var cp := c as PanelContainer
+		cp.position.y = lerpf(cp.position.y, cy, minf(1.0, delta * 12.0))
+		cy += cp.size.y + 6.0
 	for b in _banners:
 		var p := b as PanelContainer
 		p.visible = not popup_open() and not tree_open() and not (window.visible and window_kind == "merchant")      # 팝업·스킬트리·업적·넓은 상인 화면 위로 리본이 겹치지 않게
@@ -2466,6 +2478,7 @@ func show_item_card(tex: Texture2D, title: String, line: String, col: Color, hol
 	v.add_child(ll)
 	p.reset_size()
 	var sz := p.get_combined_minimum_size()
+	_cards.append(p)
 	p.position = Vector2(640.0 - sz.x * 0.5, 150.0)
 	p.pivot_offset = sz * 0.5
 	p.scale = Vector2(0.3, 0.3)
@@ -2706,6 +2719,7 @@ func _on_claim(id: String) -> void:
 
 
 var _toasts: Array = []
+var _cards: Array = []
 
 ## 오른쪽에서 미끄러져 들어오는 알림 카드 (업적·이벤트)
 func show_toast(icon_name: String, title: String, sub: String) -> void:
@@ -3375,7 +3389,7 @@ func _update_rhythm() -> void:
 		t += "  광풍 ×3 %d초" % int(ceilf(GameState.frenzy_left))
 	if bt != "":
 		t += "   ★ " + bt
-	rhythm_label.text = t
+	rhythm_label.text = "" if t == "연속 ×1" else t     # ×1은 아무 효과가 없는데 늘 떠서 건설 자리를 가렸음 (12/23)
 	var col: Color = RHYTHM_COLORS[tier]
 	rhythm_label.add_theme_color_override("font_color", col)
 	(rhythm_bar.get_theme_stylebox("fill") as StyleBoxTexture).modulate_color = col

@@ -37,6 +37,7 @@ var _holding := false
 var _suck_timer := 0.0
 var _text_cd := 0.0
 var _text_acc := 0.0
+var _my_hit := Vector3(999, 0, 999)     # 내가 마지막으로 판 곳 (고양이가 캔 것과 구분)
 var _rate_window: Array = []
 var _clock := 0.0
 # 화면 흔들림: 충격마다 trauma를 쌓고 시간이 지나면 줄어듦. 흔들림 세기 = trauma² (작은 충격은 살짝, 큰 충격만 크게)
@@ -245,7 +246,28 @@ func _on_test_do(args: Array) -> void:
 			var hk := int(p[1])
 			if hk < get_child_count() and get_child(hk) is Node3D:
 				(get_child(hk) as Node3D).visible = not (get_child(hk) as Node3D).visible
-		"close": dessert.close()
+		"close":
+			dessert.close()
+			gallery.close()
+		"win":     # 디버그만: ddDo("win:merchant") / ddDo("win:build:0") 창 열기
+			if GameState.debug:
+				hud.open_window(p[1], int(p[2]) if p.size() > 2 else 0)
+		"closewin": hud.close_window()
+		"gal":     # 디버그만: 장면을 모두 본 것으로 치고 갤러리 열기 (ddDo("gal:세크메트"))
+			if GameState.debug:
+				for e in Gallery.all_ids():
+					if not GameState.gallery.has(e):
+						GameState.gallery.append(e)
+				gallery.open(p[1] if p.size() > 1 else "")
+		"allgoods":
+			if GameState.debug:
+				for g in GameState.GOODS:
+					if not GameState.goods.has(g["id"]):
+						GameState.goods.append(g["id"])
+				GameState.upgrades_changed.emit()
+		"tree": hud.toggle_tree()
+		"ach": hud.toggle_achievements()
+		"pause": menu.open_pause()
 		"loopcard":   # 회차 규칙 창 모양 확인용 (ddDo("loopcard:gold"))
 			var rk: String = p[1] if p.size() > 1 and GameState.LOOP_RULES.has(p[1]) else "sparkle"
 			hud.show_picture_popup("2회차 규칙: " + String(GameState.LOOP_RULES[rk][0]), "res://assets/comics/loop_%s.png" % rk, GameState.LOOP_RULES[rk][1], "좋아!", func(): pass)
@@ -662,6 +684,7 @@ func set_tool(t: String) -> void:
 
 ## 청소기 한 번: 본 노즐 + (쌍둥이·세 갈래 노즐) + n번마다 터보(크게 휘몰아 흡입)
 func _vacuum_suck(hit: Vector3) -> void:
+	_my_hit = hit
 	var r := GameState.suction_radius()
 	var mult := GameState.player_sand_mult()
 	var turbo := false
@@ -690,6 +713,7 @@ func _vacuum_suck(hit: Vector3) -> void:
 
 ## 삽 한 번: 좁고 깊게 (청소기보다 모래 값은 적게, 벽돌엔 강하게)
 func _shovel_dig(hit: Vector3) -> void:
+	_my_hit = hit
 	vacuum.swing()
 	GameState.add_stat("shovel_digs", 1)
 	var rad := 0.55 if GameState.shovel_wide() else 0.3
@@ -708,6 +732,7 @@ func _shovel_dig(hit: Vector3) -> void:
 var _drill_sand_nag := 0
 
 func _drill(hit: Vector3) -> void:
+	_my_hit = hit
 	vacuum.swing()
 	field.suck(hit, 0.55 + 0.05 * minf(10.0, GameState.level("drill")), GameState.drill_damage() * 2.0, 0.15)     # 12/23: 벽돌은 드릴로만 깨지니 조금 넓게
 	if randf() < 0.4:
@@ -1169,10 +1194,13 @@ func _on_absorbed(amount: float, at: Vector3) -> void:
 		fx.spawn_debris(at + Vector3(0, 0.3, 0), SandField3D.SAND_LIGHT, 4)
 	if took <= 0.0:
 		return
+	# 숫자는 내가 판 곳에만. 고양이가 캘 때도 떠서 얼굴을 가렸고, 멀리서는 점처럼 작아 못 읽었음 (12/23)
+	if Vector2(at.x - _my_hit.x, at.z - _my_hit.z).length() > 0.6:
+		return
 	_text_acc += took
 	if _text_cd <= 0.0:
 		_text_cd = 0.35   # 숫자가 겹치지 않게 모아서 표시
-		fx.float_text(at, "모래 +" + GameState.fmt(_text_acc))
+		fx.float_text(at, "+" + GameState.fmt(_text_acc), clampf(cam_dist / 9.0, 0.8, 4.0))
 		_text_acc = 0.0
 
 

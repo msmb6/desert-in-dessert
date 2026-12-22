@@ -55,7 +55,7 @@ func _mat_unique(c: Color, rough := 0.85, metal := 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
 	m.roughness = rough
-	m.metallic = metal
+	m.metallic = metal * 0.2     # 이 게임엔 비출 하늘 그림이 없어서 금속 값이 크면 새까맣게 나옴 (포대 깔때기·용광로 지붕 — 12/23)
 	return m
 
 
@@ -103,15 +103,33 @@ func _tor(parent: Node3D, inner: float, outer: float, pos: Vector3, mat: Materia
 
 
 ## AI(ComfyUI Hunyuan3D)로 만든 모델 넣기: 정점 색 재질, 크기·돌림·위치. 파일이 없으면 false
-func _prop(parent: Node3D, file: String, scl: float, yaw: float, pos: Vector3) -> void:
+func _prop(parent: Node3D, file: String, scl: float, yaw: float, pos: Vector3, dark := 1.0) -> void:
 	var path := "res://assets/models/" + file
 	if not ResourceLoader.exists(path):
 		return
 	var m: Node3D = (load(path) as PackedScene).instantiate()
+	MeshBaker.unmetal(m)
+	if dark < 1.0:
+		_darken(m, dark)
 	m.scale = Vector3.ONE * scl
 	m.rotation_degrees = Vector3(0, yaw, 0)
 	m.position = pos
 	parent.add_child(m)
+
+
+## 햇빛에 색이 하얗게 날아가는 모델(천막)을 조금 진하게
+func _darken(n: Node, k: float) -> void:
+	for c in n.get_children():
+		_darken(c, k)
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh:
+		var mi := n as MeshInstance3D
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(s)
+			if m is BaseMaterial3D:
+				var d: BaseMaterial3D = m.duplicate()
+				d.albedo_color = d.albedo_color.srgb_to_linear() * Color(k, k, k)
+				d.albedo_color.a = 1.0
+				mi.set_surface_override_material(s, d)
 
 
 func _ai_model(parent: Node3D, path: String, scl: float, yaw: float, pos: Vector3) -> bool:
@@ -433,13 +451,15 @@ func _ready() -> void:
 		var sk := _sack(sp, sd[0], 1.0, tints[i % tints.size()], sd[1], sd[2])
 		sk.visible = false
 		sack_meshes.append(sk)
-	# 깔때기 (호스가 여기로 들어옴)
+	# 깔때기 (호스가 여기로 들어옴) — 까만 철이라 정체 모를 버섯처럼 보여서 구리색 + 모래 (12/23)
+	var copper := _mat(Color(0.86, 0.50, 0.28), 0.6)
 	for x in [-0.3, 0.3]:
 		for z in [-0.85, -0.45]:
 			_box(sp, Vector3(0.06, 1.2, 0.06), Vector3(x, B + 0.6, z), wood_dark)
-	_cyl(sp, 0.42, 0.12, 0.45, Vector3(0, B + 1.4, -0.65), _mat(Color(0.5, 0.52, 0.56), 0.35, 0.7))
-	_cyl(sp, 0.44, 0.44, 0.06, Vector3(0, B + 1.63, -0.65), iron)
-	_cyl(sp, 0.1, 0.1, 0.2, Vector3(0, B + 1.08, -0.65), iron)
+	_cyl(sp, 0.42, 0.12, 0.45, Vector3(0, B + 1.4, -0.65), copper)
+	_cyl(sp, 0.45, 0.45, 0.07, Vector3(0, B + 1.63, -0.65), copper)
+	_cyl(sp, 0.37, 0.37, 0.03, Vector3(0, B + 1.665, -0.65), _mat(Color(0.88, 0.70, 0.42), 1.0))     # 안에 담긴 모래
+	_cyl(sp, 0.1, 0.1, 0.2, Vector3(0, B + 1.08, -0.65), copper)
 
 	# 건설 부지: 연구 책상 / 용광로 / 공방 모델을 미리 만들어 두고 지어진 것만 보이게
 	var brick := _mat(Color(0.62, 0.36, 0.25), 0.95)
@@ -502,24 +522,44 @@ func _ready() -> void:
 		# 용광로: 벽돌 돔 + 굴뚝 + 불빛 나는 아궁이
 		var kiln := Node3D.new()
 		pad.add_child(kiln)
-		# 12/17: ComfyUI Hunyuan3D로 만든 용광로(테라코타 돔·굴뚝·돌 받침, 앞 그림 색을 비춰 입힘). 없으면 예전 도형
-		if not _ai_model(kiln, "res://assets/models/kiln_ai.glb", 1.75, 90.0, Vector3(0, 0.12, 0)):
-			var dome := MeshInstance3D.new()
-			var sph := SphereMesh.new()
-			sph.radius = 0.85
-			sph.height = 1.7
-			sph.material = brick
-			dome.mesh = sph
-			dome.position = Vector3(0, 0.2, 0)
-			dome.scale = Vector3(1.0, 0.9, 1.0)
-			kiln.add_child(dome)
-			_cyl(kiln, 0.18, 0.22, 0.9, Vector3(0.3, 1.25, -0.25), brick)      # 굴뚝
+		# 12/23: AI 모델(번들거리는 갈색 뚝배기 모양)은 용광로로 안 보여서, 건설 창 그림처럼 불이 보이는 벽돌 화로로 다시 만듦
+		var kb := _mat(Color(0.60, 0.33, 0.22), 0.95)
+		var kb2 := _mat(Color(0.50, 0.27, 0.18), 0.95)
+		var kstone := _mat(Color(0.66, 0.55, 0.40), 0.95)
+		_box(kiln, Vector3(1.75, 0.16, 1.6), Vector3(0, 0.16, 0), kstone)
+		for row in 6:     # 벽돌을 한 줄씩 어긋나게, 위로 갈수록 좁아짐
+			var w := 1.42 - row * 0.05
+			var y := 0.32 + row * 0.165
+			for k in 4:
+				var bx := -w * 0.5 + w * (k + 0.5) / 4.0
+				var shade: Material = kb if (k + row) % 2 == 0 else kb2
+				_box(kiln, Vector3(w / 4.0 - 0.025, 0.145, 0.2), Vector3(bx, y, -w * 0.5 + 0.1), shade)
+				if row > 2 or k == 0 or k == 3:     # 앞 가운데 아래 세 줄은 아궁이 구멍
+					_box(kiln, Vector3(w / 4.0 - 0.025, 0.145, 0.2), Vector3(bx, y, w * 0.5 - 0.1), shade)
+				for sx in [-1.0, 1.0]:
+					_box(kiln, Vector3(0.2, 0.145, w / 4.0 - 0.025), Vector3(sx * (w * 0.5 - 0.1), y, bx), shade)
+		_box(kiln, Vector3(1.0, 0.95, 0.9), Vector3(0, 0.72, -0.08), _mat(Color(0.2, 0.09, 0.05), 1.0))      # 속 그을음 (벽돌 사이 줄눈)
+		_box(kiln, Vector3(0.78, 0.12, 0.26), Vector3(0, 0.82, 0.58), kstone)      # 아궁이 위 돌
+		for q in 4:                                                                 # 위 테두리 돌
+			var ang := q * PI * 0.5
+			_box(kiln, Vector3(1.36, 0.14, 0.24) if q % 2 == 0 else Vector3(0.24, 0.14, 1.36), Vector3(sin(ang) * 0.56, 1.33, cos(ang) * 0.56), kstone)
+		var ember := StandardMaterial3D.new()
+		ember.albedo_color = Color(1.0, 0.42, 0.1)
+		ember.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var flame := StandardMaterial3D.new()
+		flame.albedo_color = Color(1.0, 0.72, 0.2)
+		flame.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_box(kiln, Vector3(0.9, 0.06, 0.9), Vector3(0, 1.3, 0), ember)
+		for f in 5:                                                                  # 위로 솟는 불꽃
+			var fa := f * TAU / 5.0
+			var fr := 0.0 if f == 0 else 0.26
+			_cyl(kiln, 0.0, 0.2 if f == 0 else 0.13, 0.75 if f == 0 else 0.42, Vector3(cos(fa) * fr, 1.66 if f == 0 else 1.5, sin(fa) * fr), flame if f % 2 == 0 else ember)
 		var fire_mat := StandardMaterial3D.new()
 		fire_mat.albedo_color = Color(1, 0.5, 0.15)
 		fire_mat.emission_enabled = true
 		fire_mat.emission = Color(1, 0.45, 0.1)
 		fire_mat.emission_energy_multiplier = 0.4
-		var mouth := _box(kiln, Vector3(0.36, 0.3, 0.05), Vector3(0, 0.55, 0.16), fire_mat) if kiln.get_child_count() == 1 else _box(kiln, Vector3(0.55, 0.42, 0.12), Vector3(0, 0.45, 0.8), fire_mat)   # 아궁이 불빛
+		var mouth := _box(kiln, Vector3(0.66, 0.44, 0.1), Vector3(0, 0.48, 0.45), fire_mat)   # 아궁이 불빛
 		pad_kilns.append(kiln)
 		pad_fires.append(mouth)
 		pad_fire_mats.append(fire_mat)
@@ -610,8 +650,8 @@ func _ready() -> void:
 		# 탐험대 숙소: 천막 + 장작 + 삽 + 발바닥 깃발
 		var lg := Node3D.new()
 		pad.add_child(lg)
-		_prop(lg, "tent_detailedOpen.glb", 2.6, 0.0, Vector3(-0.1, 0.1, -0.1))
-		_prop(lg, "log_stack.glb", 1.5, 70.0, Vector3(1.05, 0.1, 0.35))
+		_prop(lg, "tent_detailedOpen.glb", 2.6, 0.0, Vector3(-0.1, 0.1, -0.1), 0.9)
+		_prop(lg, "log_stack.glb", 1.5, 70.0, Vector3(1.05, 0.1, 0.35), 0.9)
 		_prop(lg, "shovel.gltf", 1.3, 30.0, Vector3(-1.05, 0.12, 0.75))
 		_cyl(lg, 0.03, 0.03, 2.3, Vector3(0.95, 1.2, -0.7), _mat(Color(0.45, 0.3, 0.16)))
 		_box(lg, Vector3(0.62, 0.4, 0.04), Vector3(1.27, 2.1, -0.7), _mat(Color(0.95, 0.5, 0.2)))

@@ -215,7 +215,7 @@ func spawn_burst(at: Vector3, color: Color, count: int, speed := 5.0) -> void:
 		spawn_flash(at, color, 1.5 + count * 0.02)
 
 
-func float_text(at: Vector3, text: String) -> void:
+func float_text(at: Vector3, text: String, big := 1.0) -> void:
 	var l := Label3D.new()
 	l.font = FONT
 	l.text = text
@@ -223,13 +223,13 @@ func float_text(at: Vector3, text: String) -> void:
 	l.outline_size = 12
 	l.modulate = Color(1, 0.95, 0.6)
 	l.outline_modulate = Color(0, 0, 0, 0.8)
-	l.pixel_size = 0.008
+	l.pixel_size = 0.008 * big
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	add_child(l)
-	l.global_position = at + Vector3(0, 0.8, 0)
+	l.global_position = at + Vector3(0, 0.8 * big, 0)
 	var tw := l.create_tween().set_parallel(true)
-	tw.tween_property(l, "global_position", l.global_position + Vector3(0, 0.9, 0), 0.8)
+	tw.tween_property(l, "global_position", l.global_position + Vector3(0, 0.9 * big, 0), 0.8)
 	tw.tween_property(l, "modulate:a", 0.0, 0.8).set_delay(0.3)
 	tw.tween_property(l, "outline_modulate:a", 0.0, 0.8).set_delay(0.3)
 	tw.chain().tween_callback(l.queue_free)

@@ -73,7 +73,7 @@ func _ready() -> void:
 	head.add_child(x)
 	var scroll := ScrollContainer.new()
 	UISkin.scroll(scroll)
-	scroll.custom_minimum_size = Vector2(980, 520)
+	scroll.custom_minimum_size = Vector2(980, 526)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
 	grid.columns = 4
@@ -134,7 +134,7 @@ func _refresh() -> void:
 
 func _card(id: String, title: String, need: String, ok: bool) -> Control:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(232, 184)
+	b.custom_minimum_size = Vector2(232, 166)
 	b.focus_mode = Control.FOCUS_NONE
 	b.disabled = not ok
 	for st in ["normal", "hover", "pressed", "disabled"]:
@@ -148,7 +148,7 @@ func _card(id: String, title: String, need: String, ok: bool) -> Control:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
 	var pic := TextureRect.new()
-	pic.custom_minimum_size = Vector2(0, 122)
+	pic.custom_minimum_size = Vector2(0, 108)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if ok else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.clip_contents = true
@@ -191,3 +191,12 @@ func _input(e: InputEvent) -> void:
 	if visible and not (cutscene and cutscene.visible) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 		close()
 		get_viewport().set_input_as_handled()
+
+
+static func all_ids() -> Array:     # 시험용 (디버그의 ddDo("gal"))
+	var out: Array = []
+	for e in STORY:
+		out.append(e[0])
+	for e in GameState.EVENTS:
+		out.append(e["id"])
+	return out

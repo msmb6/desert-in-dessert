@@ -155,6 +155,8 @@ static func button(b: Button, kind := "gold", font_size := 15) -> void:
 	if not dark:
 		b.add_theme_constant_override("outline_size", 4)
 		b.add_theme_color_override("font_outline_color", Color(0.15, 0.08, 0.03, 0.8))
+	else:
+		b.add_theme_constant_override("outline_size", 0)     # 파랑→금색으로 바꾼 버튼에 어두운 테두리가 남던 것
 	b.add_theme_constant_override("h_separation", 6)
 	b.add_theme_constant_override("icon_max_width", int(font_size * 1.5))
 	juice(b)
