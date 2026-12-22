@@ -1213,7 +1213,7 @@ func _update_goal_and_hint(delta: float) -> void:
 	if _goal_cd <= 0.0:
 		_goal_cd = 0.25
 		vacuum.hose_clear = field.max_surface()     # 호스가 산을 넘어가게 (0.25초마다)
-		field.gate_open = field.mini_pile or GameState.debug or _current_quest().is_empty()
+		field.gate_open = field.mini_pile or GameState.debug or _current_quest().is_empty() or field.progress() >= 0.97   # 모래가 다 떨어지면 남은 부탁을 못 끝낼 수 있어 제단을 그냥 깨움 (12/22)
 		field.check_needle()
 		_check_shovel_unlock()
 		hud.set_goal(_goal_text())
@@ -1268,7 +1268,7 @@ func _update_altar_marker(on: bool) -> void:
 	# 가까이 보다가 화면 위로 나가면 보이는 높이까지만 내림
 	var vh := get_viewport().get_visible_rect().size.y
 	var bob := 0.12 * sin(_clock * 3.0)
-	for lift: float in [1.6 + cam_dist * 0.1, 1.6 + cam_dist * 0.05, 1.6]:
+	for lift: float in [1.6 + cam_dist * 0.15, 1.6 + cam_dist * 0.07, 1.6]:
 		_altar_marker.position = p + Vector3(0, lift + bob, 0)
 		if not camera.is_position_behind(_altar_marker.global_position) and camera.unproject_position(_altar_marker.global_position).y > vh * 0.12:
 			break
@@ -1507,7 +1507,7 @@ const QUESTS := {
 		{"id": "s1_talk", "text": "디저트(Q)에서 네페르와 대화하기", "icon": "heart", "kind": "stat", "key": "talks", "n": 1, "target": "dessert"},
 		{"id": "s1_gift", "text": "용광로를 짓고 선물 1개 굽기", "icon": "dessert", "kind": "stat", "key": "crafts", "n": 1, "target": "build"},
 		# 12/15 자동 시험: 삽이 깊이 잘 파서 1장이 4분이면 끝남 → 산을 치우는 것(핵심 재미) 자체를 목표로
-		{"id": "s1_clear", "text": "모래산을 25% 치우기", "icon": "sand", "kind": "progress", "n": 0.25},
+		{"id": "s1_clear", "text": "모래산을 40% 치우기", "icon": "sand", "kind": "progress", "n": 0.40},
 		{"id": "s1_cap", "text": "업그레이드 하나를 한계(Lv3)까지", "icon": "arrow_up", "kind": "cap"},
 	],
 	2: [
@@ -1516,12 +1516,12 @@ const QUESTS := {
 		{"id": "s2_lion", "text": "건설에서 '사자 제단' 짓기", "icon": "build", "kind": "build", "key": "lion", "target": "build"},
 		{"id": "s2_ult", "text": "스킬트리에서 필살기 배우기", "icon": "ult", "kind": "ult", "target": "skill"},
 		{"id": "s2_use", "text": "필살기(R) 써 보기", "icon": "ult", "kind": "stat", "key": "ults", "n": 1},
-		{"id": "s2_clear", "text": "모래산을 35% 치우기", "icon": "sand", "kind": "progress", "n": 0.35},
+		{"id": "s2_clear", "text": "모래산을 55% 치우기", "icon": "sand", "kind": "progress", "n": 0.55},
 		{"id": "s2_cap", "text": "흡입구 크기를 Lv4까지 (쌍둥이 노즐)", "icon": "tool_vacuum", "kind": "level", "key": "radius", "n": 4, "target": "dock:radius"},   # 12/22 상승률 ↑ → 시뮬 2장 끝 Lv4
 	],
 	3: [
 		{"id": "s3_drill", "text": "가운데 벽돌을 드릴(C)로 40개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 40},
-		{"id": "s3_clear", "text": "모래산을 35% 치우기", "icon": "sand", "kind": "progress", "n": 0.35},
+		{"id": "s3_clear", "text": "모래산을 55% 치우기", "icon": "sand", "kind": "progress", "n": 0.55},
 		# 12/18: '흡입 속도 Lv7'(4만)은 수입 +175/초 무렵이라 몇 분씩 기다리기만 하는 부탁이었음 → 직접 하는 부탁으로.
 		# (보물상자는 안 됨: 부탁을 다 해야 제단이 깨어나는데 상자는 위치·남은 개수가 운이라 막힐 수 있음 — 봇이 실제로 막힘)
 		{"id": "s3_order", "text": "레일라 주문 1개 납품하기", "icon": "merchant", "kind": "stat", "key": "orders", "n": 1, "target": "merchant"},
