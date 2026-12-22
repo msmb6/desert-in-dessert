@@ -347,7 +347,8 @@ func _run(delta: float) -> void:
 		_sack_cd = 0.12
 		_spawn(0.0, true, k)
 	_move_coins(delta)
-	_sum.text = ("+%s" % GameState.fmt(_got)) if _got > 0.0 else ("포대 +%d" % _got_sacks if mode == "sack" else "")
+	# 지금 고른 쪽 숫자를 보여 줌 (중간에 바꿔도)
+	_sum.text = ("포대 +%d" % _got_sacks) if mode == "sack" else (("+%s" % GameState.fmt(_got)) if _got > 0.0 else "")
 	var busy := pouring or _pend > 0.0 or _queue.size() > 0 or _sack_acc > 0 or _coins.any(func(c): return not c["set"] and not c.has("out"))
 	_end_t = 0.0 if busy else _end_t + delta
 	if _end_t > 1.3:
