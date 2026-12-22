@@ -1175,7 +1175,7 @@ func _on_sold(amount: float, _kind: String) -> void:
 	_rate_window.append([_clock, amount])
 	if not _miu_said.has("sold"):
 		miu_say("sold", "모래가 돈이 됐다냥!", true)
-	if _cash_cd <= 0.0:
+	if _cash_cd <= 0.0 and _kind != "machine":     # 기계는 동전 소리를 따로 냄
 		_cash_cd = 0.12
 		Sfx.play("cash", randf_range(0.97, 1.05), -5.0)
 

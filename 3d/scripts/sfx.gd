@@ -51,6 +51,10 @@ var _music_fade := [0.0, 0.0]
 var _music_cache := {}
 var music_duck := 1.0      # 컷신 등에서 잠깐 줄이기
 var suction_on := false
+var pour_on := false          # 판매 기계에 모래 붓는 중 (쏴아 — 반복 소리)
+var pour_pitch := 1.0
+var _sand := AudioStreamPlayer.new()
+var _sand_vol := 0.0
 var suction_pitch := 1.0
 var _pick_cd := 0.0
 var _combo := 0
@@ -69,6 +73,7 @@ func _ready() -> void:
 	streams["blip"] = _tone([520.0, 1040.0], 0.045, 0.002, 60.0, 0.0, [1.0, 0.25])   # 대사 글자 소리
 	streams["suction"] = _suction_loop()
 	streams["dig"] = _dig()
+	streams["clink"] = _clink()
 	streams["drill"] = _drill_buzz()
 	for name in streams.keys():
 		var path := "res://assets/sfx/%s.wav" % name
@@ -89,6 +94,9 @@ func _ready() -> void:
 	_loop.stream = streams["suction"]
 	_loop.volume_db = -80.0
 	add_child(_loop)
+	_sand.stream = _sand_loop()
+	_sand.volume_db = -80.0
+	add_child(_sand)
 	GameState.settings_changed.connect(apply_volume)
 	apply_volume()
 
@@ -195,6 +203,14 @@ func _process_body(delta: float) -> void:
 		_loop.pitch_scale = lerpf(_loop.pitch_scale, suction_pitch, clampf(delta * 4.0, 0.0, 1.0))
 	elif _loop.playing:
 		_loop.stop()
+	_sand_vol = move_toward(_sand_vol, 1.0 if pour_on else 0.0, delta * (7.0 if pour_on else 4.0))
+	if _sand_vol > 0.001:
+		if not _sand.playing:
+			_sand.play()
+		_sand.volume_db = linear_to_db(_sand_vol) - 9.0
+		_sand.pitch_scale = lerpf(_sand.pitch_scale, pour_pitch, clampf(delta * 5.0, 0.0, 1.0))
+	elif _sand.playing:
+		_sand.stop()
 
 
 # ── 합성 ──────────────────────────────────────────────────
@@ -244,6 +260,53 @@ func _thud() -> AudioStreamWAV:
 		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.25)
 		var crack := lp * exp(-t * 60.0) * 0.9             # 처음 '착' 하는 부서짐
 		s[i] = (sin(phase) * exp(-t * 14.0) + crack) * 0.6
+	return _wav(s)
+
+
+## 모래 붓는 소리(반복): 높은 '쏴아' 잡음 + 알갱이가 부딪히는 '사르르'
+func _sand_loop() -> AudioStreamWAV:
+	var n := int(RATE * 1.2)
+	var fade := int(RATE * 0.12)
+	var raw := PackedFloat32Array()
+	raw.resize(n + fade)
+	var lo := 0.0
+	var mid := 0.0
+	var grain := 0.0
+	for i in n + fade:
+		var w := randf_range(-1.0, 1.0)
+		lo = lerpf(lo, w, 0.12)
+		mid = lerpf(mid, w - lo, 0.55)          # 낮은 웅웅거림을 뺀 바람 같은 소리
+		if randf() < 0.012:
+			grain = randf_range(0.5, 1.0)
+		grain *= 0.965
+		raw[i] = mid * 0.34 + randf_range(-1.0, 1.0) * grain * 0.16
+	var s := PackedFloat32Array()
+	s.resize(n)
+	for i in n:       # 끝과 처음을 겹쳐서 이음매가 안 들리게
+		var v := raw[i]
+		if i < fade:
+			var k := float(i) / fade
+			v = raw[i] * k + raw[n + i] * (1.0 - k)
+		s[i] = v
+	return _wav(s, true)
+
+
+## 동전 한 닢이 떨어지는 '짤랑' (맑은 쇳소리 + 살짝 늦은 두 번째 울림)
+func _clink() -> AudioStreamWAV:
+	var n := int(RATE * 0.34)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	var fr := [2637.0, 3951.0, 5587.0, 7040.0]
+	var am := [0.5, 0.42, 0.28, 0.16]
+	for i in n:
+		var t := float(i) / RATE
+		var v := 0.0
+		for k in fr.size():
+			v += sin(TAU * float(fr[k]) * t) * float(am[k]) * exp(-t * (13.0 + 6.0 * k))
+			var t2 := t - 0.055
+			if t2 > 0.0:
+				v += sin(TAU * float(fr[k]) * 1.122 * t2) * float(am[k]) * 0.55 * exp(-t2 * (15.0 + 6.0 * k))
+		s[i] = v * 0.42
 	return _wav(s)
 
 

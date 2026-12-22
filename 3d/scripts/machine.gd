@@ -16,6 +16,7 @@ const TRAY_Y := 522.0           # 돈받이 위쪽
 const FLOOR_Y := 574.0
 const TRAY_HW := 196.0          # 돈받이 안쪽 절반 너비
 const GRAV := 1500.0
+const COIN_DELAY := 0.75        # 모래를 붓고 이만큼 지나야 첫 동전 (모래 → 돈 순서가 보이게)
 const SAND := Color(0.9, 0.74, 0.48)
 const SAND_D := Color(0.72, 0.54, 0.33)
 const SAND_L := Color(1.0, 0.88, 0.63)
@@ -32,6 +33,8 @@ var _pops: Array = []           # {pos, text, life}
 var _pend := 0.0                # 아직 동전이 안 된 돈
 var _coin_val := 1.0
 var _drop_cd := 0.0
+var _wait := 0.0                # 첫 동전까지 남은 시간
+var _gap := 0.1                 # 동전 사이 간격 (붓는 속도가 빠를수록 짧음)
 var _queue: Array = []          # 떨어질 차례를 기다리는 동전 값
 var _got := 0.0
 var _got_sacks := 0
@@ -117,8 +120,13 @@ func open(_from := Vector2.ZERO) -> void:
 	_tilt = 0.0
 	# 설계도를 산 건물·부탁에 포대가 모자라면 '포대로'로 시작 (왜 못 짓는지 헤매지 않게)
 	_set_mode("sack" if GameState.sacks_short() > 0 else "money")
-	# 동전 하나 = 이번 통 값의 1/28 (통이 커도 동전 수는 비슷하게 — 끝없이 기다리지 않게)
-	_coin_val = maxf(0.01, GameState.bin * GameState.sand_price() * GameState.haggle_bonus() / 28.0)
+	# 통이 클수록 붓는 시간이 길고 동전도 많이, 붓기 속도가 빠를수록 동전도 빨리 (12/23 사용자)
+	var fill := GameState.bin / maxf(1.0, GameState.bin_capacity())
+	var n := clampf(roundf((12.0 + 6.0 * GameState.level("bin")) * fill), 4.0, 90.0)
+	_coin_val = maxf(0.01, GameState.bin * GameState.sand_price() * GameState.haggle_bonus() * (1.3 if GameState.has_skill("press_pack") else 1.0) / n)
+	var dur := GameState.bin / maxf(1.0, GameState.pour_rate() * 0.72)      # 붓는 데 걸리는 시간 (가득 찰수록 느린 것 평균)
+	_gap = clampf(dur / n, 0.018, 0.16)
+	_wait = COIN_DELAY
 	Sfx.play("click", 0.9, -5.0)
 
 
@@ -127,6 +135,7 @@ func close() -> void:
 		return
 	open_ = false
 	_boost = false
+	Sfx.pour_on = false
 	if economy:
 		economy.machine_pour = false
 	# 아직 안 떨어진 동전도 빠짐없이
@@ -184,6 +193,8 @@ func _run(delta: float) -> void:
 	_tilt = move_toward(_tilt, 1.0 if pouring else 0.0, delta * 6.0)
 	economy.machine_pour = pouring
 	economy.machine_boost = 1.8 if _boost else 1.0
+	Sfx.pour_on = pouring and _tilt > 0.5
+	Sfx.pour_pitch = 1.18 if _boost else 1.0
 	_hop = lerpf(_hop, (1.0 if _boost else 0.7) if pouring else 0.0, clampf(delta * (5.0 if pouring else 4.0), 0.0, 1.0))
 	if pouring and _tilt > 0.8:
 		# 모래가 부딪히는 곳에서 먼지가 피어오름
@@ -201,8 +212,11 @@ func _run(delta: float) -> void:
 		_pend = 0.0
 	# 주둥이에서 하나씩 (많이 밀리면 와르르)
 	_drop_cd -= delta
-	while _drop_cd <= 0.0 and _queue.size() > 0:
-		_drop_cd += clampf(0.12 - 0.012 * _queue.size(), 0.025, 0.12)
+	if _wait > 0.0:
+		_wait -= delta * economy.machine_boost
+		_drop_cd = 0.0
+	while _wait <= 0.0 and _drop_cd <= 0.0 and _queue.size() > 0:
+		_drop_cd += _gap / float(economy.machine_boost) * (0.75 if _done else 1.0)
 		_coins.append({"v": float(_queue.pop_front()), "pos": Vector2(CX + randf_range(-20, 20), SPOUT_Y + 88.0),
 			"vel": Vector2(randf_range(-190, 190), randf_range(40, 160)), "spin": randf() * TAU, "paid": false, "rest": false})
 	_drop_cd = maxf(_drop_cd, 0.0)
@@ -241,7 +255,9 @@ func _move_coins(delta: float) -> void:
 				c["v"] = 0.0
 				_pop = 1.0
 				_shake = maxf(_shake, 0.6)
-				Sfx.play("coins", minf(1.8, 0.95 + 0.03 * _combo), -8.0)
+				Sfx.play("clink", minf(1.35, 0.82 + 0.008 * _combo) * randf_range(0.94, 1.06), -11.0 + randf_range(-2.0, 1.0))
+				if _combo % 6 == 0:
+					Sfx.play("coins", randf_range(0.95, 1.1), -12.0)
 				for k in 5:
 					_sparks.append({"pos": p, "vel": Vector2(randf_range(-170, 170), randf_range(-330, -120)), "life": randf_range(0.3, 0.55), "col": Color(1.0, 0.95, 0.6) if k % 2 else Color(1.0, 0.75, 0.2)})
 				if _combo % 5 == 0:
