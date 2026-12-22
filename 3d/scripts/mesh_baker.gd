@@ -163,7 +163,7 @@ static func add_outline(n: Node) -> void:
 	if _outline_mat == null:
 		# 뒷면만 부풀려 그리되 카메라에서 조금 뒤로 밀어서, 안쪽 주름·얇은 판에는 선이 안 생기고 바깥 윤곽만 남음
 		var sh := Shader.new()
-		sh.code = "shader_type spatial;\nrender_mode unshaded, cull_front, skip_vertex_transform, shadows_disabled;\nuniform float w = 0.05;\nvoid vertex(){ vec3 v = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; vec3 n = normalize(MODELVIEW_NORMAL_MATRIX * (NORMAL + vec3(0.0001))); v += n * max(w, length(v) * 0.0032); VERTEX = v + normalize(v) * 0.45; NORMAL = n; }\nvoid fragment(){ ALBEDO = vec3(0.028, 0.009, 0.004); }"
+		sh.code = "shader_type spatial;\nrender_mode unshaded, cull_front, skip_vertex_transform, shadows_disabled;\nuniform float w = 0.02;\nvoid vertex(){ vec3 v = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; vec3 n = normalize(MODELVIEW_NORMAL_MATRIX * (NORMAL + vec3(0.0001))); v += n * max(w, length(v) * 0.0015); VERTEX = v + normalize(v) * 0.45; NORMAL = n; }\nvoid fragment(){ ALBEDO = vec3(0.05, 0.02, 0.01); }"
 		_outline_mat = ShaderMaterial.new()
 		_outline_mat.shader = sh
 	var o := MeshInstance3D.new()
