@@ -156,8 +156,8 @@ func open(is_auto := false) -> void:
 	if open_ or GameState.bin <= 0.0:
 		return
 	auto = is_auto
-	scale = Vector2.ONE * (0.5 if auto else 1.0)
-	position = Vector2(46, 316) if auto else Vector2.ZERO      # 자동이면 모래 통 바로 오른쪽
+	scale = Vector2.ONE * (0.44 if auto else 1.0)
+	position = Vector2(34, 350) if auto else Vector2.ZERO      # 자동이면 모래 통 바로 오른쪽
 	_hit.visible = not auto
 	_btn_money.visible = not auto
 	_btn_sack.visible = not auto
