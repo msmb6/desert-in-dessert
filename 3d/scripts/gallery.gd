@@ -18,7 +18,9 @@ const STORY := [
 	["ending_cats", "고양이 대행진의 끝", "고양이 대행진 회차를 끝내면"],
 	["ending_gold", "황금 모래의 끝", "황금 모래 회차를 끝내면"],
 ]
-const TABS := [["story", "일반 스토리", "needle"], ["네페르", "네페르", "nefer"], ["세크메트", "세크메트", "sekhmet"], ["레일라", "레일라", "leila"]]
+const TABS := [["story", "일반 스토리", "needle"], ["네페르", "네페르", "nefer"], ["세크메트", "세크메트", "sekhmet"], ["레일라", "레일라", "leila"], ["cats", "고양이들", "miu"]]
+
+const CAT_TITLES := ["미우의 모닥불", "우유의 낮잠 자리", "초코의 별 언덕", "호두의 작업대", "카라멜의 오븐"]
 
 var tab := "story"
 var cutscene: CanvasLayer = null
@@ -56,7 +58,7 @@ func _ready() -> void:
 		var b := _button(String(t[1]), 18)
 		b.icon = UISkin.icon(String(t[2]))
 		b.add_theme_constant_override("icon_max_width", 26)
-		b.custom_minimum_size = Vector2(150, 44)
+		b.custom_minimum_size = Vector2(142, 44)
 		b.pressed.connect(_set_tab.bind(String(t[0])))
 		head.add_child(b)
 		tab_btns[t[0]] = b
@@ -111,6 +113,10 @@ func _entries(t: String) -> Array:
 	if t == "story":
 		return STORY
 	var out: Array = []
+	if t == "cats":
+		for i in 5:
+			out.append(["cat_%d" % (i + 1), CAT_TITLES[i], "%s ♥♥♥" % GameState.CAT_NAMES[i]])
+		return out
 	for e in GameState.EVENTS:
 		if e["who"] == t:
 			out.append([e["id"], e["title"], "새 이야기가 기다려요" if GameState.event_unlocked(e) else GameState.event_need_text(e)])
@@ -199,4 +205,6 @@ static func all_ids() -> Array:     # 시험용 (디버그의 ddDo("gal"))
 		out.append(e[0])
 	for e in GameState.EVENTS:
 		out.append(e["id"])
+	for i in 5:
+		out.append("cat_%d" % (i + 1))
 	return out

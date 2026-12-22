@@ -266,6 +266,11 @@ func _on_test_do(args: Array) -> void:
 						GameState.goods.append(g["id"])
 				GameState.upgrades_changed.emit()
 		"tree": hud.toggle_tree()
+		"petcat":     # 디버그만: ddDo("petcat:0:15") 고양이 ♥ 정하고 한 번 쓰다듬기
+			if GameState.debug:
+				GameState.cat_bond[int(p[1])] = int(p[2])
+				var cp2: Vector3 = (partners[int(p[1])] as Node3D).global_position + Vector3(0, PartnerScript.PARTNER_HEIGHT * 0.5, 0)
+				_try_pet(camera.unproject_position(cp2))
 		"ach": hud.toggle_achievements()
 		"pause": menu.open_pause()
 		"help": hud.show_help()
@@ -1055,7 +1060,7 @@ func _advance_stage() -> void:
 	_set_blocked(false)
 	start_stage()
 	if GameState.cat_count() > before:
-		hud.show_banner("고양이 친구 합류!  (%d명)" % GameState.cat_count())
+		hud.show_banner("새 대원 %s 합류!  (%d명)" % [GameState.CAT_NAMES[GameState.cat_count() - 1], GameState.cat_count()])
 	if GameState.loop <= 1:
 		hud.show_item_card(UISkin.icon("arrow_up"), "장비 한계 풀림!", ("이번 산에선 업그레이드를 Lv%d까지" % GameState.level_cap("radius")) if GameState.stage < GameState.MAX_STAGE else "마지막 산! 이제 업그레이드 한계가 없어요", Color(0.6, 0.85, 1.0))
 	hud.refresh()   # (디저트는 히로인 건물을 지으면 열림 — 12/15)
@@ -1152,6 +1157,8 @@ func _new_game_plus() -> void:
 	SandField3D.clear_save()
 	_set_blocked(false)
 	start_stage()
+	if GameState.loop == 2:
+		hud.show_banner("새 대원 %s 합류!  이제 다섯이 함께해요" % GameState.CAT_NAMES[4])
 	await get_tree().create_timer(3.5).timeout   # '스테이지 1' 배너·업적 알림과 한꺼번에 겹치지 않게
 	var r: Array = GameState.LOOP_RULES[GameState.loop_rule()]
 	# 12/18 도파민: 작은 카드 대신 그림 한 장으로 '이번 회차는 이게 다르다'를 크게 보여 줌
@@ -1294,6 +1301,10 @@ func _update_goal_and_hint(delta: float) -> void:
 		_check_shovel_unlock()
 		hud.set_goal(_goal_text())
 		_update_guide()
+	# 마지막 산에서도 10%마다 새 이야깃거리 (12/23: 14분 동안 하나도 안 생겼음)
+	if field.is_final and not input_blocked and int(field.progress() * 10.0) > _milestone:
+		_milestone = int(field.progress() * 10.0)
+		GameState.add_topics()
 	# 10%마다 마일스톤: 배너 + 소리 + 작은 보너스
 	if not field.is_final and not input_blocked:
 		var m := int(field.progress() * 10.0)
@@ -1397,6 +1408,8 @@ func _feature_tips() -> Array:
 			"손 떼고 계속하기", "Space = 마우스를 떼도 계속 파고 빨아요 (다시 누르면 끔)", "none", "알겠어요"],
 		["quicksell", G.total_sales > 0.0 and G.has_building("research") and G.sacks >= 5,
 			"바로 팔기", "위쪽 포대 숫자를 누르면 바로 팔려요.", "none", "알겠어요"],
+		["catbond", (G.stage >= 2 or G.loop > 1) and G.stat("pets") < 3.0,
+			"고양이와 친해지기", "고양이를 누르면 ♥가 올라요. 산을 치울 때마다 다시!", "none", "알겠어요"],
 		["autosell", G.auto_sell_unlocked(),
 			"자동 판매 계약", "켜 두면 레일라가 포대를 알아서 팔아 줘요.", "merchant", "상점 열기"],
 	]
@@ -2024,18 +2037,47 @@ func _unhandled_input(e: InputEvent) -> void:
 
 ## 고양이 쓰다듬기: 화면에서 고양이를 누르면 하트 + 8초 동안 두 배로 빨아들임
 const PET_LINES := ["냐앙~", "골골골…", "거기 좋다냥!", "더 쓰다듬어라냥!", "힘이 난다냥!", "그르릉~"]
+## 친해지면(♥1) 나오는 고양이별 대사
+const CAT_LINES := [
+	["너를 깨운 건 내 평생 제일 잘한 일이다냥!", "목걸이 뒤에 네 이름도 새겨 달라고 할 거다냥.", "내 배에서 꼬르륵 소리 난 거 아니다냥!"],
+	["포대 위가… 제일 푹신하다냥… 음냐.", "모래 냄새, 졸리고 좋다냥.", "딱 5분만 자고 팔게냥…"],
+	["…왔냐. 기다린 건 아니다냥.", "밤엔 저 언덕에서 별이 잘 보인다냥. …궁금하면 데려가 준다냥.", "말 안 해도 손발이 맞는다냥."],
+	["기계 소리만 들어도 어디가 아픈지 안다냥.", "드릴 날은 내가 매일 닦아 둔다냥.", "이 나사, 어디서 빠진 거지냥…?"],
+	["반죽엔 모래 말고 설탕이다냥! …어라, 비슷하게 생겼다냥.", "다음 간식은 내가 구워 준다냥!", "카라멜은 이름이지 간식이 아니다냥!"],
+]
+
+func _on_cat_level(i: int, lv: int) -> void:
+	var who: String = GameState.CAT_NAMES[i]
+	Sfx.play("jingle_love", 1.1, -4.0)
+	match lv:
+		1: hud.show_toast("cat_%d" % (i + 1), "%s ♥♡♡" % who, "조금 친해졌어요. 속마음을 말해 줘요")
+		2: hud.show_toast("cat_%d" % (i + 1), "%s ♥♥♡" % who, "이제 내가 파는 곳으로 와서 같이 파요")
+		3:
+			hud.show_toast("cat_%d" % (i + 1), "%s ♥♥♥" % who, "%s의 이야기가 열렸어요" % who)
+			await get_tree().create_timer(1.6).timeout
+			while input_blocked or hud.popup_open() or hud.window.visible or dessert.visible or hud.tree_open() or menu.is_open():
+				await get_tree().create_timer(0.5).timeout
+			hud.machine.close()
+			_try_comic("cat_%d" % (i + 1))
+
 
 func _try_pet(screen: Vector2) -> bool:
 	for c in partners:
-		var head: Vector3 = c.global_position + Vector3(0, 0.7, 0)
+		var head: Vector3 = c.global_position + Vector3(0, PartnerScript.PARTNER_HEIGHT * 0.5, 0)     # 몸 가운데 (12/23: SD 캐릭터로 커진 뒤 발치만 눌리던 것)
 		if camera.is_position_behind(head):
 			continue
 		var sp := camera.unproject_position(head)
-		var radius := clampf(260.0 / maxf(1.0, camera.global_position.distance_to(head)), 18.0, 70.0)
+		var radius := clampf(900.0 / maxf(1.0, camera.global_position.distance_to(head)), 24.0, 110.0)
 		if sp.distance_to(screen) < radius:
 			c.happy = 8.0
 			c._squish = 1.0
-			c.say(PET_LINES.pick_random(), 1.6, "hearts")
+			var i: int = c.index
+			var pr := GameState.pet_cat(i)
+			var lines: Array = PET_LINES if int(pr["level"]) < 1 else CAT_LINES[i]
+			var line := "간식이다냥!! 냠냠" if pr["ate"] else String(lines.pick_random())
+			c.say("%s\n%s %s%s" % [line, GameState.CAT_NAMES[i], GameState.cat_hearts(i), "  +%d" % int(pr["gain"]) if int(pr["gain"]) > 0 else ""], 2.6, "hearts")
+			if pr["up"]:
+				_on_cat_level(i, int(pr["level"]))
 			fx.spawn_spark(head + Vector3(0, 0.3, 0), Color(1.0, 0.55, 0.7), 8, 2.5)
 			Sfx.play("pop", randf_range(1.3, 1.6), -4.0)
 			GameState.add_stat("pets", 1)
@@ -2129,6 +2171,8 @@ func _process_body(delta: float) -> void:
 	if _test_hold or _suck_lock:
 		_holding = true
 	var sucking: bool = in_field and (_holding or _pending_click)
+	for c in partners:
+		c.follow = _my_hit if (sucking or _suck_lock) and _my_hit.x < 900.0 else Vector3.INF
 	_idle_t = 0.0 if sucking else _idle_t + delta
 	vacuum.active = sucking
 	_chest_hit = hit if sucking and not full else null

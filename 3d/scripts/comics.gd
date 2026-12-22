@@ -127,6 +127,37 @@ const DATA := {
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "옛날 사람들은 나 같은 사자 귀를 보면 겁부터 냈대. 너는 그냥 '춤 잘 추는 사람'이라고 부르더라. 그게… 좀 좋았어."},
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "앞으로도 보러 와! 네가 바늘을 다 찾을 때까지, 이 카라반은 계속 여기 있을 테니까."},
 	],
+	# 고양이 ♥♥♥ 이야기 (12/23, ComfyUI)
+	"cat_1": [
+		{"image": "res://assets/comics/cat_1.png", "speaker": "", "text": "모래밭의 밤. 미우가 모닥불 앞에서 생선을 두 손에 꼭 쥐고 있었다."},
+		{"image": "res://assets/comics/cat_1.png", "speaker": "미우", "text": "이거, 신전 연못에서 몰래 잡아 온 거다냥. 네페르 언니한텐 비밀이다냥."},
+		{"image": "res://assets/comics/cat_1.png", "speaker": "미우", "text": "그날 모래 속에서 네 손을 봤을 때 있지… 처음엔 큰 생선인 줄 알았다냥."},
+		{"image": "res://assets/comics/cat_1.png", "speaker": "미우", "text": "근데 생선보다 좋은 걸 주웠다냥! …자, 반은 네 거다냥."},
+	],
+	"cat_2": [
+		{"image": "res://assets/comics/cat_2.png", "speaker": "", "text": "천막 그늘 아래. 포대를 베개 삼아 우유가 새근새근 자고 있었다."},
+		{"image": "res://assets/comics/cat_2.png", "speaker": "우유", "text": "음냐… 이 포대, 네가 채운 거다냥. 냄새로 안다냥…"},
+		{"image": "res://assets/comics/cat_2.png", "speaker": "", "text": "조용히 돌아서려는데, 꼬리가 살며시 손목에 감겼다."},
+		{"image": "res://assets/comics/cat_2.png", "speaker": "우유", "text": "가지 마라냥. …옆에서 모래 파는 소리 나야 잠이 잘 온다냥."},
+	],
+	"cat_3": [
+		{"image": "res://assets/comics/cat_3.png", "speaker": "", "text": "커다란 달이 뜬 밤. 언덕 꼭대기에 초코가 삽을 꽂아 두고 앉아 있었다."},
+		{"image": "res://assets/comics/cat_3.png", "speaker": "초코", "text": "…왔냐. 여기, 네가 자리 만들어 준 거나 다름없다냥. 산이 낮아져서 달이 보이거든."},
+		{"image": "res://assets/comics/cat_3.png", "speaker": "초코", "text": "전엔 혼자 보는 게 편했다냥. 말 안 해도 되니까."},
+		{"image": "res://assets/comics/cat_3.png", "speaker": "초코", "text": "지금도 말은 안 해도 된다냥. …그냥, 옆에 있으면 된다냥."},
+	],
+	"cat_4": [
+		{"image": "res://assets/comics/cat_4.png", "speaker": "", "text": "등불 하나 켜진 작업실. 호두가 작업대 앞에서 꼼짝도 하지 않았다."},
+		{"image": "res://assets/comics/cat_4.png", "speaker": "호두", "text": "잠깐만냥. 청소기 부품 소리가 아까랑 다르다냥. …여기, 모래 한 알이다냥."},
+		{"image": "res://assets/comics/cat_4.png", "speaker": "호두", "text": "네가 손잡이를 세게 쥐는 버릇이 있어서 오른쪽이 먼저 닳는다냥. 그래서 덧대 놨다냥."},
+		{"image": "res://assets/comics/cat_4.png", "speaker": "호두", "text": "고맙단 말은 됐다냥. 대신… 고장 나면 꼭 나한테 가져와라냥. 다른 데 말고."},
+	],
+	"cat_5": [
+		{"image": "res://assets/comics/cat_5.png", "speaker": "", "text": "벽돌 화덕 앞에서 카라멜이 갓 구운 케이크를 자랑스럽게 내밀었다."},
+		{"image": "res://assets/comics/cat_5.png", "speaker": "카라멜", "text": "짜잔! 사막에서 퍼 온 '그 모래'로 구운 첫 케이크다냥!"},
+		{"image": "res://assets/comics/cat_5.png", "speaker": "카라멜", "text": "맛을 보라냥. …어때, 달지? 우리가 판 게 전부 이렇게 될 수 있다냥!"},
+		{"image": "res://assets/comics/cat_5.png", "speaker": "카라멜", "text": "다음 산 모래는 무슨 맛일까냥? 같이 파러 가자냥, 대장!"},
+	],
 	"ev_leila_1": [
 		{"image": "res://assets/events/leila_1.png", "speaker": "", "text": "오후의 상인 수레 안. 선반을 정리하던 레일라가 귀를 쫑긋 세웠다."},
 		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "아, 단골손님! 마침 장부 정리 중이었어요. 요즘 모래 시세가 손님 덕분에 들썩들썩해요."},

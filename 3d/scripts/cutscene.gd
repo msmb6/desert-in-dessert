@@ -221,5 +221,5 @@ func _process_body(delta: float) -> void:
 			_blip_t -= delta
 			if _blip_t <= 0.0:
 				_blip_t = 0.07
-				var pitch: float = {"네페르": 0.9, "세크메트": 1.15, "레일라": 1.3, "미우": 1.6}.get(speaker.text, 1.0)
+				var pitch: float = {"네페르": 0.9, "세크메트": 1.15, "레일라": 1.3, "미우": 1.6, "우유": 1.4, "초코": 1.2, "호두": 1.3, "카라멜": 1.7}.get(speaker.text, 1.0)
 				Sfx.play("blip", pitch + randf_range(-0.05, 0.05), -15.0)

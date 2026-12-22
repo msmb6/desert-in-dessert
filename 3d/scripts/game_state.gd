@@ -459,6 +459,58 @@ func use_talk(who: String) -> void:
 func add_topics() -> void:
 	for k in topics:
 		topics[k] = mini(TOPIC_MAX, int(topics[k]) + 1)
+	for i in cat_count():
+		cat_chat[i] = mini(TOPIC_MAX, int(cat_chat[i]) + 1)
+
+
+# ── 고양이 친해지기 (12/23) ─────────────────────────────────
+# 사용자 예전 요청 '고양이 호감도 + 호감도 아이템'. 받는 게 너무 많다는 지적에 맞춰 보상은 돈이 아니라 이야기와 행동 변화
+# 쓰다듬기 ♥+1: 산을 10% 치울 때마다 한 번씩 새로 (최대 3). 간식 ♥+2: 레일라에게 진주로
+# ♥1 자기 대사 / ♥2 내가 파는 곳으로 와서 같이 팜 / ♥3 그 고양이의 이야기 (갤러리)
+const CAT_NAMES := ["미우", "우유", "초코", "호두", "카라멜"]
+const CAT_BOND_NEED := [0, 3, 8, 15]
+const SNACK_PEARLS := 3
+var cat_bond := [0, 0, 0, 0, 0]
+var cat_chat := [1, 1, 1, 1, 1]
+var cat_snacks := 0
+
+func cat_level(i: int) -> int:
+	var lv := 0
+	for k in range(1, CAT_BOND_NEED.size()):
+		if int(cat_bond[i]) >= CAT_BOND_NEED[k]:
+			lv = k
+	return lv
+
+## 쓰다듬기 한 번. 돌려주는 값: 오른 ♥ (0이면 오늘은 더 안 오름), 간식을 줬는지
+func pet_cat(i: int) -> Dictionary:
+	var before := cat_level(i)
+	var gain := 0
+	var ate := false
+	if before < 3:
+		if int(cat_chat[i]) > 0:
+			cat_chat[i] = int(cat_chat[i]) - 1
+			gain += 1
+		if cat_snacks > 0:
+			cat_snacks -= 1
+			ate = true
+			gain += 2
+		cat_bond[i] = mini(CAT_BOND_NEED[3], int(cat_bond[i]) + gain)
+	if gain > 0:
+		save_game()
+	return {"gain": gain, "ate": ate, "level": cat_level(i), "up": cat_level(i) > before}
+
+func buy_snack() -> bool:
+	if pearls < SNACK_PEARLS:
+		return false
+	pearls -= SNACK_PEARLS
+	cat_snacks += 1
+	pearls_changed.emit()
+	save_game()
+	return true
+
+func cat_hearts(i: int) -> String:
+	var lv := cat_level(i)
+	return "♥".repeat(lv) + "♡".repeat(3 - lv)
 
 
 ## 회차 보너스: 2회차부터 모래 값 +25%씩
@@ -1296,7 +1348,13 @@ func partner_damage() -> float:
 	return drill_damage() * 0.5 if has_building("lodge") else 0.0     # 12/23: 벽돌은 드릴 몫, 고양이는 숙소(곡괭이)를 지어야
 
 func cat_count() -> int:
+	if loop > 1:
+		return MAX_CATS + 1     # 12/23: 2회차에 미우만 남고 친구들이 사라지던 것. 다섯 번째(카라멜)는 엔딩 뒤 합류
 	return clampi(stage, 1, MAX_CATS)   # 스테이지를 깰 때마다 한 마리씩 늘어남
+
+## 2회차부터 다섯이 다 있어도 다 합친 힘은 예전 그대로 (받는 게 더 많아지지 않게)
+func cat_share() -> float:
+	return float(clampi(stage, 1, MAX_CATS)) / float(cat_count())
 
 func bag_size() -> float:            # 봉투 하나에 담기는 모래
 	return floor(50.0 * (1.0 + 0.5 * level("sack")))
@@ -1580,7 +1638,7 @@ func load_settings() -> void:
 ## 고양이들이 1초에 모으는 모래의 대략적인 양 (지형 낭비·경도를 감안한 어림값)
 func cat_sand_rate() -> float:
 	var cells := PI * pow((partner_radius() + 0.14) / 0.4, 2.0)
-	return cat_count() * cells / partner_interval() * 0.35
+	return cat_count() * cat_share() * cells / partner_interval() * 0.35
 
 
 func _calc_offline() -> void:
@@ -1692,7 +1750,7 @@ func save_game() -> void:
 		"claimed": claimed,
 		"pearls": pearls,
 		"deal_key": deal_key, "goods": goods, "auto_sell": auto_sell,
-		"topics": topics,
+		"topics": topics, "cat_bond": cat_bond, "cat_chat": cat_chat, "cat_snacks": cat_snacks,
 		"owned_costumes": owned_costumes,
 		"equipped": equipped,
 		"equipped_ult": equipped_ult,
@@ -1779,6 +1837,12 @@ func load_game() -> void:
 	var tn = data.get("topics", {})
 	for k in topics:
 		topics[k] = clampi(int(tn.get(k, 2)), 0, TOPIC_MAX) if typeof(tn) == TYPE_DICTIONARY else 2
+	var cb = data.get("cat_bond", [])
+	var cc = data.get("cat_chat", [])
+	for i in 5:
+		cat_bond[i] = int(cb[i]) if typeof(cb) == TYPE_ARRAY and cb.size() > i else 0
+		cat_chat[i] = int(cc[i]) if typeof(cc) == TYPE_ARRAY and cc.size() > i else 1
+	cat_snacks = int(data.get("cat_snacks", 0))
 	auto_sell = bool(data.get("auto_sell", false))
 	var loaded_owned: Array = data.get("owned_costumes", [])
 	owned_costumes = ["hero_default", "sek_default", "cat_default"]
@@ -1824,6 +1888,9 @@ func reset_all() -> void:
 	sek_affection = 0.0
 	sek_affection_level = 0
 	topics = {"nefer": 2, "sekhmet": 2}
+	cat_bond = [0, 0, 0, 0, 0]
+	cat_chat = [1, 1, 1, 1, 1]
+	cat_snacks = 0
 	deal_key = ""
 	goods = []
 	seen_comics = []

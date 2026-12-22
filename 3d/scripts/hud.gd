@@ -612,6 +612,13 @@ func _process_body(delta: float) -> void:
 		_refresh_window()
 
 
+func _cat_bond_text() -> String:
+	var parts := PackedStringArray()
+	for i in GameState.cat_count():
+		parts.append("%s %s" % [GameState.CAT_NAMES[i], GameState.cat_hearts(i)])
+	return "  ".join(parts)
+
+
 func _stage_times_text() -> String:
 	var parts := PackedStringArray()
 	for k in range(1, GameState.MAX_STAGE + 1):
@@ -1463,6 +1470,7 @@ func _build_merchant_left() -> void:
 	_w["goods"] = {}
 	for g in GameState.GOODS:
 		_goods_row(g)
+	_snack_row()
 	# 주문 게시판
 	_sep()
 	_w["orders_sep"] = window_body.get_child(window_body.get_child_count() - 1)
@@ -1538,6 +1546,42 @@ func _goods_row(g: Dictionary) -> void:
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(b)
 	(_w["goods"] as Dictionary)[id] = {"row": row, "btn": b}
+
+
+## 고양이 간식 (진주): 사 두면 고양이를 누를 때 하나씩 줌
+func _snack_row() -> void:
+	var row := PanelContainer.new()
+	row.add_theme_stylebox_override("panel", UISkin.card("", 8))
+	window_body.add_child(row)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	row.add_child(h)
+	h.add_child(UISkin.icon_rect("miu", 40))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(v)
+	var n := _label(Label.new(), 16, UISkin.TEXT_GOLD)
+	v.add_child(n)
+	var d := _label(Label.new(), 13)
+	d.text = "산 뒤 고양이를 누르면 줘요 (♥ +2)"
+	v.add_child(d)
+	var b := _button(str(GameState.SNACK_PEARLS), _on_buy_snack, 15)
+	_style_button(b, 15, "green")
+	b.icon = UISkin.icon("pearl")
+	b.expand_icon = false
+	b.add_theme_constant_override("icon_max_width", 18)
+	b.custom_minimum_size = Vector2(100, 42)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(b)
+	_w["snack"] = {"row": row, "name": n, "btn": b}
+
+
+func _on_buy_snack() -> void:
+	if GameState.buy_snack():
+		Sfx.play("cash")
+		_merchant_face("smile", "생선 모양 과자예요. 저도 하나… 아, 아니에요!")
+		_refresh_window()
 
 
 func _on_buy_goods(id: String) -> void:
@@ -1986,6 +2030,13 @@ func _refresh_window() -> void:
 			(_w["sellcraft"] as Button).disabled = GameState.sale_craft_total() <= 0.0
 			(_w["sellcraft"] as Button).text = ("공예품 팔기  +%s" % GameState.fmt(GameState.sale_craft_total())) if GameState.sale_craft_total() > 0.0 else "공예품 없음"
 			(_w["sellcraft"] as Button).tooltip_text = (_w["craft_info"] as Label).text
+			var sn: Dictionary = _w["snack"]
+			var bonded := true
+			for ci in GameState.cat_count():
+				bonded = bonded and GameState.cat_level(ci) >= 3
+			(sn["row"] as Control).visible = (GameState.stage >= 2 or GameState.loop > 1) and (not bonded or GameState.cat_snacks > 0)
+			(sn["name"] as Label).text = "고양이 간식" + ("  (가진 것 %d)" % GameState.cat_snacks if GameState.cat_snacks > 0 else "")
+			(sn["btn"] as Button).disabled = GameState.pearls < GameState.SNACK_PEARLS or bonded
 			for gid in _w["goods"]:
 				var gr: Dictionary = _w["goods"][gid]
 				var on_sale := GameState.goods_visible(gid)
@@ -2605,6 +2656,7 @@ func _refresh_achievements() -> void:
 			["주운 반짝이", GameState.fmt(GameState.stat("sparkles"))],
 			["연 보물상자", GameState.fmt(GameState.stat("chests"))],
 			["고양이 쓰다듬기", GameState.fmt(GameState.stat("pets"))],
+			["고양이와 친한 정도", _cat_bond_text()],
 			["납품한 주문", GameState.fmt(GameState.stat("orders"))],
 			["받은 축복", GameState.fmt(GameState.stat("blessings"))],
 			["호감도 (네페르 / 세크메트)", "Lv.%d / Lv.%d" % [GameState.affection_level, GameState.sek_affection_level]],

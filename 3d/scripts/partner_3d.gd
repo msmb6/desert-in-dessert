@@ -26,6 +26,7 @@ var _suck_timer := 0.0
 var _t := 0.0
 var _squish := 0.0
 var _ground := 0.0
+var follow := Vector3.INF        # 플레이어가 지금 파는 곳 (안 파면 INF)
 var happy := 0.0                 # 쓰다듬으면 잠깐 신나서 두 배로 빨아들임
 var bubble: Label3D = null       # 말풍선 (미우만 씀)
 var _bubble_left := 0.0
@@ -240,7 +241,11 @@ func _process_body(delta: float) -> void:
 	_retarget -= delta
 	if _retarget <= 0.0 or target == Vector3.INF:
 		_retarget = 0.5
-		target = field.nearest_block(position)
+		# 친해지면(♥2) 내가 파고 있는 곳으로 와서 같이 팜 — 고양이마다 조금씩 떨어져서
+		var from := position
+		if follow != Vector3.INF and GameState.cat_level(index) >= 2:
+			from = follow + Vector3(cos(index * 1.26), 0, sin(index * 1.26)) * 1.8
+		target = field.nearest_block(from)
 	var goal: Vector3 = target if target != Vector3.INF else Vector3.ZERO
 	var flat := Vector3(position.x, 0, position.z)
 	var gflat := Vector3(goal.x, 0, goal.z)
@@ -258,7 +263,7 @@ func _process_body(delta: float) -> void:
 	if active and (GameState.stage >= 2 or GameState.loop > 1):
 		_suck_timer -= delta
 		if _suck_timer <= 0.0:
-			_suck_timer = GameState.partner_interval() * (0.5 if happy > 0.0 else 1.0)
+			_suck_timer = GameState.partner_interval() / GameState.cat_share() * (0.5 if happy > 0.0 else 1.0)
 			field.suck(position, GameState.partner_radius(), GameState.partner_damage(), GameState.partner_value())
 			_squish = 1.0
 
