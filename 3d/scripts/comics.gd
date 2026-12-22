@@ -23,7 +23,7 @@ const DATA := {
 	],
 	# 12/15: 네페르는 1장에서 '제사장의 집'을 지으면 만남 (예전엔 1장 클리어 만화에서 처음 등장)
 	"nefer_meet": [
-		{"image": "res://assets/events/nefer_main.png", "speaker": "", "text": "새로 지은 집에 불이 켜지자, 지팡이를 든 여인이 달려왔다."},
+		{"image": "res://assets/events/nefer_main.png", "speaker": "", "text": "새로 지은 집에 불이 켜지자, 푸른 베일을 쓴 여인이 찾아왔다."},
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "미우! 여기 있었구나…! 우리 신전 식구를 돌봐 주셨군요. 저는 오아시스 신전의 견습 신관, 네페르예요."},
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "이렇게 좋은 집까지… 힘들 땐 언제든 들러 쉬어 가요. (Q키 또는 아래 하트 버튼, 집을 눌러도 돼요)"},
 		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "자주 얘기하다 보면… 제가 작은 축복을 걸어 드릴 수도 있어요. 모래가 조금 더 값지게 보이는 축복이요."},
@@ -47,7 +47,7 @@ const DATA := {
 	],
 	"pyramid": [
 		{"image": "res://assets/comics/stage10_1.png", "speaker": "", "text": "마지막 모래산. 그 속에 거대한 피라미드가 잠들어 있다."},
-		{"image": "res://assets/comics/stage10_2.png", "speaker": "미우", "text": "냐앙! (꼭대기부터 통째로 빨아들이자는 눈빛이다)"},
+		{"image": "res://assets/comics/stage10_2.png", "speaker": "미우", "text": "냐앙! (꼬리를 꼿꼿이 세운다. 꼭대기부터 무너뜨리자는 뜻 같다)"},
 	],
 	# 12/17 도파민(회차마다 서사 보상도 새로): 2회차부터는 짧은 엔딩, 그 회차 규칙에 맞춘 한마디
 	"ending_sparkle": [
@@ -63,7 +63,7 @@ const DATA := {
 	"ending_gold": [
 		{"image": "res://assets/comics/loop_gold.png", "speaker": "", "text": "황금 모래가 걷히자, 금빛 피라미드가 와르르 무너져 내렸다."},
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "금빛 모래 위에서 추는 춤이라니, 무희 인생 최고의 무대야! 오늘 밤 축제는 두 배로 길게~"},
-		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "황금 모래 시세는… 아, 계산기가 모자라요! 단골손님, 다음 회차도 기대할게요."},
+		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "황금 모래 시세는… 아, 주판알이 모자라요! 단골손님, 다음 회차도 기대할게요."},
 	],
 	"ending": [
 		{"image": "res://assets/comics/ending_1.png", "speaker": "", "text": "피라미드가 사라진 자리, 마지막 제단이 깨어나며 네 조각이 하나로 모였다. '태양의 바늘'이 다시 빛난다."},
@@ -104,31 +104,31 @@ const DATA := {
 		{"image": "res://assets/events/nefer_throne.png", "speaker": "미우", "text": "냥! (옥좌 위로 뛰어올라 자리를 차지해 버린다)"},
 	],
 	"ev_sek_1": [
-		{"image": "res://assets/events/sek_shy.png", "speaker": "", "text": "카라반 천막 그늘에서, 베일을 쓴 여인이 턱을 괴고 이쪽을 보고 있었다."},
-		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "음~ 너구나, 모래 퍼 나르는 사람이. 나는 세크메트. 이 카라반을 따라다니며 춤을 춰."},
-		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "모래를 이렇게 열심히 모으는 사람은 처음 봐. 혹시… 모래 밑에 뭐가 있는지 알고 있는 거야?"},
+		{"image": "res://assets/events/sek_shy.png", "speaker": "", "text": "햇살이 드는 기둥 아래, 푸른 베일을 쓴 세크메트가 허리에 손을 얹고 이쪽을 보고 있었다."},
+		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "음~ 또 왔구나, 모래 퍼 나르는 사람. 이 카라반을 따라다니며 춤춘 지 꽤 됐는데 말이야."},
+		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "너처럼 모래를 열심히 모으는 사람은 처음 봐. 혹시… 모래 밑에 뭐가 있는지 알고 있는 거야?"},
 		{"image": "res://assets/events/sek_shy.png", "speaker": "세크메트", "text": "후훗, 비밀이면 됐어. 대신 가끔 들러서 내 춤 구경해. 관객이 고양이뿐이라 심심하거든."},
 	],
 	"ev_sek_2": [
-		{"image": "res://assets/events/sek_spin.png", "speaker": "", "text": "모래바람이 잦아든 저녁, 세크메트가 갑자기 낙타 수레 위로 뛰어올랐다."},
+		{"image": "res://assets/events/sek_spin.png", "speaker": "", "text": "모래바람이 잦아든 저녁, 세크메트가 갑자기 금화 더미 위로 뛰어올랐다."},
 		{"image": "res://assets/events/sek_spin.png", "speaker": "세크메트", "text": "오늘은 기분이 좋으니까 특별 공연! 이건 우리 동네에서 축제 때 추는 춤이야~"},
-		{"image": "res://assets/events/sek_spin.png", "speaker": "", "text": "그녀가 빙글 돌 때마다 허리띠의 금화가 짤랑이며 햇빛을 튕겨 냈다."},
+		{"image": "res://assets/events/sek_spin.png", "speaker": "", "text": "그녀가 빙글 돌 때마다 허리띠의 금화가 짤랑이며 노을빛을 튕겨 냈다."},
 		{"image": "res://assets/events/sek_spin.png", "speaker": "세크메트", "text": "어때, 신났지? 미우도 따라 하네! 앞으로도 잘 부탁해, 내 단골 관객님!"},
 	],
 	"ev_sek_3": [
-		{"image": "res://assets/events/sek_wink.png", "speaker": "", "text": "저녁 무렵, 춤 연습을 마친 세크메트가 발목 방울을 풀며 기지개를 켰다."},
+		{"image": "res://assets/events/sek_wink.png", "speaker": "", "text": "저녁 무렵, 춤 연습을 마친 세크메트가 붉은 베일을 두 손에 걸치며 웃었다."},
 		{"image": "res://assets/events/sek_wink.png", "speaker": "세크메트", "text": "있잖아, 나도 원래는 어느 신전의 무희였어. 근데 춤만 추는 건 심심해서 뛰쳐나왔지."},
 		{"image": "res://assets/events/sek_wink.png", "speaker": "세크메트", "text": "네페르? 아~ 그 성실한 견습 신관. 걔한테는 비밀이야. 잔소리 들을 것 같거든."},
 		{"image": "res://assets/events/sek_wink.png", "speaker": "세크메트", "text": "(찡긋) 대신 너한테는 특별히 알려 준 거야. 다른 사람한텐 비밀이다?"},
 	],
 	"ev_sek_4": [
-		{"image": "res://assets/events/sek_grin.png", "speaker": "", "text": "오아시스 입구, 노을빛 아치 아래에서 세크메트가 춤을 마무리했다."},
+		{"image": "res://assets/events/sek_grin.png", "speaker": "", "text": "별이 뜬 사막. 모래 언덕 앞에서 세크메트가 두 팔을 활짝 들며 춤을 마무리했다."},
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "이렇게 자주 보러 오는 관객은 처음이야. 이 정도면 친구라고 불러도 되겠지?"},
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "옛날 사람들은 나 같은 사자 귀를 보면 겁부터 냈대. 너는 그냥 '춤 잘 추는 사람'이라고 부르더라. 그게… 좀 좋았어."},
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "앞으로도 보러 와! 네가 바늘을 다 찾을 때까지, 이 카라반은 계속 여기 있을 테니까."},
 	],
 	"ev_leila_1": [
-		{"image": "res://assets/events/leila_1.png", "speaker": "", "text": "오후의 상인 수레. 금화 탑을 쌓던 레일라가 귀를 쫑긋 세웠다."},
+		{"image": "res://assets/events/leila_1.png", "speaker": "", "text": "오후의 상인 수레 안. 선반을 정리하던 레일라가 귀를 쫑긋 세웠다."},
 		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "아, 단골손님! 마침 장부 정리 중이었어요. 요즘 모래 시세가 손님 덕분에 들썩들썩해요."},
 		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "다들 '모래를 누가 사?' 하고 웃었는데… 저는 알았죠. 모래는 녹이면 유리, 유리는 빚으면 보물이 되거든요."},
 		{"image": "res://assets/events/leila_1.png", "speaker": "레일라", "text": "그러니까 앞으로도 잘 부탁해요. 사막여우는 좋은 거래처를 절대 안 놓친답니다. 후훗."},
@@ -140,7 +140,7 @@ const DATA := {
 		{"image": "res://assets/events/leila_2.png", "speaker": "레일라", "text": "…손님이 찾는 그 바늘 끝에 뭐가 있든, 저도 같이 보고 싶네요. 그때까지 수레는 늘 열어 둘게요."},
 	],
 	"ev_leila_3": [
-		{"image": "res://assets/events/leila_3.png", "speaker": "", "text": "늦은 밤, 레일라가 천막 안으로 손짓했다. 탁자 위에 누렇게 바랜 지도가 펼쳐져 있었다."},
+		{"image": "res://assets/events/leila_3.png", "speaker": "", "text": "늦은 밤 천막 안. 레일라가 망토를 살며시 펼쳤다. 안쪽에 누렇게 바랜 지도가 꿰매져 있었다."},
 		{"image": "res://assets/events/leila_3.png", "speaker": "레일라", "text": "쉿, 이건 아무한테도 안 보여 준 거예요. 할머니의 할머니 때부터 내려온 카라반 지도랍니다."},
 		{"image": "res://assets/events/leila_3.png", "speaker": "레일라", "text": "여기 보세요. 네 개의 점, 그리고 가운데 커다란 삼각형… 손님이 파고 있는 모래산이랑 똑같지 않아요?"},
 		{"image": "res://assets/events/leila_3.png", "speaker": "레일라", "text": "지도 끝엔 '바늘이 모이면 길이 열린다'라고 적혀 있어요. …저, 손님이랑 같이 그 길 끝을 보고 싶어요."},

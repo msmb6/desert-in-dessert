@@ -56,7 +56,7 @@ const UPGRADES := {
 	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 1000.0, "growth": 2.80, "max": 20, "where": "workbench", "show": "stage:2"},
 	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 150.0, "growth": 2.65, "max": 12, "where": "workbench", "show": "shovel"},
 	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 3000.0, "growth": 2.75, "max": 40, "where": "workbench", "show": "stage2"},
-	"pour":        {"name": "붓기 속도",   "desc": "통을 포대에 비우는 속도 ↑",   "base_cost": 220.0, "growth": 2.25, "max": 15, "where": "sack", "show": "always"},
+	"pour":        {"name": "붓기 속도",   "desc": "통 속 모래를 기계에 붓는 속도 ↑",   "base_cost": 220.0, "growth": 2.25, "max": 15, "where": "sack", "show": "always"},
 	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 400.0, "growth": 2.10, "max": 20, "where": "sack", "show": "never"},   # 12/22: 포대가 커지는 만큼 개수가 줄어 돈은 그대로(건설 재료는 오히려 비싸짐) — 효과 없는 업그레이드라 뺌
 	"price":       {"name": "단골 거래",   "desc": "모래 포대 판매 가격 ↑",       "base_cost": 900.0, "growth": 2.85, "max": 30, "where": "merchant", "show": "always"},
 	"glass_price": {"name": "유리 감정",   "desc": "유리 판매 가격 ↑",           "base_cost": 500.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "never"},
@@ -994,7 +994,7 @@ const GOODS := [
 	{"id": "bp_priest",   "name": "제사장의 집 설계도", "desc": "네페르를 만날 수 있는 집",        "cost": 200.0,  "stage": 1, "gate": "q_s1_vacuum"},
 	{"id": "bp_kiln",     "name": "용광로 설계도",      "desc": "포대로 히로인 선물을 구움",       "cost": 300.0,  "stage": 1, "gate": "q_s1_talk"},
 	{"id": "bp_lion",     "name": "사자 제단 설계도",   "desc": "춤추는 세크메트가 찾아옴",        "cost": 1500.0, "stage": 2, "gate": ""},
-	{"id": "drill",       "name": "드릴",               "desc": "벽돌과 돌을 빠르게 부수는 도구 (C)", "cost": 3000.0, "stage": 3, "gate": ""},
+	{"id": "drill",       "name": "드릴",               "desc": "벽돌과 돌을 깨는 도구 (C)", "cost": 3000.0, "stage": 3, "gate": ""},
 	{"id": "bp_lodge",    "name": "탐험대 숙소 설계도", "desc": "고양이들도 벽돌을 깨게 됨",       "cost": 8000.0, "stage": 3, "gate": ""},
 ]
 var goods: Array = []       # 산 설계도 id
