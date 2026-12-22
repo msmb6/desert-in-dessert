@@ -24,6 +24,7 @@ var _mach_sand := 0.0
 
 var pouring := false            # 이번 프레임에 실제로 붓는 중인지 (연출용)
 var auto_pouring := false
+var machine_empty := false
 var _press_poured := 0.0      # 이번에 누르고 있는 동안 비운 양
 
 func press_limit_hit() -> bool:
@@ -163,7 +164,7 @@ func _update_pour(delta: float) -> void:
 	var held := manual_pour or key_pour or bin_pour or machine_pour
 	if not held:
 		_press_poured = 0.0
-	var manual := held and _press_poured < GameState.bin_capacity()
+	var manual := held and (machine_pour or _press_poured < GameState.bin_capacity())      # 기계는 통이 빌 때까지 (12/23 사용자: 중간에 멈춤)
 	pouring = (manual or auto_pouring) and GameState.bin > 0.0
 	if not pouring:
 		return
@@ -175,6 +176,8 @@ func _update_pour(delta: float) -> void:
 		rate *= machine_boost * machine_speed()
 	var amount := minf(GameState.bin, rate * delta)
 	GameState.bin -= amount
+	if machine_pour and GameState.bin <= 0.0:
+		machine_empty = true      # 바로 다음 순간 새 모래가 들어와도 '한 번 비웠음'을 기계가 알게
 	if manual:
 		_press_poured += amount
 	var packed: float = amount * (1.3 if (manual and GameState.has_skill("press_pack") and not (machine_pour and machine_auto)) else 1.0)

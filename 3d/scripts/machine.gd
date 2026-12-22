@@ -59,6 +59,10 @@ var _btn_sack := Button.new()
 var _sum := Label.new()
 
 
+var _plan := 0.0       # 처음 통 분량을 붓는 데 걸리는 시간
+var _run_t := 0.0
+
+
 func _ready() -> void:
 	size = Vector2(1280, 720)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -138,6 +142,10 @@ func _clear_coins() -> void:
 func _spawn(v: float, sack := false) -> void:
 	if sack and _coins.filter(func(c): return c["sack"]).size() >= 14:      # 통이 꽉 차면 숫자만 올라감
 		return
+	if not sack and _coins.size() >= 110:      # 통이 가득하면 돈만 들어옴
+		_pay(v)
+		_pop = 1.0
+		return
 	var to := _seat(sack)
 	to.y = maxf(to.y, TUBE_B + 24.0)
 	var from := Vector2(CX + randf_range(-10, 10), TUBE_B - 14.0)
@@ -200,6 +208,9 @@ func open(is_auto := false) -> void:
 	_coin_val = maxf(0.01, GameState.bin * GameState.sand_price() * GameState.haggle_bonus() * (1.3 if GameState.has_skill("press_pack") and not auto else 1.0) / n)
 	var dur := GameState.bin / maxf(1.0, GameState.pour_rate() * 0.72 * float(economy.machine_speed()))      # 붓는 데 걸리는 시간 (가득 찰수록 느린 것 평균)
 	_gap = clampf(dur / n, 0.02, 0.13)
+	_plan = dur
+	economy.machine_empty = false
+	_run_t = 0.0
 	_wait = COIN_DELAY
 	if not auto:
 		Sfx.play("click", 0.9, -5.0)
@@ -262,11 +273,15 @@ func _process(delta: float) -> void:
 func _run(delta: float) -> void:
 	if _boost and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_boost = false
-	if GameState.bin <= 0.0 or economy.press_limit_hit():
+	if GameState.bin <= 0.0 or economy.machine_empty:      # 붓는 동안 새로 들어온 모래까지 다 붓고 끝남
 		_done = true
 	var pouring: bool = not _done and _show >= 1.0
 	economy.machine_pour = pouring
-	economy.machine_boost = 1.8 if _boost else 1.0
+	if pouring:
+		_run_t += delta * (1.8 if _boost else 1.0)
+	# 고양이·청소기가 계속 채워도 꼭 비워지게, 처음 통 분량을 넘기면 점점 빨라짐
+	var rush := minf(60.0, pow(1.7, maxf(0.0, _run_t - _plan)))
+	economy.machine_boost = (1.8 if _boost else 1.0) * rush
 	Sfx.pour_on = pouring
 	Sfx.pour_pitch = 1.18 if _boost else 1.0
 	_flow = move_toward(_flow, 1.0 if pouring else 0.0, delta * 5.0)
