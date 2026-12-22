@@ -59,6 +59,10 @@ var _btn_sack := Button.new()
 var _sum := Label.new()
 
 
+var _dump_t := -9.0
+var _bundle := 1        # 포대 그림 하나 = 포대 몇 개
+var _sack_acc := 0      # 아직 그림이 안 된 포대
+var _sack_cd := 0.0
 var _plan := 0.0       # 처음 통 분량을 붓는 데 걸리는 시간
 var _run_t := 0.0
 
@@ -139,28 +143,48 @@ func _clear_coins() -> void:
 	_heap.clear()
 
 
-func _spawn(v: float, sack := false) -> void:
-	if sack and _coins.filter(func(c): return c["sack"]).size() >= 14:      # 통이 꽉 차면 숫자만 올라감
-		return
-	if not sack and _coins.size() >= 110:      # 통이 가득하면 돈만 들어옴
-		_pay(v)
-		_pop = 1.0
-		return
+func _spawn(v: float, sack := false, count := 1) -> void:
+	# 가득 차면 바닥으로 쏟아 내고 새로 쌓음 — 멈춘 것처럼 보이지 않게 (12/23 사용자)
+	if _coins.filter(func(c): return bool(c["sack"]) == sack and not c.has("out")).size() >= (14 if sack else 110):
+		if _t - _dump_t < 1.2:
+			_pay(v)
+			_pop = 1.0
+			return
+		_dump()
 	var to := _seat(sack)
 	to.y = maxf(to.y, TUBE_B + 24.0)
 	var from := Vector2(CX + randf_range(-10, 10), TUBE_B - 14.0)
 	# 꼭대기 근처에 떨어진 뒤 비탈을 타고 제자리로 흘러내림 (12/23 사용자: 옆으로 흘러내려야 함)
 	var hit := Vector2(CX + clampf(to.x - CX, -22.0, 22.0) + randf_range(-8.0, 8.0), 0.0)
 	hit.y = minf(to.y, _surface(hit.x, sack))
-	_coins.append({"v": v, "sack": sack, "from": from, "hit": hit, "to": to, "t": 0.0, "dur": maxf(0.12, FALL * sqrt(maxf(0.02, (hit.y - from.y) / (FLOOR_Y - from.y)))),
+	_coins.append({"v": v, "sack": sack, "n": count, "from": from, "hit": hit, "to": to, "t": 0.0, "dur": maxf(0.12, FALL * sqrt(maxf(0.02, (hit.y - from.y) / (FLOOR_Y - from.y)))),
 		"r0": randf_range(-0.3, 0.3), "rot": randf_range(-0.14, 0.14), "paid": false, "set": false, "sp": 60.0, "pos": from, "a": 0.0})
+
+
+## 바닥이 열려 지금 쌓인 것이 아래로 빠짐
+func _dump() -> void:
+	_dump_t = _t
+	_heap.clear()
+	for c in _coins:
+		if not c.has("out"):
+			_pay(float(c["v"]))
+			c["v"] = 0.0
+			c["out"] = 0.0
+	_shake = 1.0
+	Sfx.play("coins", 0.8, -9.0)
+
+
+## 포대 한 자루 그림이 포대 몇 개를 뜻하는지: 통의 모래를 다 부으면 12자루쯤 쌓이게
+func _plan_sacks() -> void:
+	var total := GameState.bin * (1.3 if GameState.has_skill("press_pack") and not auto else 1.0) / maxf(1.0, GameState.sack_size())
+	_bundle = maxi(1, ceili(total / 12.0))
 
 
 ## 그 자리에 쌓인 더미의 윗면 (새 동전 가운데가 놓일 높이)
 func _surface(x: float, sack: bool) -> float:
 	var y := FLOOR_Y - (40.0 if sack else 13.0)
 	for c in _coins:
-		if c["set"]:
+		if c["set"] and not c.has("out"):
 			var p: Vector2 = c["pos"]
 			var reach := 50.0 if c["sack"] else 34.0
 			var dx := absf(p.x - x)
@@ -195,6 +219,7 @@ func open(is_auto := false) -> void:
 	_got = 0.0
 	_got_sacks = 0
 	_sacks_seen = GameState.sacks
+	_sack_acc = 0
 	_end_t = 0.0
 	_combo = 0
 	_done = false
@@ -246,6 +271,8 @@ func _pay(v: float) -> void:
 
 func _set_mode(m: String) -> void:
 	mode = m
+	if m == "sack":
+		_plan_sacks()
 	if economy:
 		economy.machine_sack = m == "sack"
 	UISkin.button(_btn_money, "green" if m == "money" else "gold", 16)
@@ -309,21 +336,33 @@ func _run(delta: float) -> void:
 		_spawn(float(_queue.pop_front()))
 	_drop_cd = maxf(_drop_cd, 0.0)
 	if GameState.sacks > _sacks_seen:
-		for k in mini(GameState.sacks - _sacks_seen, 6):
-			_spawn(0.0, true)
+		_sack_acc += GameState.sacks - _sacks_seen
 		_got_sacks += GameState.sacks - _sacks_seen
 		_pop = 1.0
 	_sacks_seen = GameState.sacks
+	_sack_cd -= delta
+	if _sack_cd <= 0.0 and (_sack_acc >= _bundle or (_done and _sack_acc > 0)):
+		var k := mini(_sack_acc, _bundle * maxi(1, _sack_acc / (_bundle * 4)))      # 많이 밀렸으면 한 자루에 더 담음
+		_sack_acc -= k
+		_sack_cd = 0.12
+		_spawn(0.0, true, k)
 	_move_coins(delta)
 	_sum.text = ("+%s" % GameState.fmt(_got)) if _got > 0.0 else ("포대 +%d" % _got_sacks if mode == "sack" else "")
-	var busy := pouring or _pend > 0.0 or _queue.size() > 0 or _coins.any(func(c): return not c["set"])
+	var busy := pouring or _pend > 0.0 or _queue.size() > 0 or _sack_acc > 0 or _coins.any(func(c): return not c["set"] and not c.has("out"))
 	_end_t = 0.0 if busy else _end_t + delta
 	if _end_t > 1.3:
 		close()
 
 
 func _move_coins(delta: float) -> void:
-	for c in _coins:
+	for i in range(_coins.size() - 1, -1, -1):
+		var c: Dictionary = _coins[i]
+		if c.has("out"):
+			c["out"] = float(c["out"]) + delta
+			c["pos"] = (c["pos"] as Vector2) + Vector2(0, 520.0 * delta * (0.3 + float(c["out"]) * 4.0))
+			if (c["pos"] as Vector2).y > FLOOR_Y + 24.0:      # 아래 나무판 뒤로 사라짐
+				_coins.remove_at(i)
+			continue
 		if c["set"]:
 			continue
 		var to: Vector2 = c["to"]
@@ -430,6 +469,11 @@ func _draw() -> void:
 			draw_set_transform(off + (c["pos"] as Vector2), float(c["a"]), Vector2.ONE)
 			if c["sack"]:
 				draw_texture_rect(_tex["sack_big"], Rect2(-44, -42, 88, 84), false)
+				if int(c["n"]) > 1:      # 한 자루에 포대 몇 개가 들었는지
+					var tx := "×%d" % int(c["n"])
+					var tw := UISkin.PIXEL_FONT.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+					draw_string_outline(UISkin.PIXEL_FONT, Vector2(-tw * 0.5, 20), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 8, Color(0.2, 0.08, 0.02))
+					draw_string(UISkin.PIXEL_FONT, Vector2(-tw * 0.5, 20), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.93, 0.55))
 			else:
 				draw_texture_rect(_tex["coin_flat"], Rect2(-COIN * 0.5, COIN), false)
 	draw_set_transform(off, 0.0, Vector2.ONE)
