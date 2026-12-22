@@ -8,7 +8,8 @@ extends Node3D
 const PARTNER_TEXTURE := "res://assets/partner/partner.png"
 const PARTNER_TEXTURE_N := "res://assets/partner/partner%d.png"
 const TINTS := [Color(1, 1, 1), Color(0.72, 0.74, 0.8), Color(1.0, 0.86, 0.7), Color(0.55, 0.5, 0.5), Color(1.0, 0.8, 0.85)]
-const PARTNER_HEIGHT := 2.3   # 월드 단위 높이 (12/17: 1.5는 산 전체를 보는 시점에서 점처럼 보여 키움)
+const PARTNER_HEIGHT := 2.7   # 12/23: 고양이 귀 SD 캐릭터 5명으로 교체 (ComfyUI, 2등신이라 조금 키움)
+# 예전:  # 월드 단위 높이 (12/17: 1.5는 산 전체를 보는 시점에서 점처럼 보여 키움)
 
 var field: SandField3D
 var index := 0   # 몇 번째 고양이인지 (main에서 add_child 전에 설정)

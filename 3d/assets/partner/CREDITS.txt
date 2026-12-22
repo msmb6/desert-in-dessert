@@ -2,3 +2,4 @@ partner.png, partner2~4.png — ComfyUI(Illustrious-XL + pixel-art-xl LoRA)로 �
 outfits/cat_<복장>_<번호>.png — ComfyUI img2img(원래 고양이 그림, denoise 0.78, seed 8950~8965)로 생성 후 배경 제거. 이상한 결과(사람이 나온 것 등)는 제외, 빠진 3장은 seed 8981~8983로 다시 뽑아 채움
 
 12/17: 고양이 다섯 마리(partner.png~partner5.png)와 복장 20장(outfits/cat_*_1~5.png)을 같은 그림체로 다시 그림 — ComfyUI arca-dot(WAI-Illustrious + Pixel Art XL LoRA + PerfectPixel), 배경 잘라 냄
+12/23: partner*.png, outfits/*.png = 고양이 귀 SD 캐릭터 5명 (ComfyUI WAI-Illustrious + pixel-art-xl, 시드 8102). 옷을 갖춰 입은 성인 탐험대원의 SD 표현.

@@ -669,7 +669,7 @@ func _on_saved() -> void:
 	if _saved_label == null:
 		_saved_label = _label(Label.new(), 13, Color(1, 0.95, 0.85))
 		UISkin.outline(_saved_label, 4)
-		_saved_label.text = "✓ 저장됨"
+		_saved_label.text = "저장됨"
 		_saved_label.position = Vector2(1180, 694)
 		_saved_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_saved_label)

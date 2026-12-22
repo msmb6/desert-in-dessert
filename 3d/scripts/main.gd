@@ -1000,7 +1000,7 @@ func _advance_stage() -> void:
 	_set_blocked(false)
 	start_stage()
 	if GameState.cat_count() > before:
-		hud.show_banner("고양이 친구 합류!  (%d마리)" % GameState.cat_count())
+		hud.show_banner("고양이 친구 합류!  (%d명)" % GameState.cat_count())
 	if GameState.loop <= 1:
 		hud.show_item_card(UISkin.icon("arrow_up"), "장비 한계 풀림!", ("이번 산에선 업그레이드를 Lv%d까지" % GameState.level_cap("radius")) if GameState.stage < GameState.MAX_STAGE else "마지막 산! 이제 업그레이드 한계가 없어요", Color(0.6, 0.85, 1.0))
 	hud.refresh()   # (디저트는 히로인 건물을 지으면 열림 — 12/15)
@@ -1760,7 +1760,7 @@ const MIU_IDLE := [
 	["배고프다냥. 사막 말고 디저트였으면 좋겠다냥.", ""],
 	["깊이 팔수록 모래가 단단하다냥. 업그레이드를 잊지 말라냥!", ""],
 	["V키를 누르면 도구를 가까이서 따라간다냥.", ""],
-	["미우 주인은 어디 있을까냥… 집이 있으면 돌아올 텐데냥.", "no_nefer"],
+	["네페르는 어디 있을까냥… 머물 집이 있으면 찾아올 텐데냥.", "no_nefer"],
 	["건설 부지에 건물을 지으면 일이 편해진다냥.", "build"],
 	["필살기 게이지가 차면 R키다냥!", "ult"],
 	["나를 눌러서 쓰다듬어 주면 두 배로 힘낸다냥!", "cats"],
