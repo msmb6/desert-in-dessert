@@ -56,7 +56,7 @@ const UPGRADES := {
 	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 1000.0, "growth": 2.80, "max": 20, "where": "workbench", "show": "stage:2"},
 	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 150.0, "growth": 2.65, "max": 12, "where": "workbench", "show": "shovel"},
 	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 3000.0, "growth": 2.75, "max": 40, "where": "workbench", "show": "stage2"},
-	"pour":        {"name": "붓기 속도",   "desc": "통을 포대에 비우는 속도 ↑",   "base_cost": 280.0, "growth": 2.70, "max": 15, "where": "sack", "show": "always"},
+	"pour":        {"name": "붓기 속도",   "desc": "통을 포대에 비우는 속도 ↑",   "base_cost": 220.0, "growth": 2.25, "max": 15, "where": "sack", "show": "always"},
 	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 400.0, "growth": 2.10, "max": 20, "where": "sack", "show": "never"},   # 12/22: 포대가 커지는 만큼 개수가 줄어 돈은 그대로(건설 재료는 오히려 비싸짐) — 효과 없는 업그레이드라 뺌
 	"price":       {"name": "단골 거래",   "desc": "모래 포대 판매 가격 ↑",       "base_cost": 900.0, "growth": 2.85, "max": 30, "where": "merchant", "show": "always"},
 	"glass_price": {"name": "유리 감정",   "desc": "유리 판매 가격 ↑",           "base_cost": 500.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "never"},
@@ -80,10 +80,13 @@ const BUILDINGS := {
 		"costs": [{"bundle": 5}]},
 	"lion": {"name": "사자 제단", "desc": "세크메트가 춤추는 곳. 디저트 모드(Q)에서 만날 수 있어요.", "unlock": 2, "max": 1,
 		"costs": [{"bundle": 12}]},
+	# 12/23 사용자: 다섯 번째 부지에 지을 게 없었음 → 벽돌이 드릴로만 깨지게 된 3장에서 대원들도 벽돌을 깨게
+	"lodge": {"name": "탐험대 숙소", "desc": "고양이들이 곡괭이를 챙겨 벽돌과 돌도 깨요.", "unlock": 3, "max": 1,
+		"costs": [{"bundle": 20}]},
 	"craft": {"name": "공방", "desc": "유리로 공예품을 만들어요. 판매용은 상인에게, 선물용은 디저트 모드에서.", "unlock": 3, "max": 2,
 		"costs": [{"bundle": 8, "glass": 15}, {"bundle": 30, "glass": 120}]},
 }
-const BUILD_ORDER := ["research", "priest", "kiln", "lion"]     # 공방은 없앰 — 용광로에서 바로 선물 (12/14 재화 줄이기)
+const BUILD_ORDER := ["research", "priest", "kiln", "lion", "lodge"]     # 공방은 없앰 — 용광로에서 바로 선물 (12/14 재화 줄이기)
 const MATERIAL_NAMES := {"sand": "통 속 모래", "bundle": "포대", "glass": "유리"}   # 건설엔 모래 통 안의 모래를 씀
 const BAGS_PER_BUNDLE := 5        # 봉투 5개 = 포대 1개
 const KILN_STOCK := 30            # 용광로에 채워둘 수 있는 포대 재고
@@ -136,7 +139,7 @@ const ACHIEVEMENTS := [
 	{"id": "sack_1",    "name": "포대 장인",      "desc": "포대 20개 만들기",        "stat": "sacks",     "goal": 20,      "reward": {"money": 800, "pearls": 1}},
 	{"id": "sack_2",    "name": "포대 산더미",    "desc": "포대 300개 만들기",       "stat": "sacks",     "goal": 300,     "reward": {"pearls": 3}},
 	{"id": "build_1",   "name": "첫 건설",        "desc": "건물 1채 짓기",           "stat": "builds",    "goal": 1,       "reward": {"money": 300, "pearls": 1}},
-	{"id": "build_5",   "name": "사막 마을",      "desc": "건물 4채 모두 짓기",      "stat": "builds",    "goal": 4,       "reward": {"pearls": 3, "costume": "sek_modern"}},
+	{"id": "build_5",   "name": "사막 마을",      "desc": "건물 5채 모두 짓기",      "stat": "builds",    "goal": 5,       "reward": {"pearls": 3, "costume": "sek_modern"}},
 	{"id": "glass_1",   "name": "첫 굽기",        "desc": "용광로에서 선물 3개 굽기",  "stat": "crafts",    "goal": 3,     "reward": {"pearls": 2}},
 	{"id": "craft_1",   "name": "선물 장인",      "desc": "선물 10개 굽기",      "stat": "crafts",    "goal": 10,      "reward": {"pearls": 2}},
 	{"id": "glass_2",   "name": "선물 공방",      "desc": "선물 20개 굽기",          "stat": "crafts",    "goal": 20,    "reward": {"pearls": 3, "costume": "hero_sleep"}},
@@ -148,7 +151,7 @@ const ACHIEVEMENTS := [
 	{"id": "ult_1",     "name": "필살!",          "desc": "필살기 1번 쓰기",         "stat": "ults",      "goal": 1,       "reward": {"pearls": 1}},
 	{"id": "ult_2",     "name": "필살기 달인",    "desc": "필살기 15번 쓰기",        "stat": "ults",      "goal": 15,      "reward": {"pearls": 3, "costume": "cat_cape"}},
 	{"id": "sales_1",   "name": "큰손 상인",      "desc": "누적 판매 100K",          "stat": "sales",     "goal": 100000,  "reward": {"pearls": 3}},
-	{"id": "sparkle_1", "name": "반짝이 사냥꾼",  "desc": "반짝이 10개 줍기",        "stat": "sparkles",  "goal": 10,      "reward": {"pearls": 2}},
+	{"id": "sparkle_1", "name": "반짝이 사냥꾼",  "desc": "반짝이 5개 줍기",         "stat": "sparkles",  "goal": 5,      "reward": {"pearls": 2}},
 	{"id": "pet_1",     "name": "골골송",        "desc": "고양이 50번 쓰다듬기",     "stat": "pets",      "goal": 50,      "reward": {"pearls": 2}},
 	{"id": "order_1",   "name": "단골 손님",      "desc": "주문 8개 납품하기",       "stat": "orders",    "goal": 8,      "reward": {"pearls": 2, "costume": "sek_swim"}},
 	# 숨은 업적 (달성 전엔 ??? 로 보임)
@@ -301,6 +304,7 @@ var sek_affection: float = 0.0      # 세크메트 호감도 (디저트 모드 �
 var sek_affection_level: int = 0
 var last_talk: float = -9999.0     # 마지막으로 대화로 호감도를 얻은 시각 (초, 게임 시작 기준 아님: Time 기준)
 var seen_comics: Array = []
+var gallery: Array = []            # 갤러리: 한 번이라도 본 장면 (처음부터 해도 유지, 12/23)
 var events_seen: Array = []        # 본 캐릭터 이벤트 (처음부터 해도 유지, 보상은 처음 한 번만)
 var tips_seen: Array = []          # 새 기능 안내 카드를 이미 본 것
 var events_announced: Array = []   # '새 이벤트!' 알림을 이미 띄운 이벤트 (새로고침할 때마다 또 뜨지 않게)
@@ -798,7 +802,17 @@ var orders: Array = []            # {kind:"sack"/"glass", need:int, mult:float, 
 var order_cd := 0.0
 
 
-func _new_order() -> Dictionary:
+## 12/23: 용광로를 지었으면 주문 한 칸은 '구운 선물' — 히로인 선물 말고도 용광로를 쓸 이유 (새 재화 없이)
+const GIFT_ORDER_SLOT := 2
+const GIFT_ORDERS := {1: ["flower", 2, 3], 2: ["flower", 2, 4], 3: ["perfume", 2, 3], 4: ["amulet", 1, 3]}
+
+func _is_gift_order(o: Dictionary) -> bool:
+	return CRAFTS.has(o["kind"]) and String(CRAFTS[o["kind"]]["kind"]) == "gift"
+
+func _new_order(slot := 0) -> Dictionary:
+	if slot == GIFT_ORDER_SLOT and has_building("kiln"):
+		var g: Array = GIFT_ORDERS[clampi(stage, 1, 4)]
+		return {"kind": g[0], "need": randi_range(g[1], g[2]), "mult": snappedf(randf_range(1.7, 2.1), 0.1), "pearl": randf() < 0.25, "wait": 0.0}
 	# 주문은 포대만 (유리·공예품은 없앰 — 12/14)
 	var base := 3 + stage * 2
 	var need: int = base * randi_range(1, 3)
@@ -807,21 +821,26 @@ func _new_order() -> Dictionary:
 
 func tick_orders(delta: float) -> void:
 	while orders.size() < ORDER_SLOTS:
-		orders.append(_new_order())
+		orders.append(_new_order(orders.size()))
 	for i in orders.size():      # 예전 세이브의 유리·공예품 주문은 포대 주문으로
-		if String(orders[i]["kind"]) != "sack":
-			orders[i] = _new_order()
-	for o in orders:
+		if String(orders[i]["kind"]) != "sack" and not _is_gift_order(orders[i]):
+			orders[i] = _new_order(i)
+	if has_building("kiln") and stage >= 2 and not _is_gift_order(orders[GIFT_ORDER_SLOT]) and float(orders[GIFT_ORDER_SLOT]["wait"]) <= 0.0:
+		orders[GIFT_ORDER_SLOT] = _new_order(GIFT_ORDER_SLOT)
+	for oi in orders.size():
+		var o: Dictionary = orders[oi]
 		if float(o["wait"]) > 0.0:
 			o["wait"] = maxf(0.0, float(o["wait"]) - delta)
 			if float(o["wait"]) <= 0.0:
-				var n := _new_order()
+				var n := _new_order(oi)
 				for k in n:
 					o[k] = n[k]
 
 
 func order_value(o: Dictionary) -> float:
 	var k: String = o["kind"]
+	if _is_gift_order(o):
+		return sack_value() * float(CRAFTS[k]["sacks"]) * int(o["need"]) * float(o["mult"])
 	var unit := sack_value() if k == "sack" else (glass_price() if k == "glass" else craft_value(k))
 	return unit * int(o["need"]) * float(o["mult"])
 
@@ -847,7 +866,7 @@ func order_name(o: Dictionary) -> String:
 
 func order_icon(o: Dictionary) -> String:
 	var k: String = o["kind"]
-	return "sack" if k == "sack" else ("glass" if k == "glass" else "workbench")
+	return "sack" if k == "sack" else ("glass" if k == "glass" else "dessert")
 
 
 func can_fill_order(i: int) -> bool:
@@ -965,6 +984,7 @@ const GOODS := [
 	{"id": "bp_kiln",     "name": "용광로 설계도",      "desc": "포대로 히로인 선물을 구움",       "cost": 300.0,  "stage": 1, "gate": "q_s1_talk"},
 	{"id": "bp_lion",     "name": "사자 제단 설계도",   "desc": "춤추는 세크메트가 찾아옴",        "cost": 1500.0, "stage": 2, "gate": ""},
 	{"id": "drill",       "name": "드릴",               "desc": "벽돌과 돌을 빠르게 부수는 도구 (C)", "cost": 3000.0, "stage": 3, "gate": ""},
+	{"id": "bp_lodge",    "name": "탐험대 숙소 설계도", "desc": "고양이들도 벽돌을 깨게 됨",       "cost": 8000.0, "stage": 3, "gate": ""},
 ]
 var goods: Array = []       # 산 설계도 id
 
@@ -1195,7 +1215,7 @@ func shovel_cooldown() -> float:
 const MILESTONES := {
 	"radius": {4: ["쌍둥이 노즐", "빨아들이는 곳이 두 군데로"], 8: ["세 갈래 노즐", "세 군데에서 한꺼번에"]},
 	"speed": {4: ["터보 모터", "8번마다 크게 휘몰아 빨아들임"], 8: ["터보 모터 II", "5번마다 크게 휘몰아 빨아들임"]},
-	"partner": {4: ["고양이 수레", "고양이가 모은 모래가 두 배"], 8: ["고양이 굴착대", "고양이도 벽돌을 잘 깸"]},
+	"partner": {4: ["고양이 수레", "고양이가 모은 모래가 두 배"], 8: ["고양이 굴착대", "고양이가 벽돌을 세 배 세게 깸"]},
 	"pour": {4: ["깔때기", "통이 가득 차면 알아서 붓는 속도가 두 배 넘게"], 8: ["컨베이어", "통이 반만 차도 알아서 포대에 담음"]},
 	"shovel": {3: ["넓은 삽날", "삽이 옆 칸까지 같이 팜"], 6: ["황금 삽", "삽으로 판 모래 값 두 배"]},
 }
@@ -1235,7 +1255,7 @@ func bin_capacity() -> float:
 	return floor(500.0 * pow(1.45, level("bin")) * (2.0 if has_skill("compress") else 1.0))
 
 func pour_rate() -> float:           # 통이 비었을 때 초당 붓는 양. 가득 찰수록 무거워서 느려짐
-	return 220.0 * (1.0 + 0.5 * level("pour"))   # 150은 2스테이지쯤 흡입보다 한참 느려 통이 늘 가득(고양이도 쉼)
+	return 220.0 * (1.0 + 0.8 * level("pour"))   # 150은 2스테이지쯤 흡입보다 한참 느려 통이 늘 가득(고양이도 쉼)
 	# 12/16 봇: 3~4장 흡입(속도 Lv8·쌍둥이 노즐 ≈ 초당 670)이 붓기 Lv7(자동 ≈ 300~500)의 1.5~2배라 통이 늘 가득 → 레벨당 0.35 → 0.5
 
 func sand_price() -> float:          # 모래 1 단위 가격
@@ -1245,7 +1265,7 @@ func drill_damage() -> float:
 	return 1.0 + 1.5 * level("drill")
 
 func brick_hp(s: int = stage) -> float:
-	return 4.0 * pow(2.6, s - BRICK_START_STAGE)
+	return 8.0 * pow(2.6, s - BRICK_START_STAGE)     # 12/23: 4는 드릴 Lv0도 한 방이라 드릴 강화가 의미 없었음 → Lv0 네 방, Lv1 두 방, Lv2 한 방
 
 func pyramid_block_hp() -> float:
 	return brick_hp(MAX_STAGE) * 1.8   # 12/22 봇: 1.2면 끝판이 6분 → 드릴 Lv4~5 세 방, Lv6부터 두 방 (업그레이드가 느껴지게).  예전 메모: 0.6이면 드릴 Lv5 한 방 → 끝판 피라미드가 4분이면 끝남(12/16 봇, 3장 14분과 비교) → 두 방
@@ -1260,7 +1280,9 @@ func partner_speed() -> float:
 	return (2.2 + 0.2 * level("partner")) * (2.0 if ult_active == "ult_cats" else 1.0)
 
 func partner_damage() -> float:
-	return drill_damage() * (1.5 if level("partner") >= 8 else 0.5)
+	if level("partner") >= 8:
+		return drill_damage() * 1.5
+	return drill_damage() * 0.5 if has_building("lodge") else 0.0     # 12/23: 벽돌은 드릴 몫, 고양이는 숙소(곡괭이)를 지어야
 
 func cat_count() -> int:
 	return clampi(stage, 1, MAX_CATS)   # 스테이지를 깰 때마다 한 마리씩 늘어남
@@ -1647,7 +1669,7 @@ func save_game() -> void:
 		"sek_affection": sek_affection,
 		"sek_affection_level": sek_affection_level,
 		"seen_comics": seen_comics,
-		"events_seen": events_seen,
+		"events_seen": events_seen, "gallery": gallery,
 		"events_announced": events_announced,
 		"tips_seen": tips_seen,
 		"orders": orders,
@@ -1719,6 +1741,10 @@ func load_game() -> void:
 	sek_affection_level = int(data.get("sek_affection_level", 0))
 	seen_comics = data.get("seen_comics", [])
 	events_seen = data.get("events_seen", [])
+	gallery = data.get("gallery", [])
+	for gid in seen_comics + events_seen:      # 갤러리가 생기기 전 세이브
+		if Comics.has_comic(String(gid)) and not gallery.has(gid):
+			gallery.append(gid)
 	events_announced = data.get("events_announced", [])
 	tips_seen = data.get("tips_seen", [])
 	orders = data.get("orders", [])

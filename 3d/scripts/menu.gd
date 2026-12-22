@@ -5,6 +5,7 @@ extends CanvasLayer
 
 signal start_game
 signal reset_requested
+signal gallery_requested
 signal help_requested
 
 var mode := ""                  # "title" / "pause" / ""
@@ -142,7 +143,7 @@ func _build_title() -> void:
 	title_box.add_child(_w["start"])
 	for c in [_w["start"]]:
 		(c as Control).custom_minimum_size = Vector2(340, 56)
-	for e in [["환경설정", _open_settings.bind("title"), "settings", "gold"], ["나가기", _quit, "exit", "red"]]:
+	for e in [["갤러리", func(): gallery_requested.emit(), "heart", "pink"], ["환경설정", _open_settings.bind("title"), "settings", "gold"], ["나가기", _quit, "exit", "red"]]:
 		var tb := _icon_btn(e[0], e[1], e[2], e[3])
 		tb.custom_minimum_size = Vector2(340, 52)
 		title_box.add_child(tb)
@@ -165,6 +166,7 @@ func _build_pause() -> void:
 	v.add_child(_lab("일시정지", 34, Color(1, 0.8, 0.45)))
 	v.add_child(_icon_btn("계속하기  (ESC)", close_menu, "play", "green"))
 	v.add_child(_icon_btn("도움말  (F1)", _on_help, "info", "blue"))
+	v.add_child(_icon_btn("갤러리", func(): gallery_requested.emit(), "heart", "pink"))
 	v.add_child(_icon_btn("환경설정", _open_settings.bind("pause"), "settings"))
 	v.add_child(_icon_btn("타이틀로", _to_title, "home"))
 	v.add_child(_icon_btn("처음부터 다시 하기", _ask_reset, "trash", "red"))

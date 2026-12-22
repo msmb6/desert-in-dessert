@@ -21,6 +21,7 @@ extends Node3D
 signal absorbed(amount: float, world_pos: Vector3)
 signal sucked_from(points: PackedVector3Array)
 signal block_hit(world_pos: Vector3, broken: bool, color: Color)
+signal block_bounced(world_pos: Vector3)      # 드릴이 아닌 도구가 벽돌·돌에 닿음 (안 깨짐, 12/23)
 signal needle_found(world_pos: Vector3)
 signal pyramid_destroyed
 signal crumbled   # 피라미드 남은 돌이 한꺼번에 무너짐
@@ -246,7 +247,7 @@ func generate(s: int) -> void:
 	if mini_pile:
 		depth_max = 7     # 시험(12/15): 12층이면 산을 고루 파는 사람은 3분이 넘게 걸림 → 7층 + 더 좁게
 	# 벽돌은 3장부터 (12/17: 2장 산에도 벽돌 심이 있어서 2장에 드릴이 열리고, '3장 드릴·벽돌' 순서가 어긋났음)
-	var brick_frac: float = [0.0, 0.0, 0.38, 0.0][clampi(s - 1, 0, 3)]
+	var brick_frac: float = [0.0, 0.0, 0.46, 0.0][clampi(s - 1, 0, 3)]
 	_brick_announced = false
 	needle_done = false
 	_rng.randomize()
@@ -291,6 +292,14 @@ func generate(s: int) -> void:
 			# 모래에 살짝 묻혀 있음 — 예전엔 64층 산 아래 묻혀서 바깥 돌 위에 모래 30층+ → 끝판이 '모래 파기'로 늘어짐(봇 1%에 2분, 12/16)
 			h = sh + 3 + int(round(depth_max * 0.13 * shape + noise.get_noise_2d(x, z) * 1.5))   # 12/18: 꼭대기 위 16층 → 약 11층 (봇 기준 모래만 8분 걷던 것)
 			pyr_left += sh
+			if pd >= PYR_LAYERS:
+				# 12/23 사용자: 3→4장으로 갈수록 벽돌이 많아지게 — 피라미드 둘레에 무너진 벽돌 유적
+				# (종류는 자리로만 정해짐: 저장본엔 solid_type이 없어서 불러올 때 다시 계산됨)
+				st = BRICK
+				var ruin := noise.get_noise_2d(x * 2.2 + 90.0, z * 2.2)
+				if ruin > 0.02 and h > 3:
+					sh = 2 + int(ruin * 14.0)
+					h = sh + 2 + int(depth_max * 0.06 * shape)
 		elif brick_frac > 0.0:
 			# 산 속 아래쪽에 벽돌 덩어리 (가운데일수록 높게, 울퉁불퉁)
 			var core := depth_max * brick_frac * clampf(1.0 - r * 1.6, 0.0, 1.0)
@@ -479,6 +488,8 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 	var found := false
 	var found_pos := Vector3.ZERO
 	var pyr_changed := false
+	var bounced := false
+	var bounce_pos := Vector3.ZERO
 
 	for z in range(z0, z1 + 1):
 		for x in range(x0, x1 + 1):
@@ -489,6 +500,10 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 			if Vector2(p.x, p.z).distance_squared_to(flat) > r2:
 				continue
 			var t := top_type(i)
+			if t != SAND and damage <= 0.0:
+				bounced = true          # 12/23 사용자: 벽돌은 드릴로만 — 청소기·삽은 모래만
+				bounce_pos = p
+				continue
 			if t == SAND:
 				cur[i] -= 1.0          # 경도 1 감소 = 모래 한 번 획득
 				gained += value
@@ -512,7 +527,7 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 						sand_total += 1  # 깨진 벽돌은 그 자리에서 모래가 됨 (나중에 망치 기능으로 바뀔 부분)
 					else:
 						top[i] -= 1      # 돌은 빨려 들어감
-						gained += value * 3.0
+						gained += 3.0 * GameState.player_sand_mult()   # 돌은 드릴로만 깨니 드릴의 낮은 모래 값과 상관없이 제값
 						points.append(p)
 						pyr_left -= 1
 						pyr_changed = true
@@ -525,9 +540,11 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 			_mark_dirty(i)
 			_update_cap(i)
 
+	if bounced:
+		block_bounced.emit(bounce_pos)
 	if pyr_changed:
 		if is_final and pyr_left > 0 and float(pyr_left) <= float(pyr_total) * CRUMBLE_AT:
-			gained += _crumble_rest(value)
+			gained += _crumble_rest(1.0)
 		_pyr_dirty = true    # 최적화(12/21): 흡입할 때마다 밭 전체를 훑던 것 → 꼭대기 높이처럼 0.3초에 한 번 (값은 표시용)
 	progress_changed.emit(progress())
 	if gained > 0.0:
@@ -614,11 +631,12 @@ func _nearest_in(from: Vector3, cx: int, cz: int, win: int) -> Vector3:
 	var x1 := clampi(cx + win, 0, N - 1)
 	var z0 := clampi(cz - win, 0, N - 1)
 	var z1 := clampi(cz + win, 0, N - 1)
+	var cats_brick := GameState.partner_damage() > 0.0
 	var step := 2 if win >= N else 1   # 밭 전체를 볼 땐 절반만
 	for z in range(z0, z1 + 1, step):
 		for x in range(x0, x1 + 1, step):
 			var i := z * N + x
-			if top[i] <= 0 or not diggable(i):
+			if top[i] <= 0 or not diggable(i) or (top_type(i) != SAND and not cats_brick):
 				continue
 			var p := col_pos(i)
 			var s := Vector2(p.x, p.z).distance_to(f) + top[i] * LAYER_H * 0.3

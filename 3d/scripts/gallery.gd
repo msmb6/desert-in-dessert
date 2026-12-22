@@ -1,0 +1,193 @@
+class_name Gallery
+extends CanvasLayer
+## 갤러리 (12/23 사용자): 한 번 본 장면을 다시 보기. 일반 스토리 / 네페르 / 세크메트 / 레일라로 나눔.
+## 첫 화면, 일시정지 메뉴, 업적 창의 '갤러리' 탭에서 열림. 본 기록(GameState.gallery)은 처음부터 다시 해도 유지.
+
+signal play_requested(id: String)
+
+const STORY := [
+	["intro", "사막에서 눈을 뜨다", "게임을 시작하면"],
+	["nefer_meet", "네페르와의 첫 만남", "제사장의 집을 지으면"],
+	["clear_1", "첫 번째 제단", "1장을 끝내면"],
+	["dessert_unlock", "사자 제단의 무희", "사자 제단을 지으면"],
+	["clear_2", "두 번째 제단", "2장을 끝내면"],
+	["clear_3", "세 번째 제단", "3장을 끝내면"],
+	["pyramid", "잠든 피라미드", "4장에 들어서면"],
+	["ending", "설탕 사막", "피라미드를 무너뜨리면"],
+	["ending_sparkle", "반짝이 축제의 끝", "반짝이 축제 회차를 끝내면"],
+	["ending_cats", "고양이 대행진의 끝", "고양이 대행진 회차를 끝내면"],
+	["ending_gold", "황금 모래의 끝", "황금 모래 회차를 끝내면"],
+]
+const TABS := [["story", "일반 스토리", "needle"], ["네페르", "네페르", "nefer"], ["세크메트", "세크메트", "sekhmet"], ["레일라", "레일라", "leila"]]
+
+var tab := "story"
+var cutscene: CanvasLayer = null
+var root := Control.new()
+var grid := GridContainer.new()
+var count_l := Label.new()
+var tab_btns := {}
+
+
+func _ready() -> void:
+	layer = 31        # 메뉴(30) 위. 다시 보는 동안만 만화를 더 위로 올림
+	visible = false
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.05, 0.03, 0.02, 0.82)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(center)
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", UISkin.window("", 22))
+	center.add_child(box)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	box.add_child(v)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	v.add_child(head)
+	for t in TABS:
+		var b := _button(String(t[1]), 18)
+		b.icon = UISkin.icon(String(t[2]))
+		b.add_theme_constant_override("icon_max_width", 26)
+		b.custom_minimum_size = Vector2(150, 44)
+		b.pressed.connect(_set_tab.bind(String(t[0])))
+		head.add_child(b)
+		tab_btns[t[0]] = b
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(sp)
+	count_l.add_theme_font_size_override("font_size", 17)
+	count_l.add_theme_color_override("font_color", UISkin.TEXT_GOLD)
+	head.add_child(count_l)
+	var x := _button("닫기", 16)
+	UISkin.button(x, "red", 16)
+	x.custom_minimum_size = Vector2(80, 44)
+	x.pressed.connect(close)
+	head.add_child(x)
+	var scroll := ScrollContainer.new()
+	UISkin.scroll(scroll)
+	scroll.custom_minimum_size = Vector2(980, 520)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(scroll)
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	scroll.add_child(grid)
+
+
+func _button(text: String, size: int) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	UISkin.button(b, "gold", size)
+	return b
+
+
+func open(which := "") -> void:
+	if which != "":
+		tab = which
+	visible = true
+	_refresh()
+
+
+func close() -> void:
+	visible = false
+
+
+func _set_tab(t: String) -> void:
+	tab = t
+	_refresh()
+
+
+## [id, 제목, 여는 조건] 목록
+func _entries(t: String) -> Array:
+	if t == "story":
+		return STORY
+	var out: Array = []
+	for e in GameState.EVENTS:
+		if e["who"] == t:
+			out.append([e["id"], e["title"], "새 이야기가 기다려요" if GameState.event_unlocked(e) else GameState.event_need_text(e)])
+	return out
+
+
+func _refresh() -> void:
+	for k in tab_btns:
+		UISkin.button(tab_btns[k], "blue" if k == tab else "gold", 18)
+	for c in grid.get_children():
+		c.queue_free()
+	var list := _entries(tab)
+	var seen := 0
+	for e in list:
+		var ok: bool = GameState.gallery.has(e[0])
+		if ok:
+			seen += 1
+		grid.add_child(_card(String(e[0]), String(e[1]), String(e[2]), ok))
+	count_l.text = "%d / %d  " % [seen, list.size()]
+
+
+func _card(id: String, title: String, need: String, ok: bool) -> Control:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(232, 184)
+	b.focus_mode = Control.FOCUS_NONE
+	b.disabled = not ok
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(st, UISkin.card("gold" if st == "hover" else "", 6))
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 8
+	v.offset_right = -8
+	v.offset_top = 8
+	v.offset_bottom = -6
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
+	var pic := TextureRect.new()
+	pic.custom_minimum_size = Vector2(0, 122)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if ok else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.clip_contents = true
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if ok:
+		var path := _thumb(id)
+		if ResourceLoader.exists(path):
+			pic.texture = load(path)
+	else:
+		pic.texture = UISkin.icon("lock")
+		pic.modulate = Color(1, 1, 1, 0.45)
+	v.add_child(pic)
+	var l := Label.new()
+	l.text = title if ok else "???"
+	l.add_theme_font_size_override("font_size", 16)
+	l.add_theme_color_override("font_color", UISkin.TEXT_GOLD if ok else Color(0.7, 0.65, 0.6))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(l)
+	if not ok:
+		var n := Label.new()
+		n.text = need
+		n.add_theme_font_size_override("font_size", 13)
+		n.add_theme_color_override("font_color", Color(0.8, 0.75, 0.68))
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(n)
+	b.pressed.connect(func(): play_requested.emit(id))
+	return b
+
+
+## 장면을 대표하는 그림: 마지막 컷이 아니라 첫 컷
+func _thumb(id: String) -> String:
+	var p: Array = Comics.panels(id)
+	return String(p[0]["image"]) if p.size() > 0 else ""
+
+
+func _input(e: InputEvent) -> void:
+	if visible and not (cutscene and cutscene.visible) and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
+		close()
+		get_viewport().set_input_as_handled()

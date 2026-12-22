@@ -51,6 +51,8 @@ var _cash_cd := 0.0
 var _brick_sfx_cd := 0.0
 var _brick_nag := 0   # 청소기로 벽돌을 붙잡고 있는 횟수 → 드릴 안내
 var menu = preload("res://scripts/menu.gd").new()
+var gallery := Gallery.new()
+var _gallery_replay := false     # 갤러리에서 다시 보는 중 (끝나도 진행·보상 없음)
 var altar = preload("res://scripts/altar_3d.gd").new()   # 모래산 밑바닥 정중앙의 제단
 var sun := DirectionalLight3D.new()
 var _title := true     # 타이틀 화면 중 (뒤에서 산이 천천히 돌아감)
@@ -64,11 +66,11 @@ var _miu_idle := 45.0      # 혼잣말 타이머
 var _was_full := false
 var _field_save_t := 10.0
 var _chest_hit = null      # 지난 프레임에 직접 빨던 지점 (보물상자 열기용)
-var _sparkle_cd := 30.0   # 첫 반짝이는 빨리
+var _sparkle_cd := 90.0
 var _dry_t := 0.0          # 살 수 있는 게 없던 시간
 var _full_n := 0           # 통이 가득 찬 횟수 (미우 잔소리 줄이기)
 var _sparkle_life := 0.0
-const SPARKLE_LIFE := 25.0
+const SPARKLE_LIFE := 40.0
 
 
 ## 테스트용(?trial 주소에서만): 브라우저 콘솔에서 ddHold(true)를 부르면 산을 빙빙 돌며 계속 흡입
@@ -336,6 +338,7 @@ func _ready() -> void:
 	field.absorbed.connect(_on_absorbed)
 	field.sucked_from.connect(_on_sucked_from)
 	field.block_hit.connect(_on_block_hit)
+	field.block_bounced.connect(_on_block_bounced)
 	field.needle_found.connect(_on_needle_found)
 	field.altar_sealed.connect(_on_altar_sealed)
 	field.pyramid_destroyed.connect(_on_pyramid_destroyed)
@@ -351,6 +354,14 @@ func _ready() -> void:
 	hud.menu_requested.connect(_on_menu_button)
 	menu.reset_requested.connect(_on_reset_requested)
 	menu.help_requested.connect(hud.show_help)
+	gallery.cutscene = cutscene
+	add_child(gallery)
+	gallery.play_requested.connect(func(id: String):
+		_gallery_replay = true
+		cutscene.layer = 40
+		cutscene.play(id))
+	menu.gallery_requested.connect(gallery.open)
+	hud.gallery_requested.connect(gallery.open)
 	hud.ult_requested.connect(_use_ult)
 	_set_hose_end.call_deferred()
 	tool = "vacuum" if GameState.has_vacuum() else "shovel"
@@ -654,7 +665,7 @@ func _vacuum_suck(hit: Vector3) -> void:
 		if _turbo_n >= te:
 			_turbo_n = 0
 			turbo = true
-	field.suck(hit, r * (1.8 if turbo else 1.0), GameState.drill_damage(), mult)
+	field.suck(hit, r * (1.8 if turbo else 1.0), 0.0, mult)
 	var offs: Array = []
 	var n := GameState.nozzle_count()
 	if n > 1:
@@ -663,7 +674,7 @@ func _vacuum_suck(hit: Vector3) -> void:
 		right = right.normalized() * r * 1.9
 		offs = [right] if n == 2 else [right, -right]
 		for o in offs:
-			field.suck(hit + o, r * 0.75, GameState.drill_damage(), mult)   # 곁 노즐은 조금 작게
+			field.suck(hit + o, r * 0.75, 0.0, mult)   # 곁 노즐은 조금 작게
 	vacuum.nozzle_offsets = offs
 	if turbo:
 		fx.spawn_puff(Vector3(hit.x, field.surface_height(hit) + 0.2, hit.z), SandField3D.SAND_LIGHT, 6, r * 1.8)
@@ -681,7 +692,7 @@ func _shovel_dig(hit: Vector3) -> void:
 	# 재시험: 1장 삽 0.6(초당 ~30) → 2장 청소기 흡입구 1.0m(초당 ~110, 3배+) — 청소기를 산 뒤 삽은 길 내기용 0.3
 	var val := (0.6 if not GameState.has_vacuum() else 0.3) * (1.5 if GameState.level("shovel") >= 6 else 1.0) * GameState.player_sand_mult()
 	for k in GameState.shovel_hits():
-		field.suck(hit, rad, GameState.drill_damage(), val)   # 벽돌은 드릴 몫
+		field.suck(hit, rad, 0.0, val)   # 벽돌은 드릴 몫
 	fx.spawn_debris(Vector3(hit.x, field.surface_height(hit) + 0.2, hit.z), SandField3D.SAND_LIGHT, 8)
 	Sfx.play("dig", randf_range(0.9, 1.1), -1.0)
 	add_trauma(0.1)
@@ -692,7 +703,7 @@ var _drill_sand_nag := 0
 
 func _drill(hit: Vector3) -> void:
 	vacuum.swing()
-	field.suck(hit, 0.35, GameState.drill_damage() * 4.0, 0.15)
+	field.suck(hit, 0.55 + 0.05 * minf(10.0, GameState.level("drill")), GameState.drill_damage() * 2.0, 0.15)     # 12/23: 벽돌은 드릴로만 깨지니 조금 넓게
 	if randf() < 0.4:
 		fx.spawn_debris(Vector3(hit.x, field.surface_height(hit) + 0.15, hit.z), Color(0.7, 0.45, 0.3), 2)
 	Sfx.play("drill", randf_range(0.95, 1.05), -8.0)
@@ -732,7 +743,7 @@ func _check_shovel_unlock() -> void:
 		GameState.add_stat("drill_card", 1)
 		GameState.save_game()
 		hud.close_window()
-		hud.show_item_card(UISkin.icon("tool_drill"), "새 도구: 드릴!", "C = 드릴 (벽돌·돌을 빠르게 부숨, 모래는 거의 안 나옴)", Color(1.0, 0.85, 0.35))
+		hud.show_item_card(UISkin.icon("tool_drill"), "새 도구: 드릴!", "벽돌·돌 = 드릴 (C) · 모래 = 청소기 (Z)", Color(1.0, 0.85, 0.35))
 		miu_say("drill_new", "드릴이다냥! 벽돌이 나오면 C키로 바꿔 드르륵이다냥!", true)
 		Sfx.play("jingle_rare", 1.0, -2.0)
 		hud.set_tool(tool)
@@ -913,6 +924,12 @@ func _check_new_events(delta: float) -> void:
 
 
 func _on_comic_finished(id: String) -> void:
+	if _gallery_replay:
+		_gallery_replay = false
+		cutscene.layer = 20
+		return
+	if not GameState.gallery.has(id):
+		GameState.gallery.append(id)
 	if id.begins_with("ev_"):
 		_set_blocked(false)
 		if GameState.finish_event(id):
@@ -1190,12 +1207,25 @@ func _on_block_hit(at: Vector3, broken: bool, color: Color) -> void:
 			Sfx.play("brick", randf_range(0.9, 1.1), -3.0 if mine else -12.0)
 		if mine:
 			add_trauma(0.12)
-	# 청소기로 벽돌만 계속 긁고 있으면 드릴을 알려 줌 (한 번)
-	if tool == "vacuum" and GameState.drill_unlocked and _holding \
-			and Vector2(at.x - vacuum.global_position.x, at.z - vacuum.global_position.z).length() < GameState.suction_radius() + 1.0:
-		_brick_nag += 1
-		if _brick_nag == 40:
-			miu_say("drill_hint", ("피라미드 돌엔" if field.is_final else "벽돌엔") + " 드릴(C)이 훨씬 빠르다냥!", true)
+
+
+## 청소기·삽이 벽돌·돌에 닿음: 안 깨지고 '팅' — 왜 안 파지는지 바로 알게 (12/23)
+var _bounce_cd := 0.0
+func _on_block_bounced(at: Vector3) -> void:
+	if not _holding or tool == "drill" or _clock < _bounce_cd \
+			or Vector2(at.x - vacuum.global_position.x, at.z - vacuum.global_position.z).length() > GameState.suction_radius() + 1.0:
+		return
+	_bounce_cd = _clock + 0.35
+	fx.spawn_debris(at + Vector3(0, 0.15, 0), Color(1.0, 0.85, 0.5), 3)
+	Sfx.play("brick", randf_range(1.7, 1.9), -13.0)
+	_brick_nag += 1
+	if _brick_nag % 60 == 6:
+		var ci := field.index_at(at)
+		var what := "피라미드 돌은" if ci >= 0 and field.top_type(ci) == SandField3D.STONE else "벽돌은"
+		if GameState.drill_unlocked:
+			miu_say("", what + " 청소기로 안 된다냥! 드릴(C)로 깨라냥!", true)
+		else:
+			miu_say("", what + " 너무 딱딱하다냥. 레일라 상점에서 드릴을 사 오자냥!", true)
 
 
 func _on_built(pad: int) -> void:
@@ -1317,7 +1347,7 @@ func _feature_tips() -> Array:
 		["help", G.has_building("research") and G.tips_seen.has("research"),
 			"막히면 언제든", "F1 또는 ESC 메뉴의 '도움말'.", "help", "도움말 보기"],
 		["bricks", G.drill_unlocked,     # 예전엔 stage>=3이면 '이미 써 봄'으로 처리돼 한 번도 안 떴음 (12/18)
-			"벽돌 층", "벽돌은 드릴(C)로 빨리 깨져요.", "workbench", "업그레이드 보기"],
+			"벽돌 층", "벽돌은 드릴(C)로만 깨져요.", "workbench", "업그레이드 보기"],
 		["kiln", false,     # 12/23: 바로 위 할 일 카드(용광로 짓기 부탁)와 같은 말이라 뺌
 			"용광로를 지을 수 있어요", "포대로 히로인 선물을 구워요.", "build", "건설 열기"],
 		["craft", false,
@@ -1541,6 +1571,7 @@ const QUESTS := {
 	3: [
 		{"id": "s3_buy", "text": "레일라 상점에서 '드릴' 사기", "icon": "tool_drill", "kind": "goods", "key": "drill", "target": "merchant"},
 		{"id": "s3_drill", "text": "가운데 벽돌을 드릴(C)로 40개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 40},
+		{"id": "s3_lodge", "text": "건설에서 '탐험대 숙소' 짓기", "icon": "cat", "kind": "build", "key": "lodge", "target": "build"},
 		{"id": "s3_clear", "text": "모래산을 55% 치우기", "icon": "sand", "kind": "progress", "n": 0.55},
 		# 12/18: '흡입 속도 Lv7'(4만)은 수입 +175/초 무렵이라 몇 분씩 기다리기만 하는 부탁이었음 → 직접 하는 부탁으로.
 		# (보물상자는 안 됨: 부탁을 다 해야 제단이 깨어나는데 상자는 위치·남은 개수가 운이라 막힐 수 있음 — 봇이 실제로 막힘)
@@ -1550,7 +1581,7 @@ const QUESTS := {
 	4: [
 		{"id": "s4_blocks", "text": "피라미드 돌 300개 부수기", "icon": "tool_drill", "kind": "stat", "key": "pyr_blocks", "n": 300, "need": "open"},
 		{"id": "s4_ult", "text": "필살기(R) 2번 쓰기", "icon": "ult", "kind": "stat", "key": "ults", "n": 2, "need": "open"},
-		{"id": "s4_sparkle", "text": "반짝이 2개 줍기", "icon": "pearl", "kind": "stat", "key": "sparkles", "n": 2, "need": "open"},   # 피라미드 산엔 보물상자가 없음
+		{"id": "s4_bricks", "text": "둘레 유적 벽돌 100개 부수기", "icon": "tool_drill", "kind": "stat", "key": "bricks", "n": 100, "need": "open"},
 	],
 }
 
@@ -1640,11 +1671,11 @@ func _goal_text() -> String:
 func _update_sparkle(delta: float) -> void:
 	if input_blocked or dessert.visible:
 		return
-	# 살 게 하나도 없는 구간이 45초 넘으면 반짝이가 3배 빨리 옴 (긴 대기 구간을 반짝이로 메우기 — 리텐션 학습 12/17)
+	# 12/23 사용자: 너무 자주 나옴 → 드물게(3~5분), 대신 하나하나 크게. 대기 구간 3배 가속도 뺌
 	var can := GameState.any_affordable("workbench") or GameState.any_affordable("merchant") or GameState.any_affordable("sack")
 	_dry_t = 0.0 if can else _dry_t + delta
 	if sparkle == null:
-		_sparkle_cd -= delta * (3.0 if _dry_t > 45.0 else 1.0)
+		_sparkle_cd -= delta
 		if _sparkle_cd <= 0.0:
 			_spawn_sparkle()
 		return
@@ -1660,7 +1691,7 @@ func _update_sparkle(delta: float) -> void:
 
 
 func _spawn_sparkle() -> void:
-	_sparkle_cd = randf_range(50.0, 100.0) * (0.5 if GameState.loop_rule() == "sparkle" else 1.0)
+	_sparkle_cd = randf_range(180.0, 300.0) * (0.5 if GameState.loop_rule() == "sparkle" else 1.0)
 	var h := SandField3D.half() * 0.9
 	for k in 40:
 		var p := Vector3(randf_range(-h, h), 0.0, randf_range(-h, h))
@@ -1732,18 +1763,18 @@ func _try_collect_sparkle(at: Vector3) -> void:
 		GameState.frenzy_left = GameState.FRENZY_TIME
 		hud.show_banner("반짝이!  모래 광풍 — %d초 동안 모래 ×3" % int(GameState.FRENZY_TIME))
 	elif roll == 1 and GameState.equipped_ult != "" and GameState.ult_active == "" and GameState.ult_gauge < 1.0:
-		GameState.ult_gauge = minf(1.0, GameState.ult_gauge + 0.5)
+		GameState.ult_gauge = minf(1.0, GameState.ult_gauge + 1.0)
 		GameState.ult_changed.emit()
-		hud.show_banner("반짝이!  필살기 게이지 +50%")
+		hud.show_banner("반짝이!  필살기 게이지 가득!")
 	elif roll == 2:
-		GameState.sacks += 3
-		GameState.add_stat("sacks", 3)
-		hud.show_banner("반짝이!  포대 +3")
+		GameState.pearls += 2
+		GameState.pearls_changed.emit()
+		hud.show_banner("반짝이!  사막 진주 +2")
 	else:
 		var sum := 0.0
 		for e in _rate_window:
 			sum += float(e[1])
-		var gain := maxf(GameState.stage_value() * 0.003, sum / 5.0 * 12.0)   # 12/22: 판매 30초치 → 12초치 (또는 산 값의 0.5%)
+		var gain := maxf(GameState.stage_value() * 0.015, sum / 5.0 * 60.0)   # 12/22: 판매 30초치 → 12초치 (또는 산 값의 0.5%)
 		GameState.add_money(gain)
 		hud.show_banner("반짝이!  돈 +%s" % GameState.fmt(gain))
 

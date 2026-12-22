@@ -31,6 +31,7 @@ var pad_research: Array = []  # 연구 책상 모델
 var pad_kilns: Array = []     # 용광로 모델
 var pad_crafts: Array = []    # 공방 모델
 var pad_priest: Array = []    # 제사장의 집 (네페르)
+var pad_lodge: Array = []     # 탐험대 숙소 (고양이들)
 var pad_lion: Array = []      # 사자 제단 (세크메트)
 var pad_fires: Array = []
 var pad_fire_mats: Array = []
@@ -102,6 +103,17 @@ func _tor(parent: Node3D, inner: float, outer: float, pos: Vector3, mat: Materia
 
 
 ## AI(ComfyUI Hunyuan3D)로 만든 모델 넣기: 정점 색 재질, 크기·돌림·위치. 파일이 없으면 false
+func _prop(parent: Node3D, file: String, scl: float, yaw: float, pos: Vector3) -> void:
+	var path := "res://assets/models/" + file
+	if not ResourceLoader.exists(path):
+		return
+	var m: Node3D = (load(path) as PackedScene).instantiate()
+	m.scale = Vector3.ONE * scl
+	m.rotation_degrees = Vector3(0, yaw, 0)
+	m.position = pos
+	parent.add_child(m)
+
+
 func _ai_model(parent: Node3D, path: String, scl: float, yaw: float, pos: Vector3) -> bool:
 	if not ResourceLoader.exists(path):
 		return false
@@ -594,6 +606,17 @@ func _ready() -> void:
 				_cyl(ln, 0.0, 0.11, 0.28, Vector3(x, 0.92, 0.55), fl)
 		ln.visible = false
 		pad_lion.append(ln)
+
+		# 탐험대 숙소: 천막 + 장작 + 삽 + 발바닥 깃발
+		var lg := Node3D.new()
+		pad.add_child(lg)
+		_prop(lg, "tent_detailedOpen.glb", 2.6, 0.0, Vector3(-0.1, 0.1, -0.1))
+		_prop(lg, "log_stack.glb", 1.5, 70.0, Vector3(1.05, 0.1, 0.35))
+		_prop(lg, "shovel.gltf", 1.3, 30.0, Vector3(-1.05, 0.12, 0.75))
+		_cyl(lg, 0.03, 0.03, 2.3, Vector3(0.95, 1.2, -0.7), _mat(Color(0.45, 0.3, 0.16)))
+		_box(lg, Vector3(0.62, 0.4, 0.04), Vector3(1.27, 2.1, -0.7), _mat(Color(0.95, 0.5, 0.2)))
+		lg.visible = false
+		pad_lodge.append(lg)
 	_bake_all()
 
 
@@ -602,7 +625,7 @@ func _bake_all() -> void:
 	# 부지의 건물 모양(빈 부지·연구 책상·용광로…)은 보였다 숨었다 하니 각각 따로 합치고, 부지 바닥 합칠 땐 빼 둠
 	# (12/17 버그: 같이 합쳐서 새 게임인데 부지 다섯 곳에 용광로가 다 보였음)
 	var skip: Array = sack_meshes.duplicate()
-	for arr in [pad_empty, pad_research, pad_kilns, pad_crafts, pad_priest, pad_lion]:
+	for arr in [pad_empty, pad_research, pad_kilns, pad_crafts, pad_priest, pad_lion, pad_lodge]:
 		for n in arr:
 			MeshBaker.bake(n as Node3D, sack_meshes)
 			skip.append(n)
@@ -697,6 +720,7 @@ func _process_body(delta: float) -> void:
 		(pad_crafts[i] as Node3D).visible = type == "craft"
 		(pad_priest[i] as Node3D).visible = type == "priest"
 		(pad_lion[i] as Node3D).visible = type == "lion"
+		(pad_lodge[i] as Node3D).visible = type == "lodge"
 		(pad_fire_mats[i] as StandardMaterial3D).emission_energy_multiplier = (1.8 + sin(_t * 12.0 + i) * 0.6) if working else 0.3
 		var l: Label3D = labels["pad:%d" % i]
 		var pk := "pad:%d" % i
@@ -704,6 +728,7 @@ func _process_body(delta: float) -> void:
 			"research": l.text = "연구 책상"
 			"priest": l.text = "제사장의 집"
 			"lion": l.text = "사자 제단"
+			"lodge": l.text = "탐험대 숙소"
 			"kiln": l.text = "용광로" + ("\n굽는 중…" if working else "")
 			"craft": l.text = "공방" + ("\n만드는 중…" if crafting else "")
 			_: l.text = "건설" if (not first_empty_done and _can_build_any()) else ""   # 빈 부지 이름표는 지을 수 있는 첫 칸에만 (겹침 방지)
@@ -711,6 +736,7 @@ func _process_body(delta: float) -> void:
 			"research": _icon(pk, "skill", GameState.skill_points > 0)
 			"priest": _icon(pk, "nefer", false)
 			"lion": _icon(pk, "sekhmet", false)
+			"lodge": _icon(pk, "miu", false)
 			"kiln": _icon(pk, "glass", GameState.any_affordable("kiln"))
 			"craft": _icon(pk, "dessert", GameState.any_affordable("craft"))
 			_:
