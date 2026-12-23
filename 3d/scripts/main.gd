@@ -404,7 +404,7 @@ func _on_test_info(_args: Array) -> void:
 		"prof": _prof_read(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks"), "sand": GameState.stat("sand"), "orders": GameState.stat("orders"), "ults": GameState.stat("ults"), "chests": GameState.stat("chests"), "sparkles": GameState.stat("sparkles"), "topics": GameState.topics},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
-		"prog": field.progress(), "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "wins": _open_wins(), "talkn": GameState.stat("talks"), "stuck": _stuck_cd, "snd": Sfx.counts, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
+		"prog": field.progress(), "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "wins": _open_wins(), "talkn": GameState.stat("talks"), "stuck": _stuck_cd, "snd": Sfx.counts, "boot": GameState.boot_marks, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
 
 
@@ -436,18 +436,38 @@ func _tell_web_ready() -> void:
 	JavaScriptBridge.eval("window.ddIsReady = true; if (window.ddReady) window.ddReady();", true)
 
 
+## 마우스를 올리면 뜨는 설명 글상자 모양 (예전엔 assets/ui/theme.tres를 프로젝트 설정에 뒀는데, 엔진이 그림보다 먼저 읽어 콘솔에 경고가 떴음)
+func _tooltip_theme() -> void:
+	var th := ThemeDB.get_default_theme()
+	var sb := StyleBoxTexture.new()
+	sb.texture = UISkin.tex("card")
+	sb.set_texture_margin_all(10.0)
+	sb.content_margin_left = 10.0
+	sb.content_margin_right = 10.0
+	sb.content_margin_top = 6.0
+	sb.content_margin_bottom = 8.0
+	th.set_stylebox("panel", "TooltipPanel", sb)
+	th.set_color("font_color", "TooltipLabel", Color(1, 0.95, 0.85))
+	th.set_font_size("font_size", "TooltipLabel", 14)
+
+
 func _ready() -> void:
+	GameState.mark("main 시작")
+	_tooltip_theme()
 	_setup_test_hook()
 	_tell_web_ready.call_deferred()
 	_build_world()
+	GameState.mark("세계")
 	add_child(field)
 	add_child(altar)
 	add_child(vacuum)
 	add_child(fx)
 	add_child(economy)
 	add_child(workshop)
+	GameState.mark("밭·작업장")
 	add_child(menu)   # hud보다 먼저 넣어야 ESC가 hud(창 닫기) → 메뉴 순서로 전달됨
 	add_child(hud)
+	GameState.mark("hud")
 	hud.economy = economy
 	workshop.clicked.connect(hud.open_window)
 	add_child(dessert)
@@ -459,6 +479,7 @@ func _ready() -> void:
 	hud.suck_lock_toggled.connect(_toggle_suck_lock)
 	hud.event_requested.connect(play_event)
 	add_child(cutscene)
+	GameState.mark("디저트")
 	GameState.sold.connect(_on_sold)
 
 	field.absorbed.connect(_on_absorbed)
@@ -482,6 +503,7 @@ func _ready() -> void:
 	menu.help_requested.connect(hud.show_help)
 	gallery.cutscene = cutscene
 	add_child(gallery)
+	GameState.mark("갤러리")
 	gallery.play_requested.connect(func(id: String):
 		_gallery_replay = true
 		cutscene.layer = 40
@@ -512,7 +534,9 @@ func _ready() -> void:
 		GameState.stage += 1
 		GameState.save_game()
 	start_stage()
+	GameState.mark("산")
 	menu.show_title()
+	GameState.mark("끝")
 
 
 func _on_title_start() -> void:

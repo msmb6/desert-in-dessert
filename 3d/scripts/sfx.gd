@@ -69,6 +69,7 @@ var _combo_t := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	GameState.mark("sfx 시작")
 	streams["pickup"] = _tone([1318.5, 1975.5], 0.12, 0.004, 32.0, 0.0, [1.0, 0.35])
 	streams["brick"] = _thud()
 	streams["cash"] = _cash()
@@ -81,6 +82,7 @@ func _ready() -> void:
 	streams["dig"] = _dig()
 	streams["clink"] = _clink()
 	streams["drill"] = _drill_buzz()
+	GameState.mark("sfx 합성")
 	for name in streams.keys():
 		var path := "res://assets/sfx/%s.wav" % name
 		if ResourceLoader.exists(path):
@@ -108,6 +110,7 @@ func _ready() -> void:
 	add_child(_sand)
 	GameState.settings_changed.connect(apply_volume)
 	apply_volume()
+	GameState.mark("sfx 끝")
 
 
 ## 배경 음악 (12/23 학습: 같은 곡을 네 번 연달아 들으면 질림. 1~3장 30분 내내 91초 곡 하나만 돌고 있었음)

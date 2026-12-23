@@ -661,7 +661,15 @@ func file_path(p: String) -> String:
 	return p.replace("user://", _sandbox_prefix) if sandbox else p
 
 
+## 시험용: 켤 때 걸린 시간 재기 [이름, 켜진 뒤 ms]
+var boot_marks: Array = []
+
+func mark(name: String) -> void:
+	boot_marks.append([name, Time.get_ticks_msec()])
+
+
 func _ready() -> void:
+	mark("state")
 	process_mode = Node.PROCESS_MODE_ALWAYS      # 일시정지 중에도 미뤄 둔 저장이 나가게
 	_detect_sandbox()
 	for k in UPGRADES:
