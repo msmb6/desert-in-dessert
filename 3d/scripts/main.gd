@@ -205,6 +205,9 @@ func _on_test_do(args: Array) -> void:
 		"next":      # 무한 모드에서 다음 모래산 부르기
 			if GameState.resting:
 				_new_game_plus()
+		"rest":      # 디버그만: 엔딩 뒤 쉬는 사막으로
+			if GameState.debug:
+				_enter_rest()
 		"start":     # 시험용: 첫 화면에서 시작
 			if _title:
 				menu._on_start()
@@ -288,6 +291,10 @@ func _on_test_do(args: Array) -> void:
 					_on_needle_found(Vector3(0.0, 0.5, 0.0))
 				else:
 					_photo_then(func(): _set_blocked(false))
+		"needle":  # 시험용: 이 산의 제단을 찾은 것으로 (?trial·?debug에서만 불림)
+			if not input_blocked:
+				_on_needle_found(Vector3(0.0, 0.5, 0.0))
+		"reset": _on_reset_requested()     # '처음부터 다시?' 창 (메뉴에서 누른 것과 같음)
 		"hearts":  # 디버그만: 호감도·주문·고양이를 채우고 엔딩 본 것으로 (새 이야기 조건 확인)
 			if GameState.debug:
 				GameState.game_cleared = true
@@ -405,7 +412,7 @@ func _on_test_info(_args: Array) -> void:
 		"prof": _prof_read(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks"), "sand": GameState.stat("sand"), "orders": GameState.stat("orders"), "ults": GameState.stat("ults"), "chests": GameState.stat("chests"), "sparkles": GameState.stat("sparkles"), "topics": GameState.topics},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
-		"prog": field.progress(), "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "wins": _open_wins(), "intro": _intro_t, "hov": str(get_viewport().gui_get_hovered_control().get_path()) if get_viewport().gui_get_hovered_control() else "", "talkn": GameState.stat("talks"), "stuck": _stuck_cd, "snd": Sfx.counts, "photos": GameState.photo_count(), "boot": GameState.boot_marks, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
+		"prog": field.progress(), "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "wins": _open_wins(), "intro": _intro_t, "hov": str(get_viewport().gui_get_hovered_control().get_path()) if get_viewport().gui_get_hovered_control() else "", "talkn": GameState.stat("talks"), "stuck": _stuck_cd, "snd": Sfx.counts, "photos": GameState.photo_count(), "cam": [cam_dist, cam_yaw], "mini": field.mini_pile, "lock": _suck_lock, "boot": GameState.boot_marks, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
 
 
@@ -1354,8 +1361,15 @@ func _on_reset_requested() -> void:
 
 
 func _do_reset() -> void:
-	GameState.reset_all()
 	SandField3D.clear_save()
+	GameState.reset_all()
+	GameState.save_now()      # 바로 새로고침해도 초기화된 채로 (자동 작업 68)
+	_events_announced = {}
+	_miu_said = {}
+	_tool_before_storm = ""
+	_suck_lock = false
+	hud.suck_lock = false
+	set_tool("shovel")
 	_set_blocked(false)
 	start_stage()
 
@@ -1631,15 +1645,15 @@ func _update_guide() -> void:
 	var tut_on := bool(G.settings.get("tutorial", true)) and G.stage < 2 and G.loop <= 1
 	# 통이 가득 차면 무엇보다 먼저 알려 줌
 	# (단, 통 비우기를 이미 배운 튜토리얼 3~5단계에선 단계 안내를 덮지 않음 — 모래 통 안에 "가득 참!"이 따로 보임)
-	var learning := tut_on and G.stat("sacks") >= 1.0 and G.level("shovel") < 1
+	var learning := tut_on and G.run_stat("sacks") >= 1.0 and G.level("shovel") < 1
 	# 익숙해진 뒤(포대 5개 이상)엔 할 일 카드를 덮지 않음 — 통 안의 '가득! 누르기'로 충분 (부탁이 자꾸 가려졌음, 12/15)
-	if economy.is_full() and not economy.pouring and not learning and G.stat("sacks") < 5.0 and not G.resting:
+	if economy.is_full() and not economy.pouring and not learning and G.run_stat("sacks") < 5.0 and not G.resting:
 		_update_altar_marker(not tut_on or G.level("shovel") >= 1)
-		if G.stat("sacks") < 10.0:     # 화살표는 처음 몇 번만 (익숙해지면 잔소리)
+		if G.run_stat("sacks") < 10.0:     # 화살표는 처음 몇 번만 (익숙해지면 잔소리)
 			hud.set_pointer_target("bin")
 		else:
 			hud.set_pointer(Vector2.ZERO, "")
-		hud.set_guide("미우: 할 일", "모래 통이 가득! 눌러서 기계에 부으세요.", -1.0, "bin", G.stat("sacks") < 3.0 or (tut_on and G.level("shovel") < 1), "sack")
+		hud.set_guide("미우: 할 일", "모래 통이 가득! 눌러서 기계에 부으세요.", -1.0, "bin", G.run_stat("sacks") < 3.0 or (tut_on and G.level("shovel") < 1), "sack")
 		return
 	var step := 0
 	var text := ""
@@ -1647,11 +1661,11 @@ func _update_guide() -> void:
 	var target := ""
 	if not tut_on:
 		pass
-	elif G.stat("sand") < 300.0:
+	elif G.run_stat("sand") < 300.0:
 		step = 1
 		text = "누른 채로 모래산을 삽으로 파기!"
-		prog = G.stat("sand") / 300.0
-	elif G.stat("sacks") < 1.0 and G.total_sales <= 0.0:
+		prog = G.run_stat("sand") / 300.0
+	elif G.run_stat("sacks") < 1.0 and G.total_sales <= 0.0:
 		step = 2
 		text = "모래 통을 눌러 기계에 붓기"
 		prog = G.sack_fill / maxf(1.0, G.sack_size())

@@ -30,6 +30,9 @@ HEAD="${S%%"$A"*}"; REST="${S#*"$A"}"; TAIL="${REST#*"$B"}"
 [ "$HEAD" != "$S" ] && [ "$TAIL" != "$REST" ] || { echo "patch_web: 저장 동기화를 못 찾음"; exit 1; }
 printf '%s\n' "$HEAD$NEW$B$TAIL" > "$F"
 grep -q 'save retry' "$F" || { echo "patch_web: 저장 동기화를 못 바꿈"; exit 1; }
+# 저장소로 옮기는 중에 파일이 지워지면(초기화·다음 산) 그 파일만 건너뜀. 예전엔 나머지까지 통째로 실패했음 (자동 작업 68)
+sed -i 's/IDBFS\.loadLocalEntry(path,(err,entry)=>{if(err)return done(err);/IDBFS.loadLocalEntry(path,(err,entry)=>{if(err)return err.errno===44?undefined:done(err);/' "$F"
+grep -q 'err.errno===44?undefined' "$F" || { echo "patch_web: loadLocalEntry를 못 찾음"; exit 1; }
 # 불러오는 화면의 히로인 그림 (web/shell.html)
 cp -r "$(dirname "$0")/../web/loading" "$1/"
 echo "patch_web: ok"

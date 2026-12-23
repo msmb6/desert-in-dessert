@@ -1993,6 +1993,8 @@ func load_game() -> void:
 	shovel_unlocked = true     # 12/15: 삽으로 시작
 	drill_unlocked = bool(data.get("drill_unlocked", stage >= 3 or loop > 1))
 	stats = data.get("stats", {})
+	for s in range(stage + 1, MAX_STAGE + 1):     # 예전에 '처음부터'를 누른 세이브에 남은 표시 (아직 안 간 산인데 보상을 받은 것으로 됨)
+		stats.erase("needle_paid_%d_%d" % [s, loop])
 	achieved = data.get("achieved", [])
 	claimed = data.get("claimed", [])
 	pearls = int(data.get("pearls", 0))
@@ -2030,6 +2032,11 @@ func load_game() -> void:
 	ult_gauge = clampf(float(data.get("ult_gauge", 0.0)), 0.0, 1.0)
 	last_seen = float(data.get("last_seen", 0.0))
 	dex = data.get("dex", {})
+
+
+## '처음부터' 뒤로 이번 판에서 센 양 (모래·포대)
+func run_stat(k: String) -> float:
+	return stat(k) - stat("q_from_" + k)
 
 
 func reset_all() -> void:
@@ -2074,8 +2081,15 @@ func reset_all() -> void:
 	# 업적·진주·복장은 처음부터 해도 유지
 	# 단, 미우의 부탁 진행(q_*)과 부탁이 세는 횟수는 판마다 새로 — 남아 있으면 처음부터 해도 부탁이 다 끝난 걸로 쳐서 제단 문이 바로 열림 (12/16)
 	for k in stats.keys():
-		if String(k).begins_with("q_") or k in ["talks", "crafts", "bricks", "ults", "vacuum_card", "drill_card", "stage_start", "stage_start_for"]:
+		# needle_paid_*: '이 산의 보상은 받았음' 표시 — 남아 있으면 새로고침할 때 1단계를 건너뛰고, 다시 깬 산의 보상도 0이 됨 (자동 작업 68)
+		if String(k).begins_with("q_") or String(k).begins_with("needle_paid_") \
+				or k in ["talks", "crafts", "bricks", "ults", "vacuum_card", "drill_card", "stage_start", "stage_start_for"]:
 			stats.erase(k)
+	# 업적용 누적 숫자는 그대로 두고, 이번 판에서 센 양을 알 수 있게 시작값을 적어 둠 (첫 안내가 '포대 팔기'부터 시작하던 것)
+	for k in ["sand", "sacks"]:
+		stats["q_from_" + k] = stat(k)
+	stats["loop_start"] = stat("playtime")     # 엔딩의 '걸린 시간'이 지난 판까지 더해지지 않게
+	events_announced = []
 	save_game()
 	money_changed.emit(money)
 	upgrades_changed.emit()
