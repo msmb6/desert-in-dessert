@@ -13,7 +13,7 @@ sed -i 's/getNewId:table=>{var ret=GL\.counter++;for(var i=table\.length;i<ret;i
 grep -q 'table.ddNext=i+1' "$F" || { echo "patch_web: getNewId를 못 찾음"; exit 1; }
 # 저장 파일 동기화: 쓰는 중에 또 저장하면 그건 통째로 버려졌고("Already syncing!"), 실패하면 다시 안 했음
 # → 겹치면 끝난 뒤 한 번 더, 실패하면 1.5초 뒤 다시 (최대 5번) (12/23 자동 작업 1·2)
-# 그리고 저장소 연결이 끊겨 답이 아예 안 오면 영영 "쓰는 중"에 갇히던 것 → 8초 기다린 뒤 연결을 새로 열고 다시
+# 그리고 저장소 연결이 끊겨 답이 아예 안 오면 영영 "쓰는 중"에 갇히던 것 → 20초(아주 느린 컴퓨터는 정상인데도 몇 초 걸림) 기다린 뒤 연결을 새로 열고 다시
 python3 -I - "$F" <<'PY'
 import sys
 p = sys.argv[1]
@@ -27,7 +27,7 @@ let over=false;const finish=function(error){if(over)return;over=true;clearTimeou
 if(error){Object.keys(IDBFS.dbs).forEach(function(k){try{IDBFS.dbs[k].close()}catch(e){}delete IDBFS.dbs[k]});
 GodotFS._fails=(GodotFS._fails||0)+1;if(GodotFS._fails<=5){console.warn("save retry "+GodotFS._fails+": "+(error.message||error.name||error));setTimeout(function(){GodotFS.sync()},1500)}else{GodotFS._fails=0;GodotRuntime.error("Failed to save IDB file system: "+(error.message||error.name||error))}}
 else{GodotFS._fails=0;if(GodotFS._again){GodotFS._again=false;GodotFS.sync()}}};
-const timer=setTimeout(function(){if(!over){FS.syncFSRequests=Math.max(0,FS.syncFSRequests-1);finish({message:"no answer"})}},8000);
+const timer=setTimeout(function(){if(!over){FS.syncFSRequests=Math.max(0,FS.syncFSRequests-1);finish({message:"no answer"})}},20000);
 window.ddSync=GodotFS.sync;try{FS.syncfs(false,finish)}catch(e){finish(e)}})"""
 open(p, "w", encoding="utf-8").write(s[:a] + new + s[b:])
 PY

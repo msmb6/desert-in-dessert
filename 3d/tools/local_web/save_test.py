@@ -18,10 +18,19 @@ async def main():
         d=json.loads(await pg.evaluate(IDB,'debug_save.json')); chk('1 최신 상태가 저장됨',d['levels']['bin']==lv,(d['levels']['bin'],lv))
         # 실패시키기
         await pg.evaluate("window.__o=IDBDatabase.prototype.transaction;window.__n=0;IDBDatabase.prototype.transaction=function(...a){if(a[1]==='readwrite'&&window.__n<2){window.__n++;if(window.__n==1)throw new Error('시험 실패');const t=window.__o.apply(this,a);setTimeout(()=>{try{t.abort()}catch(e){}},0);return t}return window.__o.apply(this,a)};0")
-        await pg.evaluate("ddDo('buy:pour')"); await asyncio.sleep(16); i=await info(pg); d=json.loads(await pg.evaluate(IDB,'debug_save.json')); chk('2 두 번 실패해도 다시 저장됨',await pg.evaluate('__n')==2 and d['levels']['pour']==i['lv']['pour'],(await pg.evaluate('__n'),d['levels']['pour'],i['lv']['pour']))
+        await pg.evaluate("ddDo('buy:pour')"); i=await info(pg)
+        for _ in range(50):
+            d=json.loads(await pg.evaluate(IDB,'debug_save.json'))
+            if d['levels']['pour']==i['lv']['pour']: break
+            await asyncio.sleep(1)
+        chk('2 두 번 실패해도 다시 저장됨',await pg.evaluate('__n')==2 and d['levels']['pour']==i['lv']['pour'],(await pg.evaluate('__n'),d['levels']['pour'],i['lv']['pour']))
         # 숨김
-        await asyncio.sleep(1.5); await pg.evaluate("ddDo('buy:partner');Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));0"); await asyncio.sleep(1)
-        i=await info(pg); d=json.loads(await pg.evaluate(IDB,'debug_save.json')); chk('3 숨기자마자 저장',d['levels']['partner']==i['lv']['partner'],(d['levels']['partner'],i['lv']['partner']))
+        await asyncio.sleep(1.5); await pg.evaluate("ddDo('buy:partner');Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));0"); i=await info(pg)
+        for _ in range(12):
+            d=json.loads(await pg.evaluate(IDB,'debug_save.json'))
+            if d['levels']['partner']==i['lv']['partner']: break
+            await asyncio.sleep(1)
+        d=json.loads(await pg.evaluate(IDB,'debug_save.json')); chk('3 숨기자마자 저장',d['levels']['partner']==i['lv']['partner'],(d['levels']['partner'],i['lv']['partner']))
         bak=await pg.evaluate(IDB,'debug_save.json.bak'); chk('4 직전 저장이 있음',bak is not None)
         full=await pg.evaluate(IDB,'debug_save.json'); await pg.goto('about:blank'); await pg.goto(f'http://127.0.0.1:{sys.argv[2]}/index.icon.png')
         await pg.evaluate(PUT,['debug_save.json',full[:len(full)//2]]); await go(); i=await info(pg); chk('4 깨진 저장이어도 진행이 남음',any('[save]' in l for l in logs) and abs(i['sacks']-json.loads(bak)['sacks'])<30 and json.loads(bak)['sacks']>0,(i['sacks'],json.loads(bak)['sacks'])); print([l for l in logs if '[save]' in l])
