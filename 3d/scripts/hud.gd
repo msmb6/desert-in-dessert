@@ -536,6 +536,7 @@ func refresh() -> void:
 
 
 func _process(delta: float) -> void:
+	_tick_thumbs()
 	var _pt0 := Time.get_ticks_usec()   # 시험용 프레임 시간 측정 (12/17)
 	_process_body(delta)
 	GameState.prof_add("hud", _pt0)
@@ -2808,34 +2809,62 @@ func _refresh_achievements() -> void:
 				else:
 					desc = "업적 '%s' 보상을 받으면 해금" % GameState.costume_source(id)
 					btn = "잠김"
-				var th: Texture2D = null
+				var th := ""
 				var tt := Color(1, 1, 1)
 				if target == "cat":
 					var cp := "res://assets/partner/outfits/%s_1.png" % id
 					if ResourceLoader.exists(cp):
-						th = load(cp)
+						th = cp
 					elif ResourceLoader.exists("res://assets/partner/partner.png"):
-						th = load("res://assets/partner/partner.png")
+						th = "res://assets/partner/partner.png"
 						tt = Color(1, 1, 1).lerp(c["tint"], 0.45)
 				elif target == "sekhmet":
 					var sp := "res://assets/character/sekhmet/outfits/%s.png" % id
 					if ResourceLoader.exists(sp):
-						th = load(sp)
+						th = sp
 					elif ResourceLoader.exists(HeroineSek.IMG % "shy"):
-						th = load(HeroineSek.IMG % "shy")
+						th = HeroineSek.IMG % "shy"
 						tt = c["tint"]
 				else:
 					var hp := "res://assets/character/outfits/%s.png" % id
 					if ResourceLoader.exists(hp):
-						th = load(hp)
+						th = hp
 					elif ResourceLoader.exists(Heroine.IMAGE):
-						th = load(Heroine.IMAGE)
+						th = Heroine.IMAGE
 						tt = c["tint"]
 				g.add_child(_costume_card(String(c["name"]), desc, btn, enabled, cb, st, th, tt, target == "cat", wearing))
 
 
+## 옷장 그림: 큰 그림 열몇 장을 한꺼번에 읽어 옷장을 열거나 '입기'를 누를 때마다 0.2초쯤 멈췄음
+## → 한 프레임에 한 장씩 채우고, 옷장을 보는 동안은 들고 있음 (닫으면 놓아줌 — 자동 작업 66)
+var _thumbs := {}
+var _thumb_q: Array = []
+
+func _tick_thumbs() -> void:
+	if not ach_root.visible or ach_tab != "wardrobe":
+		if not _thumbs.is_empty() or not _thumb_q.is_empty():
+			_thumbs.clear()
+			_thumb_q.clear()
+		return
+	while not _thumb_q.is_empty():
+		var e: Array = _thumb_q.pop_front()
+		if not is_instance_valid(e[0]) or (e[0] as Node).is_queued_for_deletion():
+			continue
+		if not _thumbs.has(e[1]):
+			var tex: Texture2D = load(e[1])
+			if not e[2]:      # 히로인은 윗몸 쪽만 잘라 크게
+				var at := AtlasTexture.new()
+				at.atlas = tex
+				var sz := tex.get_size()
+				at.region = Rect2(sz.x * 0.12, sz.y * 0.1, sz.x * 0.76, sz.y * 0.6)
+				tex = at
+			_thumbs[e[1]] = tex
+		(e[0] as TextureRect).texture = _thumbs[e[1]]
+		return
+
+
 ## 옷장 카드: 큰 그림 + 이름 + 단추 하나 (12/23 — 줄 목록에선 옷이 손톱만 했음)
-func _costume_card(title: String, desc: String, btn_text: String, enabled: bool, cb: Callable, style: int, thumb: Texture2D, tint: Color, is_cat: bool, wearing: bool) -> Control:
+func _costume_card(title: String, desc: String, btn_text: String, enabled: bool, cb: Callable, style: int, thumb: String, tint: Color, is_cat: bool, wearing: bool) -> Control:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(142, 0)
 	card.tooltip_text = desc
@@ -2850,16 +2879,11 @@ func _costume_card(title: String, desc: String, btn_text: String, enabled: bool,
 	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tr.clip_contents = true
-	if thumb and not is_cat:      # 히로인은 윗몸 쪽만 잘라 크게
-		var at := AtlasTexture.new()
-		at.atlas = thumb
-		var sz := thumb.get_size()
-		at.region = Rect2(sz.x * 0.12, sz.y * 0.1, sz.x * 0.76, sz.y * 0.6)
-		tr.texture = at
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	else:
-		tr.texture = thumb
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if is_cat else TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if _thumbs.has(thumb):
+		tr.texture = _thumbs[thumb]
+	elif thumb != "":
+		_thumb_q.append([tr, thumb, is_cat])
 	tr.modulate = tint if style > 0 else Color(0.2, 0.18, 0.22)
 	v.add_child(tr)
 	var l := _label(Label.new(), 14, Color(1, 0.95, 0.85) if style > 0 else Color(0.8, 0.75, 0.68))
