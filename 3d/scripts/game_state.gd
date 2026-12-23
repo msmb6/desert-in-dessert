@@ -1271,7 +1271,7 @@ func _effect_value(key: String) -> String:
 		"kiln_speed": return "굽기 ×%.1f" % (1.0 + 0.3 * level("kiln_speed"))
 		"craft_speed": return "×%.1f" % (1.0 + 0.3 * level("craft_speed"))
 		"craft_price": return "×%.1f" % (1.0 + 0.2 * level("craft_price"))
-		"shovel": return "한 번에 %d번" % shovel_hits()
+		"shovel": return "한 삽에 모래 %d줌" % shovel_hits()
 	return ""
 
 
