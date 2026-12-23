@@ -2682,7 +2682,7 @@ func _refresh_achievements() -> void:
 			_ach_row(a["name"], String(a["desc"]) + prog, GameState.reward_text(a["reward"]), btn, st == 1, _on_claim.bind(a["id"]), st, _tex_or("res://assets/ui/ach/%s.png" % String(a["id"]), UISkin.icon("medal")), Color(1, 1, 1) if st > 0 else Color(0.72, 0.68, 0.64))
 	elif ach_tab == "dex":
 		var head := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
-		head.text = "모은 보물 %d / %d   ·   모래 가치 +%d%%" % [GameState.dex_count(), GameState.DEX.size(), int(round(GameState.dex_bonus() * 100.0))]
+		head.text = "모은 보물 %d / %d   ·   모래 가치 +%d%%   ·   모래 위로 빛기둥이 서면 그 밑이 보물상자" % [GameState.dex_count(), GameState.DEX.size(), int(round(GameState.dex_bonus() * 100.0))]
 		ach_list.add_child(head)
 		for d in GameState.DEX:
 			var have := int(GameState.dex.get(d["id"], 0))
@@ -2691,7 +2691,7 @@ func _refresh_achievements() -> void:
 			if have > 0:
 				_ach_row(d["name"], d["desc"], "%s  ×%d" % [rn, have], "", false, Callable(), 2 if d["rarity"] == "common" else 1, dt)
 			else:
-				_ach_row("???", "아직 못 찾았어요", rn, "", false, Callable(), 0, dt)   # 못 찾은 건 실루엣
+				_ach_row("???", {"common": "모래 속 보물상자에서 나와요. 산마다 몇 개씩 묻혀 있어요", "rare": "보물상자에서 가끔 나와요. 파란 빛기둥이 표시예요", "epic": "보물상자에서 아주 드물게 나와요. 금빛 기둥이 표시예요"}[d["rarity"]], rn, "", false, Callable(), 0, dt)   # 못 찾은 건 실루엣
 	elif ach_tab == "stats":
 		var rows := [
 			["플레이 시간", GameState.fmt_time(GameState.stat("playtime"))],
