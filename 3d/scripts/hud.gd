@@ -2695,6 +2695,15 @@ func _refresh_achievements() -> void:
 				var st := 2 if GameState.claimed.has(id) else (1 if GameState.achieved.has(id) else 0)
 				if (pass_i == 0 and st == 1) or (pass_i == 1 and st == 0) or (pass_i == 2 and st == 2):
 					order.append([a, st])
+		# 진행 중인 건 거의 다 된 것부터, 숨겨진 건 그 뒤 (목표에 가까운 게 먼저 보이게 — 자동 작업 61)
+		var near := func(e) -> float:
+			if e[1] != 0: return 2.0 if e[1] == 1 else -2.0
+			return -1.0 if e[0].get("hidden", false) else minf(1.0, GameState.stat(e[0]["stat"]) / float(e[0]["goal"]))
+		for i in order.size(): order[i].append(i)
+		order.sort_custom(func(x, y):
+			var dx: float = near.call(x)
+			var dy: float = near.call(y)
+			return dx > dy if absf(dx - dy) > 0.0001 else x[2] < y[2])
 		for e in order:
 			var a: Dictionary = e[0]
 			var st: int = e[1]
