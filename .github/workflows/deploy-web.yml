@@ -36,6 +36,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/build/web/3d"
           godot --headless --path 3d --import || true
           godot --headless --path 3d --export-release "Web" "$GITHUB_WORKSPACE/build/web/3d/index.html"
+          bash 3d/tools/patch_web.sh "$GITHUB_WORKSPACE/build/web/3d"
       - name: Landing page
         run: cp web/index.html "$GITHUB_WORKSPACE/build/web/index.html"
       - uses: actions/upload-pages-artifact@v3

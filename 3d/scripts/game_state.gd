@@ -401,7 +401,7 @@ var ult_gauge: float = 0.0          # 0~1
 var ult_active: String = ""         # 지금 발동 중인 필살기
 var ult_left: float = 0.0           # 남은 시간(초)
 # 환경설정 (세이브와 따로 저장, 처음부터 해도 유지)
-var settings: Dictionary = {"intro": true, "cam_sens": 1.0, "shadows": true, "fullscreen": false, "notation": "unit", "volume": 0.7, "music": 0.5, "shake": true, "tutorial": true}
+var settings: Dictionary = {"intro": true, "cam_sens": 1.0, "shadows": true, "fullscreen": false, "notation": "unit", "volume": 0.7, "music": 0.5, "shake": true, "tutorial": true, "fps": 144}
 static var notation := "unit"      # 숫자 표기: unit(1.2K) / sci(1.2e3)
 # 자리 비운 동안의 보상 (불러올 때 계산, 타이틀에서 게임 시작하면 보여줌)
 # 흡입 리듬(콤보): 쉬지 않고 직접 빨면 차오르고, 멈추면 천천히 줄어듦 → 직접 흡입한 모래 ×1~×2
@@ -1626,9 +1626,15 @@ func tick_ult(delta: float) -> void:
 # ── 환경설정 ───────────────────────────────────────────────
 func set_setting(key: String, v) -> void:
 	settings[key] = v
+	apply_fps()
 	notation = String(settings.get("notation", "unit"))
 	save_settings()
 	settings_changed.emit()
+
+
+## 초당 그리는 횟수 한계 (0 = 제한 없음). 360Hz 모니터에서 초당 360번 그리며 그래픽카드만 뜨거워지던 것 (12/23 검수)
+func apply_fps() -> void:
+	Engine.max_fps = maxi(0, int(settings.get("fps", 144)))
 
 
 func save_settings() -> void:
@@ -1645,6 +1651,7 @@ func load_settings() -> void:
 			if typeof(d) == TYPE_DICTIONARY:
 				for k in d:
 					settings[k] = d[k]
+	apply_fps()
 	notation = String(settings.get("notation", "unit"))
 
 

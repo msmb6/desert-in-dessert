@@ -288,7 +288,7 @@ func _set_who(id: String) -> void:
 	_refresh_talk_btn()
 	dress_panel.visible = false
 	if visible:
-		var gl: String = H().pick(H().GREETINGS, GameState.aff_level(who))
+		var gl: String = Comics.now(H().pick(H().GREETINGS, GameState.aff_level(who)))
 		_say(gl)
 		var gf := _guess_face(gl, "shy")
 		if gf != "shy":
@@ -568,10 +568,17 @@ func _hop() -> void:
 	_shake_tw.tween_property(portrait, "position:x", _shake_x, 0.035)
 
 
+var _last_talk := ""
+
 func _on_talk() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	var lv := GameState.aff_level(who)
-	var line: String = H().pick(H().TALKS, lv)
+	var line: String = Comics.now(H().pick(H().TALKS, lv))
+	for k in 6:      # 바로 앞에 한 말은 또 안 함
+		if line != _last_talk:
+			break
+		line = Comics.now(H().pick(H().TALKS, lv))
+	_last_talk = line
 	_sek_face(_guess_face(line, "wink"))
 	var ups := 0
 	GameState.add_stat("talks", 1)

@@ -1874,12 +1874,14 @@ func _try_collect_sparkle(at: Vector3) -> void:
 ## [대사, 조건] — 지금 게임 상태에 맞는 것만 (12/17: 삽만 있는데 '빨면', 고양이가 안 파는 1장에 '쓰다듬으면 두 배로 힘낸다' 같은 어긋남)
 const MIU_IDLE := [
 	["냐아… 모래가 끝이 없다냥.", ""],
-	["바늘은 분명 맨 아래 제단 근처에 있다냥.", ""],
+	["바늘은 분명 맨 아래 제단 근처에 있다냥.", "before_end"],
 	["쉬지 않고 계속하면 점점 세진다냥!", ""],
 	["가끔 반짝이가 나타난다냥. 놓치지 마라냥!", ""],
 	["모래 통이 차면 왼쪽 아래 통을 눌러 기계에 부으라냥. 짤랑짤랑이다냥!", ""],
 	["모래산 속엔 옛날 보물도 묻혀 있다냥…", ""],
-	["배고프다냥. 사막 말고 디저트였으면 좋겠다냥.", ""],
+	["배고프다냥. 사막 말고 디저트였으면 좋겠다냥.", "before_end"],
+	["모래 한 입만… 킁킁, 역시 설탕이다냥!", "after_end"],
+	["이 산 밑엔 또 어떤 제단이 있을까냥?", "after_end"],
 	["깊이 팔수록 모래가 단단하다냥. 업그레이드를 잊지 말라냥!", ""],
 	["V키를 누르면 도구를 가까이서 따라간다냥.", ""],
 	["네페르는 어디 있을까냥… 머물 집이 있으면 찾아올 텐데냥.", "no_nefer"],
@@ -1909,6 +1911,8 @@ func _miu_idle_line() -> String:
 			"nefer": good = G.heroine_unlocked("nefer")
 			"sekhmet": good = G.heroine_unlocked("sekhmet")
 			"vacuum": good = G.has_vacuum()
+			"before_end": good = not (G.game_cleared or G.loop > 1)
+			"after_end": good = G.game_cleared or G.loop > 1
 		if good:
 			ok.append(String(e[0]))
 	return String(ok.pick_random())

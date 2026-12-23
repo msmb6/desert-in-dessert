@@ -236,6 +236,16 @@ func _build_settings() -> void:
 	_w["notation"] = _btn("", _cycle_notation, 16, 170)
 	(_w["notation"] as Control).custom_minimum_size = Vector2(170, 40)
 	nh.add_child(_w["notation"])
+	# 초당 프레임
+	var fh := HBoxContainer.new()
+	v.add_child(fh)
+	var fl := _lab("초당 화면 수 (낮추면 가벼워짐)", 18)
+	fl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fh.add_child(fl)
+	_w["fps"] = _btn("", _cycle_fps, 16, 170)
+	(_w["fps"] as Control).custom_minimum_size = Vector2(170, 40)
+	fh.add_child(_w["fps"])
 	# 카메라 회전 감도
 	var sh := HBoxContainer.new()
 	v.add_child(sh)
@@ -306,6 +316,8 @@ func _refresh() -> void:
 	(_w["mus_l"] as Label).text = "  %d%%" % int(float(s.get("music", 0.5)) * 100.0)
 	for key in ["intro", "shadows", "fullscreen", "shake", "tutorial"]:
 		(_w[key] as CheckButton).set_pressed_no_signal(bool(s.get(key, key in ["shake", "tutorial"])))
+	var fps := int(s.get("fps", 144))
+	(_w["fps"] as Button).text = "제한 없음" if fps <= 0 else "최대 %d" % fps
 	(_w["notation"] as Button).text = "1.23e4 (과학)" if s.get("notation", "unit") == "sci" else "12.3K (단위)"
 	(_w["sens"] as HSlider).set_value_no_signal(float(s.get("cam_sens", 1.0)))
 	(_w["sens_l"] as Label).text = "  ×%.1f" % float(s.get("cam_sens", 1.0))
@@ -325,6 +337,12 @@ func _on_music(x: float) -> void:
 
 func _on_sens(x: float) -> void:
 	GameState.set_setting("cam_sens", x)
+	_refresh()
+
+
+func _cycle_fps() -> void:
+	var steps := [60, 144, 0]
+	GameState.set_setting("fps", steps[(steps.find(int(GameState.settings.get("fps", 144))) + 1) % 3])
 	_refresh()
 
 

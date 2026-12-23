@@ -18,8 +18,8 @@ const DATA := {
 	"intro": [
 		{"image": "res://assets/comics/stage1_1.png", "speaker": "", "text": "뜨거운 모래바람. 정신을 차려 보니, 나는 사막 한가운데 쓰러져 있었다."},
 		{"image": "res://assets/comics/stage1_2.png", "speaker": "", "text": "볼을 콕콕 찌르는 말랑한 감촉. 눈을 뜨자 고양이 귀를 단 탐험가가 나를 내려다보고 있었다. 목걸이에 적힌 이름은 '미우'."},
-		{"image": "res://assets/comics/stage1_3.png", "speaker": "미우", "text": "냐앙! (손끝으로 모래 더미를 가리키더니, 옆에 꽂힌 낡은 삽을 툭툭 친다)"},
-		{"image": "res://assets/comics/stage1_3.png", "speaker": "", "text": "저 모래 밑바닥에 뭔가 묻혀 있는 모양이다. 일단… 파 볼까?"},
+		{"image": "res://assets/comics/stage1_3.png", "speaker": "미우", "text": "드디어 눈 떴다냥! 저 밑에 뭔가 묻혀 있다냥. (모래산 앞에 서서, 옆에 꽂힌 낡은 삽을 눈짓한다)"},
+		{"image": "res://assets/comics/stage1_3.png", "speaker": "", "text": "저 커다란 모래산 밑바닥이라… 달리 갈 곳도 없다. 일단, 파 볼까?"},
 	],
 	# 12/15: 네페르는 1장에서 '제사장의 집'을 지으면 만남 (예전엔 1장 클리어 만화에서 처음 등장)
 	"nefer_meet": [
@@ -43,11 +43,11 @@ const DATA := {
 	],
 	"clear_3": [
 		{"image": "res://assets/comics/stage10_0.png", "speaker": "", "text": "세 번째 제단이 깨어났다. 금빛 줄기가 하늘로 솟고, 세 조각이 같은 곳을 가리키며 가늘게 떨리기 시작했다."},
-		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "마지막 조각은… 옛 피라미드 속 제단에 봉인되어 있대요. 조심하세요."},
+		{"image": "res://assets/comics/nefer_meet.png", "speaker": "네페르", "text": "마지막 조각은… 옛 피라미드 속 제단에 봉인되어 있대요. 손재주 좋은 호두도 함께 보낼게요. 조심하세요."},
 	],
 	"pyramid": [
 		{"image": "res://assets/comics/stage10_1.png", "speaker": "", "text": "마지막 모래산. 그 속에 거대한 피라미드가 잠들어 있다."},
-		{"image": "res://assets/comics/stage10_2.png", "speaker": "미우", "text": "냐앙! (꼬리를 꼿꼿이 세운다. 꼭대기부터 무너뜨리자는 뜻 같다)"},
+		{"image": "res://assets/comics/stage10_2.png", "speaker": "미우", "text": "냐앙! 엄청 크다냥! 꼭대기부터 와르르 무너뜨리자냥! (꼬리를 꼿꼿이 세운다)"},
 	],
 	# 12/17 도파민(회차마다 서사 보상도 새로): 2회차부터는 짧은 엔딩, 그 회차 규칙에 맞춘 한마디
 	"ending_sparkle": [
@@ -57,7 +57,7 @@ const DATA := {
 	],
 	"ending_cats": [
 		{"image": "res://assets/comics/end_cats.png", "speaker": "", "text": "고양이들이 줄지어 피라미드 앞에 서자, 마지막 돌들이 스르르 무너져 내렸다."},
-		{"image": "res://assets/comics/loop_cats.png", "speaker": "미우", "text": "냐앙~! (이번엔 자기들이 다 했다는 듯 꼬리를 세우고 줄지어 걷는다)"},
+		{"image": "res://assets/comics/loop_cats.png", "speaker": "미우", "text": "냐앙~! 봤냥? 이번엔 우리가 다 했다냥! (꼬리를 세우고 줄지어 걷는다)"},
 		{"image": "res://assets/events/sek_grin.png", "speaker": "세크메트", "text": "고양이들 행진, 내 춤보다 인기 많았던 거 알아? …다음엔 나도 같이 걸을래."},
 	],
 	"ending_gold": [
@@ -79,13 +79,13 @@ const DATA := {
 		{"image": "res://assets/events/nefer_robe.png", "speaker": "", "text": "해가 진 오아시스 신전. 기둥 사이로 달빛이 길게 늘어져 있었다."},
 		{"image": "res://assets/events/nefer_robe.png", "speaker": "네페르", "text": "아, 오셨어요? 밤 기도는 늘 혼자 했는데… 누가 있으니까 덜 무섭네요."},
 		{"image": "res://assets/events/nefer_robe.png", "speaker": "네페르", "text": "바늘 조각이 하나 돌아올 때마다 감사 기도를 올려야 해요. 오늘은 당신 덕분이니까… 당신 이름도 같이 불렀어요."},
-		{"image": "res://assets/events/nefer_robe.png", "speaker": "미우", "text": "냐앙~ (네페르 옆에 찰싹 붙어 선다)"},
-		{"image": "res://assets/events/nefer_robe.png", "speaker": "네페르", "text": "후후, 미우도 고맙대요. 내일도 힘내요. 모래는 아직 산더미니까요!"},
+		{"image": "res://assets/events/nefer_robe.png", "speaker": "미우", "text": "나도 고맙다냥~ (네페르 옆에 찰싹 붙어 선다)"},
+		{"image": "res://assets/events/nefer_robe.png", "speaker": "네페르", "text": "후후, 미우도 같은 마음이네요. 내일도 힘내요. 모래는 아직 산더미니까요!"},
 	],
 	"ev_nefer_2": [
 		{"image": "res://assets/events/nefer_casual.png", "speaker": "", "text": "쉬는 날. 네페르가 신관복 대신 낯선 옷을 입고 나타났다."},
 		{"image": "res://assets/events/nefer_casual.png", "speaker": "네페르", "text": "짜잔! 오아시스 너머 큰 도시에선 다들 이렇게 입는대요. 어때요, 안 어색해요?"},
-		{"image": "res://assets/events/nefer_casual.png", "speaker": "네페르", "text": "신전 밖은 처음이라 다 신기해요. 저 높은 탑들 좀 봐요! …저것도 모래로 만든 걸까요?"},
+		{"image": "res://assets/events/nefer_casual.png", "speaker": "네페르", "text": "이렇게 큰 도시는 처음이라 다 신기해요. 저 높은 탑들 좀 봐요! …저것도 모래로 만든 걸까요?"},
 		{"image": "res://assets/events/nefer_casual.png", "speaker": "", "text": "그녀는 노점의 단 과자를 한참 들여다보다가, 결국 두 개를 샀다."},
 		{"image": "res://assets/events/nefer_casual.png", "speaker": "네페르", "text": "하나는 당신 거예요. …아, 미우 것도 사야겠다. 삐지면 오래 가거든요."},
 	],
@@ -101,7 +101,7 @@ const DATA := {
 		{"image": "res://assets/events/nefer_throne.png", "speaker": "네페르", "text": "옛날 이 자리에 앉았던 분은 '태양의 바늘'을 지키던 대신관이었대요. 저는… 아직 한참 멀었지만요."},
 		{"image": "res://assets/events/nefer_throne.png", "speaker": "네페르", "text": "바늘이 다 모이면 저도 정식 신관이 될 수 있을까요? 그러면 이 옥좌 옆에 당신 자리도 만들어 둘게요."},
 		{"image": "res://assets/events/nefer_throne.png", "speaker": "네페르", "text": "어, 웃지 마요! 진심이라고요… 후후."},
-		{"image": "res://assets/events/nefer_throne.png", "speaker": "미우", "text": "냥! (옥좌 위로 뛰어올라 자리를 차지해 버린다)"},
+		{"image": "res://assets/events/nefer_throne.png", "speaker": "미우", "text": "냥! 여긴 내 자리다냥! (옥좌 위로 뛰어올라 자리를 차지해 버린다)"},
 	],
 	"ev_sek_1": [
 		{"image": "res://assets/events/sek_shy.png", "speaker": "", "text": "햇살이 드는 기둥 아래, 푸른 베일을 쓴 세크메트가 허리에 손을 얹고 이쪽을 보고 있었다."},
@@ -173,7 +173,7 @@ const DATA := {
 	"ev_leila_3": [
 		{"image": "res://assets/events/leila_3.png", "speaker": "", "text": "늦은 밤 천막 안. 레일라가 망토를 살며시 펼쳤다. 안쪽에 누렇게 바랜 지도가 꿰매져 있었다."},
 		{"image": "res://assets/events/leila_3.png", "speaker": "레일라", "text": "쉿, 이건 아무한테도 안 보여 준 거예요. 할머니의 할머니 때부터 내려온 카라반 지도랍니다."},
-		{"image": "res://assets/events/leila_3.png", "speaker": "레일라", "text": "여기 보세요. 네 개의 점, 그리고 가운데 커다란 삼각형… 손님이 파고 있는 모래산이랑 똑같지 않아요?"},
+		{"image": "res://assets/events/leila_3.png", "speaker": "레일라", "text": "여기 보세요. 모래산 네 개, 그중 하나엔 커다란 삼각형… 손님이 파는 곳이랑 똑같지 않아요?"},
 		{"image": "res://assets/events/leila_3.png", "speaker": "레일라", "text": "지도 끝엔 '바늘이 모이면 길이 열린다'라고 적혀 있어요. …저, 손님이랑 같이 그 길 끝을 보고 싶어요."},
 	],
 	"ev_leila_4": [
@@ -190,4 +190,32 @@ static func has_comic(id: String) -> bool:
 
 
 static func panels(id: String) -> Array:
-	return DATA.get(id, [])
+	var out: Array = []
+	for p in DATA.get(id, []):
+		var q: Dictionary = (p as Dictionary).duplicate()
+		q["text"] = now(String(q["text"]))
+		out.append(q)
+	return out
+
+
+## 엔딩을 본 뒤(무한 모드)에도 '바늘을 다 찾으면…'이라고 말하지 않게, 그때는 이 대사로 바꿔 말함 (12/23 검수)
+const AFTER := {
+	"바늘이 다 모이면 저도 정식 신관이 될 수 있을까요? 그러면 이 옥좌 옆에 당신 자리도 만들어 둘게요.": "바늘이 다 모인 덕분에 저도 곧 정식 신관이 된대요. 그래서… 이 옥좌 옆에 당신 의자도 하나 놓았어요.",
+	"너처럼 모래를 열심히 모으는 사람은 처음 봐. 혹시… 모래 밑에 뭐가 있는지 알고 있는 거야?": "너처럼 모래를 열심히 모으는 사람은 처음 봐. 바늘도 다 찾았으면서, 아직도 파는 거야?",
+	"후훗, 비밀이면 됐어. 대신 가끔 들러서 내 춤 구경해. 관객이 고양이뿐이라 심심하거든.": "후훗, 그냥 좋아서 판다고? 마음에 들었어. 가끔 들러서 내 춤도 구경해. 관객이 고양이뿐이라 심심하거든.",
+	"앞으로도 보러 와! 네가 바늘을 다 찾을 때까지, 이 카라반은 계속 여기 있을 테니까.": "앞으로도 보러 와! 바늘은 다 찾았지만, 이 카라반은 계속 여기 있을 테니까.",
+	"…손님이 찾는 그 바늘 끝에 뭐가 있든, 저도 같이 보고 싶네요. 그때까지 수레는 늘 열어 둘게요.": "…바늘 끝에 설탕 사막이 있을 줄은 몰랐지만요. 다음엔 또 뭐가 나올지, 저도 같이 보고 싶네요. 수레는 늘 열어 둘게요.",
+	"지도 끝엔 '바늘이 모이면 길이 열린다'라고 적혀 있어요. …저, 손님이랑 같이 그 길 끝을 보고 싶어요.": "지도 끝엔 '바늘이 모이면 길이 열린다'라고 적혀 있어요. 바늘은 이미 모였으니… 우리, 그 길 끝을 같이 보러 가요.",
+	"오늘은 바늘 조각, 좀 찾았어요?": "오늘은 어느 모래산에 다녀왔어요?",
+	"신전에서는 태양의 바늘을 아주 오래 기다려 왔대요.": "태양의 바늘이 돌아온 뒤로 신전이 밤에도 환해요. 다 당신 덕분이에요.",
+	"사막의 모래는 밤이 되면 조금 달콤한 냄새가 나요. 기분 탓일까요?": "이제 모래에서 단내가 나도 모른 척 안 해도 되네요. 후후.",
+	"바늘을 다 찾으면… 당신은 떠나는 거예요?": "바늘을 다 찾았는데도 안 떠나 줘서… 고마워요.",
+	"태양의 바늘이 다 모여도, 이 신전 문은 언제나 당신에게 열려 있어요.": "태양의 바늘은 다 모였지만, 이 신전 문은 언제나 당신에게 열려 있어요.",
+	"있잖아요… 바늘 끝에 뭐가 있든, 저는 당신 옆에 있을래요.": "있잖아요… 다음 모래산에 뭐가 있든, 저는 당신 옆에 있을래요.",
+	"바늘을 다 찾으면… 너도 다른 사막으로 떠날 거야?": "바늘도 다 찾았는데 안 떠났네? …다행이다. 아냐, 아무 말도 안 했어.",
+	"바늘을 다 찾으면 축제를 열자. 내가 밤새 춤춰 줄게. 너 하나만 보면서.": "바늘 찾은 축제, 아직 안 끝났어. 내가 밤새 춤춰 줄게. 너 하나만 보면서.",
+}
+
+
+static func now(t: String) -> String:
+	return String(AFTER.get(t, t)) if (GameState.game_cleared or GameState.loop > 1) else t

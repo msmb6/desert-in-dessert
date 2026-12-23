@@ -262,7 +262,7 @@ func _build_top_bar() -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			show_popup("수입 내역", _income_breakdown(), [["닫기", func(): pass]]))
 	h.add_child(money_pill)
-	for e in [["sack", "포대 — 판매 기계에서 '포대로' 담거나, 통이 저절로 비워질 때 생겨요. 상점에서 팔거나 주문에 납품, 용광로에 넣어요."],
+	for e in [["sack", "포대 — 판매 기계에서 '포대로'를 고르면 담겨요. 건물을 짓고, 주문에 납품하고, 용광로에서 선물을 구울 때 써요."],
 			["glass", "유리 — 용광로에서 포대를 녹여 만들어요. 포대보다 비싸게 팔리고 공방 재료가 돼요."],
 			["dessert", "선물 — 용광로에서 포대로 구워요. 디저트 모드에서 히로인에게."],
 			["pearl", "사막 진주 — 업적·보물상자·레일라 특가로 얻어요. 옷장에서 히로인 옷을 사요."]]:
