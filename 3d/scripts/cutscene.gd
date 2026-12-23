@@ -4,6 +4,9 @@ extends CanvasLayer
 
 signal finished(id: String)
 
+## 말하는 사람마다 이름 색 (밝은 말풍선 위에서 읽히는 진한 색)
+const WHO_COLOR := {"네페르": Color(0.1, 0.42, 0.62), "세크메트": Color(0.78, 0.18, 0.24), "레일라": Color(0.62, 0.36, 0.02),
+	"미우": Color(0.85, 0.42, 0.12), "우유": Color(0.36, 0.46, 0.52), "초코": Color(0.45, 0.26, 0.16), "호두": Color(0.5, 0.4, 0.1), "카라멜": Color(0.72, 0.34, 0.3)}
 const PANEL_SIZE := Vector2(800, 450)
 
 var _id := ""
@@ -147,6 +150,7 @@ func _show_panel(first: bool) -> void:
 		placeholder.text = "[ 그림 자리 ]\n%s" % path
 	var who: String = p.get("speaker", "")
 	speaker.text = who
+	speaker.add_theme_color_override("font_color", WHO_COLOR.get(who, Color(0.85, 0.42, 0.12)))
 	speaker.visible = who != ""
 	text.text = p.get("text", "")
 	counter.text = "%d / %d" % [_index + 1, _panels.size()]
