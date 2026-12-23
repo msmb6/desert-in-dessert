@@ -62,6 +62,7 @@ var _sand := AudioStreamPlayer.new()
 var _sand_vol := 0.0
 var suction_pitch := 1.0
 var _pick_cd := 0.0
+var _pick_run := 0.0           # 쉬지 않고 빤 시간(초)
 var _combo := 0
 var _combo_t := 0.0
 
@@ -240,12 +241,14 @@ func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 func pickup(boost := 0.0) -> void:
 	if _pick_cd > 0.0:
 		return
-	_pick_cd = PICKUP_GAP
+	# 계속 빨면 점점 작고 드물게, 잠깐 멈추면 처음 크기로 (듣는 피로 줄이기 — 자동 작업 27)
+	var tired := clampf((_pick_run - 6.0) / 24.0, 0.0, 1.0)
+	_pick_cd = lerpf(PICKUP_GAP, 0.16, tired)
 	_combo = _combo + 1 if _combo_t > 0.0 else 0
 	_combo_t = COMBO_RESET
 	# 5음계로 한 칸씩 올라가다가, 꼭대기에서는 높은 음들을 오르내리며 맴돎 (계속 같은 음이면 지루하니까)
 	var semis: int = ASCEND[_combo] if _combo < ASCEND.size() else TOP_LOOP[(_combo - ASCEND.size()) % TOP_LOOP.size()]
-	play("pickup", pow(2.0, (semis + boost) / 12.0) * randf_range(0.99, 1.01), -9.0)
+	play("pickup", pow(2.0, (semis + boost) / 12.0) * randf_range(0.99, 1.01), -9.0 - 7.0 * tired)
 
 
 func _process(delta: float) -> void:
@@ -256,6 +259,7 @@ func _process(delta: float) -> void:
 
 func _process_body(delta: float) -> void:
 	_pick_cd -= delta
+	_pick_run = _pick_run + delta if _combo_t > 0.0 else maxf(0.0, _pick_run - delta * 6.0)
 	_update_music(delta)
 	_combo_t -= delta
 	if _combo_t <= 0.0:
