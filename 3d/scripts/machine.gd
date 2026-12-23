@@ -393,6 +393,12 @@ func _move_coins(delta: float) -> void:
 		c["pos"] = tf.origin
 		c["a"] = tf.get_rotation()
 		c["age"] = float(c["age"]) + delta
+		# 화면이 느릴 때 아주 드물게(7800개 중 1개) 바닥을 뚫음 → 값은 주고 치움 (자동 작업 30)
+		if absf(tf.origin.x - CX) > TANK_HW + 6.0 or tf.origin.y > FLOOR_Y + 6.0:
+			_pay(float(c["v"]))
+			_free_body(c)
+			_coins.remove_at(i)
+			continue
 		if not c["paid"] and (st.get_contact_count() > 0 or float(c["age"]) > 1.5):
 			c["paid"] = true
 			_land(c["pos"], c)
