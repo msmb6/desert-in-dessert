@@ -2254,6 +2254,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				_pending_click = true   # 아주 짧은 클릭도 한 번은 흡입되게
 			elif not mb.pressed:
 				_holding = false
+		elif mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and get_viewport().gui_get_hovered_control() != null:
+			pass      # 창 위에서 굴린 휠은 창에만 (뒤의 시점이 같이 움직이던 것 — 자동 작업 70)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
 			cam_dist = clampf(cam_dist * 0.9, CAM_DIST_MIN, CAM_DIST_MAX)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
