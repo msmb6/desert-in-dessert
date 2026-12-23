@@ -1748,6 +1748,11 @@ func _update_guide() -> void:
 			qtext = "상점에서 '%s' 사기" % String(gi["name"])
 			qtarget = "merchant"
 			qp = 0.95 * minf(1.0, G.money / float(gi["cost"]))
+		elif String(q["kind"]) == "build":      # 포대가 몇 개 필요한지 (창을 열어 봐야만 알 수 있었음 — 자동 작업 40)
+			var nb := int(G.build_cost(String(q["key"])).get("bundle", 0))
+			if nb > 0 and G.sacks < nb:
+				qtext += "\n포대 %d개 필요  (지금 %d개)" % [nb, G.sacks]
+				qp = 0.95 * float(G.sacks) / float(nb)
 		if String(q["kind"]) == "progress":
 			qtext += "  (지금 %d%%)" % int(field.progress() * 100.0)   # 막대만으론 얼마 남았는지 감이 안 옴
 		if String(q["key"] if q.has("key") else "") == "orders":
