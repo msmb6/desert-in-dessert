@@ -143,7 +143,7 @@ func _build_title() -> void:
 	title_box.add_child(_w["start"])
 	for c in [_w["start"]]:
 		(c as Control).custom_minimum_size = Vector2(340, 56)
-	for e in [["갤러리", func(): gallery_requested.emit(), "heart", "pink"], ["환경설정", _open_settings.bind("title"), "settings", "gold"], ["나가기", _quit, "exit", "red"]]:
+	for e in [["갤러리", func(): gallery_requested.emit(), "heart", "pink"], ["환경설정", _open_settings.bind("title"), "settings", "gold"], [_quit_name(), _quit, "exit", "red"]]:
 		var tb := _icon_btn(e[0], e[1], e[2], e[3])
 		tb.custom_minimum_size = Vector2(340, 52)
 		title_box.add_child(tb)
@@ -171,7 +171,7 @@ func _build_pause() -> void:
 	v.add_child(_icon_btn("환경설정", _open_settings.bind("pause"), "settings"))
 	v.add_child(_icon_btn("타이틀로", _to_title, "home"))
 	v.add_child(_icon_btn("처음부터 다시 하기", _ask_reset, "trash", "red"))
-	v.add_child(_icon_btn("나가기", _quit, "exit", "red"))
+	v.add_child(_icon_btn(_quit_name(), _quit, "exit", "red"))
 
 
 # ── 환경설정 ───────────────────────────────────────────────
@@ -490,6 +490,11 @@ func _to_title() -> void:
 	GameState.save_game()
 	get_tree().paused = false
 	get_tree().reload_current_scene()   # 다시 불러오면 타이틀부터
+
+
+## 웹에선 창을 닫을 수 없어 게임 소개 페이지로 감 → 하는 일 그대로 적음
+func _quit_name() -> String:
+	return "소개 페이지로" if OS.has_feature("web") else "나가기"
 
 
 func _quit() -> void:
