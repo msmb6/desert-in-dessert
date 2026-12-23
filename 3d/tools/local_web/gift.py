@@ -14,7 +14,7 @@ async def main():
         for t in('research','priest','kiln','lion'): await do('build:'+t)
         await asyncio.sleep(1); await do('skip'); await asyncio.sleep(1); await do('skip'); await asyncio.sleep(4)
         s0=await st('시작')
-        await cl(640,610,1.2)                      # 용광로 건물을 직접 클릭
+        await cl(640,575,1.2)                      # 용광로 건물을 직접 클릭
         await sn('kiln')
         await cl(355,264); await cl(355,333); await cl(355,402,.4)
         await st('주문 3개'); await sn('baking')

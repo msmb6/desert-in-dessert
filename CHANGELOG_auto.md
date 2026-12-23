@@ -188,3 +188,53 @@
 - 바꾼 파일: 3d/tools/local_web/endless12.py, 3d/scripts/main.gd
 - 확인: 스크립트 오류 0
 - 되돌리기: `git revert b6f95d5`
+
+## 38. 조작 안내 글을 맨 위 가운데로, 크게
+- 바꾼 파일: 3d/scripts/hud.gd
+- 확인: 화면 확인
+- 되돌리기: `git revert aeebe2d 88f9be2`
+
+## 39. 아직 못 사는 버튼의 값·글자를 밝게
+- 바꾼 파일: 3d/scripts/hud.gd, ui_skin.gd
+- 확인: 화면 확인
+- 되돌리기: `git revert fd7db7f`
+
+## 40. 건설 부탁에 '포대 n개 필요 (지금 m개)'
+- 바꾼 파일: 3d/scripts/main.gd
+- 확인: 포대가 모자랄 때만 나옴
+- 되돌리기: `git revert b7001ed`
+
+## 41. 첫 산에선 '▼ 제단까지 n층', 알림 리본이 뜨면 잠깐 숨김
+- 바꾼 파일: 3d/scripts/main.gd, hud.gd
+- 확인: 코드·화면 확인
+- 되돌리기: `git revert d1f6de8`
+
+## 42. 시작 시점을 조금 내려 건물이 하단 바 위에 온전히 보임
+- 바꾼 파일: 3d/scripts/main.gd
+- 확인: 1~3장 화면 확인
+- 되돌리기: `git revert 020d856`
+
+## 43. 스킬트리 필살기 줄 '1스테이지부터' → '2스테이지부터' (원래 틀린 글이었음)
+- 바꾼 파일: 3d/scripts/hud.gd
+- 확인: 화면 확인
+- 되돌리기: `git revert dd04584`
+
+## 44. 건설 창에서 지을 수 있는 건물이 맨 위, 완성된 건 아래
+- 바꾼 파일: 3d/scripts/hud.gd
+- 확인: 화면 확인
+- 되돌리기: `git revert b57f053`
+
+## 45. 용광로 '×10' → '가진 것 10'
+- 바꾼 파일: 3d/scripts/hud.gd
+- 확인: 화면 확인
+- 되돌리기: `git revert 375a024`
+
+## 46. 풀무질 단추에 '초록 칸에 맞춰 Space', 마우스를 올리면 설명
+- 바꾼 파일: 3d/scripts/hud.gd
+- 확인: 화력 줄이 그대로 보임
+- 되돌리기: `git revert aacecaf 18c59fa`
+
+## 47. 알림 리본이 업적 카드 바로 아래에 자리 잡음
+- 바꾼 파일: 3d/scripts/hud.gd
+- 확인: 화면 확인
+- 되돌리기: `git revert 434b31c`
