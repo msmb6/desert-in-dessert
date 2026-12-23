@@ -1158,6 +1158,8 @@ func _on_altar_sealed(_at: Vector3) -> void:
 
 
 func _on_needle_found(at: Vector3) -> void:
+	if not await _back_from_dessert():
+		return
 	_set_blocked(true)
 	if field.mini_pile:
 		# 연습 더미 끝 → 진짜 1장 모래산 (스테이지는 그대로)
@@ -1193,6 +1195,19 @@ func _on_needle_found(at: Vector3) -> void:
 		[["계속 ▶", _after_needle_popup]])
 	if bonus > 0.0:
 		hud.coin_fly(get_viewport().get_visible_rect().size * 0.5, 16)   # 클리어 창 위로 바로 (다음 만화가 덮기 전에)
+
+
+## 디저트·갤러리를 보는 동안 고양이가 산을 끝내면 클리어 창이 그 화면 뒤에 숨고 이벤트도 안 열렸음 (자동 작업 71)
+## → 하던 건 그대로 하게 두고, 돌아가는 단추에 알려 준 뒤 사막으로 오면 시작. 그 사이 다른 산이 됐으면 false
+func _back_from_dessert() -> bool:
+	var key := [GameState.stage, GameState.loop]
+	if dessert.visible:
+		Sfx.play("chime", 1.0, -3.0)
+		dessert.set_altar_ready(true)
+	while dessert.visible or gallery.visible or cutscene.visible:
+		await get_tree().create_timer(0.15).timeout
+	dessert.set_altar_ready(false)
+	return key == [GameState.stage, GameState.loop]
 
 
 ## 무한 모드: 산을 하나 끝낼 때마다 여행 사진 한 장 (12/23). 다 모았으면 그냥 넘어감
@@ -1275,6 +1290,8 @@ func _slowmo(real_secs: float, scale: float) -> void:
 
 
 func _on_pyramid_destroyed() -> void:
+	if not await _back_from_dessert():
+		return
 	_set_blocked(true)
 	await _altar_awaken(Vector3(0.0, 0.5, 0.0))
 	GameState.add_stat("needles", 1)

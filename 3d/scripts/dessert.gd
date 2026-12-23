@@ -171,6 +171,7 @@ func _ready() -> void:
 	v.add_child(status_label)
 
 	var back := _btn("◀  사막으로  (Q)", close)
+	_back = back
 	back.position = Vector2(40, 598)
 	back.custom_minimum_size = Vector2(380, 78)      # 이벤트 목록 두 줄이 온전히 보이게 조금 아래로
 	back.add_theme_font_size_override("font_size", 22)
@@ -418,6 +419,13 @@ func open(want := "") -> void:
 	if clines.has(outfit) and randf() < 0.6:
 		_say(clines[outfit])
 	_flash()
+
+
+var _back: Button = null
+
+## 여기 있는 동안 산이 끝났음을 돌아가는 단추에 알림
+func set_altar_ready(on: bool) -> void:
+	_back.text = "◀  제단이 깨어나요!  (Q)" if on else "◀  사막으로  (Q)"
 
 
 func close() -> void:
