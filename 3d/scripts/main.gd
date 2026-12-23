@@ -2045,6 +2045,8 @@ func _guess_emote(t: String) -> String:
 	return "music"
 
 
+var _stuck_cd := 0.0
+
 func _update_miu(delta: float) -> void:
 	_miu_cd -= delta
 	_miu_idle -= delta
@@ -2054,7 +2056,12 @@ func _update_miu(delta: float) -> void:
 		if _full_n <= 3 or _full_n % 10 == 0:     # 처음 몇 번만 (뒤로 갈수록 자주 차서 잔소리가 됨 — 12/17)
 			miu_say("", "통이 꽉 찼다냥!", true)    # 자세한 건 할 일 카드·화살표가 알려 줌 (말풍선은 짧게)
 	_was_full = full
-	if _miu_idle <= 0.0:
+	# 90초 동안 안 파고 멈춰 있으면 할 일을 한 번 짚어 줌 (창을 보고 있을 땐 빼고, 다음엔 5분 뒤에나)
+	_stuck_cd -= delta
+	if _idle_t > 90.0 and _stuck_cd <= 0.0 and not input_blocked and not hud.window.visible and not dessert.visible and hud.guide_text.text != "":
+		_stuck_cd = 300.0
+		miu_say("", "막혔냥? 지금 할 일은 이거다냥!\n" + hud.guide_text.text, true, "question")
+	elif _miu_idle <= 0.0:
 		miu_say("", _miu_idle_line())
 
 
