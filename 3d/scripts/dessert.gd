@@ -623,7 +623,7 @@ func _on_talk() -> void:
 	if GameState.talks_left(who) > 0:      # 이야깃거리가 있을 때만 호감도가 오름
 		GameState.use_talk(who)
 		ups = GameState.add_affection(GameState.TALK_AFFECTION, who)
-		line += "   ♥+%d" % int(GameState.TALK_AFFECTION)
+		line += "   ♥+%d" % _real_gain(GameState.TALK_AFFECTION)
 	# 축복(잠깐 버프)은 예전처럼 45초마다
 	var blv := GameState.aff_level(who)
 	if blv >= 1 and now - GameState.last_talk >= GameState.TALK_COOLDOWN:
@@ -637,7 +637,7 @@ func _on_talk() -> void:
 func _refresh_talk_btn() -> void:
 	if talk_btn:
 		var n := GameState.talks_left(who)   # '♥0'만 보이면 뭔지 몰라서 풀어 씀 (12/18)
-		talk_btn.text = ("대화하기  ♥+%d  (새 이야기 %d)" % [int(GameState.TALK_AFFECTION), n]) if n > 0 else ("대화하기  (잠시 뒤 새 이야기)" if GameState.resting else "대화하기  (모래를 파면 새 이야기)")
+		talk_btn.text = ("대화하기  ♥+%d  (새 이야기 %d)" % [_real_gain(GameState.TALK_AFFECTION), n]) if n > 0 else ("대화하기  (잠시 뒤 새 이야기)" if GameState.resting else "대화하기  (모래를 파면 새 이야기)")
 		talk_btn.tooltip_text = "산을 10%% 치울 때마다 새 이야기가 하나 생겨요 (최대 %d개). 선물은 언제든 줄 수 있어요" % GameState.TOPIC_MAX
 
 
@@ -645,6 +645,11 @@ func _refresh_talk_btn() -> void:
 func _gift_mult(id: String) -> float:
 	var likes: Dictionary = H().GIFT_LIKES
 	return float(likes.get(id, 1.0))
+
+
+## 옷 보너스까지 더한, 실제로 오르는 호감도 (버튼과 대사에 같은 숫자가 나오게 — 12/23)
+func _real_gain(v: float) -> int:
+	return int(round(v * (1.0 + GameState.wardrobe_bonus(who))))
 
 
 func _toggle_gifts() -> void:
@@ -663,7 +668,7 @@ func _on_gift(id: String) -> void:
 	_hop()
 	var gline: String = H().GIFT_LINES.get(id, "고마워!")
 	_sek_face("spin" if _gift_mult(id) > 1.0 else _guess_face(gline, "grin"))
-	_after_affection(gline + ("   ♥+%d" % int(round(gain))), ups)   # 선물도 대화처럼 얼마 올랐는지 보여 줌 (12/18)
+	_after_affection(gline + ("   ♥+%d" % _real_gain(gain)), ups)   # 선물도 대화처럼 얼마 올랐는지 보여 줌 (12/18)
 
 
 func _after_affection(line: String, ups: int) -> void:
@@ -673,7 +678,9 @@ func _after_affection(line: String, ups: int) -> void:
 		var ups_lines: Array = H().LEVEL_UP_LINES
 		var up_line: String = ups_lines[mini(lv, ups_lines.size() - 1)]
 		_sek_face("grin")
-		_say("%s\n%s   (호감도 Lv.%d! 스킬 포인트 +%d)" % [line, up_line, lv, ups])
+		# 스킬 포인트는 하트 2·4·6에서만 — 하트마다 '+1'이라고 말하던 것 (12/23)
+		var sp := range(lv - ups + 1, lv + 1).filter(func(l): return GameState.AFFECTION_SP_LEVELS.has(l)).size()
+		_say("%s\n%s   (호감도 Lv.%d!%s)" % [line, up_line, lv, "  스킬 포인트 +%d" % sp if sp > 0 else ""])
 		_hop()
 	else:
 		_say(line)
@@ -730,7 +737,7 @@ func _process_body(delta: float) -> void:
 		var c: Dictionary = GameState.CRAFTS[id]
 		var m := _gift_mult(id)
 		var tag := "  ♥좋아함" if m > 1.0 else ("" if m >= 1.0 else "  …시큰둥")
-		(r["label"] as Label).text = "%s ×%d  (+%d)%s" % [c["name"], int(GameState.crafts[id]), int(float(c["affection"]) * m), tag]
+		(r["label"] as Label).text = "%s ×%d  (+%d)%s" % [c["name"], int(GameState.crafts[id]), _real_gain(float(c["affection"]) * m), tag]
 		(r["btn"] as Button).disabled = int(GameState.crafts[id]) <= 0
 	status_label.text = ""     # 고양이·통 상태 줄은 뺌 (축복이 있을 때만 한 줄)
 	status_label.tooltip_text = "단축키  T 대화 · G 선물 · E 이벤트 · C 옷 · Tab 캐릭터\n호감도 Lv.1부터 대화하면 축복(잠깐 버프)을 받아요"
