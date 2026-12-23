@@ -849,8 +849,6 @@ func _banner_y() -> float:
 
 func _tick_banners(delta: float) -> void:
 	_banners = _banners.filter(func(b): return is_instance_valid(b))
-	for b in _banners:
-		(b as Control).position.y = move_toward((b as Control).position.y, _banner_y(), 600.0 * delta)
 	var covered := ach_root.visible or tree_open() or (window.visible and window_kind == "merchant")     # 화면을 덮는 창의 탭·제목을 가리지 않게
 	for t in _toasts:
 		if is_instance_valid(t):
@@ -866,7 +864,7 @@ func _tick_banners(delta: float) -> void:
 	# 위에서부터 업적 카드 → 리본 → 그림 카드 순서로 쌓아 서로 겹치지 않게 (12/23)
 	_toasts = _toasts.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion())
 	_cards = _cards.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion())
-	var top := 104.0 if _toasts.is_empty() else 64.0 + 68.0 * _toasts.size()
+	var top := _banner_y()      # 업적 카드가 실제로 끝나는 곳 아래 (칸 높이를 68로 어림해서 겹쳤음 — 자동 작업 47)
 	for b in _banners:
 		var bp := b as PanelContainer
 		bp.position.y = lerpf(bp.position.y, top, minf(1.0, delta * 12.0))
