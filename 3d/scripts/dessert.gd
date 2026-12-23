@@ -727,7 +727,14 @@ func _process_body(delta: float) -> void:
 		var hi: float = levels[lv + 1]
 		aff_bar.value = (cur_aff - lo) / (hi - lo)
 		var wb := int(round(GameState.wardrobe_bonus(who) * 100.0))
-		aff_label.text = "다음 하트까지 %d" % int(ceil(hi - cur_aff))
+		# 하트가 오르면 무엇이 열리는지 (자동 작업 54)
+		var gets: Array = []
+		var nkey := "affection" if who == "nefer" else "affection_sek"
+		if GameState.EVENTS.any(func(e): return int(e["need"].get(nkey, 0)) == lv + 1 and e["who"] == H().NAME):
+			gets.append("새 이벤트")
+		if GameState.AFFECTION_SP_LEVELS.has(lv + 1):
+			gets.append("스킬 포인트")
+		aff_label.text = "다음 하트까지 %d" % int(ceil(hi - cur_aff)) + ("  →  " + " + ".join(PackedStringArray(gets)) if not gets.is_empty() else "")
 		aff_label.tooltip_text = "옷 보너스 +%d%% (옷을 살수록 호감이 더 잘 올라요)" % wb if wb > 0 else ""
 	else:
 		aff_bar.value = 1.0
