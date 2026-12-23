@@ -2713,6 +2713,8 @@ func _refresh_achievements() -> void:
 			["납품한 주문", GameState.fmt(GameState.stat("orders"))],
 			["받은 축복", GameState.fmt(GameState.stat("blessings"))],
 			["호감도 (네페르 / 세크메트)", "Lv.%d / Lv.%d" % [GameState.affection_level, GameState.sek_affection_level]],
+			["여행 사진", "%d / %d" % [GameState.photo_count(), GameState.PHOTOS.size()] if GameState.ending_seen() else "???"],
+			["무한 모드에서 끝낸 산", GameState.fmt(maxi(0, GameState.endless_no() - 1)) if GameState.loop > 1 else "-"],
 			["본 이벤트", "%d / %d" % [GameState.events_seen.size(), GameState.EVENTS.size()]],
 			["스테이지별 최고 기록", _stage_times_text()],
 			["도감", "%d / %d" % [GameState.dex_count(), GameState.DEX.size()]],
