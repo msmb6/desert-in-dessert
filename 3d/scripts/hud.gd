@@ -3547,7 +3547,9 @@ func _refresh_suggestions() -> void:
 		var b: Button = guide_sugg_btns[i]
 		b.visible = i < _suggs.size()
 		if b.visible:
-			b.text = "▶ " + String(_suggs[i][0])
+			# 부탁과 상관없는 추천은 그렇게 보이게 — 바로 밑에 있어 부탁을 하는 방법처럼 읽혔음 (자동 작업 52)
+			var side: bool = not GameState.resting and not guide_target in ["build", "skill", "dessert", "merchant"]
+			b.text = ("틈나면:  " if side else "▶ ") + String(_suggs[i][0])
 
 
 func _on_suggestion(i: int) -> void:
