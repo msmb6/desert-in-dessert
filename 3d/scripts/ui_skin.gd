@@ -149,9 +149,9 @@ static func button(b: Button, kind := "gold", font_size := 15) -> void:
 	var fc := TEXT_DARK if dark else TEXT_CREAM
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(k, fc)
-	b.add_theme_color_override("font_disabled_color", Color(0.78, 0.72, 0.66))
+	b.add_theme_color_override("font_disabled_color", Color(0.97, 0.93, 0.86))
 	b.add_theme_color_override("icon_normal_color", Color(1, 1, 1))
-	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.5))
+	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.75))
 	if not dark:
 		b.add_theme_constant_override("outline_size", 4)
 		b.add_theme_color_override("font_outline_color", Color(0.15, 0.08, 0.03, 0.8))

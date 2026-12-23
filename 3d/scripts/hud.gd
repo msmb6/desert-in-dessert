@@ -3228,7 +3228,7 @@ func _refresh_dock() -> void:
 		row.tooltip_text = "%s — %s\n%s%s%s" % [u["name"], u["desc"], GameState.upgrade_preview(k),
 				("\n★ Lv%d: %s — %s" % [int(msn[0]), msn[1], msn[2]]) if not msn.is_empty() else "",
 				"\n(U키: 맨 위 업그레이드 바로 사기)" if i == 0 else ""]
-		row.modulate = Color.WHITE if can else Color(1, 1, 1, 0.7)
+		row.modulate = Color.WHITE if can else Color(1, 1, 1, 0.88)      # 0.7이면 값이 회색 위 회색이라 얼마를 모아야 하는지 안 읽혔음 (자동 작업 39)
 
 
 func _build_pointer() -> void:
