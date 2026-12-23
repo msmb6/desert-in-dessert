@@ -262,6 +262,9 @@ func _on_test_do(args: Array) -> void:
 			if GameState.debug:
 				hud.open_window(p[1], int(p[2]) if p.size() > 2 else 0)
 		"closewin": hud.close_window()
+		"fillbin":   # 디버그만: 통 가득
+			if GameState.debug:
+				GameState.bin = GameState.bin_capacity()
 		"comic":   # 디버그만: 장면 하나를 갤러리처럼 재생 ("comic:ev_all_1")
 			if GameState.debug:
 				gallery.play_requested.emit(p[1])
@@ -305,6 +308,9 @@ func _on_test_do(args: Array) -> void:
 		"ach": hud.toggle_achievements()
 		"pause": menu.open_pause()
 		"help": hud.show_help()
+		"bgmskip":   # 시험용: 지금 곡의 끝 몇 초 앞으로
+			var la: Array = Sfx._list_at.get(Sfx._music_name, [0, 0.0])
+			la[1] = 9999.0
 		"mus":     # 시험용 음악 크기
 			GameState.settings["music"] = float(p[1])
 		"set": menu._open_settings("pause" if not _title else "title")
@@ -380,7 +386,7 @@ func _on_test_info(_args: Array) -> void:
 		"prof": _prof_read(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks"), "sand": GameState.stat("sand"), "orders": GameState.stat("orders"), "ults": GameState.stat("ults"), "chests": GameState.stat("chests"), "sparkles": GameState.stat("sparkles"), "topics": GameState.topics},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
-		"prog": field.progress(), "tool": tool, "mach": hud.machine.open_, "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
+		"prog": field.progress(), "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
 
 
@@ -1643,6 +1649,11 @@ func _update_guide() -> void:
 				G.set_stat("q_ult_gift", 1)
 				G.give_skill_points(need)
 				miu_say("ult_gift", "포인트가 모자라냥? 미우가 몰래 모아 둔 걸 주겠다냥! 필살기를 배워 보라냥.", true)
+		elif String(q["kind"]) == "ult" and qp < 1.0 and G.skill_points < int(G.SKILLS["ult_storm"]["cost"]) and not G.has_skill("ult_storm"):
+			# 받은 포인트까지 다른 스킬에 써 버리면 산을 97% 치울 때까지 막혔음 → 이번엔 필살기를 직접 가르쳐 줌 (12/23 봇)
+			G.skill_points = int(G.SKILLS["ult_storm"]["cost"])
+			G.buy_skill("ult_storm")
+			miu_say("ult_teach", "또 다 썼냥?! 할 수 없다냥, 미우가 직접 가르쳐 주겠다냥! '모래 폭풍'이다냥!", true)
 		if qp >= 1.0:
 			_complete_quest(q)
 			return

@@ -109,11 +109,32 @@ func _ready() -> void:
 	apply_volume()
 
 
-## 배경 음악 바꾸기 (desert / pyramid / dessert / "" = 끄기). 같은 곡이면 그대로
+## 배경 음악 (12/23 학습: 같은 곡을 네 번 연달아 들으면 질림. 1~3장 30분 내내 91초 곡 하나만 돌고 있었음)
+## 한 곡을 두 번 듣고 → 바람 소리만 24초 → 같은 화음의 다른 편곡. [곡, 몇 번, 음량dB], 0번 = 계속
+const PLAYLIST := {
+	"desert": [["desert", 2, 0.0], ["wind", 1, -8.0], ["desert2", 2, 0.0], ["wind", 1, -8.0], ["desert3", 2, 0.0], ["wind", 1, -8.0]],
+	"pyramid": [["pyramid", 2, 0.0], ["wind", 1, -8.0], ["pyramid2", 2, 0.0], ["wind", 1, -8.0]],
+}
+var _list_at := {}         # 목록 이름 -> [몇 번째 곡, 그 곡에서 지난 초]. 디저트 모드에 다녀와도 듣던 데서 이어짐
+var _music_ms := 0
+var _music_gain := [1.0, 1.0]
+var _jingle_t := 0.0       # 중요한 소리가 난 뒤 남은 시간 — 그동안 음악을 살짝 낮춤
+var _jingle_duck := 0.0
+
+## 배경 음악 바꾸기 (desert / pyramid / dessert / dance / "" = 끄기). 같은 목록이면 그대로
 func play_music(name: String) -> void:
 	if name == _music_name:
 		return
 	_music_name = name
+	_start_track()
+
+
+func _track() -> Array:
+	var list: Array = PLAYLIST.get(_music_name, [[_music_name, 0, 0.0]])
+	return list[int(_list_at.get(_music_name, [0, 0.0])[0]) % list.size()]
+
+
+func _start_track() -> void:
 	if _music.is_empty():
 		for k in 2:
 			var p := AudioStreamPlayer.new()
@@ -122,8 +143,10 @@ func play_music(name: String) -> void:
 			_music.append(p)
 	_music_cur = 1 - _music_cur
 	var pl: AudioStreamPlayer = _music[_music_cur]
-	if name == "":
+	if _music_name == "":
 		return
+	var tr := _track()
+	var name: String = tr[0]
 	var path := "res://assets/music/bgm_%s.ogg" % name
 	if not _music_cache.has(name):
 		if not ResourceLoader.exists(path):
@@ -132,21 +155,38 @@ func play_music(name: String) -> void:
 		if st is AudioStreamOggVorbis:
 			(st as AudioStreamOggVorbis).loop = true
 		_music_cache[name] = st
+	if not _list_at.has(_music_name):
+		_list_at[_music_name] = [0, 0.0]
 	pl.stream = _music_cache[name]
 	_music_fade[_music_cur] = 0.0
+	_music_gain[_music_cur] = db_to_linear(float(tr[2]))
 	pl.volume_db = -80.0
-	pl.play()
+	pl.play(fmod(float(_list_at[_music_name][1]), maxf(1.0, pl.stream.get_length())))
+	_music_ms = Time.get_ticks_msec()
 
 
 func _update_music(delta: float) -> void:
 	if _music.is_empty():
 		return
-	var mv := clampf(float(GameState.settings.get("music", 0.5)), 0.0, 1.0) * music_duck
+	# 듣던 자리 (게임 배속·숨긴 창과 상관없이 실제 시간으로)
+	var now := Time.get_ticks_msec()
+	if _music_name != "" and _list_at.has(_music_name):
+		var at: Array = _list_at[_music_name]
+		at[1] = float(at[1]) + (now - _music_ms) / 1000.0
+		var tr := _track()
+		if int(tr[1]) > 0 and _music_cache.has(tr[0]) and float(at[1]) >= (_music_cache[tr[0]] as AudioStream).get_length() * int(tr[1]) - 2.0:
+			at[0] = (int(at[0]) + 1) % (PLAYLIST[_music_name] as Array).size()
+			at[1] = 0.0
+			_start_track()
+	_music_ms = now
+	_jingle_t = maxf(0.0, _jingle_t - delta)
+	_jingle_duck = move_toward(_jingle_duck, 1.0 if _jingle_t > 0.0 else 0.0, delta * (6.0 if _jingle_t > 0.0 else 1.2))
+	var mv := clampf(float(GameState.settings.get("music", 0.5)), 0.0, 1.0) * music_duck * (1.0 - 0.5 * _jingle_duck)
 	for k in 2:
 		var pl: AudioStreamPlayer = _music[k]
 		var want := 1.0 if (k == _music_cur and _music_name != "") else 0.0
 		_music_fade[k] = move_toward(float(_music_fade[k]), want, delta / 2.0)
-		var v: float = float(_music_fade[k]) * mv * 0.55
+		var v: float = float(_music_fade[k]) * mv * 0.55 * float(_music_gain[k])
 		if v <= 0.001:
 			if pl.playing and want == 0.0:
 				pl.stop()
@@ -170,6 +210,8 @@ func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 		st = streams[name]
 	if st == null:
 		return
+	if name.begins_with("jingle") or name == "altar":      # 큰 순간엔 음악이 잠깐 비켜 줌
+		_jingle_t = 1.4
 	var p: AudioStreamPlayer
 	if name in BUSY:
 		p = _busy_players[_busy_voice]
@@ -414,3 +456,8 @@ func _suction_loop() -> AudioStreamWAV:
 		var hum := sin(TAU * 110.0 * t) * 0.12 + sin(TAU * 220.0 * t) * 0.05
 		s[i] = (raw[i] * a + raw[i + n] * (1.0 - a)) * 0.5 + hum   # 크로스페이드
 	return _wav(s, true)
+
+
+## 시험용: 지금 어떤 곡의 몇 초인지
+func music_info() -> Array:
+	return [_music_name, _track()[0], _list_at.get(_music_name, [0, 0.0]), _music.map(func(p): return [p.playing, snappedf(p.volume_db, 0.1)])]

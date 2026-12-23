@@ -1,3 +1,4 @@
 배경 음악 (bgm_desert / bgm_pyramid / bgm_dessert / bgm_dance)
 - 이 게임을 위해 코드로 합성한 오리지널 음원 (tools/make_bgm.py, 시드 7 / bgm_dance는 시드 777, 세크메트 탭)
 - 외부 음원/샘플 사용 없음. 자유롭게 교체 가능 — 같은 이름의 .ogg 로 덮어쓰면 됨
+- 12/23 편곡 추가 (같은 화음): bgm_desert2(시드 23, 피리·낮은 우드), bgm_desert3(시드 31, 밤 칼림바), bgm_pyramid2(시드 19, 낮은 피리), bgm_wind(시드 5, 곡 사이 바람). 음량은 -17.5 LUFS 안팎으로 맞춤(밤 곡은 조금 작게)

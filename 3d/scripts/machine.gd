@@ -18,7 +18,6 @@ const TUBE_B := 316.0           # 유리관 끝 (동전이 나오는 구멍)
 const FLOOR_Y := 580.0          # 돈통 바닥
 const TANK_HW := 214.0          # 돈통 안쪽 절반 너비
 const COIN := Vector2(56, 32)   # 눕힌 동전 그림 크기
-const FALL := 0.5               # 맨 바닥까지 떨어지는 시간(초)
 const COIN_DELAY := 0.75        # 모래를 붓고 이만큼 지나야 첫 동전 (모래 → 돈 순서가 보이게)
 const SAND := Color(0.9, 0.74, 0.48)
 const SAND_D := Color(0.72, 0.54, 0.33)
@@ -30,7 +29,6 @@ var mode := "money"             # money / sack
 var _t := 0.0
 var _show := 0.0                # 0 = 화면 밖, 1 = 다 나옴
 var _coins: Array = []          # {v, sack, from, to, rot, r0, t, dur, paid, pos, a}
-var _heap := {}                 # 찬 자리 (줄, 칸) — 동전 / 포대 따로
 var _sparks: Array = []         # {pos, vel, life, col}
 var _pops: Array = []           # {pos, text, life}
 var _pend := 0.0                # 아직 동전이 안 된 돈
@@ -109,67 +107,97 @@ func _ready() -> void:
 	_sum.add_theme_color_override("font_color", Color(1.0, 0.9, 0.42))
 
 
-# ── 쌓기: 벽돌처럼 어긋난 자리. 아래 두 자리가 찬 곳에만 앉고, 낮고 가운데인 자리부터 → 산 모양 ──
-func _seat(sack: bool) -> Vector2:
-	var dx := 80.0 if sack else 47.0
-	var dy := 50.0 if sack else 13.0
-	var tag := "s" if sack else "c"
-	var hw := TANK_HW - dx * 0.5 - 2.0
-	var best := Vector2i(-1, 0)
-	var best_s := INF
-	for row in 24:
-		var off := 0.5 if row % 2 else 0.0
-		for col in range(-5, 6):
-			var x := (col + off) * dx
-			if absf(x) > hw or _heap.has([tag, row, col]):
-				continue
-			if row > 0:      # 아래 줄의 양쪽 (벽에 붙은 쪽은 없어도 됨)
-				# 아래 두 자리 중 하나만 차 있어도 걸터앉음 (둘 다 필요하면 벽돌 피라미드처럼 낮고 넓게만 쌓임 — 사용자 "산처럼 세로로")
-				var lo := col if row % 2 else col - 1
-				if not _heap.has([tag, row - 1, lo]) and not _heap.has([tag, row - 1, lo + 1]):
-					continue
-			var s := row * dy * 1.2 + absf(x) + randf() * 24.0      # 0.62는 너무 뾰족, 두 자리 다 받치면 너무 납작 → 그 사이 (12/23 사용자)
-			if s < best_s:
-				best_s = s
-				best = Vector2i(row, col)
-	if best.x < 0:
-		best = Vector2i(23, 0)
-	_heap[[tag, best.x, best.y]] = true
-	return Vector2(CX + (best.y + (0.5 if best.x % 2 else 0.0)) * dx + randf_range(-7.0, 7.0), FLOOR_Y - (40.0 if sack else 13.0) - best.x * dy + randf_range(-2.5, 2.5))
+# ── 쌓기: 진짜 물리 (12/23 사용자: "랜덤으로 하고 물리엔진을 넣으면?") ──
+# 기계 전용 2D 물리 공간. 떨어지고 부딪히고 굴러서 매번 다르게 쌓임.
+# 멈춘 건 그 자리에 굳힘 → 떨리지 않고, 위에 얹혀 산 모양이 유지됨
+const GRAV := 1300.0
+const STILL := 0.45              # 이만큼(초) 거의 안 움직이면 굳힘
+var _space := RID()
+var _shape_coin := RID()
+var _shape_sack := RID()
+var _walls: Array = []
+
+func _make_space() -> void:
+	var ps := PhysicsServer2D
+	_space = ps.space_create()
+	ps.area_set_param(_space, PhysicsServer2D.AREA_PARAM_GRAVITY, GRAV)
+	ps.area_set_param(_space, PhysicsServer2D.AREA_PARAM_GRAVITY_VECTOR, Vector2.DOWN)
+	_shape_coin = ps.convex_polygon_shape_create()
+	ps.shape_set_data(_shape_coin, PackedVector2Array([Vector2(-26, -3), Vector2(-20, -7), Vector2(20, -7), Vector2(26, -3), Vector2(26, 3), Vector2(20, 7), Vector2(-20, 7), Vector2(-26, 3)]))
+	_shape_sack = ps.convex_polygon_shape_create()
+	ps.shape_set_data(_shape_sack, PackedVector2Array([Vector2(-14, -20), Vector2(14, -20), Vector2(32, -4), Vector2(36, 16), Vector2(28, 28), Vector2(-28, 28), Vector2(-36, 16), Vector2(-32, -4)]))
+	for w in [[Vector2(CX, FLOOR_Y + 60.0), Vector2(400, 60)], [Vector2(CX - TANK_HW - 60.0, FLOOR_Y - 200.0), Vector2(60, 400)], [Vector2(CX + TANK_HW + 60.0, FLOOR_Y - 200.0), Vector2(60, 400)]]:
+		var sh := ps.rectangle_shape_create()
+		ps.shape_set_data(sh, w[1])
+		var b := ps.body_create()
+		ps.body_set_mode(b, PhysicsServer2D.BODY_MODE_STATIC)
+		ps.body_add_shape(b, sh)
+		ps.body_set_space(b, _space)
+		ps.body_set_state(b, PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, w[0]))
+		ps.body_set_param(b, PhysicsServer2D.BODY_PARAM_FRICTION, 1.0)
+		_walls.append(b)
+		_walls.append(sh)
+
+
+func _exit_tree() -> void:
+	_clear_coins()
+	for r in _walls + [_shape_coin, _shape_sack, _space]:
+		if (r as RID).is_valid():
+			PhysicsServer2D.free_rid(r)
+
+
+func _body(sack: bool, at: Vector2) -> RID:
+	var ps := PhysicsServer2D
+	var b := ps.body_create()
+	ps.body_set_mode(b, PhysicsServer2D.BODY_MODE_RIGID)
+	ps.body_add_shape(b, _shape_sack if sack else _shape_coin)
+	ps.body_set_param(b, PhysicsServer2D.BODY_PARAM_FRICTION, 0.5 if sack else 0.42)
+	ps.body_set_param(b, PhysicsServer2D.BODY_PARAM_BOUNCE, 0.05 if sack else 0.18)
+	ps.body_set_param(b, PhysicsServer2D.BODY_PARAM_LINEAR_DAMP, 0.4)
+	ps.body_set_param(b, PhysicsServer2D.BODY_PARAM_ANGULAR_DAMP, 5.0)
+	ps.body_set_max_contacts_reported(b, 1)
+	ps.body_set_continuous_collision_detection_mode(b, PhysicsServer2D.CCD_MODE_CAST_RAY)
+	ps.body_set_space(b, _space)
+	ps.body_set_state(b, PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(randf_range(-0.5, 0.5), at))
+	ps.body_set_state(b, PhysicsServer2D.BODY_STATE_LINEAR_VELOCITY, Vector2(randf_range(-110.0, 110.0), randf_range(120.0, 260.0)))
+	ps.body_set_state(b, PhysicsServer2D.BODY_STATE_ANGULAR_VELOCITY, randf_range(-5.0, 5.0))
+	return b
+
+
+func _free_body(c: Dictionary) -> void:
+	if (c["body"] as RID).is_valid():
+		PhysicsServer2D.free_rid(c["body"])
+		c["body"] = RID()
 
 
 func _clear_coins() -> void:
+	for c in _coins:
+		_free_body(c)
 	_coins.clear()
-	_heap.clear()
 
 
 func _spawn(v: float, sack := false, count := 1) -> void:
 	# 가득 차면 바닥으로 쏟아 내고 새로 쌓음 — 멈춘 것처럼 보이지 않게 (12/23 사용자)
-	if _coins.filter(func(c): return bool(c["sack"]) == sack and not c.has("out")).size() >= (14 if sack else 110):
+	if _coins.filter(func(c): return bool(c["sack"]) == sack and not c.has("out")).size() >= (13 if sack else 92):
 		if _t - _dump_t < 1.2:
 			_pay(v)
 			_pop = 1.0
 			return
 		_dump()
-	var to := _seat(sack)
-	to.y = maxf(to.y, TUBE_B + 24.0)
-	var from := Vector2(CX + randf_range(-10, 10), TUBE_B - 14.0)
-	# 꼭대기 근처에 떨어진 뒤 비탈을 타고 제자리로 흘러내림 (12/23 사용자: 옆으로 흘러내려야 함)
-	var hit := Vector2(CX + clampf(to.x - CX, -22.0, 22.0) + randf_range(-8.0, 8.0), 0.0)
-	hit.y = minf(to.y, _surface(hit.x, sack))
-	_coins.append({"v": v, "sack": sack, "n": count, "from": from, "hit": hit, "to": to, "t": 0.0, "dur": maxf(0.12, FALL * sqrt(maxf(0.02, (hit.y - from.y) / (FLOOR_Y - from.y)))),
-		"r0": randf_range(-0.3, 0.3), "rot": randf_range(-0.14, 0.14), "paid": false, "set": false, "sp": 60.0, "pos": from, "a": 0.0})
+	var from := Vector2(CX + randf_range(-14, 14), TUBE_B - 14.0)
+	_coins.append({"v": v, "sack": sack, "n": count, "body": _body(sack, from), "pos": from, "a": 0.0, "age": 0.0, "still": 0.0,
+		"fy": randf_range(0.86, 1.1), "paid": false, "set": false})
 
 
 ## 바닥이 열려 지금 쌓인 것이 아래로 빠짐
 func _dump() -> void:
 	_dump_t = _t
-	_heap.clear()
 	for c in _coins:
 		if not c.has("out"):
 			_pay(float(c["v"]))
 			c["v"] = 0.0
 			c["out"] = 0.0
+			_free_body(c)
 	_shake = 1.0
 	Sfx.play("coins", 0.8, -9.0)
 
@@ -178,19 +206,6 @@ func _dump() -> void:
 func _plan_sacks() -> void:
 	var total := GameState.bin * (1.3 if GameState.has_skill("press_pack") and not auto else 1.0) / maxf(1.0, GameState.sack_size())
 	_bundle = maxi(1, ceili(total / 12.0))
-
-
-## 그 자리에 쌓인 더미의 윗면 (새 동전 가운데가 놓일 높이)
-func _surface(x: float, sack: bool) -> float:
-	var y := FLOOR_Y - (40.0 if sack else 13.0)
-	for c in _coins:
-		if c["set"] and not c.has("out"):
-			var p: Vector2 = c["pos"]
-			var reach := 50.0 if c["sack"] else 34.0
-			var dx := absf(p.x - x)
-			if dx < reach:
-				y = minf(y, p.y - (50.0 if sack else 13.0) * sqrt(1.0 - (dx / reach) * (dx / reach)))
-	return maxf(y, TUBE_B + 14.0)
 
 
 ## 산을 가리는 큰 기계가 떠 있는지 (작은 자동 기계는 아님)
@@ -211,6 +226,9 @@ func open(is_auto := false) -> void:
 		economy.machine_auto = auto
 	open_ = true
 	visible = true
+	if not _space.is_valid():
+		_make_space()
+	PhysicsServer2D.space_set_active(_space, true)
 	_clear_coins()
 	_sparks.clear()
 	_pops.clear()
@@ -229,7 +247,7 @@ func open(is_auto := false) -> void:
 	_set_mode("sack" if GameState.sacks_short() > 0 else _pref)
 	# 통이 클수록 붓는 시간이 길고 동전도 많이, 붓기 속도가 빠를수록 동전도 빨리 (12/23 사용자)
 	var fill := GameState.bin / maxf(1.0, GameState.bin_capacity())
-	var n := clampf(roundf((40.0 + 5.0 * GameState.level("bin")) * fill), 14.0, 95.0)     # 95개면 산 꼭대기가 구멍 바로 밑
+	var n := clampf(roundf((40.0 + 5.0 * GameState.level("bin")) * fill), 14.0, 78.0)     # 78개면 산 꼭대기가 구멍 바로 밑
 	_coin_val = maxf(0.01, GameState.bin * GameState.sand_price() * GameState.haggle_bonus() * (1.3 if GameState.has_skill("press_pack") and not auto else 1.0) / n)
 	var dur := GameState.bin / maxf(1.0, GameState.pour_rate() * 0.72 * float(economy.machine_speed()))      # 붓는 데 걸리는 시간 (가득 찰수록 느린 것 평균)
 	_gap = clampf(dur / n, 0.02, 0.13)
@@ -289,6 +307,7 @@ func _process(delta: float) -> void:
 	if not open_ and _show <= 0.0:
 		visible = false
 		_clear_coins()
+		PhysicsServer2D.space_set_active(_space, false)
 		return
 	modulate.a = clampf(_show * 1.6, 0.0, 1.0)
 	if open_:
@@ -366,33 +385,27 @@ func _move_coins(delta: float) -> void:
 			continue
 		if c["set"]:
 			continue
-		var to: Vector2 = c["to"]
-		if not c["paid"]:      # 떨어지는 중
-			c["t"] = float(c["t"]) + delta
-			var f := minf(1.0, float(c["t"]) / float(c["dur"]))
-			var from: Vector2 = c["from"]
-			var hit: Vector2 = c["hit"]
-			c["pos"] = Vector2(lerpf(from.x, hit.x, f), lerpf(from.y, hit.y, f * f))
-			c["a"] = lerpf(float(c["r0"]), 0.0, f)
-			if f >= 1.0:
-				c["paid"] = true
-				_land(hit, c)
+		var st := PhysicsServer2D.body_get_direct_state(c["body"])
+		if st == null:
 			continue
-		# 비탈을 타고 미끄러짐: 점점 빨라지고, 더미 윗면을 따라 내려가기만 함
-		var p: Vector2 = c["pos"]
-		c["sp"] = minf(420.0, float(c["sp"]) + 620.0 * delta)
-		var nx := move_toward(p.x, to.x, float(c["sp"]) * delta)
-		var ny := minf(to.y, maxf(p.y, _surface(nx, c["sack"])))
-		ny = minf(ny, p.y + float(c["sp"]) * 1.3 * delta)
-		if absf(nx - to.x) < 0.5:
-			ny = move_toward(p.y, to.y, 420.0 * delta)
-		var lean := clampf((ny - p.y) / maxf(1.0, absf(nx - p.x)), 0.0, 1.0) * 0.55 * signf(to.x - p.x)
-		c["a"] = lerpf(float(c["a"]), lean if absf(nx - to.x) >= 0.5 else float(c["rot"]), minf(1.0, delta * 14.0))
-		c["pos"] = Vector2(nx, ny)
-		if Vector2(nx, ny).distance_to(to) < 0.6:
-			c["pos"] = to
-			c["a"] = c["rot"]
-			c["set"] = true      # 앉으면 끝 — 다른 동전이 와도 안 밀림
+		var tf := st.transform
+		c["pos"] = tf.origin
+		c["a"] = tf.get_rotation()
+		c["age"] = float(c["age"]) + delta
+		if not c["paid"] and (st.get_contact_count() > 0 or float(c["age"]) > 1.5):
+			c["paid"] = true
+			_land(c["pos"], c)
+		# 모로 서거나 뒤집힌 채 멈추지 않게 살살 눕힘 (동전은 앞뒤가 같으니 반 바퀴 단위)
+		if c["paid"]:
+			var ang := wrapf(float(c["a"]), -PI, PI) if c["sack"] else wrapf(float(c["a"]), -PI * 0.5, PI * 0.5)
+			if absf(ang) > 0.3:
+				st.angular_velocity -= ang * (30.0 if c["sack"] else 16.0) * delta
+		# 거의 멈췄으면 굳힘 (오래 비비적거리는 것도)
+		var slow := st.linear_velocity.length() < 26.0 and absf(st.angular_velocity) < 0.9
+		c["still"] = float(c["still"]) + delta if slow and c["paid"] else 0.0
+		if float(c["still"]) > STILL or float(c["age"]) > 4.0:
+			c["set"] = true
+			PhysicsServer2D.body_set_mode(c["body"], PhysicsServer2D.BODY_MODE_STATIC)
 
 
 func _land(p: Vector2, c: Dictionary) -> void:
@@ -476,7 +489,8 @@ func _draw() -> void:
 					draw_string_outline(UISkin.PIXEL_FONT, Vector2(-tw * 0.5, 20), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 8, Color(0.2, 0.08, 0.02))
 					draw_string(UISkin.PIXEL_FONT, Vector2(-tw * 0.5, 20), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.93, 0.55))
 			else:
-				draw_texture_rect(_tex["coin_flat"], Rect2(-COIN * 0.5, COIN), false)
+				var cs := Vector2(COIN.x, COIN.y * float(c["fy"]))      # 조금씩 다른 각도로 누운 느낌
+				draw_texture_rect(_tex["coin_flat"], Rect2(-cs * 0.5, cs), false)
 	draw_set_transform(off, 0.0, Vector2.ONE)
 	_img("front", ORG)
 	for s in _sparks:
