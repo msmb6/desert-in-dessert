@@ -2018,7 +2018,7 @@ func _refresh_window() -> void:
 				db.visible = GameState.dessert_unlocked()   # 진주는 옷을 살 수 있을 때부터 쓸모 있음
 				db.tooltip_text = "산마다 한 번, 돈으로 사막 진주 1개"
 				if GameState.deal_ready():
-					db.text = "진주 특가 %s" % GameState.fmt(GameState.deal_price())
+					db.text = "진주 1개  %s" % GameState.fmt(GameState.deal_price())
 					db.disabled = GameState.money < GameState.deal_price()
 				else:
 					db.text = "특가 완료 (다음 산에서)"
