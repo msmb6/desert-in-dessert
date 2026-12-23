@@ -175,98 +175,73 @@ func _build_pause() -> void:
 
 
 # ── 환경설정 ───────────────────────────────────────────────
+func _row(box: Control, text: String) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.custom_minimum_size = Vector2(0, 40)
+	box.add_child(h)
+	var l := _lab(text, 18)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(l)
+	return h
+
+
+func _slider_row(box: Control, text: String, key: String, lo: float, hi: float, step: float, cb: Callable) -> void:
+	var h := _row(box, text)
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = step
+	s.custom_minimum_size = Vector2(170, 30)
+	s.focus_mode = Control.FOCUS_NONE
+	UISkin.slider(s)
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.value_changed.connect(cb)
+	h.add_child(s)
+	_w[key] = s
+	var l := _lab("", 16)
+	l.custom_minimum_size = Vector2(58, 0)
+	h.add_child(l)
+	_w[key + "_l"] = l
+
+
+func _pick_row(box: Control, text: String, key: String, cb: Callable) -> void:
+	var h := _row(box, text)
+	var b := _btn("", cb, 16, 150)
+	b.custom_minimum_size = Vector2(150, 38)
+	h.add_child(b)
+	_w[key] = b
+
+
 func _build_settings() -> void:
 	settings_box.add_theme_stylebox_override("panel", UISkin.window("", 22))
-	settings_box.custom_minimum_size = Vector2(560, 0)
+	settings_box.custom_minimum_size = Vector2(880, 0)
 	_centered(settings_box)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	settings_box.add_child(v)
 	v.add_child(_lab("환경설정", 32, Color(1, 0.8, 0.45)))
-	_w["intro"] = _toggle_row(v, "스테이지 시작 연출 (산 한 바퀴)", "intro")
-	_w["shadows"] = _toggle_row(v, "그림자 (끄면 가벼워짐)", "shadows")
-	_w["fullscreen"] = _toggle_row(v, "전체 화면", "fullscreen")
-	_w["shake"] = _toggle_row(v, "화면 흔들림", "shake")
-	_w["tutorial"] = _toggle_row(v, "처음 하는 사람용 단계 안내", "tutorial")
-	# 음량
-	var vh := HBoxContainer.new()
-	v.add_child(vh)
-	var vl := _lab("전체 음량", 18)
-	vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vh.add_child(vl)
-	var vs := HSlider.new()
-	vs.min_value = 0.0
-	vs.max_value = 1.0
-	vs.step = 0.05
-	vs.custom_minimum_size = Vector2(170, 30)
-	vs.focus_mode = Control.FOCUS_NONE
-	UISkin.slider(vs)
-	vs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	vs.value_changed.connect(_on_volume)
-	vh.add_child(vs)
-	_w["vol"] = vs
-	_w["vol_l"] = _lab("", 16)
-	vh.add_child(_w["vol_l"])
-	var mh := HBoxContainer.new()
-	v.add_child(mh)
-	var ml := _lab("배경 음악", 18)
-	ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	ml.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mh.add_child(ml)
-	var ms := HSlider.new()
-	ms.min_value = 0.0
-	ms.max_value = 1.0
-	ms.step = 0.05
-	ms.custom_minimum_size = Vector2(170, 30)
-	ms.focus_mode = Control.FOCUS_NONE
-	UISkin.slider(ms)
-	ms.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ms.value_changed.connect(_on_music)
-	mh.add_child(ms)
-	_w["mus"] = ms
-	_w["mus_l"] = _lab("", 16)
-	mh.add_child(_w["mus_l"])
-	# 숫자 표기
-	var nh := HBoxContainer.new()
-	v.add_child(nh)
-	var nl := _lab("숫자 표기", 18)
-	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nh.add_child(nl)
-	_w["notation"] = _btn("", _cycle_notation, 16, 170)
-	(_w["notation"] as Control).custom_minimum_size = Vector2(170, 40)
-	nh.add_child(_w["notation"])
-	# 초당 프레임
-	var fh := HBoxContainer.new()
-	v.add_child(fh)
-	var fl := _lab("초당 화면 수 (낮추면 가벼워짐)", 18)
-	fl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fh.add_child(fl)
-	_w["fps"] = _btn("", _cycle_fps, 16, 170)
-	(_w["fps"] as Control).custom_minimum_size = Vector2(170, 40)
-	fh.add_child(_w["fps"])
-	# 카메라 회전 감도
-	var sh := HBoxContainer.new()
-	v.add_child(sh)
-	var sl := _lab("카메라 회전 감도", 18)
-	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sh.add_child(sl)
-	var slider := HSlider.new()
-	slider.min_value = 0.3
-	slider.max_value = 2.5
-	slider.step = 0.1
-	slider.custom_minimum_size = Vector2(170, 30)
-	slider.focus_mode = Control.FOCUS_NONE
-	UISkin.slider(slider)
-	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slider.value_changed.connect(_on_sens)
-	sh.add_child(slider)
-	_w["sens"] = slider
-	_w["sens_l"] = _lab("", 16)
-	sh.add_child(_w["sens_l"])
+	# 두 칸으로 (한 줄로 늘어놓으니 창이 화면 위아래를 꽉 채웠음 — 자동 작업 17)
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 36)
+	v.add_child(cols)
+	var L := VBoxContainer.new()
+	var R := VBoxContainer.new()
+	for c in [L, R]:
+		c.add_theme_constant_override("separation", 6)
+		c.custom_minimum_size = Vector2(410, 0)
+		cols.add_child(c)
+	_w["intro"] = _toggle_row(L, "스테이지 시작 연출 (산 한 바퀴)", "intro")
+	_w["shadows"] = _toggle_row(L, "그림자 (끄면 가벼워짐)", "shadows")
+	_w["fullscreen"] = _toggle_row(L, "전체 화면", "fullscreen")
+	_w["shake"] = _toggle_row(L, "화면 흔들림·깜빡임", "shake")
+	_w["tutorial"] = _toggle_row(L, "처음 하는 사람용 단계 안내", "tutorial")
+	_slider_row(R, "전체 음량", "vol", 0.0, 1.0, 0.05, _on_volume)
+	_slider_row(R, "배경 음악", "mus", 0.0, 1.0, 0.05, _on_music)
+	_slider_row(R, "효과음", "sfx", 0.0, 1.0, 0.05, _on_sfx)
+	_slider_row(R, "카메라 회전 감도", "sens", 0.3, 2.5, 0.1, _on_sens)
+	_pick_row(R, "숫자 표기", "notation", _cycle_notation)
+	_pick_row(R, "초당 화면 수 (낮추면 가벼워짐)", "fps", _cycle_fps)
 	# 저장 옮기기
 	var sep := HSeparator.new()
 	v.add_child(sep)
@@ -279,14 +254,15 @@ func _build_settings() -> void:
 	code.add_theme_stylebox_override("normal", UISkin.card("dim", 8))
 	code.add_theme_stylebox_override("focus", UISkin.card("gold", 8))
 	code.add_theme_color_override("font_color", UISkin.TEXT_CREAM)
-	v.add_child(code)
+	code.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_w["code"] = code
 	var ch := HBoxContainer.new()
 	ch.add_theme_constant_override("separation", 10)
 	v.add_child(ch)
+	ch.add_child(code)
 	for e in [["내보내기 (복사)", _export], ["불러오기", _import]]:
-		var eb := _btn(e[0], e[1], 16, 250)
-		eb.custom_minimum_size = Vector2(250, 42)
+		var eb := _btn(e[0], e[1], 16, 160)
+		eb.custom_minimum_size = Vector2(160, 42)
 		ch.add_child(eb)
 	_w["code_msg"] = _lab("", 14, Color(0.8, 0.95, 1))
 	v.add_child(_w["code_msg"])
@@ -294,6 +270,7 @@ func _build_settings() -> void:
 	cr.custom_minimum_size = Vector2(250, 44)
 	var bh := HBoxContainer.new()      # 두 단추를 한 줄에 (창이 화면 위아래로 넘치던 것 — 12/23 검수)
 	bh.add_theme_constant_override("separation", 10)
+	bh.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(bh)
 	bh.add_child(cr)
 	var back := _btn("뒤로  (ESC)", _close_settings, 18)
@@ -307,6 +284,7 @@ func _toggle_row(parent: Control, text: String, key: String) -> CheckButton:
 	c.focus_mode = Control.FOCUS_NONE
 	c.add_theme_font_size_override("font_size", 18)
 	UISkin.toggle(c)
+	c.custom_minimum_size = Vector2(0, 40)
 	c.toggled.connect(func(on): GameState.set_setting(key, on))
 	parent.add_child(c)
 	return c
@@ -318,6 +296,8 @@ func _refresh() -> void:
 	(_w["vol_l"] as Label).text = "  %d%%" % int(float(s.get("volume", 0.7)) * 100.0)
 	(_w["mus"] as HSlider).set_value_no_signal(float(s.get("music", 0.5)))
 	(_w["mus_l"] as Label).text = "  %d%%" % int(float(s.get("music", 0.5)) * 100.0)
+	(_w["sfx"] as HSlider).set_value_no_signal(float(s.get("sfx", 1.0)))
+	(_w["sfx_l"] as Label).text = "  %d%%" % int(roundf(float(s.get("sfx", 1.0)) * 100.0))
 	for key in ["intro", "shadows", "fullscreen", "shake", "tutorial"]:
 		(_w[key] as CheckButton).set_pressed_no_signal(bool(s.get(key, key in ["shake", "tutorial"])))
 	var fps := int(s.get("fps", 144))
@@ -336,6 +316,13 @@ func _on_volume(x: float) -> void:
 
 func _on_music(x: float) -> void:
 	GameState.set_setting("music", x)
+	_refresh()
+
+
+## 효과음만 따로 (전체 음량에 곱해짐)
+func _on_sfx(x: float) -> void:
+	GameState.set_setting("sfx", x)
+	Sfx.play("coin")
 	_refresh()
 
 

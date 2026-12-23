@@ -201,7 +201,15 @@ func apply_volume() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.001)))
 
 
+## 효과음 크기 (환경설정 '효과음'): 음악은 그대로 두고 효과음만 줄임
+func _sfx_vol() -> float:
+	return clampf(float(GameState.settings.get("sfx", 1.0)), 0.0, 1.0)
+
+
 func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
+	var sv := _sfx_vol()
+	if sv <= 0.001:
+		return
 	var st: AudioStream = null
 	if variants.has(name):
 		var list: Array = variants[name]
@@ -221,7 +229,7 @@ func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 		_voice = (_voice + 1) % VOICES
 	p.stream = st
 	p.pitch_scale = clampf(pitch, 0.25, 4.0)
-	p.volume_db = vol_db
+	p.volume_db = vol_db + linear_to_db(sv)
 	p.play()
 
 
@@ -254,7 +262,7 @@ func _process_body(delta: float) -> void:
 	if _loop_vol > 0.001:
 		if not _loop.playing:
 			_loop.play()
-		_loop.volume_db = linear_to_db(_loop_vol) - 14.0
+		_loop.volume_db = linear_to_db(_loop_vol * maxf(0.0001, _sfx_vol())) - 14.0
 		_loop.pitch_scale = lerpf(_loop.pitch_scale, suction_pitch, clampf(delta * 4.0, 0.0, 1.0))
 	elif _loop.playing:
 		_loop.stop()
@@ -262,7 +270,7 @@ func _process_body(delta: float) -> void:
 	if _sand_vol > 0.001:
 		if not _sand.playing:
 			_sand.play()
-		_sand.volume_db = linear_to_db(_sand_vol) - 5.0
+		_sand.volume_db = linear_to_db(_sand_vol * maxf(0.0001, _sfx_vol())) - 5.0
 		_sand.pitch_scale = lerpf(_sand.pitch_scale, pour_pitch, clampf(delta * 5.0, 0.0, 1.0))
 	elif _sand.playing:
 		_sand.stop()
