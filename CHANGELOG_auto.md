@@ -343,3 +343,8 @@
 - 바꾼 파일: 3d/assets/character/sekhmet/outfits/sek_swim*.png, 3d/assets/events/cg_sek_swim_a/b.png
 - 확인: 옷장에서 입기, 선물, '수박 내기' 이벤트까지 실제 클릭으로 확인, 오류 없음
 - 되돌리기: `git revert c678768`
+
+## 그림2. (사용자 요청) '수박 내기' 그림 2장의 가운데 트임을 본 그림과 같게 (가슴 트임 → 얇은 띠 → 배 트임), 금 구슬 제거
+- 바꾼 파일: 3d/assets/events/cg_sek_swim_a/b.png
+- 확인: 실제 클릭으로 이벤트 화면 확인, 오류 없음
+- 되돌리기: `git revert a89c447`
