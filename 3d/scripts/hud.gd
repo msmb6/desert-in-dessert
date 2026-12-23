@@ -2119,8 +2119,8 @@ func _refresh_window() -> void:
 					b.text = "납품"
 					b.disabled = not GameState.can_fill_order(i)
 		"sacks":
-			(_w["info"] as Label).text = "모래 통  %s / %s\n포대  %d개" % [
-				GameState.fmt(GameState.bin), GameState.fmt(GameState.bin_capacity()), GameState.sacks]
+			(_w["info"] as Label).text = "모래 통  %s / %s\n포대  %d개   ·   다음 포대 %d%% 참" % [
+				GameState.fmt(GameState.bin), GameState.fmt(GameState.bin_capacity()), GameState.sacks, int(100.0 * GameState.sack_fill / maxf(1.0, GameState.sack_size()))]
 			(_w["sack_bar"] as ProgressBar).value = GameState.sack_fill / maxf(1.0, GameState.sack_size())
 			if _w.has("drain_btn"):
 				(_w["drain_btn"] as Button).text = "비우는 중…  (누르면 멈춤)" if bin_view._draining else ("통 비우기" if GameState.bin > 0.0 else "통이 비어 있어요")
