@@ -1755,6 +1755,10 @@ func _update_guide() -> void:
 			if nb > 0 and G.sacks < nb:
 				qtext += "\n포대 %d개 필요  (지금 %d개)" % [nb, G.sacks]
 				qp = 0.95 * float(G.sacks) / float(nb)
+		elif String(q["kind"]) == "stat" and int(q["n"]) > 1 and qp > 0.0:      # 몇 개 했는지 (막대만으론 모름 — 자동 작업 50)
+			qtext += "  (%d / %d)" % [int(roundf(qp * float(q["n"]))), int(q["n"])]
+		elif String(q["id"]) == "s3_drill" and qp <= 0.0:      # 벽돌은 모래 밑에 묻혀 있어 처음엔 안 보임 (자동 작업 51)
+			qtext += "\n가운데 모래를 파 내려가면 벽돌이 나와요"
 		if String(q["kind"]) == "progress":
 			qtext += "  (지금 %d%%)" % int(field.progress() * 100.0)   # 막대만으론 얼마 남았는지 감이 안 옴
 		if String(q["key"] if q.has("key") else "") == "orders":
