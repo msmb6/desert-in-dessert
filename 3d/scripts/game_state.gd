@@ -1865,6 +1865,7 @@ func save_now() -> void:
 		"last_seen": Time.get_unix_time_from_system(),
 		"dex": dex,
 	}
+	_keep_backup()
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(data))
@@ -1872,13 +1873,56 @@ func save_now() -> void:
 		save_writes += 1
 	saved.emit()
 
+
+## 1분에 한 번, 멀쩡한 직전 저장을 옆에 남겨 둠 (저장 파일이 깨졌을 때 되살리기용)
+func _keep_backup() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _backup_at < 60.0 or not FileAccess.file_exists(SAVE_PATH):
+		return
+	var text := FileAccess.get_file_as_string(SAVE_PATH)
+	if not _good_save(text):
+		return
+	_backup_at = now
+	var f := FileAccess.open(SAVE_PATH + ".bak", FileAccess.WRITE)
+	if f:
+		f.store_string(text)
+
+
+## 저장 글이 온전한지 (끝이 잘렸거나 다른 글이면 false)
+static func _good_save(text: String) -> bool:
+	if not text.strip_edges().begins_with("{") or not text.strip_edges().ends_with("}"):
+		return false
+	var j := JSON.new()
+	if j.parse(text) != OK or typeof(j.data) != TYPE_DICTIONARY or not j.data.has("sacks") or not j.data.has("stage"):
+		return false
+	# 값의 종류가 다르면 읽다가 멈춰 진행이 반쯤 섞임 → 미리 거름
+	for k in SAVE_TYPES:
+		for key in SAVE_TYPES[k]:
+			if j.data.has(key) and typeof(j.data[key]) != k:
+				return false
+	return true
+
+
+const SAVE_TYPES := {
+	TYPE_FLOAT: ["money", "total_sales", "stage", "sacks", "bin", "sack_fill", "skill_points", "milestones_done", "affection",
+		"affection_level", "sek_affection", "sek_affection_level", "loop", "pearls", "cat_snacks", "ult_gauge", "last_seen"],
+	TYPE_DICTIONARY: ["levels", "crafts", "stats", "equipped", "dex"],
+	TYPE_ARRAY: ["skills", "pads", "seen_comics", "events_seen", "gallery", "events_announced", "tips_seen", "orders", "achieved",
+		"claimed", "goods", "owned_costumes", "cat_bond", "cat_chat"],
+}
+
 func load_game() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(SAVE_PATH) and not FileAccess.file_exists(SAVE_PATH + ".bak"):
 		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if f == null:
+	var text := FileAccess.get_file_as_string(SAVE_PATH) if FileAccess.file_exists(SAVE_PATH) else ""
+	if not _good_save(text) and FileAccess.file_exists(SAVE_PATH + ".bak"):
+		var old := FileAccess.get_file_as_string(SAVE_PATH + ".bak")
+		if _good_save(old):
+			text = old      # 깨진 저장 대신 직전 저장으로
+			print("[save] 저장 파일이 깨져서 직전 저장으로 이어감")
+	if text == "":
 		return
-	var data = JSON.parse_string(f.get_as_text())
+	var data = JSON.parse_string(text)
 	if typeof(data) != TYPE_DICTIONARY:
 		return
 	if not data.has("sacks"):
