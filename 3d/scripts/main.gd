@@ -404,8 +404,23 @@ func _on_test_info(_args: Array) -> void:
 		"prof": _prof_read(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks"), "sand": GameState.stat("sand"), "orders": GameState.stat("orders"), "ults": GameState.stat("ults"), "chests": GameState.stat("chests"), "sparkles": GameState.stat("sparkles"), "topics": GameState.topics},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
-		"prog": field.progress(), "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "stuck": _stuck_cd, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
+		"prog": field.progress(), "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "wins": _open_wins(), "talkn": GameState.stat("talks"), "stuck": _stuck_cd, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
+
+
+## 시험용: 지금 열려 있는 창 이름들
+func _open_wins() -> Array:
+	var o := []
+	if cutscene.visible: o.append("만화")
+	if hud.popup_open(): o.append("팝업")
+	if hud.window.visible: o.append("창:" + hud.window_kind)
+	if hud.tree_root.visible: o.append("스킬")
+	if hud.ach_root.visible: o.append("업적")
+	if hud.machine.open_: o.append("기계")
+	if gallery.visible: o.append("갤러리")
+	if dessert.visible: o.append("디저트" + ("+선물" if dessert.gift_panel.visible else "") + ("+이벤트" if dessert.event_scroll.visible else ""))
+	if menu.visible: o.append("메뉴:" + ("설정" if menu.settings_box.visible else ("출처" if menu.credits_box.visible else menu.mode)))
+	return o
 
 
 func _on_test_hold(args: Array) -> void:
@@ -601,6 +616,9 @@ func _build_world() -> void:
 	decor_node = preload("res://scripts/decor.gd").new()
 	add_child(decor_node)
 	add_child(treasure)
+	var cover := func() -> bool: return cutscene.visible or gallery.visible or menu.visible
+	hud.covered = cover
+	dessert.covered = cover
 	add_child(dessert_world)
 	if GameState.game_cleared:
 		dessert_world.scatter()

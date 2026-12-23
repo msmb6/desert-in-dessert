@@ -2393,10 +2393,18 @@ func tree_open() -> bool:   # 화면을 덮는 창(스킬트리·업적)이 떠 
 
 var input_blocked := false
 
+## 위에 만화·갤러리·메뉴가 떠 있는지 (main.gd가 넣어 줌). 떠 있으면 단축키가 뒤에서 창을 열지 않게 (자동 작업 23)
+var covered: Callable = func() -> bool: return false
+
 func _unhandled_input(e: InputEvent) -> void:
-	if not visible or input_blocked:
+	if not visible or input_blocked or covered.call():
 		return   # 타이틀 화면·만화·연출 중
 	if e is InputEventKey and e.pressed and not e.echo:
+		if popup_open():      # 알림 창: 다른 단축키는 막고, 단추가 하나뿐이거나 '취소·닫기'가 있으면 ESC로 그걸 누름
+			if e.keycode == KEY_ESCAPE:
+				_esc_popup()
+			get_viewport().set_input_as_handled()
+			return
 		if e.keycode == KEY_Q and GameState.dessert_unlocked() and not popup_open():
 			dessert_requested.emit()
 			get_viewport().set_input_as_handled()
@@ -2429,14 +2437,22 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.keycode == KEY_SPACE and not popup_open() and not tree_open() and not dessert_open:   # 버튼은 포커스를 안 받으니 창이 열려 있어도 안전
 			suck_lock_toggled.emit()
 			get_viewport().set_input_as_handled()
-		elif e.keycode == KEY_ESCAPE and (window.visible or tree_root.visible or ach_root.visible or popup_open()):
-			if popup_open():
-				get_viewport().set_input_as_handled()   # 팝업은 버튼으로만 닫음 (ESC 메뉴도 안 뜸)
-				return
+		elif e.keycode == KEY_ESCAPE and (window.visible or tree_root.visible or ach_root.visible):
 			close_window()
 			tree_root.visible = false
 			ach_root.visible = false
 			get_viewport().set_input_as_handled()
+		elif e.keycode == KEY_ESCAPE and machine.open_:
+			machine.close()
+			get_viewport().set_input_as_handled()
+
+
+func _esc_popup() -> void:
+	var bs := popup_buttons.get_children().filter(func(c): return not c.is_queued_for_deletion())
+	for b in bs:
+		if bs.size() == 1 or (b as Button).text in ["취소", "닫기"]:
+			(b as Button).pressed.emit()
+			return
 
 
 # ── 업적 / 옷장 화면 ────────────────────────────────────────

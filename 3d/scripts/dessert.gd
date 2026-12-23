@@ -747,10 +747,17 @@ func _process_body(delta: float) -> void:
 
 
 ## 단축키: T 대화 / G 선물 목록 / E 이벤트 / C 옷 갈아입기 / Tab 히로인 바꾸기
+var covered: Callable = func() -> bool: return false      # 위에 만화·메뉴가 떠 있는지 (main.gd가 넣어 줌)
+
 func _unhandled_key_input(e: InputEvent) -> void:
-	if not visible or not (e is InputEventKey) or not e.pressed or e.echo:
+	if not visible or covered.call() or not (e is InputEventKey) or not e.pressed or e.echo:
 		return
 	match (e as InputEventKey).keycode:
+		KEY_ESCAPE:      # 펼친 목록부터 접고, 없으면 사막으로
+			if dress_panel.visible: dress_panel.visible = false
+			elif gift_panel.visible: _toggle_gifts()
+			elif event_scroll.visible: _toggle_events()
+			else: close()
 		KEY_T: _on_talk()
 		KEY_G: _toggle_gifts()
 		KEY_E: _toggle_events()
