@@ -1302,7 +1302,7 @@ func _show_victory() -> void:
 	if took > 1.0 and (best <= 0.0 or took < best):
 		GameState.stats["loop_best"] = took
 	hud.show_popup("클리어!",
-		("피라미드를 무너뜨리고 바늘을 완성했다!" if GameState.loop <= 1 else "피라미드를 또 하나 무너뜨렸다!") + "\n%s\n지금까지 모은 모래: %s" % [tline, GameState.fmt(GameState.stat("sand"))] + ("\n\n이야기는 여기까지예요. 더 놀고 싶다면 무한 모드로!" if GameState.loop <= 1 else ""),
+		("피라미드를 무너뜨리고 바늘을 완성했다!" if GameState.loop <= 1 else "피라미드를 또 하나 무너뜨렸다!") + "\n%s\n지금까지 모은 모래: %s" % [tline, GameState.fmt(GameState.stat("sand"))] + ("\n\n이야기는 여기까지예요.\n더 놀고 싶다면 무한 모드로!" if GameState.loop <= 1 else ""),
 		[["무한 모드로 계속 ▶", _photo_then.bind(_enter_rest)]])
 
 
