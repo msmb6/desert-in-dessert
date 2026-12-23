@@ -7,4 +7,8 @@ F="$1/index.js"
 sed -i 's/width=window\.innerWidth\*scale;height=window\.innerHeight\*scale}/width=Math.floor(window.innerWidth*scale);height=Math.floor(window.innerHeight*scale)}/' "$F"
 sed -i 's/const csw=`${width\/scale}px`;const csh=`${height\/scale}px`;/const full=isFullscreen||wantsFullWindow;const csw=full?`${window.innerWidth}px`:`${width\/scale}px`;const csh=full?`${window.innerHeight}px`:`${height\/scale}px`;/' "$F"
 grep -q 'width=Math.floor(window.innerWidth\*scale)' "$F" && grep -q 'const csw=full?' "$F" || { echo "patch_web: 고칠 곳을 못 찾음 (Godot 버전이 바뀌었나요?)"; exit 1; }
+# Emscripten은 지운 그래픽 자원의 번호를 다시 안 써서 장부(GL.buffers 등)가 끝없이 커짐 → 분당 5~7MB 메모리 증가.
+# 8192칸을 넘으면 빈 번호를 앞에서부터 다시 씀 (데스크톱 OpenGL도 번호를 다시 씀)
+sed -i 's/getNewId:table=>{var ret=GL\.counter++;for(var i=table\.length;i<ret;i++){table\[i\]=null}return ret}/getNewId:table=>{var n=table.length,i=table.ddNext||1;while(i<n\&\&table[i])i++;if(i>=n\&\&n>=(table.ddLimit||8192)){i=1;while(i<n\&\&table[i])i++;if(i>=n)table.ddLimit=n*2}for(var k=table.length;k<=i;k++)table[k]=null;table.ddNext=i+1;if(GL.counter<=i)GL.counter=i+1;return i}/' "$F"
+grep -q 'table.ddNext=i+1' "$F" || { echo "patch_web: getNewId를 못 찾음"; exit 1; }
 echo "patch_web: ok"

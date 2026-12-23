@@ -29,6 +29,11 @@ func _ready() -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	tooltip_text = "눌러서 판매 기계에 모래 붓기"
 	_font = get_theme_default_font()
+	var back := Control.new()
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.show_behind_parent = true
+	back.draw.connect(_draw_back.bind(back))
+	add_child(back)
 
 
 func add_grains(n: int) -> void:
@@ -111,18 +116,21 @@ func _along(pts: PackedVector2Array, u: float) -> Vector2:
 	return pts[pts.size() - 1]
 
 
+## 안 변하는 것(파이프·통 뒷면)은 한 번만 그림. 매 프레임 다시 그리면 그래픽 자원을 초당 수천 개씩 만들고 지움 (12/23 검수)
+func _draw_back(c: Control) -> void:
+	var pts := _pipe_points()
+	c.draw_polyline(pts, PIPE_DARK, PIPE_W + 4.0, true)
+	c.draw_polyline(pts, PIPE_COLOR, PIPE_W, true)
+	c.draw_polyline(pts, PIPE_COLOR.lightened(0.25), 3.0, true)   # 윗쪽 반사광
+	c.draw_style_box(_frame, JAR.grow(14))
+	c.draw_rect(JAR, Color(0.2, 0.14, 0.1, 0.95))
+
+
 func _draw() -> void:
 	var r: float = economy.fill_ratio() if economy else 0.0
 	var full: bool = economy != null and economy.is_full()
 	var pouring: bool = economy != null and economy.pouring
 	var pts := _pipe_points()
-	# 파이프 (통 뒤로 들어가게 먼저 그림)
-	draw_polyline(pts, PIPE_DARK, PIPE_W + 4.0, true)
-	draw_polyline(pts, PIPE_COLOR, PIPE_W, true)
-	draw_polyline(pts, PIPE_COLOR.lightened(0.25), 3.0, true)   # 윗쪽 반사광
-	# 통 뒷면
-	draw_style_box(_frame, JAR.grow(14))
-	draw_rect(JAR, Color(0.2, 0.14, 0.1, 0.95))
 	# 모래
 	var h := JAR.size.y * r
 	var cx := JAR.position.x + JAR.size.x * 0.5
@@ -143,11 +151,10 @@ func _draw() -> void:
 			surf.append(Vector2(x, y))
 		if dip > 0.0:
 			# 꺼진 부분은 통 배경색으로 덮어서 움푹하게
-			var poly := PackedVector2Array([Vector2(sr.position.x, sr.position.y - 2.0)])
-			poly.append_array(surf)
-			poly.append(Vector2(sr.end.x, sr.position.y - 2.0))
-			draw_colored_polygon(poly, Color(0.25, 0.2, 0.17, 0.9))
-		draw_polyline(surf, SAND.lightened(0.2), 2.0)
+			for k in 16:
+				draw_rect(Rect2(surf[k].x, sr.position.y - 2.0, surf[k + 1].x - surf[k].x, maxf(0.0, (surf[k].y + surf[k + 1].y) * 0.5 - sr.position.y + 2.0)), Color(0.25, 0.2, 0.17))
+		for k in 16:
+			draw_line(surf[k], surf[k + 1], SAND.lightened(0.2), 2.0)
 		if pouring:
 			# 통 안에서 바닥 구멍으로 빨려 내려가는 줄기
 			for k in 8:
