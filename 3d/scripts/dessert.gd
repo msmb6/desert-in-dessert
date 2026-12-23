@@ -238,7 +238,7 @@ func _event_card(e: Dictionary, ok: bool, seen: bool) -> Button:
 	var im := Comics.key_image(String(e["id"]))
 	if ResourceLoader.exists(im):
 		var pic := TextureRect.new()
-		pic.texture = load(im)
+		pic.texture = Comics.fit(im, 1.47)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

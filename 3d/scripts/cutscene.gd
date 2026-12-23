@@ -140,7 +140,7 @@ func _show_panel(first: bool) -> void:
 	var p: Dictionary = _panels[_index]
 	var path: String = p.get("image", "")
 	if path != "" and ResourceLoader.exists(path):
-		image.texture = load(path)
+		image.texture = Comics.fit(path, 16.0 / 9.0)
 		placeholder.text = ""
 	else:
 		image.texture = null

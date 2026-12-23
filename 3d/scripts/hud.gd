@@ -90,8 +90,8 @@ var dock_fold_btn: Button = null
 var dock_allowed := false          # 튜토리얼 초반엔 숨김
 var _dock_t := 0.0
 const DOCK_ROWS := 3         # 한 번에 고를 것이 너무 많으면 헷갈림 → 싼 순서로 3개까지 (12/14 4 → 3)
-const UPGRADE_ICON := {"vacuum": "tool_vacuum", "shovel": "tool_shovel", "radius": "sand", "partner": "cat", "price": "coin", "drill": "build", "bin": "sack", "sack": "sack",
-	"glass_price": "glass", "kiln_speed": "glass", "craft_price": "dessert", "craft_speed": "dessert"}   # 업그레이드마다 그림으로 구분
+const UPGRADE_ICON := {"vacuum": "tool_vacuum", "shovel": "up_shovel", "radius": "up_radius", "speed": "up_speed", "partner": "up_partner", "price": "up_price",
+	"drill": "tool_drill", "bin": "up_bin", "sack": "sack", "pour": "up_pour", "kiln_speed": "up_kiln"}   # 업그레이드마다 그림으로 구분
 const DOCK_ICON := {"workbench": "workbench", "sack": "sack", "merchant": "merchant", "kiln": "glass", "craft": "dessert"}
 var side_arrow: TextureRect = null
 var _side_pos := Vector2.ZERO
@@ -960,7 +960,7 @@ func open_window(kind: String, index: int) -> void:
 		c.queue_free()
 	_w = {}
 	_w_rows = {}
-	window_icon.texture = UISkin.icon({"workbench": "workbench", "merchant": "merchant", "sacks": "sack", "build": "build", "kiln": "glass", "craft": "dessert"}.get(kind, "build"))
+	window_icon.texture = UISkin.icon({"workbench": "workbench", "merchant": "merchant", "sacks": "sack", "build": "build", "kiln": "up_kiln", "craft": "dessert"}.get(kind, "build"))
 	match kind:
 		"workbench": _build_workbench()
 		"merchant": _build_merchant()
@@ -1500,7 +1500,7 @@ func _build_merchant_left() -> void:
 	var oh := HBoxContainer.new()
 	oh.add_theme_constant_override("separation", 6)
 	window_body.add_child(oh)
-	oh.add_child(UISkin.icon_rect("info", 22))
+	oh.add_child(UISkin.icon_rect("order", 28))
 	_w["orders_head"] = oh
 	var ot := _label(Label.new(), 16, UISkin.TEXT_GOLD)
 	ot.text = "주문"
@@ -1514,7 +1514,10 @@ func _build_merchant_left() -> void:
 		var orh := HBoxContainer.new()
 		orh.add_theme_constant_override("separation", 8)
 		row.add_child(orh)
-		var ic := UISkin.icon_rect("sack", 26)
+		var face := UISkin.icon_rect("customer_1", 42)      # 주문한 손님 (12/23)
+		face.mouse_filter = Control.MOUSE_FILTER_PASS
+		orh.add_child(face)
+		var ic := UISkin.icon_rect("sack", 28)
 		orh.add_child(ic)
 		var l := _label(Label.new(), 14)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1524,7 +1527,7 @@ func _build_merchant_left() -> void:
 		_style_button(b, 14, "green")
 		b.custom_minimum_size = Vector2(80, 38)
 		orh.add_child(b)
-		(_w["orders"] as Array).append({"row": row, "icon": ic, "label": l, "btn": b})
+		(_w["orders"] as Array).append({"row": row, "face": face, "icon": ic, "label": l, "btn": b})
 	var _l3 := _text(13, Color(0.8, 0.75, 0.65))
 	_l3.visible = false    # 긴 설명 문장은 뺌 (글자가 너무 많다는 피드백)
 	_upgrade_rows("merchant")
@@ -1579,7 +1582,7 @@ func _snack_row() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	row.add_child(h)
-	h.add_child(UISkin.icon_rect("miu", 40))
+	h.add_child(UISkin.icon_rect("up_snack", 44))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2080,7 +2083,11 @@ func _refresh_window() -> void:
 					continue
 				var o: Dictionary = GameState.orders[i]
 				var waiting := float(o["wait"]) > 0.0
-				(r["icon"] as TextureRect).texture = UISkin.icon(GameState.order_icon(o))
+				(r["icon"] as TextureRect).texture = _tex_or("res://assets/ui/craft/%s.png" % String(o["kind"]), UISkin.icon(GameState.order_icon(o)))
+				var cust := int(o.get("who", i % GameState.CUSTOMERS.size()))
+				(r["face"] as TextureRect).texture = UISkin.icon("customer_%d" % (cust + 1))
+				(r["face"] as TextureRect).tooltip_text = GameState.CUSTOMERS[cust]
+				(r["face"] as TextureRect).modulate = Color(0.12, 0.08, 0.1, 0.7) if waiting else Color.WHITE
 				var b: Button = r["btn"]
 				if waiting:
 					(r["label"] as Label).text = "새 주문까지 %s" % GameState.fmt_time(float(o["wait"]))
@@ -2873,7 +2880,10 @@ func show_toast(icon_name: String, title: String, sub: String) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	p.add_child(h)
-	h.add_child(UISkin.icon_rect(icon_name, 40))
+	var tic := UISkin.icon_rect("ach" if icon_name.begins_with("ach:") else icon_name, 52 if icon_name.begins_with("ach:") else 40)
+	if icon_name.begins_with("ach:"):      # 업적은 그 업적의 메달로
+		tic.texture = _tex_or("res://assets/ui/ach/%s.png" % icon_name.substr(4), UISkin.icon("ach"))
+	h.add_child(tic)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	h.add_child(v)
@@ -2907,7 +2917,7 @@ func _on_achievement(id: String) -> void:
 		# 보상은 바로 받음 (12/17 — '업적 보상 받기 (11)'처럼 쌓여서 아무도 안 누르던 것. 달성 알림이 곧 보상 순간)
 		var rw := GameState.reward_text(GameState.achievement(id)["reward"])
 		GameState.claim(id)
-		show_toast("ach", "업적 달성!  " + String(GameState.achievement(id)["name"]), String(GameState.achievement(id)["desc"]) + ("   ·   " + rw if rw != "" else ""))
+		show_toast("ach:" + id, "업적 달성!  " + String(GameState.achievement(id)["name"]), String(GameState.achievement(id)["desc"]) + ("   ·   " + rw if rw != "" else ""))
 		Sfx.play("jingle_ach", 1.0, -3.0)
 	refresh()
 	_refresh_achievements()
@@ -3048,7 +3058,7 @@ func _build_dock() -> void:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 6)
 		row.add_child(h)
-		var ic := UISkin.icon_rect("workbench", 26)
+		var ic := UISkin.icon_rect("workbench", 36)
 		h.add_child(ic)
 		var tv := VBoxContainer.new()
 		tv.add_theme_constant_override("separation", 0)

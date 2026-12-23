@@ -880,6 +880,7 @@ func sell_sacks(n: int) -> void:
 
 
 # ── 주문 게시판 (상인 수레): 정해진 양을 납품하면 보통 판매가의 1.15~1.4배 + 가끔 진주 (12/22: 1.6~2.2배는 같은 포대로 두 배 가까이 벌어서 줄임) ──
+const CUSTOMERS := ["오아시스 여관 주인", "뜨개질 할머니", "모래 바다 선장", "떠돌이 학자", "오아시스 빵집 주인", "사막 유목민"]
 const ORDER_SLOTS := 3
 const ORDER_REFRESH := 150.0      # 비거나 완료된 칸이 새 주문으로 채워지는 시간(초)
 var orders: Array = []            # {kind:"sack"/"glass", need:int, mult:float, pearl:bool, wait:float}
@@ -896,11 +897,11 @@ func _is_gift_order(o: Dictionary) -> bool:
 func _new_order(slot := 0) -> Dictionary:
 	if slot == GIFT_ORDER_SLOT and has_building("kiln"):
 		var g: Array = GIFT_ORDERS[clampi(stage, 1, 4)]
-		return {"kind": g[0], "need": randi_range(g[1], g[2]), "mult": snappedf(randf_range(1.7, 2.1), 0.1), "pearl": randf() < 0.25, "wait": 0.0}
+		return {"kind": g[0], "need": randi_range(g[1], g[2]), "mult": snappedf(randf_range(1.7, 2.1), 0.1), "pearl": randf() < 0.25, "wait": 0.0, "who": randi() % CUSTOMERS.size()}
 	# 주문은 포대만 (유리·공예품은 없앰 — 12/14)
 	var base := 3 + stage * 2
 	var need: int = base * randi_range(1, 3)
-	return {"kind": "sack", "need": need, "mult": snappedf(randf_range(1.15, 1.4), 0.05), "pearl": randf() < 0.12, "wait": 0.0}
+	return {"kind": "sack", "need": need, "mult": snappedf(randf_range(1.15, 1.4), 0.05), "pearl": randf() < 0.12, "wait": 0.0, "who": randi() % CUSTOMERS.size()}
 
 
 func tick_orders(delta: float) -> void:

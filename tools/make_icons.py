@@ -18,6 +18,7 @@ def cut(name, small=0.25):
         y, x = st.pop()
         if 0 <= y < H and 0 <= x < W and not bg[y, x] and close[y, x]:
             bg[y, x] = True; st += [(y+1, x), (y-1, x), (y, x+1), (y, x-1)]
+    if name.startswith('up_price'): bg |= close      # 저울 줄 사이 흰 바탕
     fg = ~bg; lab = np.zeros((H, W), int); info = []; n = 0
     for y in range(H):
         for x in range(W):
@@ -96,3 +97,18 @@ for i, s in rows:
     else: pic = cache.setdefault(s, None) or cut(PIC[s], 0.7 if s == 'ults' else 0.25); cache[s] = pic
     medal(pic, tier).save(f'{UI}ach/{i}.png')
 print(len(rows))
+
+# ── 12/23 두 번째: 업그레이드 아이콘(icons/up_*)과 단골 손님 얼굴(icons/customer_*). scenes 옆의 scenes2 폴더
+SRC2 = os.path.join(os.path.dirname(SRC.rstrip('/')), 'scenes2')
+if os.path.isdir(SRC2):
+    ORIG = SRC; SRC = SRC2
+    for k, (f, sm) in dict(up_radius=('up_radius_7102', .25), up_speed=('up_speed2_7201', .02), up_bin=('up_bin_7101', .25), up_pour=('up_pour_7101', .02), up_price=('up_price_7102', .25), up_shovel=('up_shovel_7101', .6), up_kiln=('up_kiln_7103', .5)).items():
+        center(outline(fit(cut(f, sm), 62)), 64).save(f'{UI}icons/{k}.png')
+    def round_pic(im, S=96):
+        c = Image.new('RGBA', (S, S)); d = ImageDraw.Draw(c); d.ellipse((0, 0, S-1, S-1), fill=(44, 24, 10, 255)); d.ellipse((2, 2, S-3, S-3), fill=(232, 168, 64, 255))
+        m = Image.new('L', (S-10, S-10), 0); ImageDraw.Draw(m).ellipse((0, 0, S-11, S-11), fill=255); c.paste(im.convert('RGB').resize((S-10, S-10), Image.BOX), (5, 5), m); return c
+    im = Image.open(f'{SRC}/up_snack_7101_00001_.png'); round_pic(im, 64).save(UI + 'icons/up_snack.png')
+    for i, f in enumerate(['cu_1_7101', 'cu_2b_7203', 'cu_3_7101', 'cu_4_7102', 'cu_5_7101', 'cu_6_7102']):
+        im = Image.open(f'{SRC}/{f}_00001_.png'); w = im.width; k = int(w * 0.08); round_pic(im.crop((k, k // 2, w - k, w - k - k // 2))).save(f'{UI}icons/customer_{i+1}.png')
+    Image.open(UI + 'icons/cat_1.png').save(UI + 'icons/up_partner.png')
+    SRC = ORIG; center(outline(fit(cut('ac_order_6203'), 62)), 64).save(UI + 'icons/order.png')

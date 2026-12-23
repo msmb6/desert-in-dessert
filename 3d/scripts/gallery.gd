@@ -183,11 +183,11 @@ func _card(id: String, title: String, need: String, ok: bool) -> Control:
 	if ok:
 		var path := _thumb(id)
 		if ResourceLoader.exists(path):
-			pic.texture = load(path)
+			pic.texture = Comics.fit(path, 2.0)
 	else:
 		var dark := _thumb(id) if id.begins_with("ev_") or id.begins_with("cat_") else ""
 		if ResourceLoader.exists(dark):      # 이벤트는 어두운 그림자로 살짝 보임 (큰 줄거리는 자물쇠)
-			pic.texture = load(dark)
+			pic.texture = Comics.fit(dark, 2.35)
 			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 			pic.modulate = Color(0.13, 0.1, 0.14)
 		else:
