@@ -1910,6 +1910,8 @@ func _build_kiln() -> void:
 	_w["bel_best"] = best
 	_w["bel_needle"] = nd
 	_bel_new_zone()
+	var bh := _text(13, Color(0.9, 0.82, 0.68))
+	bh.text = "흰 줄이 초록·노란 칸에 올 때 누르면 한동안 빨리 구워요"
 	var hb := _button("풀무질!  (Space)", _on_bellows, 16)
 	hb.custom_minimum_size = Vector2(0, 46)
 	_style_button(hb, 16, "red")
