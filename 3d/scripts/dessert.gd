@@ -256,9 +256,16 @@ func _event_card(e: Dictionary, ok: bool, seen: bool) -> Button:
 	UISkin.outline(l, 5)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	l.offset_top = -26
-	l.offset_bottom = -5
+	l.offset_top = -27
+	l.offset_bottom = -3
+	l.offset_left = 3
+	l.offset_right = -3
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.clip_text = true
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var strip := StyleBoxFlat.new()      # 그림 위에서도 제목이 읽히게 어두운 띠
+	strip.bg_color = Color(0.12, 0.06, 0.1, 0.78)
+	l.add_theme_stylebox_override("normal", strip)
 	b.add_child(l)
 	b.pressed.connect(_on_event.bind(e["id"]))
 	return b
