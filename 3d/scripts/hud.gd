@@ -2138,6 +2138,9 @@ func _refresh_window() -> void:
 				var b: Button = c["btn"]
 				var bd: Dictionary = GameState.BUILDINGS[type]
 				(c["name"] as Label).text = String(bd["name"]) + ("   (%d / %d)" % [GameState.building_count(type), int(bd["max"])] if int(bd["max"]) > 1 else ("   완성" if GameState.build_maxed(type) else ""))
+				if c.has("root") and GameState.build_maxed(type) and not c.get("down", false):      # 다 지은 건 아래로: 새로 지을 건물이 목록 밖에 숨어 있었음 (자동 작업 44)
+					c["down"] = true
+					window_body.move_child(c["root"], -1)
 				b.visible = not GameState.build_maxed(type)      # 다 지은 건물에 못 누르는 '최대' 버튼이 남아 있었음 (12/23)
 				var mats: VBoxContainer = c["mats"]
 				# 설계도가 없는 건물은 안 보임 (상점에서 사면 나타남)
