@@ -2183,7 +2183,7 @@ func _refresh_window() -> void:
 			for id in recipes:
 				var c: Dictionary = GameState.CRAFTS[id]
 				var r: Dictionary = recipes[id]
-				(r["name"] as Label).text = "%s   ×%d" % [c["name"], int(GameState.crafts[id])]
+				(r["name"] as Label).text = "%s%s" % [c["name"], ("   가진 것 %d" % int(GameState.crafts[id])) if int(GameState.crafts[id]) > 0 else ""]
 				(r["desc"] as Label).text = "호감 +%d  ·  %.0f초" % [int(c["affection"]), GameState.craft_time(id)]
 				var need := int(c.get("sacks", 3))
 				(r["btn"] as Button).text = "%d" % need
