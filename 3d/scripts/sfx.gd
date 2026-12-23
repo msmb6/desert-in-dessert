@@ -33,6 +33,9 @@ var variants := {}   # 이름 -> [AudioStream...]
 
 const RATE := 22050
 const VOICES := 10
+# 판매 기계 동전은 한꺼번에 수십 개가 떨어져 10칸을 다 차지함 → 그 사이 업적·제단 소리가 뚝 끊김. 자주 나는 소리는 따로 4칸에서만 (12/23)
+const BUSY := ["clink", "soft", "coins", "pickup", "drill", "dig", "blip", "click"]
+const BUSY_VOICES := 4
 const PICKUP_GAP := 0.07        # 딩 소리 최소 간격(초)
 const COMBO_RESET := 1.0        # 이만큼 안 빨면 음높이 초기화
 const ASCEND := [0, 2, 4, 7, 9, 12]          # 연속으로 빨면 이 순서로 올라감 (반음 단위, 5음계)
@@ -41,6 +44,8 @@ const TOP_LOOP := [12, 14, 16, 14, 12, 9]    # 꼭대기에서 맴도는 음
 var streams := {}
 var _players: Array = []
 var _voice := 0
+var _busy_players: Array = []
+var _busy_voice := 0
 var _loop := AudioStreamPlayer.new()
 var _loop_vol := 0.0
 # 배경 음악: 두 플레이어로 크로스페이드
@@ -87,13 +92,13 @@ func _ready() -> void:
 				list.append(load(p))
 		if not list.is_empty():
 			variants[name] = list
-	for i in VOICES:
+	for i in VOICES + BUSY_VOICES:
 		var p := AudioStreamPlayer.new()
 		# Godot 4.3 웹판은 "샘플" 재생을 할 때마다 객체 3개를 영영 안 버림 → 한 시간쯤 하면 게임이 멈춤 (12/23 원인 확인).
 		# 자주 나는 효과음만 스트림 방식으로. 음악·흡입·모래 소리는 몇 번 안 켜지므로 끊김에 강한 샘플 그대로 둠
 		p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 		add_child(p)
-		_players.append(p)
+		(_players if i < VOICES else _busy_players).append(p)
 	_loop.stream = streams["suction"]
 	_loop.volume_db = -80.0
 	add_child(_loop)
@@ -165,8 +170,13 @@ func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 		st = streams[name]
 	if st == null:
 		return
-	var p: AudioStreamPlayer = _players[_voice]
-	_voice = (_voice + 1) % VOICES
+	var p: AudioStreamPlayer
+	if name in BUSY:
+		p = _busy_players[_busy_voice]
+		_busy_voice = (_busy_voice + 1) % BUSY_VOICES
+	else:
+		p = _players[_voice]
+		_voice = (_voice + 1) % VOICES
 	p.stream = st
 	p.pitch_scale = clampf(pitch, 0.25, 4.0)
 	p.volume_db = vol_db

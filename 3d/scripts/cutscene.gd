@@ -78,7 +78,7 @@ func _ready() -> void:
 	# 대사 상자
 	var box := PanelContainer.new()
 	box.add_theme_stylebox_override("panel", UISkin.window("light", 18))
-	box.custom_minimum_size = Vector2(PANEL_SIZE.x + 16, 110)
+	box.custom_minimum_size = Vector2(PANEL_SIZE.x + 16, 134)   # 이름 + 두 줄 높이로 고정: 대사 길이에 따라 그림이 위아래로 움찔거리지 않게 (12/23)
 	vbox.add_child(box)
 
 	var tv := VBoxContainer.new()

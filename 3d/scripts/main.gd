@@ -262,6 +262,9 @@ func _on_test_do(args: Array) -> void:
 			if GameState.debug:
 				hud.open_window(p[1], int(p[2]) if p.size() > 2 else 0)
 		"closewin": hud.close_window()
+		"comic":   # 디버그만: 장면 하나를 갤러리처럼 재생 ("comic:ev_all_1")
+			if GameState.debug:
+				gallery.play_requested.emit(p[1])
 		"photo1":  # 디버그만: 무한 모드로 치고 산 하나 끝낸 뒤의 사진 받기
 			if GameState.debug:
 				GameState.loop = maxi(GameState.loop, 2)

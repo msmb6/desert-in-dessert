@@ -252,7 +252,7 @@ const DATA := {
 		{"image": "res://assets/events/cg_nefer_sleep_a.png", "speaker": "", "text": "늦은 밤. 촛불을 잔뜩 켜 둔 방에서 네페르가 베개를 꼭 끌어안고 있었다."},
 		{"image": "res://assets/events/cg_nefer_sleep_a.png", "speaker": "네페르", "text": "저기… 미우가 무서운 얘기를 해 줘서요. 모래 속에서 손이 나오는 얘기요."},
 		{"image": "res://assets/events/cg_nefer_sleep_a.png", "speaker": "네페르", "text": "네? 그거 당신 얘기라고요? …아. 그럼 하나도 안 무섭네요."},
-		{"image": "res://assets/events/cg_nefer_sleep_b.png", "speaker": "", "text": "안심한 네페르는 다섯을 세기도 전에 잠들었다. 베개는 끝까지 놓지 않았다."},
+		{"image": "res://assets/events/cg_nefer_sleep_b.png", "speaker": "", "text": "안심한 네페르는 베개에 뺨을 묻었다. 반쯤 감긴 눈으로, 잠들 때까지 이쪽을 보고 있었다."},
 	],
 	"ev_nefer_festival": [
 		{"image": "res://assets/events/cg_nefer_festival_a.png", "speaker": "", "text": "등불이 가득한 축제날. 네페르가 황금 가면을 손에 들고 살금살금 걸어왔다."},
@@ -267,7 +267,7 @@ const DATA := {
 		{"image": "res://assets/events/cg_sek_swim_b.png", "speaker": "세크메트", "text": "음~ 남이 사 준 수박이 제일 달아. 자, 가운데는 너 줄게. 열심히 졌으니까."},
 	],
 	"ev_sek_modern": [
-		{"image": "res://assets/events/cg_sek_modern_a.png", "speaker": "", "text": "번쩍이는 오락실. 세크메트가 춤추는 기계 위에서 발판을 부술 기세로 뛰었다."},
+		{"image": "res://assets/events/cg_sek_modern_a.png", "speaker": "", "text": "번쩍이는 오락실. 세크메트가 리듬 게임 버튼을 부술 기세로 두드리고 있었다."},
 		{"image": "res://assets/events/cg_sek_modern_a.png", "speaker": "세크메트", "text": "이 기계, 나한테 퍼펙트래! 당연하지, 난 프로라고! 한 판 더!"},
 		{"image": "res://assets/events/cg_sek_modern_b.png", "speaker": "", "text": "땀을 닦더니 이번엔 작은 사진 부스로 끌고 들어갔다."},
 		{"image": "res://assets/events/cg_sek_modern_b.png", "speaker": "세크메트", "text": "하나, 둘, 찰칵! …너 눈 감았다. 이거 내가 가질래. 평생 놀려야지."},
@@ -314,7 +314,7 @@ const DATA := {
 		{"image": "res://assets/comics/cat_6b.png", "speaker": "미우", "text": "이게 일등 보물이다냥. 이거 없었으면 네가 안 팠을 거고, 그럼 우리도 없었을 거다냥!"},
 	],
 	"ev_cat_2": [
-		{"image": "res://assets/comics/cat_7a.png", "speaker": "", "text": "하늘에서 하얀 가루가 내렸다. 우유가 두 손을 펼친 채 멈춰 섰다."},
+		{"image": "res://assets/comics/cat_7a.png", "speaker": "", "text": "하늘에서 하얀 가루가 내려 언덕을 덮었다. 우유가 걸음을 멈추고 하늘을 올려다봤다."},
 		{"image": "res://assets/comics/cat_7a.png", "speaker": "우유", "text": "눈이다냥… 사막에도 눈이 온다냥. 안 자고 있길 잘했다냥."},
 		{"image": "res://assets/comics/cat_7b.png", "speaker": "", "text": "혀끝에 한 송이가 앉았다. 우유의 눈이 동그래졌다."},
 		{"image": "res://assets/comics/cat_7b.png", "speaker": "우유", "text": "…슈가파우더다냥. 이런 눈이면 매일 깨어 있을 수 있다냥. 음, 이틀에 한 번은."},
@@ -329,7 +329,7 @@ const DATA := {
 	"ev_cat_4": [
 		{"image": "res://assets/comics/cat_9a.png", "speaker": "", "text": "굉음과 함께 무언가가 머리 위로 날아갔다. 청소기였다. 호두가 타고 있었다."},
 		{"image": "res://assets/comics/cat_9a.png", "speaker": "호두", "text": "성공이다냥! 흡입구를 뒤로 돌렸더니 난다냥! 계산대로다냥!"},
-		{"image": "res://assets/comics/cat_9b.png", "speaker": "", "text": "삼십 초 뒤. 작업실 한가운데서 까맣게 그을린 호두가 연기를 뿜었다."},
+		{"image": "res://assets/comics/cat_9b.png", "speaker": "", "text": "삼십 초 뒤. 볼에 검댕을 묻힌 호두가 작업실에 멍하니 서 있었다."},
 		{"image": "res://assets/comics/cat_9b.png", "speaker": "호두", "text": "…착륙은 계산에 없었다냥. 네 청소기는 안 건드렸으니 걱정 마라냥. 이건 내 거다냥."},
 	],
 	"ev_cat_5": [
@@ -402,6 +402,10 @@ static func key_image(id: String) -> String:
 	return String(p[0]["image"])
 
 
+## 자를 때 위쪽(0)·아래쪽(1) 중 어디를 남길지 따로 정한 그림: 밤하늘 아래 작게 선 그림, 중요한 물건이 맨 아래 있는 그림
+const KEEP := {"cat_all": 0.85, "cat_8a": 0.85, "ph_3": 0.85, "ph_7": 0.85, "ph_8": 0.85, "cg_all_1": 0.85, "cg_all_3": 0.85,
+	"cg_all_2": 0.65, "cg_nefer_7b": 0.65, "cg_sek_festival_b": 1.0}
+
 ## 그림을 칸 비율(가로/세로)에 맞춰 자름. 인물 그림은 위쪽을 더 남김 — 가운데만 자르면 귀와 머리가 잘림 (12/23)
 static func fit(path: String, ratio: float) -> Texture2D:
 	var t: Texture2D = load(path)
@@ -411,10 +415,9 @@ static func fit(path: String, ratio: float) -> Texture2D:
 		return t
 	var person := path.contains("/op_") or path.contains("/cg_") or path.contains("/cat_") or path.contains("/ph_")
 	var keep := 0.08 if person else 0.5
-	if path.contains("cat_all") or path.contains("cat_8a") or path.contains("ph_3") or path.contains("ph_7") or path.contains("ph_8") or path.contains("cg_all_"):      # 밤하늘 아래 작게 선 그림은 아래쪽을 남김
-		keep = 0.85
-	if path.contains("cg_nefer_7b"):      # 두 손에 든 반쪽 해가 맨 아래에 있음
-		keep = 0.65
+	for k in KEEP:
+		if path.ends_with("/%s.png" % k):
+			keep = KEEP[k]
 	var at := AtlasTexture.new()
 	at.atlas = t
 	at.region = Rect2(0, roundf((sz.y - h) * keep), sz.x, roundf(h))

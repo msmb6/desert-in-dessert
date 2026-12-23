@@ -334,7 +334,7 @@ const EVENTS := [
 	{"id": "ev_nefer_modern", "who": "네페르", "title": "비 오는 도시", "need": {"costume": "hero_modern"}, "extra": true},
 	{"id": "ev_nefer_sleep", "who": "네페르", "title": "무서운 이야기", "need": {"costume": "hero_sleep"}, "extra": true},
 	{"id": "ev_nefer_festival", "who": "네페르", "title": "가면과 불꽃", "need": {"costume": "hero_festival"}, "extra": true},
-	{"id": "ev_sek_6", "who": "세크메트", "title": "왼발부터", "need": {"affection_sek": 6}, "extra": true},
+	{"id": "ev_sek_6", "who": "세크메트", "title": "왼발부터", "need": {"affection_sek": 6, "after": true}, "extra": true},
 	{"id": "ev_sek_7", "who": "세크메트", "title": "마지막 춤", "need": {"affection_sek": 7, "after": true}, "extra": true},
 	{"id": "ev_sek_swim", "who": "세크메트", "title": "수박 내기", "need": {"costume": "sek_swim"}, "extra": true},
 	{"id": "ev_sek_modern", "who": "세크메트", "title": "퍼펙트!", "need": {"costume": "sek_modern"}, "extra": true},
