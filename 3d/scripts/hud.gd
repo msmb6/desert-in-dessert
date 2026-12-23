@@ -871,6 +871,7 @@ func _tick_banners(delta: float) -> void:
 	var cy := maxf(150.0, top + (52.0 if _banners.size() > 0 else 0.0))
 	for c in _cards:
 		var cp := c as PanelContainer
+		cp.visible = not covered      # 넓은 상점·업적·스킬트리 위를 덮지 않게 (자동 작업 48)
 		cp.position.y = lerpf(cp.position.y, cy, minf(1.0, delta * 12.0))
 		cy += cp.size.y + 6.0
 	for b in _banners:
