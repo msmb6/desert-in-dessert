@@ -377,6 +377,9 @@ func _build_bottom() -> void:
 const HOTBAR := [
 	["workbench", "작업대", "1", "workbench"], ["sacks", "포대자루", "2", "sack"], ["merchant", "상점", "3", "coin"],
 	["build", "건설", "4", "build"], ["skill", "스킬", "K", "skill"], ["ach", "업적", "J", "ach"], ["dessert", "디저트", "Q", "heart"]]
+const HOTBAR_HELP := {"workbench": "도구를 바꾸고 업그레이드해요", "sacks": "모은 포대를 팔거나 주문에 넣어요",
+	"merchant": "새 도구·설계도·주문·옷을 봐요", "build": "포대로 건물을 지어요", "skill": "스킬 포인트로 영구 능력을 배워요",
+	"ach": "업적 보상을 받고 도감·통계를 봐요", "dessert": "히로인과 대화하고 선물을 줘요"}
 var hot_badges := {}        # id -> 빨간 배지(할 일 있음)
 var _hot_state := {}        # id -> 마지막으로 칠한 상태 (매 프레임 다시 칠하지 않게)
 
@@ -404,7 +407,7 @@ func _build_hotbar() -> void:
 		b.expand_icon = false
 		b.add_theme_constant_override("icon_max_width", 34)
 		b.custom_minimum_size = Vector2(112, 54)      # 12/23 사용자: 하단 바를 가로로 넓게 → 이름도 늘 보이게
-		b.tooltip_text = "%s  (%s)" % [e[1], e[2]]
+		b.tooltip_text = "%s  [%s 키]\n%s" % [e[1], e[2], HOTBAR_HELP[id]]
 		b.pressed.connect(_on_hot_btn.bind(id))
 		hotbar.add_child(b)
 		hot_btns[id] = b
