@@ -2411,8 +2411,13 @@ func _process_body(delta: float) -> void:
 	_chest_hit = hit if sucking and not full else null
 	if sucking:
 		_suck_timer -= delta
-		if _suck_timer <= 0.0 or _pending_click:
-			_suck_timer = GameState.shovel_cooldown() if tool == "shovel" else (0.12 if tool == "drill" else GameState.suction_interval())
+		# 남은 시간을 다음 번으로 넘기고, 한 프레임이 길면 그만큼 여러 번 — 화면이 느린 컴퓨터일수록 덜 파이던 것 (초당 20장이면 11~40% 손해, 자동 작업 58)
+		var digs := 0
+		while (_suck_timer <= 0.0 or (_pending_click and digs == 0)) and digs < 4 and not input_blocked:
+			digs += 1
+			full = economy.is_full()
+			var iv: float = GameState.shovel_cooldown() if tool == "shovel" else (0.12 if tool == "drill" else GameState.suction_interval())
+			_suck_timer = minf(_suck_timer + iv, iv)
 			if full:
 				fx.spawn_debris(vacuum.tip(), SandField3D.SAND_LIGHT, 3)   # 통이 가득 차서 헛돌며 뱉음
 			elif tool == "shovel":
@@ -2426,6 +2431,7 @@ func _process_body(delta: float) -> void:
 				Sfx.pickup(GameState.rhythm_tier() * 2.0)
 			if not full:
 				_try_collect_sparkle(hit)   # 보석은 삽·드릴로도 (12/16 — 청소기로만 주워졌음)
+		_suck_timer = maxf(0.0, _suck_timer)
 		if not full:
 			GameState.charge_ult(delta)   # 직접 흡입하는 동안 필살기 게이지가 참
 	else:

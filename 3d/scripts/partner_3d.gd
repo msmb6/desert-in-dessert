@@ -266,10 +266,13 @@ func _process_body(delta: float) -> void:
 	# 고양이 파트너가 모래를 파는 건 2장부터 (1장 미우는 길잡이만 — 12/15)
 	if active and (GameState.stage >= 2 or GameState.loop > 1):
 		_suck_timer -= delta
-		if _suck_timer <= 0.0:
-			_suck_timer = GameState.partner_interval() / GameState.cat_share() * (0.5 if happy > 0.0 else 1.0)
+		var digs := 0
+		while _suck_timer <= 0.0 and digs < 4:      # 느린 화면에서도 같은 속도로 (자동 작업 58)
+			digs += 1
+			_suck_timer += GameState.partner_interval() / GameState.cat_share() * (0.5 if happy > 0.0 else 1.0)
 			field.suck(position, GameState.partner_radius(), GameState.partner_damage(), GameState.partner_value())
 			_squish = 1.0
+		_suck_timer = maxf(0.0, _suck_timer)
 
 	_squish = maxf(0.0, _squish - delta * 6.0)
 	happy = maxf(0.0, happy - delta)
