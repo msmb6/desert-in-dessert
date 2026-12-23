@@ -1,0 +1,13 @@
+"""전체 시험 한 벌: python3 suite.py <빌드 폴더> <포트>   (오류까지 보려면 buildD.sh 로 만든 디버그 빌드로)
+데이터 검사 → 저장 → 저장 코드 → 핵심 흐름(엔딩·무한 모드까지) → 용광로·선물·이벤트(진짜 클릭)"""
+import subprocess,sys,time,os
+B,port=sys.argv[1],int(sys.argv[2]); H=os.path.dirname(os.path.abspath(__file__)); res=[]
+CK=[os.path.join(H,'../check/run.sh'),'/home/claude/repo/3d/tools/check/run.sh']; ck=[c for c in CK if os.path.exists(c)][0]
+for k,(n,cmd) in enumerate([('데이터 검사',['bash',ck]),('저장',['save_test.py']),('저장 코드',['imp_test.py']),('핵심 흐름',['core_test.py']),('선물·이벤트 클릭',['gift.py'])]):
+    c=cmd if cmd[0]=='bash' else [sys.executable,os.path.join(H,cmd[0]),B,str(port+k)]
+    t=time.time(); r=subprocess.run(c,capture_output=True,text=True,timeout=900); out=r.stdout+r.stderr
+    last=[l for l in out.split('\n') if l.startswith('결과')]
+    good=r.returncode==0 and '실패 ' not in out and 'Traceback' not in out and 'SCRIPT ERROR' not in out
+    res.append(good); print('통과' if good else '실패',n,'%d초'%(time.time()-t),last[-1] if last else '',flush=True)
+    if not good: print(out[-1500:],flush=True)
+print('전체',sum(res),'/',len(res)); sys.exit(0 if all(res) else 1)

@@ -13,7 +13,7 @@ async def main():
         await do('ok'); await do('allgoods')
         for t in('research','priest','kiln','lion'): await do('build:'+t)
         await asyncio.sleep(1); await do('skip'); await asyncio.sleep(1); await do('skip'); await asyncio.sleep(4)
-        await st('시작')
+        s0=await st('시작')
         await cl(640,610,1.2)                      # 용광로 건물을 직접 클릭
         await sn('kiln')
         await cl(355,264); await cl(355,333); await cl(355,402,.4)
@@ -35,7 +35,10 @@ async def main():
         await cl(140,375,2.0); await sn('ev_open')
         for _ in range(16):
             await cl(640,300,.45)
-        await asyncio.sleep(1.2); await st('이벤트 뒤'); await sn('ev_back')
+        await asyncio.sleep(1.2); s1=await st('이벤트 뒤'); await sn('ev_back')
+        t=[('선물 2개 준 기록',s1['gifts']-s0['gifts']==2),('호감 오름',s1['aff'][0]+s1['aff'][1]*100>s0['aff'][0]+s0['aff'][1]*100),('이벤트 하나 봄',len(s1['evs'])==len(s0['evs'])+1),('굽기에 포대를 씀',s1['sacks']<s0['sacks'])]
+        for n,c in t: print('통과' if c else '실패',n)
+        print('결과',sum(c for _,c in t),'/',len(t))
         print([l for l in pg.logs if 'GPU' not in l and 'theme' not in l and 'card.png' not in l][-3:]); await b.close()
 asyncio.run(main())
 o=Image.new('RGB',(3*640,((len(sh)+2)//3)*360))
