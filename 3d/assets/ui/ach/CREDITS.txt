@@ -1,0 +1,1 @@
+스킬 그림 9개·업적 메달 34개 — ComfyUI arca-dot (cluade) 설정으로 생성한 아이템 그림(seed 6201~6203, 6404)을 tools/make_icons.py로 가공. 풀무는 직접 그림 (12/23)

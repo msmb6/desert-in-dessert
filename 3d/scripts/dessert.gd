@@ -21,7 +21,7 @@ var dress_btn: Button
 var talk_btn: Button
 var dress_panel := PanelContainer.new()   # 옷 고르기 메뉴 (누르면 뜨고, 옷 그림을 누르면 바뀜)
 var dress_grid := GridContainer.new()
-var event_panel := VBoxContainer.new()
+var event_panel := GridContainer.new()
 var event_scroll := ScrollContainer.new()
 var fade := ColorRect.new()
 var bg := TextureRect.new()
@@ -153,10 +153,12 @@ func _ready() -> void:
 	gift_panel.add_child(hint)
 	event_btn = _btn("이벤트", _toggle_events)
 	v.add_child(event_btn)
-	event_panel.add_theme_constant_override("separation", 6)
+	event_panel.columns = 2
+	event_panel.add_theme_constant_override("h_separation", 6)
+	event_panel.add_theme_constant_override("v_separation", 6)
 	event_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	event_scroll.visible = false
-	event_scroll.custom_minimum_size = Vector2(0, 180)   # 목록이 길어도 아래 대화창을 덮지 않게
+	event_scroll.custom_minimum_size = Vector2(0, 208)   # 목록이 길어도 아래 대화창을 덮지 않게
 	event_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	UISkin.scroll(event_scroll)
 	event_scroll.add_child(event_panel)
@@ -217,21 +219,49 @@ func _refresh_events() -> void:
 	for e in GameState.EVENTS:
 		if e["who"] != who_name:
 			continue
-		var h := HBoxContainer.new()
-		event_panel.add_child(h)
 		var ok := GameState.event_unlocked(e)
 		var seen := GameState.events_seen.has(e["id"])
-		var l := _lab(Label.new(), 14, Color(0.35, 0.2, 0.25) if ok else Color(0.6, 0.5, 0.5))
-		l.text = String(e["title"]) if ok else ("???  (%s)" % GameState.event_need_text(e))
-		if ok and not seen:
-			l.text += "  NEW"
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		h.add_child(l)
-		var b := _btn("보기" if ok else "잠김", _on_event.bind(e["id"]))
-		b.custom_minimum_size = Vector2(70, 36)
-		b.disabled = not ok
-		h.add_child(b)
+		event_panel.add_child(_event_card(e, ok, seen))
+
+
+## 이벤트 카드: 볼 수 있으면 그림, 잠긴 건 어두운 그림자 + 여는 조건 (12/23)
+func _event_card(e: Dictionary, ok: bool, seen: bool) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(156, 108)
+	b.focus_mode = Control.FOCUS_NONE
+	b.disabled = not ok
+	b.clip_contents = true
+	b.tooltip_text = String(e["title"]) if ok else GameState.event_need_text(e)
+	var edge := Color(0.95, 0.4, 0.6) if ok and not seen else (Color(0.85, 0.65, 0.7) if ok else Color(0.45, 0.38, 0.42))
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(st, _sb(Color(0.16, 0.11, 0.15), Color(1, 0.75, 0.85) if st == "hover" else edge, 3, 5, 0))
+	var im := Comics.key_image(String(e["id"]))
+	if ResourceLoader.exists(im):
+		var pic := TextureRect.new()
+		pic.texture = load(im)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		pic.offset_left = 3
+		pic.offset_top = 3
+		pic.offset_right = -3
+		pic.offset_bottom = -3
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not ok:
+			pic.modulate = Color(0.13, 0.1, 0.14)
+		b.add_child(pic)
+	var l := _lab(Label.new(), 14, Color(1, 0.97, 0.95) if ok else Color(0.95, 0.8, 0.86))
+	l.text = ("★ " if ok and not seen else "") + (String(e["title"]) if ok else GameState.event_need_text(e).replace("네페르 ", "").replace("세크메트 ", ""))
+	UISkin.outline(l, 5)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	l.offset_top = -26
+	l.offset_bottom = -5
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(l)
+	b.pressed.connect(_on_event.bind(e["id"]))
+	return b
 
 
 func _on_event(id: String) -> void:

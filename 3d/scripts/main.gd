@@ -238,6 +238,12 @@ func _on_test_do(args: Array) -> void:
 			cam_target = Vector3(float(p[1]), 1.5, float(p[2]))
 			cam_dist = float(p[3])
 			cam_yaw = deg_to_rad(float(p[4]))
+		"photo":     # 디버그만: 화면 글자·고양이를 숨겨 건물 그림 찍기
+			hud.visible = p.size() > 1 and p[1] == "off"
+			for l in find_children("*", "Label3D", true, false) + find_children("*", "Sprite3D", true, false):
+				(l as Node3D).visible = hud.visible
+			for c in partners:
+				(c as Node3D).visible = hud.visible
 		"catcam":  # ddDo("catcam:0:6") 시험용: n번째 고양이를 가까이서 (거리)
 			if partners.size() > int(p[1]):
 				var cp: Vector3 = (partners[int(p[1])] as Node3D).global_position

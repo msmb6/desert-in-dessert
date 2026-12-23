@@ -59,6 +59,8 @@ func _mat_unique(c: Color, rough := 0.85, metal := 0.0) -> StandardMaterial3D:
 	return m
 
 
+const TAIL := Vector3(0.294, 1.64, -0.566)      # 사자상 꼬리 끝
+
 func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var b := BoxMesh.new()
@@ -644,6 +646,16 @@ func _ready() -> void:
 				_cyl(ln, 0.05, 0.07, 0.55, Vector3(x, 0.4, 0.55), _mat(Color(0.35, 0.3, 0.26), 0.6, 0.5))
 				_cyl(ln, 0.17, 0.1, 0.14, Vector3(x, 0.72, 0.55), _mat(Color(0.95, 0.75, 0.25), 0.3, 0.7))
 				_cyl(ln, 0.0, 0.11, 0.28, Vector3(x, 0.92, 0.55), fl)
+			# AI 모델 받침이 울퉁불퉁해 외곽선이 까만 얼룩으로 비침 → 반듯한 돌 단으로 감쌈 (12/23)
+			var base_m := _mat(Color(0.6, 0.47, 0.33), 0.95)
+			_box(ln, Vector3(1.62, 0.16, 1.62), Vector3(0, 0.16, 0), base_m)
+			_box(ln, Vector3(1.4, 0.4, 1.4), Vector3(0, 0.42, 0), base_m)
+			_box(ln, Vector3(1.46, 0.07, 1.46), Vector3(0, 0.6, 0), _mat(Color(0.72, 0.5, 0.16), 0.8))
+			_box(ln, Vector3(0.46, 0.4, 0.03), Vector3(0, 0.4, 0.71), _mat(Color(0.55, 0.12, 0.13), 0.8))
+			# 꼬리 끝 털도 모델이 깨져 까만 조각으로 보임 → 불꽃 모양 털뭉치로 덮음
+			var tuft := _mat(Color(0.62, 0.3, 0.1), 0.9)
+			_cyl(ln, 0.0, 0.18, 0.36, TAIL + Vector3(0, 0.1, 0), tuft)
+			_cyl(ln, 0.18, 0.05, 0.22, TAIL + Vector3(0, -0.19, 0), tuft)
 		ln.visible = false
 		pad_lion.append(ln)
 

@@ -185,8 +185,14 @@ func _card(id: String, title: String, need: String, ok: bool) -> Control:
 		if ResourceLoader.exists(path):
 			pic.texture = load(path)
 	else:
-		pic.texture = UISkin.icon("lock")
-		pic.modulate = Color(1, 1, 1, 0.45)
+		var dark := _thumb(id) if id.begins_with("ev_") or id.begins_with("cat_") else ""
+		if ResourceLoader.exists(dark):      # 이벤트는 어두운 그림자로 살짝 보임 (큰 줄거리는 자물쇠)
+			pic.texture = load(dark)
+			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			pic.modulate = Color(0.13, 0.1, 0.14)
+		else:
+			pic.texture = UISkin.icon("lock")
+			pic.modulate = Color(1, 1, 1, 0.45)
 	v.add_child(pic)
 	var l := Label.new()
 	l.text = title if ok else "???"
@@ -207,10 +213,8 @@ func _card(id: String, title: String, need: String, ok: bool) -> Control:
 	return b
 
 
-## 장면을 대표하는 그림: 마지막 컷이 아니라 첫 컷
 func _thumb(id: String) -> String:
-	var p: Array = Comics.panels(id)
-	return String(p[0]["image"]) if p.size() > 0 else ""
+	return Comics.key_image(id)
 
 
 func _input(e: InputEvent) -> void:

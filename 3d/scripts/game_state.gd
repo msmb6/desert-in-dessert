@@ -111,16 +111,16 @@ const TALK_COOLDOWN := 45.0                                     # 대화로 호�
 # ── 스킬트리 (스킬 포인트) ─────────────────────────────────────
 # branch: 줄기(열), kind: neutral(기능 해금) / direct(직접 플레이형, 손) / idle(방치형, 시계)
 const SKILLS := {
-	"compress":  {"name": "통 압축",     "desc": "모래 통 용량 ×2",                                     "cost": 1, "req": [],           "branch": 0, "kind": "neutral"},
-	"press_pack":{"name": "꾹꾹 담기",    "desc": "직접 비울 때 포대에 1.3배로 눌러 담김",                  "cost": 2, "req": ["compress"], "branch": 0, "kind": "direct"},
-	"auto_pour": {"name": "자동 배출",    "desc": "통이 가득 차면 작은 판매 기계가 저절로 떠서 부어 줘요",    "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle"},
-	"big_kiln":  {"name": "큰 용광로",   "desc": "용광로 굽는 속도 ×1.6",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
-	"bellows":   {"name": "풀무",        "desc": "풀무 성공 보너스가 더 크고 길게 (×2.5 / ×4, 45초)", "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "direct"},
-	"auto_feed": {"name": "자동 투입",    "desc": "용광로가 비면 마지막 선물을 알아서 다시 구움",      "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "idle"},
+	"compress":  {"short": "통 용량 ×2", "name": "통 압축",     "desc": "모래 통 용량 ×2",                                     "cost": 1, "req": [],           "branch": 0, "kind": "neutral"},
+	"press_pack":{"short": "직접 부으면 포대 ×1.3", "name": "꾹꾹 담기",    "desc": "직접 비울 때 포대에 1.3배로 눌러 담김",                  "cost": 2, "req": ["compress"], "branch": 0, "kind": "direct"},
+	"auto_pour": {"short": "가득 차면 저절로 붓기", "name": "자동 배출",    "desc": "통이 가득 차면 작은 판매 기계가 저절로 떠서 부어 줘요",    "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle"},
+	"big_kiln":  {"short": "굽는 속도 ×1.6", "name": "큰 용광로",   "desc": "용광로 굽는 속도 ×1.6",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
+	"bellows":   {"short": "풀무 보너스 크고 길게", "name": "풀무",        "desc": "풀무 성공 보너스가 더 크고 길게 (×2.5 / ×4, 45초)", "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "direct"},
+	"auto_feed": {"short": "마지막 선물 다시 굽기", "name": "자동 투입",    "desc": "용광로가 비면 마지막 선물을 알아서 다시 구움",      "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "idle"},
 	# 필살기 가지: 배운 필살기 중 하나를 장착. 직접 흡입하면 게이지가 차고, 가득 차면 R키로 발동
-	"ult_storm": {"name": "모래 폭풍",    "desc": "10초 동안 흡입구 크기 ×2.5, 흡입 속도 ×2",               "cost": 2, "req": [],            "branch": 2, "kind": "ult", "row": 0},
-	"ult_cats":  {"name": "고양이 총출동", "desc": "15초 동안 고양이 흡입 속도 ×3, 이동 속도 ×2",           "cost": 2, "req": ["ult_storm"], "branch": 2, "kind": "ult", "row": 1},
-	"ult_quake": {"name": "대지진",      "desc": "산 전체를 흔들어 겉의 모래를 한 층씩 한꺼번에 빨아들임",    "cost": 3, "req": ["ult_storm"], "branch": 2, "kind": "ult", "row": 1},
+	"ult_storm": {"short": "10초 · 흡입 크게 강화", "name": "모래 폭풍",    "desc": "10초 동안 흡입구 크기 ×2.5, 흡입 속도 ×2",               "cost": 2, "req": [],            "branch": 2, "kind": "ult", "row": 0},
+	"ult_cats":  {"short": "15초 · 고양이 흡입 ×3", "name": "고양이 총출동", "desc": "15초 동안 고양이 흡입 속도 ×3, 이동 속도 ×2",           "cost": 2, "req": ["ult_storm"], "branch": 2, "kind": "ult", "row": 1},
+	"ult_quake": {"short": "산 전체 겉모래 흡입", "name": "대지진",      "desc": "산 전체를 흔들어 겉의 모래를 한 층씩 한꺼번에 빨아들임",    "cost": 3, "req": ["ult_storm"], "branch": 2, "kind": "ult", "row": 1},
 }
 const BRANCH_NAMES := ["수집", "가공", "필살기"]
 const ULT_DURATION := {"ult_storm": 10.0, "ult_cats": 15.0, "ult_quake": 0.0}
@@ -159,7 +159,7 @@ const ACHIEVEMENTS := [
 	{"id": "both_love", "name": "두 마리 토끼",   "desc": "두 히로인 모두 호감도 Lv.4", "stat": "both_love", "goal": 4,      "reward": {"pearls": 5}, "hidden": true},
 	{"id": "pet_2",     "name": "고양이 집사",    "desc": "고양이 50번 쓰다듬기",     "stat": "pets",      "goal": 50,      "reward": {"pearls": 4}, "hidden": true},
 	{"id": "loop_2",    "name": "또 왔네?",       "desc": "무한 모드에서 다음 모래산 부르기",           "stat": "loop",      "goal": 2,       "reward": {"pearls": 5}, "hidden": true},
-	{"id": "event_all", "name": "추억 수집가",    "desc": "캐릭터 이벤트 12개 모두 보기", "stat": "events", "goal": 12,     "reward": {"pearls": 5, "costume": "sek_festival"}},
+	{"id": "event_all", "name": "추억 수집가",    "desc": "캐릭터 이벤트 12개 보기", "stat": "events", "goal": 12,     "reward": {"pearls": 5, "costume": "sek_festival"}},
 	{"id": "chest_1",   "name": "첫 보물",        "desc": "보물상자 1개 열기",       "stat": "chests",    "goal": 1,       "reward": {"pearls": 1}},
 	{"id": "chest_2",   "name": "보물 사냥꾼",    "desc": "보물상자 8개 열기",       "stat": "chests",    "goal": 8,       "reward": {"pearls": 3}},
 	{"id": "dex_half",  "name": "반쯤 찬 도감",   "desc": "도감 6종 모으기",         "stat": "dex",       "goal": 6,       "reward": {"pearls": 3}},
@@ -316,19 +316,24 @@ const EVENTS := [
 	{"id": "ev_nefer_2", "who": "네페르",   "title": "도시 나들이",   "need": {"affection": 2}},
 	{"id": "ev_nefer_3", "who": "네페르",   "title": "모래의 수호자", "need": {"affection": 3}},
 	{"id": "ev_nefer_4", "who": "네페르",   "title": "옥좌의 약속",   "need": {"affection": 4}},
+	{"id": "ev_nefer_5", "who": "네페르",   "title": "정식 신관이 된 날", "need": {"affection": 5, "after": true}},
 	{"id": "ev_sek_1",   "who": "세크메트", "title": "카라반의 무희",   "need": {"affection_sek": 1}},
 	{"id": "ev_sek_2",   "who": "세크메트", "title": "금화의 춤",     "need": {"affection_sek": 2}},
 	{"id": "ev_sek_3",   "who": "세크메트", "title": "베일 아래",     "need": {"affection_sek": 3}},
 	{"id": "ev_sek_4",   "who": "세크메트", "title": "사자의 미소",   "need": {"affection_sek": 4}},
+	{"id": "ev_sek_5",   "who": "세크메트", "title": "끝나지 않는 축제", "need": {"affection_sek": 5, "after": true}},
 	{"id": "ev_leila_1", "who": "레일라",   "title": "여우의 주판",   "need": {"orders": 2}},
 	{"id": "ev_leila_2", "who": "레일라",   "title": "모닥불 장부",   "need": {"orders": 5}},
 	{"id": "ev_leila_3", "who": "레일라",   "title": "낡은 지도",     "need": {"orders": 8}},
 	{"id": "ev_leila_4", "who": "레일라",   "title": "지도에 없는 오아시스", "need": {"orders": 12}},
+	{"id": "ev_leila_5", "who": "레일라",   "title": "설탕 장수", "need": {"orders": 14, "after": true}},
 ]
 
 
 func event_unlocked(e: Dictionary) -> bool:
 	var need: Dictionary = e["need"]
+	if need.get("after", false) and not (game_cleared or loop > 1):      # 엔딩 뒤 이야기 (12/23)
+		return false
 	if need.has("affection"):
 		return affection_level >= int(need["affection"])
 	if need.has("affection_sek"):
@@ -340,6 +345,8 @@ func event_unlocked(e: Dictionary) -> bool:
 
 func event_need_text(e: Dictionary) -> String:
 	var need: Dictionary = e["need"]
+	if need.get("after", false) and not (game_cleared or loop > 1):
+		return "엔딩을 본 뒤에"
 	if need.has("affection"):
 		return "네페르 호감도 Lv.%d" % int(need["affection"])
 	if need.has("affection_sek"):

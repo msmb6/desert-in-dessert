@@ -108,6 +108,7 @@ var guide_sugg_box := VBoxContainer.new()
 var guide_sugg_btns: Array = []
 var _sugg_t := 0.0
 var guide_icon: TextureRect = null
+var guide_face: TextureRect = null
 var guide_target := ""       # 반짝이게 할 단축바 버튼 id ("bin" = 모래 통)
 var guide_tutorial := false  # 튜토리얼 중이면 다른 빨간 배지는 숨김 (하나만 보이게)
 var _guide_t := 0.0
@@ -2284,6 +2285,10 @@ func _draw_tree_link(c: Control) -> void:
 	c.draw_line(Vector2(w * 0.75, 12), Vector2(w * 0.75, 26), col, 4.0)
 
 
+func _tex_or(path: String, other: Texture2D) -> Texture2D:
+	return load(path) if ResourceLoader.exists(path) else other
+
+
 func _make_skill_node(id: String) -> Control:
 	var sk: Dictionary = GameState.SKILLS[id]
 	var panel := PanelContainer.new()
@@ -2291,19 +2296,23 @@ func _make_skill_node(id: String) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	panel.add_child(v)
-	var icon: String = {"direct": "workbench", "idle": "cat", "ult": "ult"}.get(String(sk["kind"]), "skill")
-	var nh := HBoxContainer.new()
-	nh.add_theme_constant_override("separation", 6)
-	v.add_child(nh)
-	nh.add_child(UISkin.icon_rect(icon, 24))
+	panel.tooltip_text = String(sk["desc"])
+	var pic := TextureRect.new()
+	pic.texture = _tex_or("res://assets/ui/skills/%s.png" % id, UISkin.icon("skill"))
+	pic.custom_minimum_size = Vector2(0, 64)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(pic)
 	var name_l := _label(Label.new(), 17, Color(1, 0.95, 0.85))
 	name_l.text = String(sk["name"])
+	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UISkin.outline(name_l, 4)
-	nh.add_child(name_l)
+	v.add_child(name_l)
 	var desc := _label(Label.new(), 13, Color(0.85, 0.8, 0.7))
-	desc.text = sk["desc"]
-	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size = Vector2(152, 0)
+	desc.text = String(sk["short"])      # 자세한 설명은 마우스를 올리면
+	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(desc)
 	var btn := Button.new()
@@ -2315,7 +2324,7 @@ func _make_skill_node(id: String) -> Control:
 		else:
 			GameState.buy_skill(id))
 	v.add_child(btn)
-	tree_nodes[id] = {"panel": panel, "btn": btn}
+	tree_nodes[id] = {"panel": panel, "btn": btn, "pic": pic}
 	return panel
 
 
@@ -2326,6 +2335,7 @@ func _refresh_tree() -> void:
 		var sk: Dictionary = GameState.SKILLS[id]
 		var btn: Button = n["btn"]
 		var panel: PanelContainer = n["panel"]
+		(n["pic"] as TextureRect).modulate = Color.WHITE if GameState.has_skill(id) or GameState.skill_unlocked(id) else Color(0.42, 0.4, 0.46)
 		if GameState.has_skill(id) and sk["kind"] == "ult":
 			btn.text = "장착 중" if GameState.equipped_ult == id else "장착하기"
 			btn.disabled = GameState.equipped_ult == id
@@ -2585,12 +2595,12 @@ func _ach_row(title: String, desc: String, right: String, btn_text: String, enab
 	if thumb:
 		var tr := TextureRect.new()
 		tr.texture = thumb
-		tr.custom_minimum_size = Vector2(48, 48)
+		tr.custom_minimum_size = Vector2(56, 56) if thumb_tint == Color(1, 1, 1) or style == 0 else Vector2(48, 48)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		tr.modulate = thumb_tint
-		if style == 0:
+		if style == 0 and thumb_tint == Color(1, 1, 1):
 			tr.modulate = Color(0.35, 0.33, 0.3)   # 잠긴 건 실루엣
 		h.add_child(tr)
 	var tv := VBoxContainer.new()
@@ -2652,9 +2662,9 @@ func _refresh_achievements() -> void:
 			var btns: Array[String] = ["", "받기", ""]   # 받은 건 버튼 없이 (흐리게) — 12/14 UI 줄이기
 			var btn: String = btns[st]
 			if a.get("hidden", false) and st == 0:
-				_ach_row("???", "숨겨진 업적 — 이것저것 해 보면 열려요", "?", "", false, Callable(), 0)
+				_ach_row("???", "숨겨진 업적 — 이것저것 해 보면 열려요", "?", "", false, Callable(), 0, UISkin.icon("lock"), Color(0.6, 0.57, 0.52))
 				continue
-			_ach_row(a["name"], String(a["desc"]) + prog, GameState.reward_text(a["reward"]), btn, st == 1, _on_claim.bind(a["id"]), st, UISkin.icon(ACH_ICON.get(String(a["stat"]), "medal")))
+			_ach_row(a["name"], String(a["desc"]) + prog, GameState.reward_text(a["reward"]), btn, st == 1, _on_claim.bind(a["id"]), st, _tex_or("res://assets/ui/ach/%s.png" % String(a["id"]), UISkin.icon("medal")), Color(1, 1, 1) if st > 0 else Color(0.72, 0.68, 0.64))
 	elif ach_tab == "dex":
 		var head := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
 		head.text = "모은 보물 %d / %d   ·   모래 가치 +%d%%" % [GameState.dex_count(), GameState.DEX.size(), int(round(GameState.dex_bonus() * 100.0))]
@@ -2714,6 +2724,11 @@ func _refresh_achievements() -> void:
 			var head := _label(Label.new(), 19, Color(1, 0.8, 0.45) if target == "cat" else Color(1, 0.65, 0.8))
 			head.text = {"heroine": "네페르", "sekhmet": "세크메트", "cat": "고양이"}[target]
 			ach_list.add_child(head)
+			var g := GridContainer.new()
+			g.columns = 5
+			g.add_theme_constant_override("h_separation", 8)
+			g.add_theme_constant_override("v_separation", 8)
+			ach_list.add_child(g)
 			for id in GameState.COSTUME_ORDER:
 				var c: Dictionary = GameState.COSTUMES[id]
 				if c["target"] != target:
@@ -2763,7 +2778,50 @@ func _refresh_achievements() -> void:
 					elif ResourceLoader.exists(Heroine.IMAGE):
 						th = load(Heroine.IMAGE)
 						tt = c["tint"]
-				_ach_row(c["name"], desc, "", btn, enabled, cb, st, th, tt)
+				g.add_child(_costume_card(String(c["name"]), desc, btn, enabled, cb, st, th, tt, target == "cat", wearing))
+
+
+## 옷장 카드: 큰 그림 + 이름 + 단추 하나 (12/23 — 줄 목록에선 옷이 손톱만 했음)
+func _costume_card(title: String, desc: String, btn_text: String, enabled: bool, cb: Callable, style: int, thumb: Texture2D, tint: Color, is_cat: bool, wearing: bool) -> Control:
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(142, 0)
+	card.tooltip_text = desc
+	var kind := "green" if wearing else (["dim", "gold", ""][style] as String)
+	card.add_theme_stylebox_override("panel", UISkin.card(kind, 7))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	card.add_child(v)
+	var tr := TextureRect.new()
+	tr.custom_minimum_size = Vector2(0, 138)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.clip_contents = true
+	if thumb and not is_cat:      # 히로인은 윗몸 쪽만 잘라 크게
+		var at := AtlasTexture.new()
+		at.atlas = thumb
+		var sz := thumb.get_size()
+		at.region = Rect2(sz.x * 0.12, sz.y * 0.1, sz.x * 0.76, sz.y * 0.6)
+		tr.texture = at
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	else:
+		tr.texture = thumb
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.modulate = tint if style > 0 else Color(0.2, 0.18, 0.22)
+	v.add_child(tr)
+	var l := _label(Label.new(), 14, Color(1, 0.95, 0.85) if style > 0 else Color(0.8, 0.75, 0.68))
+	l.text = title
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.clip_text = true
+	v.add_child(l)
+	var b := _button(btn_text, cb, 13)
+	if style == 1:
+		_style_button(b, 13, "green")
+	b.custom_minimum_size = Vector2(0, 32)
+	b.disabled = not enabled
+	b.tooltip_text = desc
+	v.add_child(b)
+	return card
 
 
 func _on_pearls_changed() -> void:
@@ -3336,7 +3394,10 @@ func _build_guide() -> void:
 	var th := HBoxContainer.new()
 	th.add_theme_constant_override("separation", 6)
 	v.add_child(th)
-	guide_icon = UISkin.icon_rect("miu", 40)      # 고양이 미우가 알려 주는 느낌 (단계마다 할 일 그림으로 바뀜)
+	guide_face = UISkin.icon_rect("miu", 38)      # 부탁하는 미우 얼굴 (12/23)
+	guide_face.visible = false
+	th.add_child(guide_face)
+	guide_icon = UISkin.icon_rect("miu", 34)      # 고양이 미우가 알려 주는 느낌 (단계마다 할 일 그림으로 바뀜)
 	th.add_child(guide_icon)
 	guide_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_label(guide_title, 14, UISkin.area_title("guide"))
@@ -3377,6 +3438,8 @@ func set_guide(title: String, text: String, prog: float, target: String, tutoria
 	if guide_icon and String(guide_icon.get_meta("icon", "miu")) != icon:
 		guide_icon.set_meta("icon", icon)
 		guide_icon.texture = UISkin.icon(icon)
+	if guide_face:
+		guide_face.visible = title.contains("미우") and icon != "miu"
 	guide_text.text = text
 	guide_bar.visible = prog >= 0.0
 	guide_bar.value = clampf(prog, 0.0, 1.0)

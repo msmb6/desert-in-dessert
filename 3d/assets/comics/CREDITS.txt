@@ -5,3 +5,4 @@ stage1_1~3, stage4_1~2, stage7_1, stage10_1~2, ending_1~2 — ComfyUI로 생성 
 stage10_0 (세 번째 제단) — ComfyUI arca-dot (cluade) 설정(WAI-Illustrious + pixel-art-xl), seed 3101, 304x208 → 4배 확대 (12/18)
 loop_sparkle(5301)·loop_cats(5302)·loop_gold(5301) — 회차 규칙 그림, ComfyUI arca-dot (cluade) 설정, 304x208 → 4배 (12/18)
 end_cats (고양이 대행진 회차 엔딩) — ComfyUI arca-dot (cluade) 설정, seed 5402, 4배 (12/18)
+cat_1b~5b (12/23) — 같은 설정, 고양이 이야기 두 번째 그림
