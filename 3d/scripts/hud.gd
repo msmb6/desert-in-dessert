@@ -2369,7 +2369,7 @@ func _refresh_tree() -> void:
 			btn.disabled = not GameState.can_buy_skill(id)
 			panel.add_theme_stylebox_override("panel", UISkin.card("gold", 10))
 		elif not GameState.skill_stage_ok(id):
-			btn.text = "%d스테이지부터" % int(GameState.BUILDINGS["kiln"]["unlock"])
+			btn.text = "%d스테이지부터" % (GameState.ULT_STAGE if int(sk["branch"]) == 2 else int(GameState.BUILDINGS["kiln"]["unlock"]))
 			btn.disabled = true
 			panel.add_theme_stylebox_override("panel", UISkin.card("dim", 10))
 		else:
