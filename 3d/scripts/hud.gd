@@ -2405,8 +2405,10 @@ var input_blocked := false
 var covered: Callable = func() -> bool: return false
 
 func _unhandled_input(e: InputEvent) -> void:
-	if not visible or input_blocked or covered.call():
-		return   # 타이틀 화면·만화·연출 중
+	if not visible or covered.call():
+		return   # 타이틀 화면·만화·메뉴가 떠 있음
+	if input_blocked and not popup_open():
+		return   # 연출 중 (알림 창이 떠 있으면 ESC는 받아야 함 — '처음부터 다시?'에서 메뉴가 겹쳐 뜨던 것, 자동 작업 69)
 	if e is InputEventKey and e.pressed and not e.echo:
 		if popup_open():      # 알림 창: 다른 단축키는 막고, 단추가 하나뿐이거나 '취소·닫기'가 있으면 ESC로 그걸 누름
 			if e.keycode == KEY_ESCAPE:

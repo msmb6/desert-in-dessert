@@ -1341,7 +1341,13 @@ func _new_game_plus() -> void:
 	SandField3D.clear_save()
 	_set_blocked(false)
 	start_stage()
+	var my_loop := GameState.loop
 	await get_tree().create_timer(3.5).timeout   # '스테이지 1' 배너·업적 알림과 한꺼번에 겹치지 않게
+	# 그 사이 다른 창을 열었으면 닫을 때까지 기다림 — '처음부터 다시?' 창을 덮어쓰면 조작이 영영 막혔음 (자동 작업 69)
+	while input_blocked or hud.popup_open() or hud.window.visible or dessert.visible or hud.tree_open() or menu.is_open() or gallery.visible:
+		await get_tree().create_timer(0.5).timeout
+	if GameState.loop != my_loop:
+		return
 	var r: Array = GameState.LOOP_RULES[GameState.loop_rule()]
 	# 12/18 도파민: 작은 카드 대신 그림 한 장으로 '이번 회차는 이게 다르다'를 크게 보여 줌
 	hud.show_picture_popup("이번 바람: %s" % r[0], "res://assets/comics/loop_%s.png" % GameState.loop_rule(), r[1], "좋아!", func(): pass)
