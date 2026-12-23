@@ -637,8 +637,8 @@ func _on_talk() -> void:
 func _refresh_talk_btn() -> void:
 	if talk_btn:
 		var n := GameState.talks_left(who)   # '♥0'만 보이면 뭔지 몰라서 풀어 씀 (12/18)
-		talk_btn.text = ("대화하기  ♥+%d  (새 이야기 %d)" % [_real_gain(GameState.TALK_AFFECTION), n]) if n > 0 else ("대화하기  (잠시 뒤 새 이야기)" if GameState.resting else "대화하기  (모래를 파면 새 이야기)")
-		talk_btn.tooltip_text = "산을 10%% 치울 때마다 새 이야기가 하나 생겨요 (최대 %d개). 선물은 언제든 줄 수 있어요" % GameState.TOPIC_MAX
+		talk_btn.text = ("대화하기  ♥+%d  (새 화제 %d)" % [_real_gain(GameState.TALK_AFFECTION), n]) if n > 0 else ("대화하기  (잠시 뒤 새 화제)" if GameState.resting else "대화하기  (모래를 파면 새 화제)")
+		talk_btn.tooltip_text = "산을 10%% 치울 때마다 새 화제가 하나 생겨요 (최대 %d개). 선물은 언제든 줄 수 있어요" % GameState.TOPIC_MAX
 
 
 ## 취향: 좋아하는 선물은 호감도 ×1.5, 덜 좋아하는 건 ×0.8
