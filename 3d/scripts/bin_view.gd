@@ -127,7 +127,7 @@ func _draw() -> void:
 	if _holding:
 		draw_rect(JAR.grow(2), Color(1, 0.95, 0.6), false, 4.0)
 	elif full:
-		draw_rect(JAR, Color(1, 0.25, 0.12, 0.2 + 0.18 * sin(_t * 7.0)))
+		draw_rect(JAR, Color(1, 0.25, 0.12, 0.2 + (0.18 * sin(_t * 7.0) if GameState.settings.get("shake", true) else 0.0)))
 	draw_texture_rect(FRONT, Rect2(Vector2.ZERO, FRONT.get_size() * U), false)      # 테·받침은 맨 위에
 	# 글자
 	var cap := GameState.bin_capacity()

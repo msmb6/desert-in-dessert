@@ -520,7 +520,7 @@ func _refresh_hotbar_inner() -> void:
 			badge.position.x = b.size.x - 16.0
 			badge.pivot_offset = Vector2(12, 12)
 			# 깜빡이는 표시가 여러 개면 정신없음 → 튜토리얼 대상 하나만 통통, 나머지는 가만히
-			badge.scale = Vector2.ONE * ((1.0 + 0.12 * absf(sin(Time.get_ticks_msec() * 0.006))) if guide_tutorial else 1.0)
+			badge.scale = Vector2.ONE * ((1.0 + 0.12 * absf(sin(Time.get_ticks_msec() * 0.006))) if guide_tutorial and GameState.settings.get("shake", true) else 1.0)
 		var open: bool = (window.visible and window_kind == id) or (id == "skill" and tree_root.visible) or (id == "ach" and ach_root.visible)
 		var kind := "pink" if id == "dessert" else ("blue" if open else "gold")
 		if _hot_state.get(id, "") != kind:
@@ -3541,7 +3541,7 @@ func _on_suggestion(i: int) -> void:
 
 func _pulse_guide_target(delta: float) -> void:
 	_guide_t += delta
-	var glow := 1.0 + 0.35 * (0.5 + 0.5 * sin(_guide_t * 6.0))
+	var glow := 1.0 + 0.35 * (0.5 + 0.5 * sin(_guide_t * 6.0)) if GameState.settings.get("shake", true) else 1.2      # 흔들림·깜빡임을 끄면 켜진 채로
 	for id in hot_btns:
 		var b: Button = hot_btns[id]
 		b.modulate = Color(glow, glow, glow * 0.8) if id == guide_target else Color.WHITE
