@@ -90,6 +90,7 @@ body {
 }
 #status-notice button { margin-top: 12px; padding: 8px 22px; font: inherit; font-weight: 700; color: #2a1a0c; background: #f0b440; border: 3px solid #1a100a; cursor: pointer; }
 #status-notice small { display: block; margin-top: 10px; color: #b89a70; font-size: 12px; overflow-wrap: anywhere; }
+#dd-narrow { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 10px 18px; background: rgba(41, 28, 20, .92); border: 3px solid #d9a03c; color: #ffe9bf; font: 700 15px/1.5 'Noto Sans KR', 'Malgun Gothic', sans-serif; text-align: center; pointer-events: none; opacity: 0; transition: opacity .4s; width: max-content; max-width: 86vw; }
 		</style>
 		$GODOT_HEAD_INCLUDE
 	</head>
@@ -265,6 +266,21 @@ const engine = new Engine(GODOT_CONFIG);
 			// 게임이 첫 화면을 다 그리면 main.gd가 ddReady를 부름 (그 전에 치우면 빈 화면이 비침). 못 부르면 25초 뒤에
 			window.ddReady = () => setStatusMode('hidden');
 			if (window.ddIsReady) window.ddReady();
+			// 세로로 긴 창에선 게임이 아주 작게 보임 → 창을 넓히라고 잠깐만 알림 (클릭은 막지 않음) (12/23 자동 작업 13)
+			let told = false;
+			const narrow = () => {
+				if (told || initializing || window.innerWidth / window.innerHeight > 1.15) return;
+				told = true;
+				const n = document.createElement('div');
+				n.id = 'dd-narrow';
+				n.textContent = '창을 가로로 넓히면 게임이 크게 보여요';
+				document.body.append(n);
+				setTimeout(() => { n.style.opacity = 1; }, 50);
+				setTimeout(() => { n.style.opacity = 0; }, 7000);
+				setTimeout(() => n.remove(), 7500);
+			};
+			window.addEventListener('resize', narrow);
+			const nt = setInterval(() => { if (!initializing) { clearInterval(nt); narrow(); } }, 500);
 			setTimeout(window.ddReady, 25000);
 		}, displayFailureNotice);
 	}
