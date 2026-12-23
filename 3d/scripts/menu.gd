@@ -374,7 +374,7 @@ func _import() -> void:
 	GameState.reset_all()
 	GameState.load_game()
 	GameState._skip_save = false
-	GameState.save_game()
+	GameState.save_now()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
@@ -493,7 +493,7 @@ func _to_title() -> void:
 
 
 func _quit() -> void:
-	GameState.save_game()
+	GameState.save_now()
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.location.href = '../';")   # 웹: 버전 선택 화면으로
 	else:

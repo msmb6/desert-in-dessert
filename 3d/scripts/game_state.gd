@@ -662,6 +662,7 @@ func file_path(p: String) -> String:
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS      # 일시정지 중에도 미뤄 둔 저장이 나가게
 	_detect_sandbox()
 	for k in UPGRADES:
 		levels[k] = 0
@@ -701,7 +702,7 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	# 웹에선 탭을 닫거나 다른 탭으로 갈 때 포커스 아웃이 옴 → 그때도 저장
 	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
-		save_game()
+		save_now()
 
 
 # ── 돈 / 판매 ───────────────────────────────────────────────
@@ -1761,7 +1762,7 @@ func take_offline() -> Dictionary:
 
 # ── 저장 내보내기 / 불러오기 (웹에서 기기를 옮길 때) ─────────────────
 func export_save() -> String:
-	save_game()
+	save_now()
 	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if f == null:
 		return ""
@@ -1795,7 +1796,27 @@ static func fmt_time(secs: float) -> String:
 
 
 # ── 저장/불러오기 ───────────────────────────────────────────
+const SAVE_GAP := 1.0              # 파일은 이 간격(초)보다 자주 쓰지 않음
+var save_writes := 0               # 시험용: 실제로 파일을 쓴 횟수
+var _save_dirty := false
+var _save_wait := 0.0
+var _backup_at := -999.0
+
+## 저장 예약: 물건을 연달아 사면 파일을 그때마다 통째로 다시 쓰던 것 → 1초에 한 번으로 묶음 (웹에선 쓰기가 겹치면 실패하기도 함)
 func save_game() -> void:
+	_save_dirty = true
+
+
+func _process(delta: float) -> void:
+	_save_wait -= delta / maxf(0.01, Engine.time_scale)
+	if _save_dirty and _save_wait <= 0.0:
+		save_now()
+
+
+## 지금 바로 저장 (탭을 숨기거나 닫을 때, 저장을 옮길 때)
+func save_now() -> void:
+	_save_dirty = false
+	_save_wait = SAVE_GAP
 	if _skip_save:
 		return
 	var data := {
@@ -1840,6 +1861,8 @@ func save_game() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(data))
+		f.close()
+		save_writes += 1
 	saved.emit()
 
 func load_game() -> void:
