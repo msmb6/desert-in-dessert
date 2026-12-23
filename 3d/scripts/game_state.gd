@@ -697,6 +697,13 @@ func _ready() -> void:
 	t.autostart = true
 	t.timeout.connect(save_game)
 	add_child(t)
+	if OS.has_feature("web"):      # 탭을 숨기거나 닫는 순간에도 바로 저장 (숨은 탭은 화면이 멈춰서 엔진이 저장소에 안 옮김 → 직접 옮기게 함)
+		_hide_cb = JavaScriptBridge.create_callback(func(_a): get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_PAUSED))
+		JavaScriptBridge.get_interface("window").ddOnHide = _hide_cb
+		JavaScriptBridge.eval("document.addEventListener('visibilitychange', () => { if (document.hidden) { ddOnHide(); if (window.ddSync) ddSync(); } }); window.addEventListener('pagehide', () => { ddOnHide(); if (window.ddSync) ddSync(); });", true)
+
+
+var _hide_cb: JavaScriptObject
 
 
 func _notification(what: int) -> void:
