@@ -368,7 +368,7 @@ func _import() -> void:
 		(_w["code_msg"] as Label).text = "저장 코드를 먼저 붙여 넣으세요."
 		return
 	if not GameState.import_save(code):
-		(_w["code_msg"] as Label).text = "올바른 저장 코드가 아니에요."
+		(_w["code_msg"] as Label).text = "저장 코드가 아니거나 끝이 잘렸어요. 지금 진행은 그대로예요."
 		return
 	# 새 저장으로 다시 시작
 	GameState.reset_all()

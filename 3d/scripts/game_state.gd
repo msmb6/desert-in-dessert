@@ -1777,9 +1777,15 @@ func export_save() -> String:
 
 
 func import_save(code: String) -> bool:
-	var text := Marshalls.base64_to_utf8(code.strip_edges())
-	var data = JSON.parse_string(text)
-	if typeof(data) != TYPE_DICTIONARY or not data.has("sacks"):
+	# 메신저로 옮기면 줄바꿈·빈칸이 섞이기도 함
+	var clean := ""
+	for ch in code:
+		if ch not in [" ", "\n", "\r", "\t"]:
+			clean += ch
+	if clean.length() % 4 != 0 or RegEx.create_from_string("^[A-Za-z0-9+/]+={0,2}$").search(clean) == null:
+		return false
+	var text := Marshalls.base64_to_utf8(clean)
+	if not _good_save(text):
 		return false
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:

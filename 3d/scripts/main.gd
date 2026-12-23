@@ -319,6 +319,11 @@ func _on_test_do(args: Array) -> void:
 				var cp2: Vector3 = (partners[int(p[1])] as Node3D).global_position + Vector3(0, PartnerScript.PARTNER_HEIGHT * 0.5, 0)
 				_try_pet(camera.unproject_position(cp2))
 		"ach": hud.toggle_achievements()
+		"imp":      # 저장 코드 불러오기 시험: 창의 칸에 넣고 버튼을 누른 것과 같음
+			menu._w["code"].text = ":".join(p.slice(1))
+			menu._import()
+			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(menu._w["code_msg"].text), true)
+		"exp": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(GameState.export_save()), true)
 		"pause": menu.open_pause()
 		"help": hud.show_help()
 		"bgmskip":   # 시험용: 지금 곡의 끝 몇 초 앞으로
