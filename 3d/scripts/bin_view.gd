@@ -127,7 +127,7 @@ func _draw() -> void:
 	if _holding:
 		draw_rect(JAR.grow(2), Color(1, 0.95, 0.6), false, 4.0)
 	elif full:
-		draw_rect(JAR.grow(2), Color(1, 0.3, 0.2).lerp(Color(1, 0.86, 0.5), 0.5 + 0.5 * sin(_t * 8.0)), false, 4.0)
+		draw_rect(JAR, Color(1, 0.25, 0.12, 0.2 + 0.18 * sin(_t * 7.0)))
 	draw_texture_rect(FRONT, Rect2(Vector2.ZERO, FRONT.get_size() * U), false)      # 테·받침은 맨 위에
 	# 글자
 	var cap := GameState.bin_capacity()
