@@ -837,6 +837,10 @@ func _spawn_banner(text: String) -> void:
 
 
 ## 업적 알림이 떠 있으면 리본은 그 아래로 (같은 자리에 겹쳐 둘 다 못 읽던 것, 12/23)
+func banner_free() -> bool:
+	return _banners.filter(func(b): return is_instance_valid(b)).is_empty()
+
+
 func _banner_y() -> float:
 	var y := 104.0
 	for t in _toasts:

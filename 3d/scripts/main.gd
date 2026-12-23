@@ -1528,7 +1528,9 @@ func _update_altar_marker(on: bool) -> void:
 		_altar_marker.position = p + Vector3(0, lift + bob, 0)
 		if not camera.is_position_behind(_altar_marker.global_position) and camera.unproject_position(_altar_marker.global_position).y > vh * 0.12:
 			break
-	_altar_marker.text = "▼ %d층" % left if left > 0 else "▼ 제단!"
+	# 첫 산에서는 무슨 숫자인지 말로 (그다음부터는 짧게). 알림 리본이 떠 있는 동안은 겹치지 않게 숨김 (자동 작업 41)
+	_altar_marker.text = (("▼ 제단까지 %d층" if GameState.stage == 1 and GameState.loop <= 1 else "▼ %d층") % left) if left > 0 else "▼ 제단!"
+	_altar_marker.visible = hud.banner_free()
 	# 화면 밖이면 가장자리에 방향 표시
 	var vs := get_viewport().get_visible_rect().size
 	var behind := camera.is_position_behind(_altar_marker.global_position)
