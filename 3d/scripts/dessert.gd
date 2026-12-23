@@ -158,7 +158,7 @@ func _ready() -> void:
 	event_panel.add_theme_constant_override("v_separation", 6)
 	event_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	event_scroll.visible = false
-	event_scroll.custom_minimum_size = Vector2(0, 208)   # 목록이 길어도 아래 대화창을 덮지 않게
+	event_scroll.custom_minimum_size = Vector2(0, 222)   # 목록이 길어도 아래 대화창을 덮지 않게
 	event_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	UISkin.scroll(event_scroll)
 	event_scroll.add_child(event_panel)
@@ -171,8 +171,8 @@ func _ready() -> void:
 	v.add_child(status_label)
 
 	var back := _btn("◀  사막으로  (Q)", close)
-	back.position = Vector2(40, 580)
-	back.custom_minimum_size = Vector2(380, 92)
+	back.position = Vector2(40, 598)
+	back.custom_minimum_size = Vector2(380, 78)      # 이벤트 목록 두 줄이 온전히 보이게 조금 아래로
 	back.add_theme_font_size_override("font_size", 22)
 	root.add_child(back)
 
