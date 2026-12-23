@@ -1,5 +1,5 @@
 """판매 기계 도트 그림 (3d/assets/ui/machine/*.png). scripts/machine.gd 와 좌표를 맞춤 — 원본 1칸 = 게임 4px.
-12/23 사용자: 위에서 붓는 통은 빼고, 깔때기 → 유리관 → 돈통이 하나로 이어진 세로로 긴 기계. 동전은 눕혀서 산처럼."""
+12/23 사용자: 위에서 붓는 통은 빼고, 깔때기 → 금속 통 → 돈통이 하나로 이어진 세로로 긴 기계. 동전은 눕혀서 산처럼."""
 from PIL import Image, ImageDraw
 import os
 O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../3d/assets/ui/machine/')
@@ -28,9 +28,14 @@ for t,c in ((0,K),(1,G3),(2,G2),(3,K)):      # 깔때기 옆면
 bar(d,14,0,113,6)
 for x in (17,109): d.rectangle([x-1,2,x+1,4],fill=G4)
 bar(d,48,36,79,41)
-for x0,s in ((50,1),(74,0)):                  # 유리관 양옆 기둥
-    d.rectangle([x0,42,x0+3,56],fill=K); d.rectangle([x0+1,42,x0+2,56],fill=G3 if s else G4)
-d.line([(56,43),(56,54)],fill=GH); d.line([(57,45),(57,49)],fill=GH)
+# 몸통: 예전엔 유리관이라 모래가 동전으로 바뀌는 게 보였음 → 금속 통으로 가림 (12/23 사용자)
+d.rectangle([49,41,78,57],fill=K)
+for x in range(50,78):                        # 둥근 통 명암
+    u=(x-50)/27; d.line([(x,42),(x,56)],fill=G4 if u<.06 or u>.93 else (G3 if u<.18 or u>.66 else (G1 if .30<u<.38 else G2)))
+for y in (44,54): d.line([(50,y),(77,y)],fill=G4); d.line([(50,y-1),(77,y-1)],fill=G1)      # 띠
+for x in (53,74):
+    for y in (47,51): d.point((x,y),fill=K); d.point((x,y-1),fill=G1)                       # 못
+d.rectangle([58,46,69,52],fill=K); d.rectangle([59,47,68,51],fill=G3); d.rectangle([60,47,67,50],fill=G1); d.rectangle([62,48,65,50],fill=G3)      # 동전 무늬 문패
 # 돈통 지붕: 관에서 어깨처럼 넓어짐 (한 덩어리로 이어지게)
 d.polygon([(48,55),(79,55),(92,62),(35,62)],fill=K); d.polygon([(49,56),(78,56),(88,61),(39,61)],fill=G2); d.line([(49,56),(78,56)],fill=G1)
 d.rectangle([4,61,123,67],fill=K); d.rectangle([5,62,122,66],fill=B2); d.line([(5,62),(122,62)],fill=B1); d.rectangle([5,65,122,66],fill=G3)

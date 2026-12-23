@@ -463,18 +463,6 @@ func _draw() -> void:
 			var yy := lerpf(top + 6.0, FUN_B - 4.0, f)
 			var ww := lerpf(hw, 26.0, f) * 0.86
 			draw_rect(Rect2(CX - 2.0 + sin(k * 2.4) * ww, yy, 5, 5), SAND_D if k % 2 else SAND_L)
-	# ── 유리관: 위는 모래, 내려오면서 동전으로 바뀜
-	if _flow > 0.02:
-		var tw := 30.0 * _flow
-		draw_rect(Rect2(CX - tw, FUN_B - 6.0, tw * 2.0, 62.0), SAND)
-		for k in 40:
-			var f := fmod(_t * 3.2 + k * 0.025, 1.0)
-			draw_rect(Rect2(CX - 2.0 + sin(k * 7.7) * tw * 0.9, lerpf(FUN_B - 6.0, 268.0, f), 5, 8), [SAND_D, SAND_L][k % 2])
-		for k in 5:
-			var f := fmod(_t * 2.2 + k / 5.0, 1.0)
-			draw_set_transform(off + Vector2(CX + sin(k * 5.1) * 9.0, lerpf(236.0, 300.0, f)), 0.0, Vector2.ONE)
-			draw_texture_rect(_tex["coin_flat"], Rect2(-COIN * 0.35, COIN * 0.7), false, Color(1, 1, 1, _flow))
-		draw_set_transform(off, 0.0, Vector2.ONE)
 	# ── 돈통 속 동전 (물리)
 	for landed in [true, false]:
 		for c in _coins:

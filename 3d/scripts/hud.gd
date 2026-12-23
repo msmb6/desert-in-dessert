@@ -996,7 +996,7 @@ func _toggle_drain() -> void:
 ## 창 높이를 내용에 맞추되 화면(약 560px)을 넘으면 스크롤
 func _fit_window() -> void:
 	var need := window_body.get_combined_minimum_size()
-	window_scroll.custom_minimum_size = Vector2(need.x + 16.0, minf(need.y, 440.0 if window_kind != "merchant" else 520.0))   # 창 아래가 단축바(y≈640)를 덮지 않게
+	window_scroll.custom_minimum_size = Vector2(need.x + 16.0, minf(need.y, {"merchant": 520.0, "kiln": 470.0}.get(window_kind, 440.0)))   # 창 아래가 단축바(y≈640)를 덮지 않게
 	window.reset_size()
 	# 상인은 넓은 화면 (왼쪽 거래 + 오른쪽 레일라) — 오른쪽 상점과 겹치지 않게 조금 위·왼쪽에
 	window.position = Vector2(14, 58) if window_kind == "merchant" else Vector2(16, 80)
@@ -1042,6 +1042,7 @@ func _upgrade_rows(where: String) -> void:
 			window_body.add_child(hh)
 			var _l1 := _label(Label.new(), 16, Color(1, 0.8, 0.45))
 			_l1.text = "업그레이드"
+			hh.visible = where != "kiln"      # 용광로는 하나뿐이라 제목 없이
 			_l1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hh.add_child(_l1)
 			var mb := _button("", _cycle_buy_mode, 13)
@@ -1707,11 +1708,11 @@ func _bld_pic(type: String, px: int) -> TextureRect:
 
 
 ## 시설 창 맨 위: 큰 그림 + 옆에 설명 줄 (창이 글자만 있으면 부실해 보임)
-func _bld_header(type: String) -> Label:
+func _bld_header(type: String, px := 104) -> Label:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	window_body.add_child(h)
-	var pic := _bld_pic(type, 104)
+	var pic := _bld_pic(type, px)
 	if pic:
 		var fp := PanelContainer.new()
 		fp.add_theme_stylebox_override("panel", UISkin.card("", 4))
@@ -1831,7 +1832,7 @@ func _build_craft() -> void:
 
 func _build_kiln() -> void:
 	window_title.text = "용광로"
-	_w["info"] = _bld_header("kiln")
+	_w["info"] = _bld_header("kiln", 44)      # 작게 — 아래 '화력' 업그레이드까지 한눈에 (12/23)
 	_w["bar"] = _bar()
 	# 포대로 바로 선물 굽기 (유리·공방 단계 없앰 — 12/14 재화 줄이기)
 	_w["recipes"] = {}
@@ -3134,6 +3135,8 @@ func _refresh_dock() -> void:
 		return
 	var keys: Array = []
 	for k in GameState.UPGRADES:
+		if String(GameState.UPGRADES[k]["where"]) == "kiln":
+			continue      # 화력은 선물 구울 때만 쓰임 → 용광로 창 안에서만 (12/23 사용자: 어디 쓰는지 모르겠음)
 		if GameState.upgrade_visible(k) and not GameState.is_maxed(k):
 			keys.append(k)
 	keys.sort_custom(func(a, b): return GameState.upgrade_cost(a) < GameState.upgrade_cost(b))
@@ -3161,7 +3164,7 @@ func _refresh_dock() -> void:
 	# 장비 한계에 닿은 것: 제단을 깨우면 풀린다고 알려 줌 (돈이 넘쳐도 기능이 쏟아지지 않게 하는 브레이크)
 	var capped := 0
 	for k in GameState.UPGRADES:
-		if GameState.upgrade_visible(k) and GameState.at_cap(k):
+		if GameState.upgrade_visible(k) and GameState.at_cap(k) and String(GameState.UPGRADES[k]["where"]) != "kiln":
 			capped += 1
 	if keys.is_empty() and capped > 0:
 		dock_title.text = "장비 한계! 제단을 깨우면 풀려요"

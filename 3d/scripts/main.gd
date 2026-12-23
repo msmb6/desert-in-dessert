@@ -399,8 +399,18 @@ func _on_test_hold(args: Array) -> void:
 	_test_hold = bool(args[0]) if args.size() > 0 else not _test_hold
 
 
+## 첫 화면이 실제로 그려진 뒤 웹의 불러오는 그림을 치움 (web/shell.html)
+func _tell_web_ready() -> void:
+	if not OS.has_feature("web"):
+		return
+	for k in 4:
+		await get_tree().process_frame
+	JavaScriptBridge.eval("window.ddIsReady = true; if (window.ddReady) window.ddReady();", true)
+
+
 func _ready() -> void:
 	_setup_test_hook()
+	_tell_web_ready.call_deferred()
 	_build_world()
 	add_child(field)
 	add_child(altar)

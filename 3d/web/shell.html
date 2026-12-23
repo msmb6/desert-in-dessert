@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>$GODOT_PROJECT_NAME</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status {
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(circle at 50% 40%, #4a2f1c 0%, #291c14 70%);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 14px;
+	visibility: hidden;
+	transition: opacity .45s;
+	font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+}
+#ld-frame {
+	width: min(86vw, 108vh, 912px);
+	aspect-ratio: 304 / 208;
+	border: 4px solid #d9a03c;
+	outline: 4px solid #1a100a;
+	box-shadow: 0 14px 40px rgba(0, 0, 0, .55);
+	background: #1a100a;
+	box-sizing: border-box;
+	overflow: hidden;
+}
+#ld-pic {
+	width: 100%;
+	height: 100%;
+	display: block;
+	object-fit: cover;
+	image-rendering: pixelated;
+	opacity: 0;
+	transition: opacity .35s;
+}
+#ld-line { color: #ffe9bf; font-size: clamp(14px, 2.4vmin, 20px); min-height: 1.5em; text-align: center; padding: 0 12px; }
+#ld-line b { color: #ffc65a; margin-right: .5em; }
+#status-progress {
+	display: none;
+	appearance: none;
+	-webkit-appearance: none;
+	width: min(70vw, 560px);
+	height: 14px;
+	border: 3px solid #1a100a;
+	background: #1a100a;
+}
+#status-progress::-webkit-progress-bar { background: #3a2618; }
+#status-progress::-webkit-progress-value { background: #f0b440; }
+#status-progress::-moz-progress-bar { background: #f0b440; }
+#ld-pct { color: #d8b98a; font-size: 13px; }
+#status-notice { display: none; }
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<div id="ld-frame"><img id="ld-pic" alt=""></div>
+			<div id="ld-line"></div>
+			<progress id="status-progress"></progress>
+			<div id="ld-pct"></div>
+			<div id="status-notice"></div>
+		</div>
+
+		<script>
+// 불러오는 동안 히로인 그림을 무작위로 (12/23 사용자). 그림 넣기: 3d/web/loading 에 파일을 두고 아래에 한 줄
+(function () {
+	const L = [
+		['n1_9101', '네페르', '모래가 다 내려오면 시작이에요. 같이 기다릴까요?'],
+		['n2_9101', '네페르', '이 모래시계, 당신 오는 시간에 맞춰 뒀어요.'],
+		['n2_9102', '네페르', '바람이 좋은 날이에요. 모래산도 반짝거려요.'],
+		['n3_9101', '네페르', '쉿… 방금 잠들었어요. 살살 들어오세요.'],
+		['n4_9101', '네페르', '차 식기 전에 와요. 오늘 이야기, 궁금하단 말이에요.'],
+		['s1_9101', '세크메트', '빨리 안 오면 이 모래시계 뒤집어 버린다?'],
+		['s1_9102', '세크메트', '여기 앉으니까 시간이 천천히 가네~'],
+		['s2_9102', '세크메트', '달도 떴고, 모래도 춤추고. 너만 오면 돼!'],
+		['s3_9101', '세크메트', '금화 위에서 자면 부자 되는 꿈 꾼대. 진짜야.'],
+		['s4_9101', '세크메트', '몸 다 풀었어! 막 올릴까?'],
+		['l1_9102', '레일라', '짠! 새로 들여온 모래시계예요. 구경은 공짜!'],
+		['l2_9102', '레일라', '여기예요, 여기! 수레는 준비 끝났어요~'],
+		['l3_9101', '레일라', '시간은 금이에요. 손님 시간은 더 비싸고요.'],
+		['l3_9102', '레일라', '어서 오세요, 단골손님! 금방 문 열어요~'],
+		['l4_9101', '레일라', '오늘은 어디까지 가 볼까요? 지도 펴 둘게요.'],
+	];
+	const pic = document.getElementById('ld-pic'), line = document.getElementById('ld-line');
+	let last = -1;
+	try { last = Number(localStorage.getItem('dd_loading2')); } catch (e) { /* 저장을 막아 둔 브라우저 */ }
+	function next() {
+		let i = Math.floor(Math.random() * L.length);
+		while (i === last || (last >= 0 && L[last] && L[i][1] === L[last][1] && Math.random() < 0.7)) i = Math.floor(Math.random() * L.length);      // 방금 본 그림은 안 나오고, 되도록 다른 사람으로
+		last = i;
+		try { localStorage.setItem('dd_loading2', String(i)); } catch (e) { /* 무시 */ }
+		const im = new Image();
+		im.onload = function () {
+			pic.style.opacity = 0;
+			setTimeout(function () {
+				pic.src = im.src;
+				pic.style.opacity = 1;
+				line.textContent = '';
+				const b = document.createElement('b');
+				b.textContent = L[i][1];
+				line.append(b, L[i][2]);
+			}, pic.src ? 350 : 0);
+		};
+		im.src = 'loading/' + L[i][0] + '.png';
+	}
+	next();
+	window.ddLoadTimer = setInterval(next, 6000);      // 오래 걸리면 6초마다 다른 그림
+}());
+		</script>
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			initializing = false;
+			clearInterval(window.ddLoadTimer);
+			statusOverlay.style.opacity = 0;
+			setTimeout(() => statusOverlay.remove(), 450);
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occured');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				navigator.serviceWorker.getRegistration().then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			}).then(() => {
+				window.location.reload();
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.max = total;
+					statusProgress.value = current;
+					document.getElementById('ld-pct').textContent = current < total ? '불러오는 중  ' + Math.floor(current / total * 100) + '%' : '사막을 펼치는 중…';
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			// 게임이 첫 화면을 다 그리면 main.gd가 ddReady를 부름 (그 전에 치우면 빈 화면이 비침). 못 부르면 25초 뒤에
+			window.ddReady = () => setStatusMode('hidden');
+			if (window.ddIsReady) window.ddReady();
+			setTimeout(window.ddReady, 25000);
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+

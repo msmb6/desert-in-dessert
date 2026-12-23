@@ -11,4 +11,6 @@ grep -q 'width=Math.floor(window.innerWidth\*scale)' "$F" && grep -q 'const csw=
 # 8192칸을 넘으면 빈 번호를 앞에서부터 다시 씀 (데스크톱 OpenGL도 번호를 다시 씀)
 sed -i 's/getNewId:table=>{var ret=GL\.counter++;for(var i=table\.length;i<ret;i++){table\[i\]=null}return ret}/getNewId:table=>{var n=table.length,i=table.ddNext||1;while(i<n\&\&table[i])i++;if(i>=n\&\&n>=(table.ddLimit||8192)){i=1;while(i<n\&\&table[i])i++;if(i>=n)table.ddLimit=n*2}for(var k=table.length;k<=i;k++)table[k]=null;table.ddNext=i+1;if(GL.counter<=i)GL.counter=i+1;return i}/' "$F"
 grep -q 'table.ddNext=i+1' "$F" || { echo "patch_web: getNewId를 못 찾음"; exit 1; }
+# 불러오는 화면의 히로인 그림 (web/shell.html)
+cp -r "$(dirname "$0")/../web/loading" "$1/"
 echo "patch_web: ok"
