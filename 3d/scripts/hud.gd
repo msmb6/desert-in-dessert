@@ -322,9 +322,13 @@ func _build_top_bar() -> void:
 	reset.icon = UISkin.icon("settings")
 	reset.expand_icon = true
 	reset.tooltip_text = "메뉴 (ESC) — 환경설정, 타이틀, 처음부터"
-	reset.custom_minimum_size = Vector2(42, 40)
+	reset.custom_minimum_size = Vector2(48, 44)
 	UISkin.button(reset, "gold", 12)
-	reset.add_theme_constant_override("icon_max_width", 26)
+	for st in ["normal", "hover", "pressed"]:      # 안쪽 여백이 커서 톱니바퀴가 점처럼 작았음 (12/23)
+		var rs := reset.get_theme_stylebox(st).duplicate() as StyleBox
+		rs.set_content_margin_all(5.0)
+		reset.add_theme_stylebox_override(st, rs)
+	reset.add_theme_constant_override("icon_max_width", 34)
 	reset.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reset.pressed.connect(func(): menu_requested.emit())
 	h.add_child(reset)
@@ -383,9 +387,9 @@ func _build_hotbar() -> void:
 	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cc)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UISkin.hud_panel(7))
+	panel.add_theme_stylebox_override("panel", UISkin.hud_panel(8))
 	cc.add_child(panel)
-	hotbar.add_theme_constant_override("separation", 6)
+	hotbar.add_theme_constant_override("separation", 8)
 	panel.add_child(hotbar)
 	for e in HOTBAR:
 		var id: String = e[0]
@@ -399,15 +403,15 @@ func _build_hotbar() -> void:
 		b.icon = UISkin.icon(e[3])
 		b.expand_icon = false
 		b.add_theme_constant_override("icon_max_width", 34)
-		b.custom_minimum_size = Vector2(64, 50)
+		b.custom_minimum_size = Vector2(112, 54)      # 12/23 사용자: 하단 바를 가로로 넓게 → 이름도 늘 보이게
 		b.tooltip_text = "%s  (%s)" % [e[1], e[2]]
 		b.pressed.connect(_on_hot_btn.bind(id))
 		hotbar.add_child(b)
 		hot_btns[id] = b
 		var badge := TextureRect.new()
 		badge.texture = UISkin.tex("badge")
-		badge.size = Vector2(18, 18)
-		badge.position = Vector2(86, -6)
+		badge.size = Vector2(24, 24)      # 원래 크기 그대로 (18로 줄이면 도트가 찌그러짐)
+		badge.position = Vector2(96, -9)
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		badge.visible = false
 		b.add_child(badge)
@@ -415,7 +419,6 @@ func _build_hotbar() -> void:
 
 
 var _hotbar_guard := 0.0
-var _hot_name_t := {}
 
 func _on_hot_btn(id: String) -> void:
 	if _hotbar_guard > 0.0:
@@ -494,15 +497,8 @@ func _refresh_hotbar_inner() -> void:
 					label = "업적 %d" % GameState.unclaimed_count()
 			"dessert":
 				b.visible = GameState.dessert_unlocked()
-		# 글자 없이 아이콘만 (이름은 마우스를 올리면). 스킬 포인트·업적 보상 개수만 숫자로
-		var num := ""
-		if id == "skill" and GameState.skill_points > 0:
-			num = str(GameState.skill_points)
-		elif id == "ach" and GameState.unclaimed_count() > 0:
-			num = str(GameState.unclaimed_count())
-		# 새로 생긴 버튼은 처음 40초 동안만 이름을 같이 보여 줌 (아이콘만으론 뭔지 모를 수 있음)
-		var nt: float = float(_hot_name_t.get(id, 0.0))
-		b.text = (String(e[1]) + ("  " + num if num != "" else "")) if nt > 0.0 else num
+		# 아이콘 + 이름 (12/23: 줄을 넓히면서 이름을 늘 보여 줌). 스킬 포인트·업적 보상 개수는 뒤에 숫자로
+		b.text = label
 		# 새로 나타난 버튼은 톡 튀어나오며 등장 + 리본 알림
 		var was: bool = _hot_seen.get(id, b.visible)
 		if b.visible and not was:
@@ -511,16 +507,15 @@ func _refresh_hotbar_inner() -> void:
 			var tw := b.create_tween()
 			tw.tween_property(b, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			_new_menus.append(String(e[1]))
-			_hotbar_guard = 0.6
-			_hot_name_t[id] = 40.0     # 버튼이 새로 생기면 줄이 옆으로 밀림 → 잠깐 클릭 무시 (엉뚱한 버튼 눌림 방지)
+			_hotbar_guard = 0.6     # 버튼이 새로 생기면 줄이 옆으로 밀림 → 잠깐 클릭 무시 (엉뚱한 버튼 눌림 방지)
 		_hot_seen[id] = b.visible
 		var badge: TextureRect = hot_badges[id]
 		if guide_tutorial:
 			on = id == guide_target     # 튜토리얼 중엔 할 일 버튼 하나만 표시
 		badge.visible = on
 		if on:
-			badge.position.x = b.size.x - 14.0
-			badge.pivot_offset = Vector2(9, 9)
+			badge.position.x = b.size.x - 16.0
+			badge.pivot_offset = Vector2(12, 12)
 			# 깜빡이는 표시가 여러 개면 정신없음 → 튜토리얼 대상 하나만 통통, 나머지는 가만히
 			badge.scale = Vector2.ONE * ((1.0 + 0.12 * absf(sin(Time.get_ticks_msec() * 0.006))) if guide_tutorial else 1.0)
 		var open: bool = (window.visible and window_kind == id) or (id == "skill" and tree_root.visible) or (id == "ach" and ach_root.visible)
@@ -546,8 +541,6 @@ func _process(delta: float) -> void:
 func _process_body(delta: float) -> void:
 	_tick_banners(delta)
 	_hotbar_guard = maxf(0.0, _hotbar_guard - delta)
-	for k in _hot_name_t.keys():
-		_hot_name_t[k] = maxf(0.0, float(_hot_name_t[k]) - delta)
 	if controls_help:
 		controls_help.visible = GameState.stat("playtime") < 180.0 and GameState.stage < 2 and GameState.loop <= 1
 	_tick_tip_card(delta)
@@ -826,7 +819,7 @@ func _spawn_banner(text: String) -> void:
 	_banners.append(p)
 	p.reset_size()
 	var sz := p.get_combined_minimum_size()
-	p.position = Vector2(640.0 - sz.x * 0.5, 104.0)
+	p.position = Vector2(640.0 - sz.x * 0.5, _banner_y())
 	p.pivot_offset = sz * 0.5
 	p.scale = Vector2(0.6, 0.6)
 	p.modulate.a = 0.0
@@ -838,8 +831,19 @@ func _spawn_banner(text: String) -> void:
 	tw.tween_property(p, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+## 업적 알림이 떠 있으면 리본은 그 아래로 (같은 자리에 겹쳐 둘 다 못 읽던 것, 12/23)
+func _banner_y() -> float:
+	var y := 104.0
+	for t in _toasts:
+		if is_instance_valid(t) and (t as Control).visible and not t.is_queued_for_deletion():
+			y = maxf(y, (t as Control).position.y + (t as Control).size.y + 8.0)
+	return y
+
+
 func _tick_banners(delta: float) -> void:
 	_banners = _banners.filter(func(b): return is_instance_valid(b))
+	for b in _banners:
+		(b as Control).position.y = move_toward((b as Control).position.y, _banner_y(), 600.0 * delta)
 	var covered := ach_root.visible or tree_open() or (window.visible and window_kind == "merchant")     # 화면을 덮는 창의 탭·제목을 가리지 않게
 	for t in _toasts:
 		if is_instance_valid(t):
@@ -1678,7 +1682,7 @@ func _build_build() -> void:
 		for i in GameState.pads.size():
 			if GameState.pads[i]["type"] == type:
 				var n := opens.get_child_count() + 1
-				var ob := _button("%s %d 열기" % [b["name"], n], _open_pad.bind(i), 13)
+				var ob := _button(("%s %d 열기" % [b["name"], n]) if int(b["max"]) > 1 else "열기", _open_pad.bind(i), 13)
 				ob.custom_minimum_size = Vector2(0, 30)
 				opens.add_child(ob)
 		_w["card_" + type] = {"name": name_l, "btn": btn, "mats": mats, "root": card}
@@ -2125,7 +2129,8 @@ func _refresh_window() -> void:
 				var c: Dictionary = _w["card_" + type]
 				var b: Button = c["btn"]
 				var bd: Dictionary = GameState.BUILDINGS[type]
-				(c["name"] as Label).text = "%s   (%d / %d)" % [bd["name"], GameState.building_count(type), int(bd["max"])]
+				(c["name"] as Label).text = String(bd["name"]) + ("   (%d / %d)" % [GameState.building_count(type), int(bd["max"])] if int(bd["max"]) > 1 else ("   완성" if GameState.build_maxed(type) else ""))
+				b.visible = not GameState.build_maxed(type)      # 다 지은 건물에 못 누르는 '최대' 버튼이 남아 있었음 (12/23)
 				var mats: VBoxContainer = c["mats"]
 				# 설계도가 없는 건물은 안 보임 (상점에서 사면 나타남)
 				var gated: bool = not GameState.build_unlocked(type)

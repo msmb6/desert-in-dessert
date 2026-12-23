@@ -262,6 +262,11 @@ func _on_test_do(args: Array) -> void:
 			if GameState.debug:
 				hud.open_window(p[1], int(p[2]) if p.size() > 2 else 0)
 		"closewin": hud.close_window()
+		"sp":        # 디버그만: 스킬 포인트 정하기, "sp:0:gift"면 미우 선물도 받은 것으로
+			if GameState.debug:
+				GameState.skill_points = int(p[1])
+				if p.size() > 2:
+					GameState.set_stat("q_ult_gift", 1)
 		"fillbin":   # 디버그만: 통 가득
 			if GameState.debug:
 				GameState.bin = GameState.bin_capacity()
