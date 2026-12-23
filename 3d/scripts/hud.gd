@@ -361,7 +361,7 @@ func _build_bottom() -> void:
 	add_child(bt)
 	var help := _label(Label.new(), 15, Color(1, 0.97, 0.9, 1.0))   # 12→14: 모래 위 12px는 1024 창에서 거의 안 읽힘 (12/21)
 	controls_help = help    # 처음 3분만 보이고 사라짐 (익숙해지면 글자만 차지함. F1 도움말에 그대로 있음)
-	help.text = "Space = 손 떼도 계속 파기  ·  WASD 이동  ·  휠 확대  ·  우클릭 회전"
+	help.text = "Space = 손 떼도 계속 파기  ·  WASD 이동  ·  휠 확대  ·  오른쪽 드래그 회전"
 	help.add_theme_constant_override("outline_size", 7)
 	help.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.03, 0.95))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1633,7 +1633,7 @@ func _on_buy_goods(id: String) -> void:
 
 
 func _build_sacks() -> void:
-	window_title.text = "포대자루"
+	window_title.text = "포대"
 	_w["info"] = _text(16)
 	# 왼쪽 아래 모래 통과 똑같이: 한 번 누르면 다 빌 때까지 비움 (한쪽은 '누르고 있기', 한쪽은 '한 번 누르기'면 헷갈림)
 	var hold := _button("통 비우기", _toggle_drain, 17)
