@@ -18,8 +18,9 @@ const STORY := [
 	["ending_cats", "고양이 대행진의 끝", "무한 모드 8번째 산을 끝내면"],
 	["ending_gold", "황금 모래의 끝", "무한 모드 12번째 산을 끝내면"],
 ]
-const TABS := [["story", "일반 스토리", "needle"], ["네페르", "네페르", "nefer"], ["세크메트", "세크메트", "sekhmet"], ["레일라", "레일라", "leila"], ["cats", "고양이들", "miu"]]
+const TABS := [["story", "일반 스토리", "needle"], ["네페르", "네페르", "nefer"], ["세크메트", "세크메트", "sekhmet"], ["레일라", "레일라", "leila"], ["함께", "함께", "heart"], ["cats", "고양이들", "miu"], ["album", "사진첩", "camera"]]
 
+const NEW_HINT := "★ 새 이야기  눌러서 보기"
 const CAT_TITLES := ["미우의 모닥불", "우유의 낮잠 자리", "초코의 별 언덕", "호두의 작업대", "카라멜의 오븐"]
 
 var tab := "story"
@@ -59,7 +60,7 @@ func _ready() -> void:
 		var b := _button(String(t[1]), 18)
 		b.icon = UISkin.icon(String(t[2]))
 		b.add_theme_constant_override("icon_max_width", 26)
-		b.custom_minimum_size = Vector2(128, 44)
+		b.custom_minimum_size = Vector2(108, 44)
 		b.pressed.connect(_set_tab.bind(String(t[0])))
 		head.add_child(b)
 		tab_btns[t[0]] = b
@@ -70,7 +71,7 @@ func _ready() -> void:
 	count_l.add_theme_color_override("font_color", UISkin.TEXT_GOLD)
 	head.add_child(count_l)
 	unlock_btn = _button("전체 해금", 16)
-	unlock_btn.custom_minimum_size = Vector2(104, 44)
+	unlock_btn.custom_minimum_size = Vector2(108, 44)
 	unlock_btn.pressed.connect(_unlock_all)
 	head.add_child(unlock_btn)
 	var x := _button("닫기", 16)
@@ -80,10 +81,10 @@ func _ready() -> void:
 	head.add_child(x)
 	var scroll := ScrollContainer.new()
 	UISkin.scroll(scroll)
-	scroll.custom_minimum_size = Vector2(980, 526)
+	scroll.custom_minimum_size = Vector2(1136, 526)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
-	grid.columns = 4
+	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(grid)
@@ -132,16 +133,24 @@ func _entries(t: String) -> Array:
 	if t == "cats":
 		for i in 5:
 			out.append(["cat_%d" % (i + 1), CAT_TITLES[i], "%s ♥♥♥" % GameState.CAT_NAMES[i]])
+	if t == "album":
+		for i in GameState.PHOTOS.size():
+			out.append(["ph_%d" % (i + 1), GameState.PHOTOS[i], "무한 모드에서 산 하나를 끝내면"])
 		return out
 	for e in GameState.EVENTS:
-		if e["who"] == t:
-			out.append([e["id"], e["title"], "새 이야기가 기다려요" if GameState.event_unlocked(e) else GameState.event_need_text(e)])
+		if e["who"] == ("고양이" if t == "cats" else t):
+			out.append([e["id"], e["title"], NEW_HINT if GameState.event_unlocked(e) else GameState.event_need_text(e)])
 	return out
+
+
+func refresh() -> void:
+	if visible:
+		_refresh()
 
 
 func _refresh() -> void:
 	for k in tab_btns:
-		UISkin.button(tab_btns[k], "blue" if k == tab else "gold", 18)
+		UISkin.button(tab_btns[k], "blue" if k == tab else "gold", 16)
 	for c in grid.get_children():
 		c.queue_free()
 	var list := _entries(tab)
@@ -160,11 +169,12 @@ func _refresh() -> void:
 
 func _card(id: String, title: String, need: String, ok: bool) -> Control:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(232, 166)
+	b.custom_minimum_size = Vector2(216, 166)
 	b.focus_mode = Control.FOCUS_NONE
-	b.disabled = not ok
+	var fresh := not ok and need == NEW_HINT
+	b.disabled = not ok and not fresh
 	for st in ["normal", "hover", "pressed", "disabled"]:
-		b.add_theme_stylebox_override(st, UISkin.card("gold" if st == "hover" else "", 6))
+		b.add_theme_stylebox_override(st, UISkin.card("gold" if st == "hover" or fresh else "", 6))
 	var v := VBoxContainer.new()
 	v.set_anchors_preset(Control.PRESET_FULL_RECT)
 	v.offset_left = 8
@@ -185,17 +195,17 @@ func _card(id: String, title: String, need: String, ok: bool) -> Control:
 		if ResourceLoader.exists(path):
 			pic.texture = Comics.fit(path, 2.0)
 	else:
-		var dark := _thumb(id) if id.begins_with("ev_") or id.begins_with("cat_") else ""
+		var dark := _thumb(id) if id.begins_with("ev_") or id.begins_with("cat_") or id.begins_with("ph_") else ""
 		if ResourceLoader.exists(dark):      # 이벤트는 어두운 그림자로 살짝 보임 (큰 줄거리는 자물쇠)
 			pic.texture = Comics.fit(dark, 2.35)
 			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			pic.modulate = Color(0.13, 0.1, 0.14)
+			pic.modulate = Color(0.45, 0.4, 0.42) if fresh else Color(0.13, 0.1, 0.14)
 		else:
 			pic.texture = UISkin.icon("lock")
 			pic.modulate = Color(1, 1, 1, 0.45)
 	v.add_child(pic)
 	var l := Label.new()
-	l.text = title if ok else "???"
+	l.text = title if ok or fresh else "???"
 	l.add_theme_font_size_override("font_size", 16)
 	l.add_theme_color_override("font_color", UISkin.TEXT_GOLD if ok else Color(0.7, 0.65, 0.6))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -231,4 +241,6 @@ static func all_ids() -> Array:     # 시험용 (디버그의 ddDo("gal"))
 		out.append(e["id"])
 	for i in 5:
 		out.append("cat_%d" % (i + 1))
+	for i in GameState.PHOTOS.size():
+		out.append("ph_%d" % (i + 1))
 	return out

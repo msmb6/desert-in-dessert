@@ -262,6 +262,21 @@ func _on_test_do(args: Array) -> void:
 			if GameState.debug:
 				hud.open_window(p[1], int(p[2]) if p.size() > 2 else 0)
 		"closewin": hud.close_window()
+		"photo1":  # 디버그만: 무한 모드로 치고 산 하나 끝낸 뒤의 사진 받기
+			if GameState.debug:
+				GameState.loop = maxi(GameState.loop, 2)
+				if p.size() > 1:      # "photo1:1"이면 제단을 찾은 것부터 전부
+					_on_needle_found(Vector3(0.0, 0.5, 0.0))
+				else:
+					_photo_then(func(): _set_blocked(false))
+		"hearts":  # 디버그만: 호감도·주문·고양이를 채우고 엔딩 본 것으로 (새 이야기 조건 확인)
+			if GameState.debug:
+				GameState.game_cleared = true
+				GameState.affection_level = int(p[1])
+				GameState.sek_affection_level = int(p[1])
+				GameState.stats["orders"] = 14
+				for i in 5:
+					GameState.cat_bond[i] = 15
 		"gal0":    # 디버그만: 갤러리를 그대로 열기 ("gal0:1"이면 엔딩 본 것으로)
 			if GameState.debug:
 				GameState.game_cleared = p.size() > 1
@@ -976,24 +991,38 @@ func _check_new_events(delta: float) -> void:
 	if _event_cd > 0.0:
 		return
 	_event_cd = 1.0
+	var fresh: Array = []
 	for e in GameState.EVENTS:
 		var id: String = e["id"]
-		if not _events_announced.has(id) and GameState.event_unlocked(e) and not GameState.events_seen.has(id):
-			_events_announced[id] = true
-			if GameState.events_announced.has(id):
-				continue   # 전에 이미 알려 줌 (단축바 빨간 점으로는 계속 보임)
+		if _events_announced.has(id) or GameState.events_seen.has(id) or not GameState.event_unlocked(e):
+			continue
+		_events_announced[id] = true
+		if not GameState.events_announced.has(id):   # 전에 이미 알려 줬으면 단축바 빨간 점으로만 보임
 			GameState.events_announced.append(id)
-			GameState.save_game()
-			var where := "레일라 상점" if e["who"] == "레일라" else "디저트 모드"
-			var ico: String = {"네페르": "nefer", "세크메트": "sekhmet", "레일라": "leila"}.get(e["who"], "nefer")
-			hud.show_toast(ico, "새 이벤트!", "%s — '%s'  (%s)" % [e["who"], e["title"], where])
-			Sfx.play("jingle_love", 1.0, -4.0)
+			fresh.append(e)
+	if fresh.is_empty():
+		return
+	GameState.save_game()
+	Sfx.play("jingle_love", 1.0, -4.0)
+	if fresh.size() > 2:      # 한꺼번에 여러 개가 열리면 알림이 줄줄이 뜨지 않게 하나로 (12/23)
+		hud.show_toast("heart", "새 이야기 %d개!" % fresh.size(), "디저트 모드와 갤러리에서 볼 수 있어요")
+		return
+	for e in fresh:
+		var where: String = {"레일라": "레일라 상점", "고양이": "갤러리 — 고양이들"}.get(e["who"], "디저트 모드")
+		var ico: String = {"네페르": "nefer", "세크메트": "sekhmet", "레일라": "leila", "고양이": "cat_%d" % (int(e["need"].get("cat", 0)) + 1)}.get(e["who"], "nefer")
+		hud.show_toast(ico, "새 이벤트!", "%s — '%s'  (%s)" % [e["who"], e["title"], where])
 
 
 func _on_comic_finished(id: String) -> void:
 	if _gallery_replay:
 		_gallery_replay = false
 		cutscene.layer = 20
+		if id.begins_with("ev_") and not GameState.events_seen.has(id):      # 갤러리에서 처음 본 새 이야기
+			if not GameState.gallery.has(id):
+				GameState.gallery.append(id)
+			GameState.finish_event(id)
+			hud.refresh()
+		gallery.refresh()
 		return
 	if not GameState.gallery.has(id):
 		GameState.gallery.append(id)
@@ -1074,7 +1103,25 @@ func _on_needle_found(at: Vector3) -> void:
 		hud.coin_fly(get_viewport().get_visible_rect().size * 0.5, 16)   # 클리어 창 위로 바로 (다음 만화가 덮기 전에)
 
 
+## 무한 모드: 산을 하나 끝낼 때마다 여행 사진 한 장 (12/23). 다 모았으면 그냥 넘어감
+func _photo_then(next: Callable) -> void:
+	var id := GameState.next_photo()
+	if GameState.loop <= 1 or id == "":
+		next.call()
+		return
+	GameState.gallery.append(id)
+	GameState.save_game()
+	var n := GameState.photo_count()
+	var p: Dictionary = Comics.DATA[id][0]
+	Sfx.play("chime", 1.0, -3.0)
+	hud.show_picture_popup("여행 사진  %d / %d" % [n, GameState.PHOTOS.size()], p["image"], "「%s」\n%s: %s" % [GameState.PHOTOS[int(id.trim_prefix("ph_")) - 1], p["speaker"], p["text"]], "사진첩에 넣기", next)
+
+
 func _after_needle_popup() -> void:
+	_photo_then(_after_photo)
+
+
+func _after_photo() -> void:
 	if not _try_comic("clear_%d" % GameState.stage):
 		_advance_stage()
 
@@ -1171,7 +1218,7 @@ func _show_victory() -> void:
 		GameState.stats["loop_best"] = took
 	hud.show_popup("클리어!",
 		("피라미드를 무너뜨리고 바늘을 완성했다!" if GameState.loop <= 1 else "피라미드를 또 하나 무너뜨렸다!") + "\n%s\n지금까지 모은 모래: %s" % [tline, GameState.fmt(GameState.stat("sand"))],
-		[["무한 모드로 계속 ▶", _enter_rest]])
+		[["무한 모드로 계속 ▶", _photo_then.bind(_enter_rest)]])
 
 
 ## 엔딩 뒤: 디저트가 쏟아진 사막 그대로 계속 (12/23 사용자). 산은 준비되면 '다음 모래산 부르기'로

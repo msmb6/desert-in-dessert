@@ -2640,6 +2640,8 @@ func _refresh_achievements() -> void:
 	ach_pearls.text = "%d" % GameState.pearls
 	for t in ach_tab_btns:
 		UISkin.tab(ach_tab_btns[t] as Button, t == ach_tab)
+	var gn := GameState.new_event_count("고양이")
+	(ach_tab_btns["album"] as Button).text = "갤러리" + (" ★%d" % gn if gn > 0 else "")
 	for c in ach_list.get_children():
 		ach_list.remove_child(c)
 		c.queue_free()
@@ -3682,6 +3684,7 @@ func show_welcome(secs: float, money: float, cb: Callable) -> void:
 	var path := "res://assets/ui/welcome.png"
 	if ResourceLoader.exists(path):
 		_popup_img.texture = load(path)
+		_popup_img.custom_minimum_size = Vector2(608, 416)
 		_popup_img.visible = true
 	_popup_box.custom_minimum_size = Vector2(660, 0)
 	var head := "고양이들이 %s 동안 일했어요\n" % GameState.fmt_time(secs)
@@ -3697,7 +3700,8 @@ func show_welcome(secs: float, money: float, cb: Callable) -> void:
 func show_picture_popup(title: String, img_path: String, body: String, button: String, cb: Callable) -> void:
 	show_popup(title, body, [[button, cb]])
 	if ResourceLoader.exists(img_path):
-		_popup_img.texture = load(img_path)
+		_popup_img.texture = Comics.fit(img_path, 16.0 / 9.0)
+		_popup_img.custom_minimum_size = Vector2(608, 342)
 		_popup_img.visible = true
 	_popup_box.custom_minimum_size = Vector2(660, 0)
 	popup_body.add_theme_font_size_override("font_size", 20)

@@ -216,9 +216,10 @@ func _refresh_events() -> void:
 	for c in event_panel.get_children():
 		c.queue_free()
 	var who_name: String = H().NAME
-	for e in GameState.EVENTS:
-		if e["who"] != who_name:
-			continue
+	# 이야기가 많아져서, 아직 안 본 새 이야기를 맨 앞에 (12/23)
+	var mine: Array = GameState.EVENTS.filter(func(e): return e["who"] == who_name or e["who"] == "함께")
+	var is_new := func(e) -> bool: return not GameState.events_seen.has(e["id"]) and GameState.event_unlocked(e)
+	for e in mine.filter(is_new) + mine.filter(func(e): return not is_new.call(e)):
 		var ok := GameState.event_unlocked(e)
 		var seen := GameState.events_seen.has(e["id"])
 		event_panel.add_child(_event_card(e, ok, seen))

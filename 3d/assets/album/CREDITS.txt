@@ -1,0 +1,1 @@
+ph_1~12 여행 사진 (12/23) — ComfyUI (WAI-Nsfw-Illustrious-17 + pixel-art-xl, PerfectPixel 304x208). ph_12는 tools/compose_group.py로 합성

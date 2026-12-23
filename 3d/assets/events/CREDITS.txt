@@ -6,3 +6,5 @@ leila_3.png (seed 9121 batch 2번째), leila_4.png (seed 9122 batch 1번째) —
 (2026-12-09 교체) nefer_*·sek_*·leila_*: 새 기준 그림(위 character/CREDITS.txt)에서 얼굴만 고정하고 장면을 다시 그림 → tools/compose_event.py 로 16:9. nefer_main = 네페르 기준, sek_wink = 세크메트 기준 + 윙크, comics/nefer_meet = 네페르 웃는 얼굴
 cg_* (12/23) — ComfyUI arca-dot (cluade) 설정(WAI-Illustrious + pixel-art-xl), seed 6101~6103·6301~6304, 304x208. 이벤트 핵심 순간 12장 + 엔딩 뒤 이야기 6장
 op_* (12/23 두 번째) — 같은 설정, seed 7101~7103·7303. 첫 만남·이벤트 첫 컷·엔딩 컷
+
+cg_*_6·7, cg_*_swim/modern/sleep/festival, cg_all_* (12/23) — ComfyUI (WAI-Nsfw-Illustrious-17 + pixel-art-xl, PerfectPixel 304x208). cg_all_1~3은 한 명씩 그려 tools/compose_group.py로 합성

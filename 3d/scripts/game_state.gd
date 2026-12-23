@@ -327,38 +327,84 @@ const EVENTS := [
 	{"id": "ev_leila_3", "who": "레일라",   "title": "낡은 지도",     "need": {"orders": 8}},
 	{"id": "ev_leila_4", "who": "레일라",   "title": "지도에 없는 오아시스", "need": {"orders": 12}},
 	{"id": "ev_leila_5", "who": "레일라",   "title": "설탕 장수", "need": {"orders": 14, "after": true}},
+	# 12/23 추가 (extra: 그림이 보상이라 진주는 주지 않음)
+	{"id": "ev_nefer_6", "who": "네페르", "title": "신전 지붕의 별", "need": {"affection": 6}, "extra": true},
+	{"id": "ev_nefer_7", "who": "네페르", "title": "반쪽 해", "need": {"affection": 7, "after": true}, "extra": true},
+	{"id": "ev_nefer_swim", "who": "네페르", "title": "한낮의 물장난", "need": {"costume": "hero_swim"}, "extra": true},
+	{"id": "ev_nefer_modern", "who": "네페르", "title": "비 오는 도시", "need": {"costume": "hero_modern"}, "extra": true},
+	{"id": "ev_nefer_sleep", "who": "네페르", "title": "무서운 이야기", "need": {"costume": "hero_sleep"}, "extra": true},
+	{"id": "ev_nefer_festival", "who": "네페르", "title": "가면과 불꽃", "need": {"costume": "hero_festival"}, "extra": true},
+	{"id": "ev_sek_6", "who": "세크메트", "title": "왼발부터", "need": {"affection_sek": 6}, "extra": true},
+	{"id": "ev_sek_7", "who": "세크메트", "title": "마지막 춤", "need": {"affection_sek": 7, "after": true}, "extra": true},
+	{"id": "ev_sek_swim", "who": "세크메트", "title": "수박 내기", "need": {"costume": "sek_swim"}, "extra": true},
+	{"id": "ev_sek_modern", "who": "세크메트", "title": "퍼펙트!", "need": {"costume": "sek_modern"}, "extra": true},
+	{"id": "ev_sek_sleep", "who": "세크메트", "title": "베개 싸움", "need": {"costume": "sek_sleep"}, "extra": true},
+	{"id": "ev_sek_festival", "who": "세크메트", "title": "북소리", "need": {"costume": "sek_festival"}, "extra": true},
+	{"id": "ev_all_1", "who": "함께", "title": "모닥불 셋", "need": {"affection": 3, "affection_sek": 3, "orders": 5}, "extra": true},
+	{"id": "ev_all_2", "who": "함께", "title": "우정 비용", "need": {"affection": 5, "affection_sek": 5, "orders": 10}, "extra": true},
+	{"id": "ev_all_3", "who": "함께", "title": "설탕 사막 소풍", "need": {"affection": 6, "affection_sek": 6, "orders": 14, "after": true}, "extra": true},
+	{"id": "ev_cat_1", "who": "고양이", "title": "보물 상자", "need": {"cat": 0, "photos": 1}, "extra": true},
+	{"id": "ev_cat_2", "who": "고양이", "title": "사막의 눈", "need": {"cat": 1, "photos": 2}, "extra": true},
+	{"id": "ev_cat_3", "who": "고양이", "title": "이름 없는 별", "need": {"cat": 2, "photos": 3}, "extra": true},
+	{"id": "ev_cat_4", "who": "고양이", "title": "나는 청소기", "need": {"cat": 3, "photos": 5}, "extra": true},
+	{"id": "ev_cat_5", "who": "고양이", "title": "모래산 케이크", "need": {"cat": 4, "photos": 6}, "extra": true},
+	{"id": "ev_cats", "who": "고양이", "title": "대장 임명식", "need": {"cats": true}, "extra": true},
 ]
 
 
 func event_unlocked(e: Dictionary) -> bool:
-	var need: Dictionary = e["need"]
-	if need.get("after", false) and not (game_cleared or loop > 1):      # 엔딩 뒤 이야기 (12/23)
-		return false
-	if need.has("affection"):
-		return affection_level >= int(need["affection"])
-	if need.has("affection_sek"):
-		return sek_affection_level >= int(need["affection_sek"])
-	if need.has("orders"):
-		return stat("orders") >= float(need["orders"])
-	return true
+	return event_need_text(e) == ""
 
 
+## 아직 모자란 조건 하나 (다 채웠으면 빈 글자). 조건이 여러 개인 이야기는 모자란 것부터 차례로 보임
 func event_need_text(e: Dictionary) -> String:
 	var need: Dictionary = e["need"]
-	if need.get("after", false) and not (game_cleared or loop > 1):
+	if need.get("after", false) and not (game_cleared or loop > 1):      # 엔딩 뒤 이야기 (12/23)
 		return "엔딩을 본 뒤에"
-	if need.has("affection"):
+	if affection_level < int(need.get("affection", 0)):
 		return "네페르 호감도 Lv.%d" % int(need["affection"])
-	if need.has("affection_sek"):
+	if sek_affection_level < int(need.get("affection_sek", 0)):
 		return "세크메트 호감도 Lv.%d" % int(need["affection_sek"])
-	return "주문 납품 %d번  (%d / %d)" % [int(need["orders"]), int(stat("orders")), int(need["orders"])]
+	if stat("orders") < float(need.get("orders", 0)):
+		return "주문 납품 %d번  (%d / %d)" % [int(need["orders"]), int(stat("orders")), int(need["orders"])]
+	if need.has("costume") and not owned_costumes.has(need["costume"]):
+		return "%s 장만하기" % COSTUMES[need["costume"]]["name"]
+	if need.has("cat") and cat_level(int(need["cat"])) < 3:
+		return "%s ♥♥♥" % CAT_NAMES[int(need["cat"])]
+	if photo_count() < int(need.get("photos", 0)):
+		return "여행 사진 %d장  (%d / %d)" % [int(need["photos"]), photo_count(), int(need["photos"])]
+	if need.has("cats"):
+		var n := range(5).filter(func(i): return cat_level(i) >= 3).size()
+		if n < 5:
+			return "다섯 모두 ♥♥♥  (%d / 5)" % n
+	return ""
 
 
-## 볼 수 있는데 아직 안 본 이벤트 수 (who 를 주면 그 캐릭터만)
+## 여행 사진첩: 무한 모드에서 산을 하나 끝낼 때마다 한 장 (12/23)
+const PHOTOS := ["난파선", "고래의 등", "초록 하늘", "꼭대기의 바람", "젤리 호수", "얼음사탕 샘", "별이 쏟아지는 밤", "모래에 묻힌 도시", "선인장 꽃밭", "하늘 위의 장사", "향신료 시장", "다 같이, 찰칵"]
+
+func photo_count() -> int:
+	return gallery.filter(func(g): return String(g).begins_with("ph_")).size()
+
+func next_photo() -> String:
+	for i in PHOTOS.size():
+		if not gallery.has("ph_%d" % (i + 1)):
+			return "ph_%d" % (i + 1)
+	return ""
+
+
+func event_by_id(id: String) -> Dictionary:
+	for e in EVENTS:
+		if e["id"] == id:
+			return e
+	return {}
+
+
+## 볼 수 있는데 아직 안 본 이벤트 수 (who 를 주면 그 캐릭터만. 두 히로인에는 '함께' 이야기도 들어감)
 func new_event_count(who := "") -> int:
 	var n := 0
 	for e in EVENTS:
-		if (who == "" or e["who"] == who) and event_unlocked(e) and not events_seen.has(e["id"]):
+		if (who == "" or e["who"] == who or (e["who"] == "함께" and who in ["네페르", "세크메트"])) and not events_seen.has(e["id"]) and event_unlocked(e):
 			n += 1
 	return n
 
@@ -375,6 +421,10 @@ func finish_event(id: String) -> bool:
 	if events_seen.has(id):
 		return false
 	events_seen.append(id)
+	if event_by_id(id).get("extra", false):
+		pearls_changed.emit()      # 목록의 ★ 표시만 새로 고침
+		save_game()
+		return false
 	pearls += 1
 	pearls_changed.emit()
 	add_stat("events", 1)

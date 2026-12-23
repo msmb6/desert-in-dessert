@@ -202,6 +202,186 @@ const DATA := {
 		{"image": "res://assets/events/cg_leila_5b.png", "speaker": "", "text": "장사를 일찍 접은 레일라가 아이스크림을 들고 분홍빛 언덕 위에서 손짓했다."},
 		{"image": "res://assets/events/cg_leila_5b.png", "speaker": "레일라", "text": "할머니의 지도는 여기서 끝나요. 그러니까 이 앞은… 제가 새로 그릴 차례예요. 손님, 같이 걸어 주실 거죠?"},
 	],
+	# ── 12/23 추가: 호감도 6·7, 복장, 셋이 함께, 고양이 두 번째 이야기, 여행 사진첩 ──
+	"ev_nefer_6": [
+		{"image": "res://assets/events/cg_nefer_6a.png", "speaker": "", "text": "잠이 오지 않는 밤. 신전 지붕 위에서 네페르가 숄을 두르고 앉아 옆자리를 톡톡 두드렸다."},
+		{"image": "res://assets/events/cg_nefer_6a.png", "speaker": "네페르", "text": "여기 올라오면 안 되는데… 견습 때부터 몰래 올라왔어요. 저기 봐요, 저 별 네 개. 모래산이랑 똑같이 늘어서 있죠?"},
+		{"image": "res://assets/events/cg_nefer_6a.png", "speaker": "네페르", "text": "예전엔 별을 보면서 빌었어요. 누가 좀 와 주세요, 하고요. 요즘은… 빌 게 없어서 그냥 봐요."},
+		{"image": "res://assets/events/cg_nefer_6b.png", "speaker": "", "text": "말끝이 점점 느려지더니, 네페르의 고개가 꾸벅 기울었다."},
+		{"image": "res://assets/events/cg_nefer_6b.png", "speaker": "네페르", "text": "안 자요… 별 세고 있었어요. 하나, 둘… 당신은 몇 번째였더라…"},
+	],
+	"ev_nefer_7": [
+		{"image": "res://assets/events/cg_nefer_7a.png", "speaker": "", "text": "해가 뜨기 직전. 네페르가 백 년 동안 닫혀 있던 신전의 정문을 두 손으로 밀어 열었다."},
+		{"image": "res://assets/events/cg_nefer_7a.png", "speaker": "네페르", "text": "이 문은 신전이 가장 귀한 손님을 맞을 때만 여는 거래요. 그래서 오늘 열기로 했어요. 제가 정했어요."},
+		{"image": "res://assets/events/cg_nefer_7b.png", "speaker": "네페르", "text": "이거 받아 주세요. 태양의 바늘을 감싸고 있던 금으로 만든 반쪽 해예요. 나머지 반쪽은… 제가 가지고 있을게요."},
+		{"image": "res://assets/events/cg_nefer_7c.png", "speaker": "", "text": "아침 해가 설탕 사막을 물들였다. 네페르가 맨발로 언덕을 뛰어 내려가다 돌아서서 손을 내밀었다."},
+		{"image": "res://assets/events/cg_nefer_7c.png", "speaker": "네페르", "text": "신관은 신전을 지키는 사람이라고 배웠어요. 근데 지키고 싶은 게 신전 말고도 하나 더 생겼어요."},
+		{"image": "res://assets/events/cg_nefer_7d.png", "speaker": "네페르", "text": "좋아해요. …말했다! 저 방금 말한 거 맞죠? 아, 왜 눈물이 나지. 기쁜 건데."},
+		{"image": "res://assets/events/cg_nefer_7d.png", "speaker": "", "text": "목걸이 두 개가 부딪히며 작게 짤랑, 하고 울렸다. 둥근 해 하나가 되었다."},
+	],
+	"ev_sek_6": [
+		{"image": "res://assets/events/cg_sek_6a.png", "speaker": "", "text": "노을 진 옥상. 세크메트가 불쑥 손을 내밀었다."},
+		{"image": "res://assets/events/cg_sek_6a.png", "speaker": "세크메트", "text": "지난번엔 네 발이 너무 정직하더라. 오늘은 제대로 가르쳐 줄게. 자, 왼발부터!"},
+		{"image": "res://assets/events/cg_sek_6a.png", "speaker": "세크메트", "text": "아니, 그건 오른발이고. …그건 내 발이고!"},
+		{"image": "res://assets/events/cg_sek_6b.png", "speaker": "", "text": "결국 둘 다 모래 위로 데굴데굴 굴렀다. 구경하던 사자까지 옆에 드러누웠다."},
+		{"image": "res://assets/events/cg_sek_6b.png", "speaker": "세크메트", "text": "아하하! 무대에서 이렇게 넘어졌으면 난 쫓겨났을 거야. 근데 있잖아, 지금까지 춘 것 중에 제일 재밌었어."},
+	],
+	"ev_sek_7": [
+		{"image": "res://assets/events/cg_sek_7a.png", "speaker": "", "text": "달빛만 내리는 옛 신전의 무대. 세크메트가 처음 보는 검은 예복을 입고 서 있었다."},
+		{"image": "res://assets/events/cg_sek_7a.png", "speaker": "세크메트", "text": "여기, 내가 도망쳐 나온 그 신전이야. 마지막 춤을 안 추고 갔거든. 그게 계속 걸렸어."},
+		{"image": "res://assets/events/cg_sek_7b.png", "speaker": "", "text": "음악도 없는 춤이었다. 옷자락이 돌 때마다 금빛이 길게 따라왔다."},
+		{"image": "res://assets/events/cg_sek_7c.png", "speaker": "세크메트", "text": "…끝. 이 춤은 원래 신한테 바치는 건데, 오늘은 관객이 한 명이었어. 누군지는 알지?"},
+		{"image": "res://assets/events/cg_sek_7c.png", "speaker": "세크메트", "text": "나 어디에도 오래 안 있는 거 알잖아. 근데 네 옆은… 떠날 이유를 못 찾겠더라."},
+		{"image": "res://assets/events/cg_sek_7d.png", "speaker": "", "text": "날이 밝았다. 언덕에 기대앉은 세크메트가 해를 보며 웃었다."},
+		{"image": "res://assets/events/cg_sek_7d.png", "speaker": "세크메트", "text": "좋아한다고, 바보야. 두 번은 안 말해. …아니다, 내일 또 말해 줄게."},
+	],
+	"ev_nefer_swim": [
+		{"image": "res://assets/events/cg_nefer_swim_a.png", "speaker": "", "text": "한낮의 오아시스. 네페르가 밀짚모자를 푹 눌러쓰고 물가에 앉아 있었다."},
+		{"image": "res://assets/events/cg_nefer_swim_a.png", "speaker": "네페르", "text": "너, 너무 보지 마세요! 신전 연못에선 발만 담갔단 말이에요. 이런 옷은 처음이라…"},
+		{"image": "res://assets/events/cg_nefer_swim_b.png", "speaker": "", "text": "그러더니 갑자기 두 손 가득 물을 떠서 뿌렸다."},
+		{"image": "res://assets/events/cg_nefer_swim_b.png", "speaker": "네페르", "text": "에잇! 빈틈이에요! …후후, 미우가 왜 물을 싫어하는지 모르겠어요. 이렇게 재밌는데!"},
+	],
+	"ev_nefer_modern": [
+		{"image": "res://assets/events/cg_nefer_modern_a.png", "speaker": "", "text": "도시의 작은 찻집. 네페르가 커피 잔을 두 손으로 꼭 쥐었다."},
+		{"image": "res://assets/events/cg_nefer_modern_a.png", "speaker": "네페르", "text": "위에 이 하얀 건 뭐예요? 구름? …앗, 달아요! 모래산 맛이 나요!"},
+		{"image": "res://assets/events/cg_nefer_modern_b.png", "speaker": "", "text": "밖으로 나오자 비가 내렸다. 네페르는 우산을 쓴 채 한참 하늘을 올려다봤다."},
+		{"image": "res://assets/events/cg_nefer_modern_b.png", "speaker": "네페르", "text": "비 소리는 책에서만 읽었어요. 후두둑, 이라고 적혀 있었는데… 진짜 후두둑이네요."},
+		{"image": "res://assets/events/cg_nefer_modern_b.png", "speaker": "네페르", "text": "조금만 천천히 걸어요. 우산이 하나뿐이라 다행이에요."},
+	],
+	"ev_nefer_sleep": [
+		{"image": "res://assets/events/cg_nefer_sleep_a.png", "speaker": "", "text": "늦은 밤. 촛불을 잔뜩 켜 둔 방에서 네페르가 베개를 꼭 끌어안고 있었다."},
+		{"image": "res://assets/events/cg_nefer_sleep_a.png", "speaker": "네페르", "text": "저기… 미우가 무서운 얘기를 해 줘서요. 모래 속에서 손이 나오는 얘기요."},
+		{"image": "res://assets/events/cg_nefer_sleep_a.png", "speaker": "네페르", "text": "네? 그거 당신 얘기라고요? …아. 그럼 하나도 안 무섭네요."},
+		{"image": "res://assets/events/cg_nefer_sleep_b.png", "speaker": "", "text": "안심한 네페르는 다섯을 세기도 전에 잠들었다. 베개는 끝까지 놓지 않았다."},
+	],
+	"ev_nefer_festival": [
+		{"image": "res://assets/events/cg_nefer_festival_a.png", "speaker": "", "text": "등불이 가득한 축제날. 네페르가 황금 가면을 손에 들고 살금살금 걸어왔다."},
+		{"image": "res://assets/events/cg_nefer_festival_a.png", "speaker": "네페르", "text": "신관은 축제 때 늘 제단 앞에만 서 있어요. 그래서 오늘은 가면 쓰고 몰래 나왔어요. 쉿!"},
+		{"image": "res://assets/events/cg_nefer_festival_b.png", "speaker": "", "text": "첫 불꽃이 터졌다. 돌아본 네페르의 눈 속에서 작은 불꽃이 또 한 번 터졌다."},
+		{"image": "res://assets/events/cg_nefer_festival_b.png", "speaker": "네페르", "text": "소원 빌었어요? 저는 안 빌었어요. 불꽃 말고 다른 걸 보느라 늦어 버렸거든요."},
+	],
+	"ev_sek_swim": [
+		{"image": "res://assets/events/cg_sek_swim_a.png", "speaker": "", "text": "오아시스 물가. 세크메트가 공을 뒤로 힘껏 젖히며 씩 웃었다."},
+		{"image": "res://assets/events/cg_sek_swim_a.png", "speaker": "세크메트", "text": "받아라~! 지는 사람이 수박 사기야!"},
+		{"image": "res://assets/events/cg_sek_swim_b.png", "speaker": "", "text": "삼십 대 영. 세크메트가 수박을 크게 베어 물었다."},
+		{"image": "res://assets/events/cg_sek_swim_b.png", "speaker": "세크메트", "text": "음~ 남이 사 준 수박이 제일 달아. 자, 가운데는 너 줄게. 열심히 졌으니까."},
+	],
+	"ev_sek_modern": [
+		{"image": "res://assets/events/cg_sek_modern_a.png", "speaker": "", "text": "번쩍이는 오락실. 세크메트가 춤추는 기계 위에서 발판을 부술 기세로 뛰었다."},
+		{"image": "res://assets/events/cg_sek_modern_a.png", "speaker": "세크메트", "text": "이 기계, 나한테 퍼펙트래! 당연하지, 난 프로라고! 한 판 더!"},
+		{"image": "res://assets/events/cg_sek_modern_b.png", "speaker": "", "text": "땀을 닦더니 이번엔 작은 사진 부스로 끌고 들어갔다."},
+		{"image": "res://assets/events/cg_sek_modern_b.png", "speaker": "세크메트", "text": "하나, 둘, 찰칵! …너 눈 감았다. 이거 내가 가질래. 평생 놀려야지."},
+	],
+	"ev_sek_sleep": [
+		{"image": "res://assets/events/cg_sek_sleep_a.png", "speaker": "", "text": "잠옷으로 갈아입은 세크메트가 베개를 높이 쳐들었다."},
+		{"image": "res://assets/events/cg_sek_sleep_a.png", "speaker": "세크메트", "text": "카라반의 밤에는 규칙이 하나 있어. 먼저 자는 사람은 베개로 맞는다!"},
+		{"image": "res://assets/events/cg_sek_sleep_b.png", "speaker": "", "text": "십 분 뒤. 규칙을 만든 사람이 제일 먼저 잠들었다."},
+		{"image": "res://assets/events/cg_sek_sleep_b.png", "speaker": "세크메트", "text": "으음… 앙코르는… 한 번만이야…"},
+		{"image": "res://assets/events/cg_sek_sleep_b.png", "speaker": "", "text": "베개 대신 담요를 덮어 주자, 꼬리 끝이 한 번 살랑 움직였다."},
+	],
+	"ev_sek_festival": [
+		{"image": "res://assets/events/cg_sek_festival_a.png", "speaker": "", "text": "쿵, 쿵! 축제 한가운데서 세크메트가 커다란 북을 두드리고 있었다."},
+		{"image": "res://assets/events/cg_sek_festival_a.png", "speaker": "세크메트", "text": "오늘은 춤 말고 북! 다들 내 소리에 맞춰 춤추는 거야. 어때, 이것도 멋지지?"},
+		{"image": "res://assets/events/cg_sek_festival_b.png", "speaker": "", "text": "축제가 끝난 숲길. 작은 불꽃 막대 하나가 그녀의 얼굴을 비췄다."},
+		{"image": "res://assets/events/cg_sek_festival_b.png", "speaker": "세크메트", "text": "시끄러운 게 끝나고 나면 늘 좀 쓸쓸했거든. 이번엔 안 그러네. …네가 안 가고 있어서 그런가."},
+	],
+	"ev_all_1": [
+		{"image": "res://assets/events/cg_all_1.png", "speaker": "", "text": "레일라의 수레 옆 모닥불. 오늘은 웬일로 세 사람이 한자리에 모였다."},
+		{"image": "res://assets/events/cg_all_1s.png", "speaker": "세크메트", "text": "그래서 내가 그 신전에서 뛰쳐나왔다니까. …앗."},
+		{"image": "res://assets/events/cg_all_1n.png", "speaker": "네페르", "text": "아, 그거요? 알고 있었어요. 신전 명부에 \"춤추다 도망감\"이라고 적혀 있거든요."},
+		{"image": "res://assets/events/cg_all_1s.png", "speaker": "세크메트", "text": "뭐?! 그럼 지금까지 숨긴 난 뭐가 돼!"},
+		{"image": "res://assets/events/cg_all_1l.png", "speaker": "레일라", "text": "후훗, 두 분 싸우는 거 구경하는 값은 안 받을게요. 아, 꼬치값은 받아요."},
+		{"image": "res://assets/events/cg_all_1.png", "speaker": "", "text": "모닥불이 꺼질 때까지 아무도 먼저 일어나지 않았다."},
+	],
+	"ev_all_2": [
+		{"image": "res://assets/events/cg_all_2.png", "speaker": "", "text": "야시장이 열린 밤. 셋이 나란히 등불 아래로 걸어왔다."},
+		{"image": "res://assets/events/cg_all_2.png", "speaker": "네페르", "text": "오늘은 레일라가 다 사 준대요!"},
+		{"image": "res://assets/events/cg_all_2l.png", "speaker": "레일라", "text": "제가요?! 저는 \"싸게 판다\"고 했지 \"산다\"고는…!"},
+		{"image": "res://assets/events/cg_all_2.png", "speaker": "세크메트", "text": "이미 늦었어~ 난 부채 샀고 네페르는 등을 샀거든. 장부에 달아 놔!"},
+		{"image": "res://assets/events/cg_all_2l.png", "speaker": "레일라", "text": "으으… 좋아요. 우정 비용, 한 줄. …이런 항목은 처음 써 보네요."},
+	],
+	"ev_all_3": [
+		{"image": "res://assets/events/cg_all_3.png", "speaker": "", "text": "설탕 사막 한가운데 돗자리가 펼쳐졌다. 도시락은 필요 없었다. 온 사방이 간식이니까."},
+		{"image": "res://assets/events/cg_all_3s.png", "speaker": "세크메트", "text": "이 딸기 좀 봐, 사자도 탐내잖아! 누가 이걸 모래라고 판 거야?"},
+		{"image": "res://assets/events/cg_all_3.png", "speaker": "레일라", "text": "…저요. 그것도 아주 비싸게요."},
+		{"image": "res://assets/events/cg_all_3n.png", "speaker": "네페르", "text": "처음엔 저 혼자 기도하고, 세크메트 혼자 춤추고, 레일라 혼자 떠돌았잖아요. 전부 당신이 삽을 든 날부터 달라졌어요."},
+		{"image": "res://assets/events/cg_all_3.png", "speaker": "", "text": "누가 먼저랄 것도 없이 찻잔 네 개가 부딪혔다. 설탕 바람이 한 번 크게 불었다."},
+	],
+	"ev_cat_1": [
+		{"image": "res://assets/comics/cat_6a.png", "speaker": "", "text": "미우가 주위를 살피더니 낡은 나무 상자를 열어 보였다. 단추, 숟가락, 유리구슬이 가득했다."},
+		{"image": "res://assets/comics/cat_6a.png", "speaker": "미우", "text": "내 보물 상자다냥! 산에서 나온 반짝이는 건 다 모았다냥. 아무한테도 안 보여 줬다냥."},
+		{"image": "res://assets/comics/cat_6b.png", "speaker": "", "text": "미우가 맨 밑에서 꺼낸 건 녹슨 삽이었다. 처음 만난 날, 모래산 앞에 꽂혀 있던 그 삽."},
+		{"image": "res://assets/comics/cat_6b.png", "speaker": "미우", "text": "이게 일등 보물이다냥. 이거 없었으면 네가 안 팠을 거고, 그럼 우리도 없었을 거다냥!"},
+	],
+	"ev_cat_2": [
+		{"image": "res://assets/comics/cat_7a.png", "speaker": "", "text": "하늘에서 하얀 가루가 내렸다. 우유가 두 손을 펼친 채 멈춰 섰다."},
+		{"image": "res://assets/comics/cat_7a.png", "speaker": "우유", "text": "눈이다냥… 사막에도 눈이 온다냥. 안 자고 있길 잘했다냥."},
+		{"image": "res://assets/comics/cat_7b.png", "speaker": "", "text": "혀끝에 한 송이가 앉았다. 우유의 눈이 동그래졌다."},
+		{"image": "res://assets/comics/cat_7b.png", "speaker": "우유", "text": "…슈가파우더다냥. 이런 눈이면 매일 깨어 있을 수 있다냥. 음, 이틀에 한 번은."},
+	],
+	"ev_cat_3": [
+		{"image": "res://assets/comics/cat_8a.png", "speaker": "", "text": "초코가 어디선가 망원경을 구해 왔다. 며칠째 같은 하늘만 보고 있다."},
+		{"image": "res://assets/comics/cat_8a.png", "speaker": "초코", "text": "별자리 지도에 빈 데가 있다냥. 아무도 이름을 안 붙인 자리."},
+		{"image": "res://assets/comics/cat_8b.png", "speaker": "초코", "text": "별똥별이 지나간 저 자리. 이으면 귀 두 개에 꼬리 하나다냥. …내가 이름 붙였다냥."},
+		{"image": "res://assets/comics/cat_8b.png", "speaker": "", "text": "무슨 이름이냐고 묻자, 초코는 한참 뒤에야 작게 대답했다."},
+		{"image": "res://assets/comics/cat_8b.png", "speaker": "초코", "text": "\"대장\". …웃으면 취소한다냥."},
+	],
+	"ev_cat_4": [
+		{"image": "res://assets/comics/cat_9a.png", "speaker": "", "text": "굉음과 함께 무언가가 머리 위로 날아갔다. 청소기였다. 호두가 타고 있었다."},
+		{"image": "res://assets/comics/cat_9a.png", "speaker": "호두", "text": "성공이다냥! 흡입구를 뒤로 돌렸더니 난다냥! 계산대로다냥!"},
+		{"image": "res://assets/comics/cat_9b.png", "speaker": "", "text": "삼십 초 뒤. 작업실 한가운데서 까맣게 그을린 호두가 연기를 뿜었다."},
+		{"image": "res://assets/comics/cat_9b.png", "speaker": "호두", "text": "…착륙은 계산에 없었다냥. 네 청소기는 안 건드렸으니 걱정 마라냥. 이건 내 거다냥."},
+	],
+	"ev_cat_5": [
+		{"image": "res://assets/comics/cat_10a.png", "speaker": "", "text": "사막 한가운데 집채만 한 케이크가 서 있었다. 카라멜이 꼭대기에서 딸기를 올리는 중이었다."},
+		{"image": "res://assets/comics/cat_10a.png", "speaker": "카라멜", "text": "대장! 딸기 하나만 던져 줘냥! …나이스 캐치다냥!"},
+		{"image": "res://assets/comics/cat_10b.png", "speaker": "카라멜", "text": "완성이다냥! 이름은 \"모래산 케이크\". 위에서부터 파먹어야 한다냥. 그게 우리 방식이니까!"},
+		{"image": "res://assets/comics/cat_10b.png", "speaker": "카라멜", "text": "맨 밑엔 초콜릿 바늘을 숨겨 놨다냥. 찾는 사람이 다음 대장이다냥!"},
+	],
+	"ev_cats": [
+		{"image": "res://assets/comics/cat_all.png", "speaker": "", "text": "다섯 고양이가 모닥불 앞에 나란히 섰다. 오늘은 아무도 삽을 들지 않았다."},
+		{"image": "res://assets/comics/cat_all.png", "speaker": "미우", "text": "에헴! 지금부터 대장 임명식을 한다냥! 초코, 상장 읽어라냥!"},
+		{"image": "res://assets/comics/cat_all.png", "speaker": "초코", "text": "…\"매일 쓰다듬어 줘서 고맙다냥.\" 끝. 길게 쓰라더니 나한테 시켰다냥."},
+		{"image": "res://assets/comics/cat_all.png", "speaker": "호두", "text": "훈장은 청소기 나사로 만들었다냥. 자석이라 어디든 붙는다냥."},
+		{"image": "res://assets/comics/cat_all.png", "speaker": "카라멜", "text": "케이크도 있다냥! …우유가 벌써 옆에서 자고 있다냥."},
+		{"image": "res://assets/comics/cat_all.png", "speaker": "우유", "text": "음냐… 대장, 내일도 같이 파자냥…"},
+	],
+	"ph_1": [
+		{"image": "res://assets/album/ph_1.png", "speaker": "미우", "text": "사막에 웬 배다냥! 옛날엔 여기가 전부 바다였나 보다냥. …우유 바다였으려나?"},
+	],
+	"ph_2": [
+		{"image": "res://assets/album/ph_2.png", "speaker": "우유", "text": "엄청 큰 생선 뼈다냥… 베고 자기 딱 좋다냥."},
+	],
+	"ph_3": [
+		{"image": "res://assets/album/ph_3.png", "speaker": "초코", "text": "오로라다냥. 말은 필요 없다냥. 그냥 봐라냥."},
+	],
+	"ph_4": [
+		{"image": "res://assets/album/ph_4.png", "speaker": "세크메트", "text": "야호~! 여기 메아리도 있어! 들었어? 나보고 예쁘대!"},
+	],
+	"ph_5": [
+		{"image": "res://assets/album/ph_5.png", "speaker": "네페르", "text": "호수가 통통 튀어요! 돌을 던졌더니 돌이 돌아왔어요…!"},
+	],
+	"ph_6": [
+		{"image": "res://assets/album/ph_6.png", "speaker": "레일라", "text": "이 얼음사탕, 모서리를 조금 떼어 먹었는데 아무도 모르겠죠? 후훗."},
+	],
+	"ph_7": [
+		{"image": "res://assets/album/ph_7.png", "speaker": "카라멜", "text": "소원 열 개 빌었다냥! 아홉 개는 간식이고 하나는 비밀이다냥."},
+	],
+	"ph_8": [
+		{"image": "res://assets/album/ph_8.png", "speaker": "호두", "text": "모래에 묻힌 옛 도시다냥. 부품이 산더미다냥…! 하루만 더 있다 가자냥. 이틀도 좋다냥."},
+	],
+	"ph_9": [
+		{"image": "res://assets/album/ph_9.png", "speaker": "네페르", "text": "백 년에 한 번 핀대요. 우리, 정말 딱 맞춰 왔네요."},
+	],
+	"ph_10": [
+		{"image": "res://assets/album/ph_10.png", "speaker": "레일라", "text": "위에서 보면 손님이 파낸 산이 다 보여요. 이거, 지도 새로 그려야겠는데요?"},
+	],
+	"ph_11": [
+		{"image": "res://assets/album/ph_11.png", "speaker": "세크메트", "text": "이것도 맛있고 저것도 맛있어! 너 돈 얼마 있어? 다 썼다고? 벌써?"},
+	],
+	"ph_12": [
+		{"image": "res://assets/album/ph_12.png", "speaker": "미우", "text": "다들 여기 봐라냥! 하나, 둘, 냥~! …이번 여행 사진첩은 이걸로 꽉 찼다냥!"},
+	],
 }
 
 
@@ -214,7 +394,7 @@ static func key_image(id: String) -> String:
 	var p: Array = DATA.get(id, [])
 	if p.is_empty():
 		return ""
-	if id.begins_with("ev_") or id.begins_with("cat_"):
+	if (id.begins_with("ev_") and not id.begins_with("ev_cat")) or id.begins_with("cat_"):
 		for q in p:
 			var im := String(q["image"])
 			if im.contains("/cg_") or im.ends_with("b.png"):
@@ -229,10 +409,13 @@ static func fit(path: String, ratio: float) -> Texture2D:
 	var h := sz.x / ratio
 	if h >= sz.y:
 		return t
-	var person := path.contains("/op_") or path.contains("/cg_") or path.contains("/cat_")
+	var person := path.contains("/op_") or path.contains("/cg_") or path.contains("/cat_") or path.contains("/ph_")
+	var keep := 0.08 if person else 0.5
+	if path.contains("cat_all") or path.contains("cat_8a") or path.contains("ph_3") or path.contains("ph_7") or path.contains("ph_8") or path.contains("cg_all_"):      # 밤하늘 아래 작게 선 그림은 아래쪽을 남김
+		keep = 0.85
 	var at := AtlasTexture.new()
 	at.atlas = t
-	at.region = Rect2(0, roundf((sz.y - h) * (0.08 if person else 0.5)), sz.x, roundf(h))
+	at.region = Rect2(0, roundf((sz.y - h) * keep), sz.x, roundf(h))
 	return at
 
 
