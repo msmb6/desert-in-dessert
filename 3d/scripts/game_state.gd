@@ -622,6 +622,7 @@ var _sandbox_prefix := "user://sandbox_"
 
 var trial := false
 var debug := false
+var playtest := false          # ?playtest = 시험 플레이 기록 (playtest.gd)
 var base_time_scale := 1.0     # 디버그 모드: 게임 속도 배수 (연출 슬로모션이 끝나면 이 값으로 돌아감)
 var debug_income := 1.0        # 디버그 모드: 판매 수입 배수 (본 게임은 늘 1)
 var _reset_req := false
@@ -631,6 +632,7 @@ func _detect_sandbox() -> void:
 	if OS.has_feature("web"):
 		var q = JavaScriptBridge.eval("window.location.search", true)
 		sandbox = typeof(q) == TYPE_STRING and String(q).contains("sandbox")
+		playtest = typeof(q) == TYPE_STRING and String(q).contains("playtest")
 		_reset_req = typeof(q) == TYPE_STRING and String(q).contains("reset")
 		# ?trial = 처음부터 보통 규칙으로 하는 시험 플레이 (본 세이브와 따로, 특혜 없음)
 		# ?debug = 디버그 모드 (스테이지 이동·히로인 바로 보기 패널, 따로 저장, 자원 넉넉히)

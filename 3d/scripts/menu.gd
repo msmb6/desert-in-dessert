@@ -169,6 +169,9 @@ func _build_pause() -> void:
 	_w["p_gallery"] = _icon_btn("갤러리", func(): gallery_requested.emit(), "heart", "pink")
 	v.add_child(_w["p_gallery"])
 	v.add_child(_icon_btn("환경설정", _open_settings.bind("pause"), "settings"))
+	if GameState.playtest:
+		_w["pt_btn"] = _icon_btn("시험 기록 복사", _copy_playtest, "info", "blue")
+		v.add_child(_w["pt_btn"])
 	v.add_child(_icon_btn("타이틀로", _to_title, "home"))
 	v.add_child(_icon_btn("처음부터 다시 하기", _ask_reset, "trash", "red"))
 	v.add_child(_icon_btn(_quit_name(), _quit, "exit", "red"))
@@ -347,6 +350,14 @@ func _export() -> void:
 	(_w["code"] as LineEdit).text = c
 	DisplayServer.clipboard_set(c)
 	(_w["code_msg"] as Label).text = "저장 코드를 복사했어요. 다른 곳에서 붙여 넣고 '불러오기'를 누르세요."
+
+
+## ?playtest 기록을 글로 복사
+func _copy_playtest() -> void:
+	var pt = get_parent().get_node_or_null("Playtest")
+	if pt:
+		DisplayServer.clipboard_set(pt.report())
+		(_w["pt_btn"] as Button).text = "복사했어요! 채팅에 붙여 넣기"
 
 
 func _import() -> void:

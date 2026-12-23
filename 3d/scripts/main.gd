@@ -324,6 +324,7 @@ func _on_test_do(args: Array) -> void:
 			menu._import()
 			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(menu._w["code_msg"].text), true)
 		"exp": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(GameState.export_save()), true)
+		"ptlog": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(get_node("Playtest").report() if has_node("Playtest") else "없음"), true)
 		"pause": menu.open_pause()
 		"help": hud.show_help()
 		"bgmskip":   # 시험용: 지금 곡의 끝 몇 초 앞으로
@@ -469,6 +470,11 @@ func _ready() -> void:
 	add_child(hud)
 	GameState.mark("hud")
 	hud.economy = economy
+	if GameState.playtest:
+		var pt = load("res://scripts/playtest.gd").new()
+		pt.name = "Playtest"
+		pt.hud = hud
+		add_child(pt)
 	workshop.clicked.connect(hud.open_window)
 	add_child(dessert)
 	hud.dessert_requested.connect(_toggle_dessert)
