@@ -348,3 +348,8 @@
 - 바꾼 파일: 3d/assets/events/cg_sek_swim_a/b.png
 - 확인: 실제 클릭으로 이벤트 화면 확인, 오류 없음
 - 되돌리기: `git revert a89c447`
+
+## 그림3. (사용자 요청) '수박 내기' 공 던지는 그림의 올백 머리를 앞머리 내린 머리로
+- 바꾼 파일: 3d/assets/events/cg_sek_swim_a.png
+- 확인: 실제 클릭으로 이벤트 화면 확인, 오류 없음
+- 되돌리기: `git revert 1e626f2`
