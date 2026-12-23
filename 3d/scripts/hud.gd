@@ -365,7 +365,7 @@ func _build_bottom() -> void:
 	help.add_theme_constant_override("outline_size", 7)
 	help.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.03, 0.95))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help.position = Vector2(90, 690)
+	help.position = Vector2(180, 20)      # 맨 위 가운데 빈자리: 아래쪽은 하단 바·건물과 겹침 (자동 작업 38)
 	help.size = Vector2(1100, 22)
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	help.name = "Help"
@@ -545,8 +545,6 @@ func _process_body(delta: float) -> void:
 	_tick_banners(delta)
 	_hotbar_guard = maxf(0.0, _hotbar_guard - delta)
 	if controls_help:
-		# 하단 바가 생기면 그 위로 (바 밑 4px 틈에 끼어 안 읽혔음 — 자동 작업 38)
-		controls_help.position.y = 612.0 if hotbar.get_combined_minimum_size().x > 20.0 else 690.0
 		controls_help.visible = GameState.stat("playtime") < 180.0 and GameState.stage < 2 and GameState.loop <= 1
 	_tick_tip_card(delta)
 	_update_money_counter(delta)
