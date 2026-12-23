@@ -15,7 +15,7 @@ window.botTick = () => {
   ddDo('skip'); if (bot.busy) return; ddDo('first');
   const kiln = o.pads.find(p => p[0] === 'kiln'), nef = o.pads.some(p => p[0] === 'priest') || o.loop > 1, sek = o.pads.some(p => p[0] === 'lion') || o.loop > 1;
   const wantGift = kiln && ((nef && o.aff[1] < 7) || (sek && o.aff[3] < 7));
-  if (o.bin >= o.cap * .95 && !o.mach) { ddDo('machine'); ddDo('mode:' + (wantGift && o.sacks < 30 && !(bot.pours = ((bot.pours || 0) + 1) % 3) ? 'sack' : 'money')); }
+  if (o.bin >= o.cap * .95 && !o.mach) { ddDo('machine'); if (wantGift && o.sacks < 30 && !(bot.pours = ((bot.pours || 0) + 1) % 3)) ddDo('mode:sack');      /* 평소엔 게임이 고른 대로 (건물에 포대가 모자라면 알아서 '포대로') */ }
   if (bot.n % 36 === 0) {
     for (const k of ['shovel', 'radius', 'speed', 'bin', 'pour', 'partner', 'drill', 'price', 'sack']) ddDo('buy:' + k);
     for (const k of ['bp_research', 'vacuum', 'bp_priest', 'bp_kiln', 'bp_lion', 'drill', 'bp_lodge']) ddDo('goods:' + k);
