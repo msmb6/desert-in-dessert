@@ -3170,7 +3170,7 @@ func _refresh_dock() -> void:
 		dock_title.text = "장비 한계! 제단을 깨우면 풀려요"
 		dock_title.add_theme_color_override("font_color", Color(1.0, 0.8, 0.4))
 	else:
-		dock_title.text = "업그레이드" + ("   한계 %d개" % capped if capped > 0 else "")
+		dock_title.text = "업그레이드" + ("  (제단에서 풀림 %d)" % capped if capped > 0 else "")
 		dock_title.add_theme_color_override("font_color", UISkin.area_title("dock"))
 	dock_title.tooltip_text = "산마다 올릴 수 있는 레벨에 한계(Lv%d)가 있어요. 제단을 깨우면 다음 산에서 더 올라가요." % GameState.level_cap("radius")
 	dock_title.mouse_filter = Control.MOUSE_FILTER_STOP
