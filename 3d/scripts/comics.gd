@@ -413,6 +413,8 @@ static func fit(path: String, ratio: float) -> Texture2D:
 	var keep := 0.08 if person else 0.5
 	if path.contains("cat_all") or path.contains("cat_8a") or path.contains("ph_3") or path.contains("ph_7") or path.contains("ph_8") or path.contains("cg_all_"):      # 밤하늘 아래 작게 선 그림은 아래쪽을 남김
 		keep = 0.85
+	if path.contains("cg_nefer_7b"):      # 두 손에 든 반쪽 해가 맨 아래에 있음
+		keep = 0.65
 	var at := AtlasTexture.new()
 	at.atlas = t
 	at.region = Rect2(0, roundf((sz.y - h) * keep), sz.x, roundf(h))
