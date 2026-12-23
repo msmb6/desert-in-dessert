@@ -941,7 +941,8 @@ func _on_brick_reached() -> void:
 		miu_say("brick", "냥! 딱딱한 벽돌이다냥. 레일라 상점에서 드릴을 사 오자냥!", true)
 		return
 	hud.show_banner("벽돌 층에 도달했다!")
-	miu_say("brick", "냥! 딱딱해… 벽돌이다냥. 드릴(C)로 깨면 금방이다냥!", true)
+	if GameState.loop <= 1:
+		miu_say("brick", "냥! 딱딱해… 벽돌이다냥. 드릴(C)로 깨면 금방이다냥!", true)
 
 
 func _try_comic(id: String) -> bool:
@@ -1247,7 +1248,7 @@ func _on_absorbed(amount: float, at: Vector3) -> void:
 
 func _on_sold(amount: float, _kind: String) -> void:
 	_rate_window.append([_clock, amount])
-	if not _miu_said.has("sold"):
+	if not _miu_said.has("sold") and GameState.stage == 1 and GameState.loop <= 1 and GameState.total_sales < 200.0:      # 새로고침할 때마다 처음인 척하지 않게
 		miu_say("sold", "모래가 돈이 됐다냥!", true)
 	if _cash_cd <= 0.0 and _kind != "machine":     # 기계는 동전 소리를 따로 냄
 		_cash_cd = 0.12
@@ -1343,7 +1344,7 @@ func _update_goal_and_hint(delta: float) -> void:
 			# 12/22: 10%마다 포대 6개 값을 주던 돈은 뺌 (산마다 54포대 = 1장 판매의 3분의 1이 공짜였음). 연출만
 			hud.show_banner("모래산 %d%% 치움!" % (m * 10))
 			if m == 5:
-				miu_say("half%d" % GameState.stage, "벌써 반이나 치웠다냥! 바늘 냄새가 난다냥…", true)
+				miu_say("half%d" % GameState.stage, "벌써 반이나 치웠다냥! " + ("바늘 냄새가 난다냥…" if GameState.loop <= 1 else "우리 이제 선수다냥!"), true)
 			Sfx.play("chime", 1.0 + m * 0.05, -4.0)
 	# 바늘이 가까워지면 모래 틈으로 금빛이 새어 나옴
 	if _hint_cd <= 0.0 and not field.is_final and field.needle_col >= 0 and not field.needle_done:

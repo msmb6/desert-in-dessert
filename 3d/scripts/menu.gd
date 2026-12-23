@@ -290,11 +290,14 @@ func _build_settings() -> void:
 	_w["code_msg"] = _lab("", 14, Color(0.8, 0.95, 1))
 	v.add_child(_w["code_msg"])
 	var cr := _btn("만든 사람 · 에셋 출처", _open_credits, 16)
-	cr.custom_minimum_size = Vector2(0, 40)
-	v.add_child(cr)
+	cr.custom_minimum_size = Vector2(250, 44)
+	var bh := HBoxContainer.new()      # 두 단추를 한 줄에 (창이 화면 위아래로 넘치던 것 — 12/23 검수)
+	bh.add_theme_constant_override("separation", 10)
+	v.add_child(bh)
+	bh.add_child(cr)
 	var back := _btn("뒤로  (ESC)", _close_settings, 18)
-	back.custom_minimum_size = Vector2(0, 46)
-	v.add_child(back)
+	back.custom_minimum_size = Vector2(250, 44)
+	bh.add_child(back)
 
 
 func _toggle_row(parent: Control, text: String, key: String) -> CheckButton:
