@@ -338,3 +338,8 @@
 - 바꾼 파일: 3d/scripts/main.gd, 3d/tools/local_web/intro_t.py
 - 확인: 고치기 전엔 용광로 클릭 3번 중 3번 무시됨 → 고친 뒤 열림, 누른 채로 파기 확인
 - 되돌리기: `git revert 2625f28`
+
+## 그림1. (사용자 요청) 세크메트 수영복 그림 6장 교체: 본 그림 + 표정 3장 + '수박 내기' 2장, 수영복 디자인 통일
+- 바꾼 파일: 3d/assets/character/sekhmet/outfits/sek_swim*.png, 3d/assets/events/cg_sek_swim_a/b.png
+- 확인: 옷장에서 입기, 선물, '수박 내기' 이벤트까지 실제 클릭으로 확인, 오류 없음
+- 되돌리기: `git revert c678768`
