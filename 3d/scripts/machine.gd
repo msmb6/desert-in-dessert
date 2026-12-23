@@ -48,6 +48,7 @@ var _hit := Control.new()
 var _hop := 0.0                 # 깔때기에 찬 모래 (0~1)
 var _flow := 0.0                # 관으로 흘러내리는 정도
 var _combo := 0
+var _clink_ms := 0             # 이 시각 전에는 동전 소리를 또 안 냄
 var _shake := 0.0
 var _pop := 0.0                 # 합계 글자가 톡 커짐
 var _done := false              # 한 번에 통 하나 분량까지만 (계속 파서 다시 차도 끝냄)
@@ -416,7 +417,11 @@ func _land(p: Vector2, c: Dictionary) -> void:
 		return
 	_pay(float(c["v"]))
 	c["v"] = 0.0
-	Sfx.play("clink", minf(1.35, 0.82 + 0.006 * _combo) * randf_range(0.94, 1.06), (-17.0 if auto else -11.0) + randf_range(-2.0, 1.0))
+	# 한꺼번에 우르르 떨어질 땐 한 닢씩 다 울리지 않고 묶어서 (12/23 소리 학습: 자주 나는 소리는 개수를 제한 — 자동 작업 26)
+	var now := Time.get_ticks_msec()
+	if now >= _clink_ms:
+		_clink_ms = now + randi_range(110, 210) if _combo > 4 else now + 40
+		Sfx.play("clink", minf(1.35, 0.82 + 0.006 * _combo) * randf_range(0.94, 1.06), (-17.0 if auto else -11.0) + randf_range(-2.0, 1.0))
 	if _combo % 6 == 0:
 		Sfx.play("coins", randf_range(0.95, 1.1), -12.0)
 	for k in 2:

@@ -206,6 +206,8 @@ func _sfx_vol() -> float:
 	return clampf(float(GameState.settings.get("sfx", 1.0)), 0.0, 1.0)
 
 
+var counts := {}      # 시험용: 소리별 난 횟수
+
 func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 	var sv := _sfx_vol()
 	if sv <= 0.001:
@@ -228,6 +230,7 @@ func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 		p = _players[_voice]
 		_voice = (_voice + 1) % VOICES
 	p.stream = st
+	counts[name] = int(counts.get(name, 0)) + 1
 	p.pitch_scale = clampf(pitch, 0.25, 4.0)
 	p.volume_db = vol_db + linear_to_db(sv)
 	p.play()
