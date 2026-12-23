@@ -2572,7 +2572,8 @@ func dex_tex(id: String) -> Texture2D:
 
 ## 보물 그림 카드: 상자를 열면 가운데 위에 그림 + 이름이 톡 튀어나왔다 사라짐 (글자 리본보다 한눈에)
 func show_item_card(tex: Texture2D, title: String, line: String, col: Color, hold := 2.4) -> void:
-	if machine.covering():      # 판매 기계 뒤에 깔리지 않게 닫힌 뒤에
+	# 판매 기계 뒤에 깔리지 않게 닫힌 뒤에. 카드가 떠 있으면 다음 차례로 — 두 장이 쌓여 산을 가렸음 (자동 작업 49)
+	if machine.covering() or not _cards.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion()).is_empty():
 		_card_queue.append([tex, title, line, col, hold])
 		return
 	var p := PanelContainer.new()
