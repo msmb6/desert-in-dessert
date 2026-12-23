@@ -359,8 +359,9 @@ func _clink() -> AudioStreamWAV:
 	var n := int(RATE * 0.34)
 	var s := PackedFloat32Array()
 	s.resize(n)
-	var fr := [2637.0, 3951.0, 5587.0, 7040.0]
-	var am := [0.5, 0.42, 0.28, 0.16]
+	# 귀가 가장 예민한 2~6kHz에 몰려 있어 수십 개가 떨어지면 따가웠음 → 아래로 한 칸 내리고 맨 위 배음은 거의 뺌 (자동 작업 25: 2~6kHz 95% → 53%, 음량 차 0.6dB)
+	var fr := [1760.0, 2637.0, 3951.0, 5587.0]
+	var am := [0.42, 0.5, 0.2, 0.05]
 	for i in n:
 		var t := float(i) / RATE
 		var v := 0.0
