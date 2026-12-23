@@ -333,3 +333,8 @@
 - 바꾼 파일: 3d/scripts/hud.gd, 3d/tools/local_web/spike.py
 - 확인: 옷장을 여는 데 240ms → 15~25ms, 다 채워진 모습은 예전과 같음
 - 되돌리기: `git revert 2a4e3b5`
+
+## 67. 산 시작 연출이 끝날 무렵(마지막 1초)의 클릭은 그대로 쓰이고, 연출 중 누른 채로 있으면 바로 파기 시작
+- 바꾼 파일: 3d/scripts/main.gd, 3d/tools/local_web/intro_t.py
+- 확인: 고치기 전엔 용광로 클릭 3번 중 3번 무시됨 → 고친 뒤 열림, 누른 채로 파기 확인
+- 되돌리기: `git revert 2625f28`
