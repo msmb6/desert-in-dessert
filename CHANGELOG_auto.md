@@ -353,3 +353,23 @@
 - 바꾼 파일: 3d/assets/events/cg_sek_swim_a.png
 - 확인: 실제 클릭으로 이벤트 화면 확인, 오류 없음
 - 되돌리기: `git revert 1e626f2`
+
+## 68. '처음부터'로 초기화한 뒤 새로고침하면 2단계로 가던 것, 다시 깬 산의 보상이 0이던 것, 첫 안내를 건너뛰던 것. 산 파일이 지워지는 순간의 저장 실패도 없앰
+- 바꾼 파일: 3d/scripts/game_state.gd, main.gd, 3d/tools/patch_web.sh, 새 시험 reset_t.py·overlap_t.py
+- 확인: 고치기 전 재현 → 고친 뒤 8/8
+- 되돌리기: `git revert 589012e`
+
+## 69. 다음 산을 부른 직후 '처음부터 다시?'를 열면 조작이 막히던 것, 그 창에서 ESC = 취소
+- 바꾼 파일: 3d/scripts/main.gd, hud.gd
+- 확인: 겹침 시험 통과
+- 되돌리기: `git revert 55a0721`
+
+## 70. 창 위에서 굴린 휠은 창에만
+- 바꾼 파일: 3d/scripts/main.gd
+- 확인: 상점·업적·디저트·도움말 위에서 확인
+- 되돌리기: `git revert 4c0155c`
+
+## 71. 디저트·갤러리를 보는 중에 산이 끝나면 돌아올 때까지 기다리고, 단추에 '제단이 깨어나요!'
+- 바꾼 파일: 3d/scripts/main.gd, dessert.gd
+- 확인: 겹침 시험 통과, 화면 확인
+- 되돌리기: `git revert c6f282f`
