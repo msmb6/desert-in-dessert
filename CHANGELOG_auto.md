@@ -328,3 +328,8 @@
 - 바꾼 파일: 3d/scripts/hud.gd
 - 확인: 화면 확인
 - 되돌리기: `git revert 8bae24c`
+
+## 66. 옷장 그림을 한 프레임에 한 장씩 채우고, 옷장을 보는 동안은 들고 있음
+- 바꾼 파일: 3d/scripts/hud.gd, 3d/tools/local_web/spike.py
+- 확인: 옷장을 여는 데 240ms → 15~25ms, 다 채워진 모습은 예전과 같음
+- 되돌리기: `git revert 2a4e3b5`
