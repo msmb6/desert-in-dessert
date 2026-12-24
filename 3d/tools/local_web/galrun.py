@@ -12,7 +12,7 @@ async def main():
         await pg.evaluate(f"ddDo('start');ddSpeed({sys.argv[4] if len(sys.argv)>4 else 8});ddHold(true);0"); t0=time.time()
         while time.time()-t0<float(sys.argv[3]):
             await asyncio.sleep(20)
-            d=await pg.evaluate("(()=>{const o=INF();return {play:o.play,st:[o.loop,o.stage],guide:o.guide,money:o.money,prog:o.prog,fps:o.perf[0],log,hearts,story,gave,gal,done:galDone,n:galSeen.size,pearls:o.pearls,cats:o.cats,owned:o.owned,orders:o.st.orders,aff:o.aff,ach:o.achn,wins:o.wins,lv:o.lv,objs:o.objs,evs:o.evs}})()"); d['errs']=logs; d['real']=time.time()-t0; json.dump(d,open('/tmp/gal.json','w'),ensure_ascii=False)
-            if d['done']: break
+            d=await pg.evaluate("(()=>{const o=INF();return {play:o.play,st:[o.loop,o.stage],guide:o.guide,money:o.money,prog:o.prog,fps:o.perf[0],log,hearts,story,gave,gal,use,pads,done:galDone,n:galSeen.size,pearls:o.pearls,cats:o.cats,owned:o.owned,orders:o.st.orders,aff:o.aff,ach:o.achn,wins:o.wins,lv:o.lv,objs:o.objs,evs:o.evs}})()"); d['errs']=logs; d['real']=time.time()-t0; json.dump(d,open('/tmp/gal.json','w'),ensure_ascii=False)
+            if d['done'] or (len(sys.argv)>5 and '%d-%d'%tuple(d['st'])==sys.argv[5]): break
         await b.close()
 asyncio.run(main())

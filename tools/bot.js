@@ -33,6 +33,7 @@ window.botTick = () => {
   if (/필살기/.test(o.guide) && bot.n % 60 === 0) ddDo('ult');
   bot.same = o.altar_left === bot.al ? (bot.same || 0) + 1 : 0; bot.al = o.altar_left;
   let t = (/벽돌|돌|드릴/.test(o.guide) && o.stage >= 3 && L.drill > 0) ? 'drill' : (L.vacuum > 0 ? 'vacuum' : 'shovel'); if (bot.same > 25 && L.drill > 0) t = bot.same % 50 > 25 ? 'drill' : 'vacuum';
+  if (o.pyr.length && L.drill > 0) t = o.pyr[4] > (o.tool === 'drill' ? 40 : 160) ? 'drill' : 'vacuum';      // 피라미드: 드러난 돌이 있으면 드릴, 모래에 덮였으면 청소기 (예전엔 드릴을 절반만 써서 26분, 사람처럼 하면 7~9분)
   if (o.tool !== t && bot.n % 24 === 0) ddDo('tool:' + t);
   if (o.guide.includes('다음 모래산') || (o.prog >= 1 && bot.n % 120 === 0)) ddDo('next');
 };
