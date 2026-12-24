@@ -735,7 +735,7 @@ func _ready() -> void:
 			JavaScriptBridge.eval("window.ddSaveState && ddSaveState(true)", true)
 		JavaScriptBridge.get_interface("window").ddOnShow = _show_cb
 		JavaScriptBridge.get_interface("window").ddOnHide = _hide_cb
-		JavaScriptBridge.eval("document.addEventListener('visibilitychange', () => { if (document.hidden) { ddOnHide(); if (window.ddSync) ddSync(); } else { ddOnShow(); } }); window.addEventListener('pagehide', () => { ddOnHide(); if (window.ddSync) ddSync(); });", true)
+		JavaScriptBridge.eval("document.addEventListener('visibilitychange', () => { if (document.hidden) { ddOnHide(); if (window.ddKeep) ddKeep(); if (window.ddSync) ddSync(); } else { ddOnShow(); } }); window.addEventListener('pagehide', () => { ddOnHide(); if (window.ddKeep) ddKeep(); if (window.ddSync) ddSync(); });", true)
 
 
 var _hide_cb: JavaScriptObject

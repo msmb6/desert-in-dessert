@@ -207,6 +207,43 @@ window.ddKey = function (e) {
 	if (/^Digit[0-9]$/.test(c)) return c[5];
 	return c === 'Space' ? ' ' : (c || k);
 };
+// 나가는 순간의 저장: 게임 저장 파일을 모두 localStorage에 바로 적고(ddKeep), 다음에 켤 때 저장소보다 새것이면 되살림(ddRestore).
+// 저장소에 제대로 옮겨지면 지움(ddKept). 저장 파일 한 벌을 통째로 다루므로 그때 없던 파일은 되살릴 때도 지움 (자동 작업 109)
+(function () {
+	const KEY = 'desert-in-dessert-last';
+	function files(dir, out) {        // 저장소 안의 저장 파일 (직전 저장 .bak은 건드리지 않음)
+		dir = dir || '/userfs'; out = out || [];
+		for (const n of window.ddFS.readdir(dir)) {
+			if (n === '.' || n === '..') continue;
+			const p = dir + '/' + n;
+			if (window.ddFS.isDir(window.ddFS.stat(p).mode)) files(p, out);
+			else if (/\.(json|save)$/.test(n)) out.push(p);
+		}
+		return out;
+	}
+	window.ddKeep = function () {
+		if (window.ddLock || !window.ddFS) return;
+		try {
+			const f = {};
+			for (const n of files()) f[n] = window.ddFS.readFile(n, { encoding: 'utf8' });
+			localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), files: f }));
+		} catch (e) { try { localStorage.removeItem(KEY); } catch (_) { } }
+	};
+	window.ddKept = function (began) {
+		try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.t <= began) localStorage.removeItem(KEY); } catch (e) { }
+	};
+	window.ddRestore = function () {
+		try {
+			const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+			if (!d || !d.files) return;
+			const now = files();
+			for (const n of now) if (+window.ddFS.stat(n).mtime > d.t + 1000) return;      // 저장소가 더 새것
+			for (const n of now) if (!(n in d.files)) window.ddFS.unlink(n);
+			for (const n in d.files) { window.ddFS.mkdirTree(n.slice(0, n.lastIndexOf('/'))); window.ddFS.writeFile(n, d.files[n]); }
+			console.log('[save] 나갈 때 적어 둔 저장으로 이어감');
+		} catch (e) { }
+	};
+})();
 // 누른 글쇠를 어디로 보낼지: 게임(game) / 브라우저(browser) / 둘 다(both) / 아무 데도(none) (자동 작업 106·107, tools/patch_web.sh에서 부름)
 // 게임이 모든 글쇠를 가로채서 새로고침·전체 화면·확대가 안 되고, Ctrl+J가 업적 창을 열던 것
 window.ddKeyTo = function (e) {
