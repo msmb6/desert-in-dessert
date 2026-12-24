@@ -413,3 +413,8 @@
 - 바꾼 파일: 3d/scripts/main.gd, game_state.gd, 새 시험 meet_t.py
 - 확인: 첫 만남 6/6, 전체 시험 15/15
 - 되돌리기: `git revert 85bb835`
+
+## 82. 다른 탭을 보다 돌아오면 껐다 켰을 때와 같은 자리 비운 보상 (계산식·상한 그대로)
+- 바꾼 파일: 3d/scripts/game_state.gd, main.gd, 새 시험 hide_t.py
+- 확인: 재현(0원) → 고친 뒤 5/5, 전체 시험 16/16
+- 되돌리기: `git revert ad9879a`
