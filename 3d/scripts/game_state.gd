@@ -699,7 +699,7 @@ func _ready() -> void:
 	_calc_offline()
 	# 예전 세이브나 이미 넘은 기록도 업적에 반영
 	set_stat("sales", total_sales)
-	set_stat("affection", affection_level)
+	set_stat("affection", maxi(affection_level, sek_affection_level))
 	if game_cleared:
 		set_stat("cleared", 1)
 	var t := Timer.new()
@@ -1379,7 +1379,7 @@ const MILESTONES := {
 	"speed": {4: ["터보 모터", "8번마다 크게 휘몰아 빨아들임"], 8: ["터보 모터 II", "5번마다 크게 휘몰아 빨아들임"]},
 	"partner": {4: ["고양이 수레", "고양이가 모은 모래가 두 배"], 8: ["고양이 굴착대", "고양이가 벽돌을 세 배 세게 깸"]},
 	"pour": {4: ["큰 깔때기", "판매 기계가 붓는 속도 ×1.3"], 8: ["컨베이어", "자동 배출이 통이 반만 차도 시작"]},
-	"shovel": {3: ["넓은 삽날", "삽이 옆 칸까지 같이 팜"], 6: ["황금 삽", "삽으로 판 모래 값 두 배"]},
+	"shovel": {3: ["넓은 삽날", "삽이 옆 칸까지 같이 팜"], 6: ["황금 삽", "삽으로 판 모래 값 1.5배"]},
 }
 func milestone_next(key: String) -> Array:      # [레벨, 이름, 설명] 또는 []
 	if not MILESTONES.has(key):

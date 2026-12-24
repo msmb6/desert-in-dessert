@@ -290,7 +290,7 @@ func _build_top_bar() -> void:
 	h.add_child(spacer)
 	var pp := PanelContainer.new()
 	pp.add_theme_stylebox_override("panel", UISkin.pill())
-	pp.tooltip_text = "모래산을 얼마나 치웠는지 — 10%마다 보너스 돈"
+	pp.tooltip_text = "모래산을 얼마나 치웠는지 — 10%마다 히로인과 나눌 새 화제"
 	pp.mouse_filter = Control.MOUSE_FILTER_STOP
 	pp.visible = false    # '제단까지 n층'은 할 일 카드 막대 + 산 위 ▼ 표시와 같은 정보라 뺌
 	h.add_child(pp)
