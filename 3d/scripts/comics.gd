@@ -245,7 +245,7 @@ const DATA := {
 		{"image": "res://assets/events/cg_nefer_modern_a.png", "speaker": "", "text": "도시의 작은 찻집. 네페르가 커피 잔을 두 손으로 꼭 쥐었다."},
 		{"image": "res://assets/events/cg_nefer_modern_a.png", "speaker": "네페르", "text": "위에 이 하얀 건 뭐예요? 구름? …앗, 달아요! 모래산 맛이 나요!"},
 		{"image": "res://assets/events/cg_nefer_modern_b.png", "speaker": "", "text": "밖으로 나오자 비가 내렸다. 네페르는 우산을 쓴 채 한참 하늘을 올려다봤다."},
-		{"image": "res://assets/events/cg_nefer_modern_b.png", "speaker": "네페르", "text": "빗소리는 책에서만 읽었어요. 후두둑, 이라고 적혀 있었는데… 진짜 후두둑이네요."},
+		{"image": "res://assets/events/cg_nefer_modern_b.png", "speaker": "네페르", "text": "빗소리는 책에서만 읽었어요. 후드득, 이라고 적혀 있었는데… 진짜 후드득이네요."},
 		{"image": "res://assets/events/cg_nefer_modern_b.png", "speaker": "네페르", "text": "조금만 천천히 걸어요. 우산이 하나뿐이라 다행이에요."},
 	],
 	"ev_nefer_sleep": [
