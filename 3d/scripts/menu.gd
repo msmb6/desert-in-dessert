@@ -296,9 +296,9 @@ func _toggle_row(parent: Control, text: String, key: String) -> CheckButton:
 func _refresh() -> void:
 	var s := GameState.settings
 	(_w["vol"] as HSlider).set_value_no_signal(float(s.get("volume", 0.7)))
-	(_w["vol_l"] as Label).text = "  %d%%" % int(float(s.get("volume", 0.7)) * 100.0)
+	(_w["vol_l"] as Label).text = "  %d%%" % int(roundf(float(s.get("volume", 0.7)) * 100.0))
 	(_w["mus"] as HSlider).set_value_no_signal(float(s.get("music", 0.5)))
-	(_w["mus_l"] as Label).text = "  %d%%" % int(float(s.get("music", 0.5)) * 100.0)
+	(_w["mus_l"] as Label).text = "  %d%%" % int(roundf(float(s.get("music", 0.5)) * 100.0))
 	(_w["sfx"] as HSlider).set_value_no_signal(float(s.get("sfx", 1.0)))
 	(_w["sfx_l"] as Label).text = "  %d%%" % int(roundf(float(s.get("sfx", 1.0)) * 100.0))
 	for key in ["intro", "shadows", "fullscreen", "shake", "tutorial"]:
@@ -527,7 +527,25 @@ func _process(delta: float) -> void:
 	GameState.prof_add("menu", _pt0)
 
 
+var _saw_full := false
+var _full_cd := 0.0
+
+## 브라우저에서 ESC로 전체 화면을 나오면 스위치도 끔 — 켜진 채로 남아 음량만 만져도 다시 커지던 것 (자동 작업 75)
+func _watch_fullscreen(delta: float) -> void:
+	_full_cd -= delta
+	if _full_cd > 0.0:
+		return
+	_full_cd = 0.4
+	var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	if _saw_full and not full and bool(GameState.settings.get("fullscreen", false)):
+		GameState.settings["fullscreen"] = false
+		GameState.save_settings()
+		_refresh()
+	_saw_full = full
+
+
 func _process_body(delta: float) -> void:
+	_watch_fullscreen(delta / maxf(0.01, Engine.time_scale))
 	title_art.visible = visible and title_box.visible and title_art.get_child_count() > 0
 	if title_art.visible:
 		_art_t += delta
