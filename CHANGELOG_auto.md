@@ -423,3 +423,8 @@
 - 바꾼 파일: 3d/scripts/game_state.gd, gallery.gd, dessert.gd
 - 확인: 갤러리·디저트 화면 확인, 전체 시험 16/16
 - 되돌리기: `git revert 9cff110`
+
+## 84. 옷장의 잠긴 옷 단추에 업적 이름, 이미 깬 업적이면 바로 보상 받기, 진주 얻는 곳 한 줄
+- 바꾼 파일: 3d/scripts/hud.gd
+- 확인: 화면·클릭 확인, 단축키·핵심 흐름·선물 시험 통과, 갤러리 봇 64/64
+- 되돌리기: `git revert b5ca5c2`
