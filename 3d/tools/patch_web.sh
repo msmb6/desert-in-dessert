@@ -50,6 +50,9 @@ grep -q 'function key_event_cb(pressed,evt){const to=' "$F" && grep -q 'if(to!==
 # F5·탭 닫기: 브라우저 저장소(IndexedDB)는 답을 기다려 주지 않아 마지막 저장이 버려짐 → 나가는 순간 localStorage에 바로 적어 두고 다음에 켤 때 되살림 (web/shell.html의 ddKeep — 자동 작업 109)
 sed -i 's/else{GodotFS\._idbfs=true}resolve(err)})})}/else{GodotFS._idbfs=true;window.ddFS=FS;if(window.ddRestore)window.ddRestore()}resolve(err)})})}/; s/^let over=false;const finish=function(error){/let over=false;const began=Date.now();const finish=function(error){/; s/^else{GodotFS\._fails=0;GodotFS\._bad=0;/else{GodotFS._fails=0;GodotFS._bad=0;if(window.ddKept)window.ddKept(began);/' "$F"
 grep -q 'window.ddFS=FS;if(window.ddRestore)' "$F" && grep -q 'const began=Date.now()' "$F" && grep -q 'window.ddKept(began)' "$F" || { echo "patch_web: 나갈 때 저장을 못 넣음"; exit 1; }
+# 전체 화면은 그림판만 키워서 그 위의 안내 상자(저장 안 됨·다른 창·그래픽 끊김)가 안 보였음 → 페이지 전체를 키움 (자동 작업 110)
+sed -i 's/const canvas=GodotConfig\.canvas;try{const promise=(canvas\.requestFullscreen/const canvas=document.documentElement;try{const promise=(canvas.requestFullscreen/; s/return elem===GodotConfig\.canvas/return elem===document.documentElement/; s/if(evt\.target===canvas){func(GodotDisplayScreen\.isFullscreen())}/if(evt.target===document.documentElement){func(GodotDisplayScreen.isFullscreen())}/' "$F"
+grep -q 'const canvas=document.documentElement;try{const promise=' "$F" && grep -q 'return elem===document.documentElement' "$F" && grep -q 'if(evt.target===document.documentElement){func' "$F" || { echo "patch_web: 전체 화면을 못 찾음"; exit 1; }
 # 불러오는 화면의 히로인 그림 (web/shell.html)
 cp -r "$(dirname "$0")/../web/loading" "$1/"
 # 고친 js의 문법 확인 (node가 있을 때만)
