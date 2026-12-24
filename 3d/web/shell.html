@@ -247,6 +247,22 @@ window.ddKey = function (e) {
 		} catch (e) { }
 	};
 })();
+// 휠: 마우스는 한 칸에 한 번 그대로, 터치패드의 잔 신호는 50픽셀씩 모아서 한 칸으로 (자동 작업 112, tools/patch_web.sh에서 부름)
+// 넘길 세로 값을 돌려줌. null = 아직 덜 모임, 0 = 가로로만 굴린 마우스
+(function () {
+	let sum = 0, last = 0;
+	window.ddWheel = function (e) {
+		const y = e.deltaY || 0;
+		if (e.deltaMode !== 0 || Math.abs(y) >= 50 || Math.abs(e.wheelDeltaY || 0) === 120 || (!y && Math.abs(e.deltaX) >= 50)) { sum = 0; return y; }
+		if (e.timeStamp - last > 300 || sum * y < 0) sum = 0;
+		last = e.timeStamp;
+		sum += e.ctrlKey ? y * 5 : y;        // 두 손가락 벌리기(ctrl이 붙어 옴)는 값이 작음
+		if (Math.abs(sum) < 50) return null;
+		const s = Math.sign(sum);
+		sum -= s * 50;
+		return s * 100;
+	};
+})();
 // 누른 글쇠를 어디로 보낼지: 게임(game) / 브라우저(browser) / 둘 다(both) / 아무 데도(none) (자동 작업 106·107, tools/patch_web.sh에서 부름)
 // 게임이 모든 글쇠를 가로채서 새로고침·전체 화면·확대가 안 되고, Ctrl+J가 업적 창을 열던 것
 window.ddKeyTo = function (e) {

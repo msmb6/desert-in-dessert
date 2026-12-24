@@ -370,6 +370,13 @@ func _on_test_do(args: Array) -> void:
 			menu._import()
 			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(menu._w["code_msg"].text), true)
 		"exp": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(GameState.export_save()), true)
+		"scrolls":     # 보이는 스크롤 목록들 [가운데 x, y (화면 픽셀), 내려간 만큼] (휠·터치패드 시험)
+			var out := []
+			for q in find_children("*", "ScrollContainer", true, false):
+				if (q as Control).is_visible_in_tree() and (q as ScrollContainer).get_v_scroll_bar().max_value > (q as Control).size.y + 1.0:
+					var c2: Vector2 = get_viewport().get_screen_transform() * ((q as Control).get_global_rect().get_center())
+					out.append([c2.x, c2.y, (q as ScrollContainer).scroll_vertical])
+			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(out), true)
 		"codetext": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(menu._w["code"].text), true)     # 저장 코드 칸의 글 (붙여 넣기 시험)
 		"ptlog": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(get_node("Playtest").report() if has_node("Playtest") else "없음"), true)
 		"pause": menu.open_pause()

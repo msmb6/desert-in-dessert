@@ -53,6 +53,9 @@ grep -q 'window.ddFS=FS;if(window.ddRestore)' "$F" && grep -q 'const began=perfo
 # 전체 화면은 그림판만 키워서 그 위의 안내 상자(저장 안 됨·다른 창·그래픽 끊김)가 안 보였음 → 페이지 전체를 키움 (자동 작업 110)
 sed -i 's/const canvas=GodotConfig\.canvas;try{const promise=(canvas\.requestFullscreen/const canvas=document.documentElement;try{const promise=(canvas.requestFullscreen/; s/return elem===GodotConfig\.canvas/return elem===document.documentElement/; s/if(evt\.target===canvas){func(GodotDisplayScreen\.isFullscreen())}/if(evt.target===document.documentElement){func(GodotDisplayScreen.isFullscreen())}/' "$F"
 grep -q 'const canvas=document.documentElement;try{const promise=' "$F" && grep -q 'return elem===document.documentElement' "$F" && grep -q 'if(evt.target===document.documentElement){func' "$F" || { echo "patch_web: 전체 화면을 못 찾음"; exit 1; }
+# 노트북 터치패드는 살짝 밀어도 휠 신호를 수십 번 보내서 화면이 끝까지 확대·축소됐음 → 모아서 넘김 (web/shell.html의 ddWheel — 자동 작업 112)
+sed -i 's/function wheel_cb(evt){if(func(/function wheel_cb(evt){if(window.ddWheel){const y=window.ddWheel(evt);if(y===null){evt.preventDefault();return}if(func(y===0?evt["deltaX"]||0:0,y))evt.preventDefault();return}if(func(/' "$F"
+grep -q 'window.ddWheel(evt)' "$F" || { echo "patch_web: 휠을 못 찾음"; exit 1; }
 # 불러오는 화면의 히로인 그림 (web/shell.html)
 cp -r "$(dirname "$0")/../web/loading" "$1/"
 # 고친 js의 문법 확인 (node가 있을 때만)
