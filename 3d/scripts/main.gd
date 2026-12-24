@@ -425,7 +425,8 @@ func _on_test_do(args: Array) -> void:
 		"build":
 			for i in GameState.PADS:
 				if String(GameState.pads[i]["type"]) == "":
-					GameState.build(i, p[1])
+					if GameState.build(i, p[1]):
+						hud.built.emit(i)      # 단추로 지은 것과 같게 (첫 만남 만화)
 					break
 
 
@@ -1040,6 +1041,9 @@ func _continue_start() -> void:
 		if _try_comic("clear_%d" % (GameState.stage - 1)):
 			return
 		_late_clear = false
+	# 건물을 지은 순간 한 번만 나오는 첫 만남 — 보던 중에 끄면 영영 못 봤음 (80)
+	if (GameState.has_building("priest") and _try_comic("nefer_meet")) or (GameState.has_building("lion") and _try_comic("dessert_unlock")):
+		return
 	if field.is_final and not GameState.resting and _try_comic("pyramid"):
 		return
 	_begin_intro()

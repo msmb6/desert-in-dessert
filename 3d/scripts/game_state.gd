@@ -359,6 +359,11 @@ func event_unlocked(e: Dictionary) -> bool:
 ## 아직 모자란 조건 하나 (다 채웠으면 빈 글자). 조건이 여러 개인 이야기는 모자란 것부터 차례로 보임
 func event_need_text(e: Dictionary) -> String:
 	var need: Dictionary = e["need"]
+	# 옷을 먼저 얻으면 만나기도 전에 그 사람의 이야기가 열렸음 (갤러리 봇 — 81)
+	if e["who"] == "네페르" and not heroine_unlocked("nefer"):
+		return "네페르를 만난 뒤에"
+	if e["who"] == "세크메트" and not heroine_unlocked("sekhmet"):
+		return "세크메트를 만난 뒤에"
 	if need.get("after", false) and not (game_cleared or loop > 1):      # 엔딩 뒤 이야기 (12/23)
 		return "엔딩을 본 뒤에"
 	if affection_level < int(need.get("affection", 0)):
