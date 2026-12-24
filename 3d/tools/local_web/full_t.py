@@ -7,10 +7,10 @@ async def main():
             if await pg.evaluate("typeof window.ddDo==='function'&&!document.getElementById('status')"): break
             await asyncio.sleep(.5)
         await pg.evaluate("window.__rafW=1;setInterval(()=>{if(window.botTick)botTick()},16);0"); src=open('/home/claude/repo/tools/bot.js').read()
-        if sys.argv[4]=='1': src=src.replace("for (const k of ['shovel', 'radius'","for (const k of ['pour', 'bin', 'shovel', 'radius'")
+        if sys.argv[4]!='0': src=src.replace("for (const k of ['shovel', 'radius'","for (const k of ["+''.join("'%s', "%k for k in sys.argv[4].split(',') if k!='1')+"'shovel', 'radius'")
         await pg.evaluate("s=>{(0,eval)(s)}",src); await pg.evaluate("ddDo('start');ddSpeed(4);ddHold(true);0")
         st={}; mach={}; lp=0; r0=time.time(); full0=None; spells=[]
-        while time.time()-r0<480:
+        while time.time()-r0<540:
             await asyncio.sleep(.25); i=await info(pg); d=(i['play']-lp)/60; lp=i['play']
             if i['stage']>1: break
             f=i['bin']>=i['cap']*.995; k='막힘' if i['blocked'] else ('통 가득·붓는 중' if f and i['mach'] else '통 가득·기계 안 염' if f else ('파면서 붓기' if i['mach'] else '파기')); st[k]=st.get(k,0)+d
