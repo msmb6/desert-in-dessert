@@ -211,6 +211,7 @@ func _on_test_do(args: Array) -> void:
 				_pet(partners[int(p[1])])
 		"pick": hud.machine.pick(p[1])         # 기계의 '돈으로/포대로' 단추
 		"aim": _test_aim = float(p[1])          # 시험 봇이 도는 넓이 (1 = 산 전체, 0.2 = 가운데)
+		"banner": hud.show_banner(p[1])        # 시험용: 안내 띠 하나 띄우기
 		"goods": GameState.buy_goods(p[1])     # ddDo("goods:vacuum") 상점 상품 사기
 		"next":      # 무한 모드에서 다음 모래산 부르기
 			if GameState.resting:

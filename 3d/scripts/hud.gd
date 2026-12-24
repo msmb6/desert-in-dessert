@@ -825,6 +825,7 @@ func _spawn_banner(text: String) -> void:
 	var sz := p.get_combined_minimum_size()
 	p.position = Vector2(640.0 - sz.x * 0.5, _banner_y())
 	p.pivot_offset = sz * 0.5
+	p.position.x = _fit_banner(p) - p.size.x * 0.5
 	p.scale = Vector2(0.6, 0.6)
 	p.modulate.a = 0.0
 	# 뒤에 기다리는 알림이 있으면 짧게, 없으면 넉넉히 보여 줌
@@ -878,18 +879,7 @@ func _tick_banners(delta: float) -> void:
 	for b in _banners:
 		var p := b as PanelContainer
 		p.visible = not popup_open() and not tree_open() and not (window.visible and window_kind == "merchant")      # 팝업·스킬트리·업적·넓은 상인 화면 위로 리본이 겹치지 않게
-		# 왼쪽에 창이 열려 있으면 리본을 창과 오른쪽 상점 사이 가운데로 (창 제목을 덮지 않게)
-		var cx := 640.0
-		if window.visible:
-			var lx := window.position.x + window.size.x
-			var rx := dock.position.x if dock.visible else 1280.0
-			cx = (lx + rx) * 0.5
-			# 창과 상점 사이가 좁으면 글씨를 줄여서 상점을 덮지 않게
-			if p.size.x > rx - lx - 12.0 and not p.get_meta("small", false):
-				p.set_meta("small", true)
-				(p.get_child(0) as Label).add_theme_font_size_override("font_size", 17)
-				p.reset_size()
-				p.pivot_offset = p.size * 0.5
+		var cx := _fit_banner(p)
 		p.position.x = lerpf(p.position.x, cx - p.size.x * 0.5, minf(1.0, delta * 12.0))
 		if p.get_meta("leaving", false):
 			continue
@@ -900,6 +890,26 @@ func _tick_banners(delta: float) -> void:
 			var tw := p.create_tween()
 			tw.tween_property(p, "modulate:a", 0.0, 0.25 if _banner_queue.size() > 0 else 0.4)
 			tw.tween_callback(_banner_done.bind(p))
+
+
+## 리본이 왼쪽(창 또는 할 일 카드)과 오른쪽 상점을 덮지 않게: 가운데가 안 되면 둘 사이로 옮기고, 그래도 넓으면 글씨를 줄임. 돌려주는 값 = 리본 가운데 x
+## (창이 열렸을 때만 하던 것을 할 일 카드에도 — 자동 작업 89)
+func _fit_banner(p: PanelContainer) -> float:
+	var lx := 0.0
+	if window.visible:
+		lx = window.position.x + window.size.x
+	elif guide_panel.is_visible_in_tree() and p.position.y < guide_panel.global_position.y + guide_panel.size.y:
+		lx = guide_panel.global_position.x + guide_panel.size.x
+	var rx := dock.position.x if dock.visible and p.position.y < dock.position.y + dock.size.y else 1280.0
+	if p.size.x > rx - lx - 12.0 and not p.get_meta("small", false):
+		p.set_meta("small", true)
+		(p.get_child(0) as Label).add_theme_font_size_override("font_size", 17)
+	# 글씨를 줄여도 최소 크기는 다음 프레임에 바뀜 → 바뀐 뒤에 띠도 줄임 (글씨만 작아지고 띠는 그대로 넓었음)
+	if p.size.x > p.get_combined_minimum_size().x + 1.0:
+		p.reset_size()
+		p.pivot_offset = p.size * 0.5
+	var half := p.size.x * 0.5 + 6.0
+	return 640.0 if not window.visible and 640.0 - half >= lx and 640.0 + half <= rx else (lx + rx) * 0.5
 
 
 func _banner_done(p: PanelContainer) -> void:
