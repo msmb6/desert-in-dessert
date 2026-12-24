@@ -558,3 +558,8 @@
 - 바꾼 파일: 3d/tools/patch_web.sh
 - 확인: 고치기 전 재현, 새 시험 fs_t.py 9/9, 전체 시험 29/29
 - 되돌리기: `git revert 6b387ff`
+
+## 111. 시계가 바뀐 컴퓨터에서 옛 진행이 되살아나지 않게 (109번 보완)
+- 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh
+- 확인: 고치기 전 재현, 새 시험 clock_t.py 2/2, 전체 시험 30/30
+- 되돌리기: `git revert 4f3a8b9`
