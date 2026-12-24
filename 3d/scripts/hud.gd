@@ -1167,7 +1167,7 @@ func _cycle_buy_mode() -> void:
 func _build_workbench() -> void:
 	window_title.text = "작업대"
 	var _l2 := _text(14, Color(0.85, 0.8, 0.7))
-	_l2.text = "삽·청소기와 모래 통, 고양이를 손보는 곳이에요."
+	_l2.text = "파는 도구와 고양이를 손보는 곳이에요. (모래 통은 포대 창에서)"
 	_upgrade_rows("workbench")
 
 
