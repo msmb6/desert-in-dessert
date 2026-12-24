@@ -508,3 +508,8 @@
 - 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh, 3d/scripts/game_state.gd, 3d/scripts/hud.gd
 - 확인: 막힘·거듭 실패·정상 세 경우 확인, 전체 시험 21/21
 - 되돌리기: `git revert 8e7224b`
+
+## 101. 그래픽 연결이 끊기면 저장하고 멈춘 뒤 안내와 '게임 다시 켜기' 단추
+- 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh
+- 확인: 일부러 끊어서 재현 → 고친 뒤 진행이 이어짐, 전체 시험 22/22
+- 되돌리기: `git revert 69f7500`
