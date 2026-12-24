@@ -978,9 +978,24 @@ func start_stage() -> void:
 	_continue_start()
 
 
+var _late_clear := false      # 지난번에 못 본 클리어 만화를 보는 중 (끝나도 산을 넘기지 않음)
+
 func _continue_start() -> void:
 	if GameState.stage == 1 and GameState.loop <= 1 and _try_comic("intro"):
 		return
+	# 엔딩을 다 보기 전에 창을 닫았으면 엔딩부터 이어서 (자동 작업 73)
+	if GameState.stat("q_end_pending") > 0.0:
+		if GameState.resting:
+			if not _try_comic("ending" if GameState.loop <= 1 else "ending_" + GameState.loop_rule()):
+				_show_victory()
+			return
+		GameState.stats.erase("q_end_pending")      # 무너진 산의 저장이 없으면 예전처럼 산부터
+	# 앞 산을 깨고 그 산의 만화를 보기 전에 창을 닫았으면 여기서 보여 줌 — 영영 못 보고 넘어가던 것 (자동 작업 72)
+	if GameState.stage > 1 and GameState.stat("needle_paid_%d_%d" % [GameState.stage - 1, GameState.loop]) > 0.0:
+		_late_clear = true
+		if _try_comic("clear_%d" % (GameState.stage - 1)):
+			return
+		_late_clear = false
 	if field.is_final and not GameState.resting and _try_comic("pyramid"):
 		return
 	_begin_intro()
@@ -1130,6 +1145,10 @@ func _on_comic_finished(id: String) -> void:
 		GameState.save_game()
 	if id == "ending" or id.begins_with("ending_"):
 		_show_victory()
+	elif id.begins_with("clear_") and _late_clear:
+		_late_clear = false
+		_set_blocked(false)
+		_continue_start()
 	elif id.begins_with("clear_"):
 		_advance_stage()
 	else:
