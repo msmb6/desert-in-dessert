@@ -523,3 +523,13 @@
 - 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh, 3d/scripts/main.gd(시험용 정보)
 - 확인: 고치기 전 재현, 새 시험 ime_t.py 29/29, 전체 시험 23개
 - 되돌리기: `git revert 1fe8fe1`
+
+## 104. 마우스를 누른 채 다른 창으로 갔다 와도 저절로 파거나 돌지 않게
+- 바꾼 파일: 3d/web/shell.html
+- 확인: 고치기 전 재현, 새 시험 blur_t.py 16/16, 전체 시험 24/24
+- 되돌리기: `git revert `
+
+## 105. 저장 안내 상자를 닫은 뒤에도 단축키가 바로 먹게
+- 바꾼 파일: 3d/web/shell.html
+- 확인: 고치기 전 재현, 새 시험 blur_t.py 16/16, 전체 시험 24/24
+- 되돌리기: `git revert `
