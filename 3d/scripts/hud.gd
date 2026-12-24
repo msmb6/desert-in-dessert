@@ -836,11 +836,15 @@ func _spawn_banner(text: String) -> void:
 	tw.tween_property(p, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+## 위쪽 알림(리본·업적 카드·그림 카드)이 화면의 이 자리를 덮고 있나 — 뒤의 '▼ n층' 글자가 비치지 않게 (자동 작업 90·92)
+func notice_over(at: Vector2) -> bool:
+	for c in _banners + _toasts + _cards:
+		if is_instance_valid(c) and (c as Control).visible and (c as Control).get_global_rect().grow_individual(70.0, 22.0, 70.0, 22.0).has_point(at):
+			return true
+	return false
+
+
 ## 업적 알림이 떠 있으면 리본은 그 아래로 (같은 자리에 겹쳐 둘 다 못 읽던 것, 12/23)
-func banner_free() -> bool:
-	return _banners.filter(func(b): return is_instance_valid(b)).is_empty()
-
-
 func _banner_y() -> float:
 	var y := 104.0
 	for t in _toasts:
