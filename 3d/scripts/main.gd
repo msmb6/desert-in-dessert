@@ -398,6 +398,12 @@ func _on_test_do(args: Array) -> void:
 		"pyrwin":  # ddDo("pyrwin") 디버그만: 피라미드 위 모래 걷고 한꺼번에 무너뜨려 엔딩 흐름 시험
 			if GameState.debug and field.is_final:
 				field.debug_crumble_all()
+		"ultnow":   # ddDo("ultnow:ult_quake") 디버그만: 그 필살기를 장착하고 게이지를 채워 바로 씀
+			if GameState.debug:
+				GameState.equipped_ult = p[1]
+				GameState.ult_gauge = 1.0
+				GameState.ult_changed.emit()
+				_use_ult()
 		"ult": _use_ult()
 		"skip":    # 만화 건너뛰기
 			if cutscene.visible:

@@ -54,7 +54,6 @@ const LAYER_H := 0.3          # 한 층 높이 (m)
 const CHUNK := 12             # 그리기 조각 크기 (칸)
 const MAX_SLOPE := 2          # 이웃과 이 층수보다 높이 차이가 나면 흘러내림 (안식각)
 const MESH_PER_FRAME := 2     # 한 프레임에 다시 만드는 그리기 조각 수 (12/18: 조각 하나 3ms → 0.8ms라 2개로, 파인 자리가 늦게 보이던 것 줄임)
-var _rr := 0                  # 돌아가며 다시 만들 다음 조각
 var _full_rebuild := false    # 새 산을 만들었을 땐 한 번에 전부 (조각조각 나타나지 않게)
 const SLIDES_PER_FRAME := 600 # 한 프레임에 처리할 흘러내림 검사 수 (클수록 빨리 무너짐)
 const PYR_LAYERS := 20        # 마지막 스테이지 피라미드 높이(층)
@@ -103,6 +102,10 @@ var _slide_fx_cd := 0.0
 var mat := StandardMaterial3D.new()
 var chunks: Array = []
 var chunk_dirty := PackedByteArray()
+var _mesh_todo: Array[int] = []      # 이번 묶음에서 아직 안 만든 조각
+var _mesh_ready := {}                 # 만들어 두고 끼우기를 기다리는 조각 (번호 -> ArrayMesh)
+var _mesh_top := PackedInt32Array()                  # 이번 묶음을 시작한 순간의 칸 높이
+var _mesh_quota := 2
 var mm_block := MultiMesh.new()    # 벽돌/돌 층은 박스로 덧그림
 var _rng := RandomNumberGenerator.new()
 
@@ -756,24 +759,33 @@ func _process_body(delta: float) -> void:
 
 	GameState.prof_add("field.slide", _t_sl)
 	var _t_mesh := Time.get_ticks_usec()
-	# 최적화(12/17): 바뀐 조각을 한 프레임에 다 다시 만들면 조각마다 ~3ms (고양이들이 여기저기 파서 매 프레임 2~3개 → 6~9ms)
-	# → 한 프레임에 하나씩 돌아가며 (60fps면 초당 60조각, 다 바뀌어도 0.6초 안에 따라잡음)
-	# 느린 화면(초당 10장 안팎)에선 한 바퀴 도는 데 몇 초가 걸려 옆 조각과 어긋나 산에 틈이 보였음 → 지난 시간만큼 더 (최대 4배, 초당 60장이면 그대로 — 자동 작업 95)
-	var quota := int(ceilf(MESH_PER_FRAME * clampf(delta * 60.0, 1.0, 4.0) - 0.01))
-	var nc := N / CHUNK
+	# 바뀐 조각을 한 프레임에 다 다시 만들면 무거움 (12/17) → 몇 프레임에 나눠 만들되, 모두 '시작한 순간의 높이'로 만들어 두고
+	# 다 되면 한꺼번에 바꿔 끼움. 예전엔 만든 것부터 바로 끼워서, 많이 파일 때 옆 조각과 높이가 어긋나 틈·그림자 줄이 보였음 (자동 작업 97)
 	var any := false
 	var nre := 0
-	var total := nc * nc
-	for step in total:
-		var k := (_rr + step) % total
-		if chunk_dirty[k] == 1:
-			chunk_dirty[k] = 0
-			_rebuild_chunk(k % nc, k / nc)
-			any = true
+	if _full_rebuild:
+		_mesh_todo.clear()
+		_mesh_ready.clear()
+	if _mesh_todo.is_empty() and chunk_dirty.has(1):
+		for k in chunk_dirty.size():
+			if chunk_dirty[k] == 1:
+				_mesh_todo.append(k)
+		chunk_dirty.fill(0)
+		_mesh_top = top.duplicate()
+		_mesh_quota = maxi(MESH_PER_FRAME, int(ceilf(_mesh_todo.size() / 5.0)))      # 밀려도 다섯 프레임 안에
+	if not _mesh_todo.is_empty():
+		var nc := N / CHUNK
+		# 느린 화면에선 지난 시간만큼 더 (최대 4배, 초당 60장이면 그대로 — 자동 작업 95)
+		var quota := int(ceilf(_mesh_quota * clampf(delta * 60.0, 1.0, 4.0) - 0.01))
+		while not _mesh_todo.is_empty() and (nre < quota or _full_rebuild):
+			var k: int = _mesh_todo.pop_back()
+			_mesh_ready[k] = _build_chunk(k % nc, k / nc)
 			nre += 1
-			_rr = (k + 1) % total
-			if nre >= quota and not _full_rebuild:
-				break
+		if _mesh_todo.is_empty():
+			for k in _mesh_ready:
+				(chunks[k] as MeshInstance3D).mesh = _mesh_ready[k]
+			_mesh_ready.clear()
+			any = true
 	_full_rebuild = false
 	GameState.prof_add("field.mesh", _t_mesh)
 	GameState.prof["field.chunks"] = float(GameState.prof.get("field.chunks", 0.0)) + float(nre) * 1000.0
@@ -865,7 +877,7 @@ func _corner_col(cx: int, cz: int) -> Color:
 	return col / float(n) if n > 0 else ROCK_COLOR
 
 
-func _rebuild_chunk(kx: int, kz: int) -> void:
+func _build_chunk(kx: int, kz: int) -> ArrayMesh:
 	# 최적화(12/17): 예전엔 모서리마다 높이·색을 이웃 칸에서 매번 다시 계산(조각 하나 ~3ms)
 	# → 조각 주변 칸의 높이·색을 한 번만 계산해 두고 씀
 	var x0 := kx * CHUNK
@@ -898,7 +910,7 @@ func _rebuild_chunk(kx: int, kz: int) -> void:
 				inside[w] = 0
 				continue
 			var i := gz * N + gx
-			hh[w] = top[i] * LAYER_H
+			hh[w] = _mesh_top[i] * LAYER_H
 			inside[w] = 1
 			cc[w] = _col_color_fast(i, prog, hs)
 	# 모서리 점 (gx, gz) = 칸 (gx-1..gx, gz-1..gz) 평균 → 창 좌표로는 (gx-x0+1 .. +2)
@@ -973,7 +985,7 @@ func _rebuild_chunk(kx: int, kz: int) -> void:
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	(chunks[kz * (N / CHUNK) + kx] as MeshInstance3D).mesh = am
+	return am
 
 
 ## 벽돌/돌 층(맨 위가 드러났을 때)은 박스로 덧그려서 블록처럼 보이게
