@@ -418,3 +418,8 @@
 - 바꾼 파일: 3d/scripts/game_state.gd, main.gd, 새 시험 hide_t.py
 - 확인: 재현(0원) → 고친 뒤 5/5, 전체 시험 16/16
 - 되돌리기: `git revert ad9879a`
+
+## 83. 잠긴 이야기의 조건 글: 고양이는 '쓰다듬어 ♥♥♥', 옷은 어느 업적인지, '함께'는 누구 호감도인지
+- 바꾼 파일: 3d/scripts/game_state.gd, gallery.gd, dessert.gd
+- 확인: 갤러리·디저트 화면 확인, 전체 시험 16/16
+- 되돌리기: `git revert 9cff110`
