@@ -77,6 +77,7 @@ const SPARKLE_LIFE := 40.0
 ## 테스트용(?trial 주소에서만): 브라우저 콘솔에서 ddHold(true)를 부르면 산을 빙빙 돌며 계속 흡입
 var _test_hold := false
 var _test_t := 0.0
+var _test_aim := 1.0
 var _test_cb: JavaScriptObject
 
 func _setup_test_hook() -> void:
@@ -196,11 +197,20 @@ func _on_test_do(args: Array) -> void:
 		"mode": hud.machine._set_mode(p[1])     # ddDo("mode:sack") 판매 기계를 돈/포대로
 		"bellows": hud._on_bellows()
 		"event":     # 새 이벤트 하나 보기 (보통 규칙: 열린 것만)
-			for who in ["네페르", "세크메트", "레일라"]:
+			for who in ["네페르", "세크메트", "레일라", "함께", "고양이"]:
 				var eid := GameState.first_new_event(who)
 				if eid != "":
 					play_event(eid)
 					break
+		"claim": hud._claim_all()              # 업적 보상 모두 받기 (업적 창의 단추와 같음)
+		"costume": GameState.buy_costume(p[1])  # 옷장에서 진주로 옷 사기
+		"deal": GameState.buy_deal()           # 레일라의 진주 (산마다 하나)
+		"snack": GameState.buy_snack()         # 고양이 간식 사기
+		"pet":                                  # n번째 고양이 쓰다듬기 (화면에서 누른 것과 같음)
+			if partners.size() > int(p[1]) and not input_blocked:
+				_pet(partners[int(p[1])])
+		"pick": hud.machine.pick(p[1])         # 기계의 '돈으로/포대로' 단추
+		"aim": _test_aim = float(p[1])          # 시험 봇이 도는 넓이 (1 = 산 전체, 0.2 = 가운데)
 		"goods": GameState.buy_goods(p[1])     # ddDo("goods:vacuum") 상점 상품 사기
 		"next":      # 무한 모드에서 다음 모래산 부르기
 			if GameState.resting:
@@ -440,7 +450,7 @@ func _on_test_info(_args: Array) -> void:
 		"prof": _prof_read(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks"), "sand": GameState.stat("sand"), "orders": GameState.stat("orders"), "ults": GameState.stat("ults"), "chests": GameState.stat("chests"), "sparkles": GameState.stat("sparkles"), "topics": GameState.topics},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
-		"prog": field.progress(), "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "wins": _open_wins(), "intro": _intro_t, "hov": str(get_viewport().gui_get_hovered_control().get_path()) if get_viewport().gui_get_hovered_control() else "", "talkn": GameState.stat("talks"), "stuck": _stuck_cd, "snd": Sfx.counts, "photos": GameState.photo_count(), "cam": [cam_dist, cam_yaw], "mini": field.mini_pile, "lock": _suck_lock, "set": GameState.settings, "applied": [sun.shadow_enabled, DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN, Engine.max_fps, GameState.notation], "boot": GameState.boot_marks, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
+		"prog": field.progress(), "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "wins": _open_wins(), "intro": _intro_t, "hov": str(get_viewport().gui_get_hovered_control().get_path()) if get_viewport().gui_get_hovered_control() else "", "talkn": GameState.stat("talks"), "stuck": _stuck_cd, "snd": Sfx.counts, "photos": GameState.photo_count(), "cam": [cam_dist, cam_yaw], "mini": field.mini_pile, "lock": _suck_lock, "set": GameState.settings, "gal": GameState.gallery, "pearls": GameState.pearls, "cats": GameState.cat_bond, "catchat": GameState.cat_chat, "owned": GameState.owned_costumes, "achn": GameState.achieved.size(), "applied": [sun.shadow_enabled, DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN, Engine.max_fps, GameState.notation], "boot": GameState.boot_marks, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
 
 
@@ -1404,7 +1414,7 @@ func _enter_rest(first := false) -> void:
 
 
 func _new_game_plus() -> void:
-	if input_blocked and not hud.popup_open():
+	if input_blocked:      # 엔딩·사진 창이 떠 있을 땐 안 됨 (한 바퀴를 통째로 건너뛰던 길 막음 — 78)
 		return
 	hud.close_window()
 	GameState.resting = false
@@ -2391,6 +2401,11 @@ func _try_pet(screen: Vector2) -> bool:
 	var c = _cat_at(screen)
 	if c == null:
 		return false
+	_pet(c)
+	return true
+
+
+func _pet(c: Node3D) -> void:
 	var head: Vector3 = c.global_position + Vector3(0, PartnerScript.PARTNER_HEIGHT * 0.5, 0)
 	c.happy = 8.0
 	c._squish = 1.0
@@ -2404,7 +2419,6 @@ func _try_pet(screen: Vector2) -> bool:
 	fx.spawn_spark(head + Vector3(0, 0.3, 0), Color(1.0, 0.55, 0.7), 8, 2.5)
 	Sfx.play("pop", randf_range(1.3, 1.6), -4.0)
 	GameState.add_stat("pets", 1)
-	return true
 
 
 ## 마우스가 가리키는 지형 지점 (광선을 조금씩 전진시키며 지형과 만나는 곳 찾기)
@@ -2484,7 +2498,7 @@ func _process_body(delta: float) -> void:
 	var hit = _mouse_ground()
 	if _test_hold:
 		_test_t += delta
-		var r := 1.0 + (field.half() * 0.8 - 1.0) * (0.5 + 0.5 * sin(_test_t * 0.37))   # 시험 봇: 산 전체를 훑게
+		var r := 1.0 + (field.half() * 0.8 * _test_aim - 1.0) * (0.5 + 0.5 * sin(_test_t * 0.37))   # 시험 봇: 산 전체를 훑게
 		hit = Vector3(cos(_test_t * 1.3) * r, 0.0, sin(_test_t * 1.3) * r)
 	var in_field: bool = hit != null and field.contains(hit) and not input_blocked and not hud.tree_open() and not dessert.visible and _intro_t < 0.0
 	var full: bool = economy.is_full()

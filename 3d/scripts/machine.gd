@@ -66,6 +66,8 @@ var _plan := 0.0       # 처음 통 분량을 붓는 데 걸리는 시간
 var _run_t := 0.0
 
 
+var _btns := Control.new()      # '돈으로/포대로' 묶음
+
 func _ready() -> void:
 	size = Vector2(1280, 720)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -82,17 +84,17 @@ func _ready() -> void:
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 			_boost = e.pressed)
 	add_child(hit)
+	_btns.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_btns)
 	for e in [[_btn_money, "돈으로", "coin", "money", 0.0], [_btn_sack, "포대로", "sack", "sack", 50.0]]:
 		var b: Button = e[0]
 		b.text = e[1]
 		b.icon = UISkin.icon(e[2])
 		b.focus_mode = Control.FOCUS_NONE
-		b.position = Vector2(CX + 256, 528 + e[4])
+		b.position = Vector2(0, e[4])
 		b.size = Vector2(118, 44)
-		b.pressed.connect(func():
-			_pref = e[3]
-			_set_mode(e[3]))
-		add_child(b)
+		b.pressed.connect(pick.bind(e[3]))
+		_btns.add_child(b)
 	_btn_money.tooltip_text = "부은 모래가 바로 돈이 돼요 (상점에서 파는 값과 같아요)"
 	_btn_sack.tooltip_text = "건물·주문·용광로에 쓸 포대로 담아요"
 	_sum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -221,8 +223,11 @@ func open(is_auto := false) -> void:
 	scale = Vector2.ONE * (0.44 if auto else 1.0)
 	position = Vector2(62, 350) if auto else Vector2.ZERO      # 자동이면 모래 통 바로 오른쪽
 	_hit.visible = not auto
-	_btn_money.visible = not auto
-	_btn_sack.visible = not auto
+	# 저절로 뜨는 작은 기계에도 '돈으로/포대로'를 보임 — 숨겨져 있어서 '자동 배출'을 배우면 모래가 전부 돈이 되고
+	# 선물·주문에 쓸 포대가 왜 안 생기는지 알 수 없었음 (갤러리 봇: 주문이 100분 동안 멈춤 — 79)
+	_btns.scale = Vector2.ONE * (2.0 if auto else 1.0)      # 기계가 0.44배라 글자가 읽히게 (단추 자체 크기는 누름 효과가 되돌림)
+	_btns.position = Vector2(400, -58) if auto else Vector2(CX + 256, 528)
+	_btn_sack.position = Vector2(124, 0) if auto else Vector2(0, 50)
 	if economy:
 		economy.machine_auto = auto
 	open_ = true
@@ -286,6 +291,12 @@ func _pay(v: float) -> void:
 	if v > 0.0:
 		_got += v
 		GameState.add_sales(v, "machine")
+
+
+## '돈으로/포대로' 단추를 누름 (다음에 떠도 기억)
+func pick(m: String) -> void:
+	_pref = m
+	_set_mode(m)
 
 
 func _set_mode(m: String) -> void:
