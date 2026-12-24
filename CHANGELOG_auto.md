@@ -498,3 +498,8 @@
 - 바꾼 파일: 3d/scripts/comics.gd
 - 확인: 글자 검사 통과, 전체 시험 17/17
 - 되돌리기: `git revert 7ab6496`
+
+## 99. 새 창이 열리면 먼저 열려 있던 창은 저장하고 멈춤, 안내와 '이 창에서 계속하기' 단추. 배포용 index.js 문법 검사도 추가
+- 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh, 3d/scripts/game_state.gd
+- 확인: 고치기 전 재현 → 고친 뒤 두 창 시험 8/8, 전체 시험 18/18
+- 되돌리기: `git revert 48cfa2b`
