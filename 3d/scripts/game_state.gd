@@ -112,7 +112,7 @@ const TALK_COOLDOWN := 45.0                                     # 대화로 호�
 # branch: 줄기(열), kind: neutral(기능 해금) / direct(직접 플레이형, 손) / idle(방치형, 시계)
 const SKILLS := {
 	"compress":  {"short": "통 용량 ×2", "name": "통 압축",     "desc": "모래 통 용량 ×2",                                     "cost": 1, "req": [],           "branch": 0, "kind": "neutral"},
-	"press_pack":{"short": "직접 부으면 포대 ×1.3", "name": "꾹꾹 담기",    "desc": "직접 비울 때 포대에 1.3배로 눌러 담김",                  "cost": 2, "req": ["compress"], "branch": 0, "kind": "direct"},
+	"press_pack":{"short": "직접 부으면 ×1.3", "name": "꾹꾹 담기",    "desc": "통을 직접 부으면 1.3배로 쳐 줘요 (돈으로도, 포대로도)",                  "cost": 2, "req": ["compress"], "branch": 0, "kind": "direct"},
 	"auto_pour": {"short": "가득 차면 저절로 붓기", "name": "자동 배출",    "desc": "통이 가득 차면 작은 판매 기계가 저절로 떠서 부어 줘요",    "cost": 2, "req": ["compress"], "branch": 0, "kind": "idle"},
 	"big_kiln":  {"short": "굽는 속도 ×1.6", "name": "큰 용광로",   "desc": "용광로 굽는 속도 ×1.6",                    "cost": 1, "req": [],           "branch": 1, "kind": "neutral"},
 	"bellows":   {"short": "풀무 보너스 크고 길게", "name": "풀무",        "desc": "풀무 성공 보너스가 더 크고 길게 (×2.5 / ×4, 45초)", "cost": 2, "req": ["big_kiln"], "branch": 1, "kind": "direct"},
