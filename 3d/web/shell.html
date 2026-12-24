@@ -207,6 +207,23 @@ window.ddKey = function (e) {
 	if (/^Digit[0-9]$/.test(c)) return c[5];
 	return c === 'Space' ? ' ' : (c || k);
 };
+// 마우스를 누른 채 다른 창으로 가면 뗀 신호가 안 와서, 돌아와도 계속 파거나 화면이 돌던 것 → 대신 떼 줌 (자동 작업 104)
+// 떼기 전에 위쪽 화면 밖으로 옮겨서, 누르고 있던 단추가 '눌린 것'으로 되지 않게 (가로는 그대로 — 소리 크기 막대가 0으로 튀지 않게)
+(function () {
+	const held = new Set();
+	let x = 0;
+	function send(type, o) { window.dispatchEvent(new MouseEvent(type, Object.assign({ clientX: x, clientY: -9999, bubbles: true, cancelable: true }, o))); }
+	function release() {
+		if (!held.size) return;
+		send('mousemove', { buttons: 1 });
+		for (const b of [...held]) send('mouseup', { button: b, buttons: 0 });
+		held.clear();
+	}
+	window.addEventListener('mousedown', function (e) { held.add(e.button); x = e.clientX; }, true);
+	window.addEventListener('mouseup', function (e) { held.delete(e.button); }, true);
+	window.addEventListener('mousemove', function (e) { if (e.clientY !== -9999) x = e.clientX; if (held.size && e.buttons === 0) release(); }, true);
+	window.addEventListener('blur', release);
+})();
 window.ddGlLost = function () {
 	window.ddStop('dd-gl', '그래픽 연결이 끊겼어요', '컴퓨터가 절전에서 깨어났을 때 가끔 생겨요.<br>여기까지 한 것은 저장해 뒀어요.', '게임 다시 켜기');
 };
@@ -224,7 +241,7 @@ window.ddSaveState = function (bad) {
 	const box = document.createElement('div');
 	box.id = 'dd-nosave';
 	box.innerHTML = '<span><b>지금 저장이 안 되고 있어요.</b> 창을 닫으면 진행이 사라져요.<br>ESC → 환경설정 → 저장 옮기기의 \'내보내기\'로 코드를 복사해 두세요.</span><button>알겠어요</button>';
-	box.querySelector('button').onclick = function () { box.remove(); };
+	box.querySelector('button').onclick = function () { box.remove(); document.getElementById('canvas').focus(); };      // 다시 게임이 키를 받게 (자동 작업 105)
 	document.body.append(box);
 };
 (function () {
