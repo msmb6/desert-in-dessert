@@ -359,11 +359,6 @@ func event_unlocked(e: Dictionary) -> bool:
 ## 아직 모자란 조건 하나 (다 채웠으면 빈 글자). 조건이 여러 개인 이야기는 모자란 것부터 차례로 보임
 func event_need_text(e: Dictionary) -> String:
 	var need: Dictionary = e["need"]
-	# 옷을 먼저 얻으면 만나기도 전에 그 사람의 이야기가 열렸음 (갤러리 봇 — 81)
-	if e["who"] == "네페르" and not heroine_unlocked("nefer"):
-		return "네페르를 만난 뒤에"
-	if e["who"] == "세크메트" and not heroine_unlocked("sekhmet"):
-		return "세크메트를 만난 뒤에"
 	if need.get("after", false) and not (game_cleared or loop > 1):      # 엔딩 뒤 이야기 (12/23)
 		return "엔딩을 본 뒤에"
 	if affection_level < int(need.get("affection", 0)):
@@ -373,15 +368,23 @@ func event_need_text(e: Dictionary) -> String:
 	if stat("orders") < float(need.get("orders", 0)):
 		return "주문 납품 %d번  (%d / %d)" % [int(need["orders"]), int(stat("orders")), int(need["orders"])]
 	if need.has("costume") and not owned_costumes.has(need["costume"]):
-		return "%s 장만하기" % COSTUMES[need["costume"]]["name"]
+		var cid := String(need["costume"])      # 어디서 얻는지까지 ('수영복 장만하기'만으론 알 수 없었음 — 83)
+		if not costume_unlocked(cid):
+			return "%s: 업적 '%s'" % [COSTUMES[cid]["name"], costume_source(cid)]
+		return "옷장에서 %s 사기" % COSTUMES[cid]["name"]
+	# 옷을 먼저 얻으면 만나기도 전에 그 사람의 이야기가 열렸음 (갤러리 봇 — 81). 다른 조건을 다 채웠을 때만 보임
+	if e["who"] == "네페르" and not heroine_unlocked("nefer"):
+		return "제사장의 집을 지으면"
+	if e["who"] == "세크메트" and not heroine_unlocked("sekhmet"):
+		return "사자 제단을 지으면"
 	if need.has("cat") and cat_level(int(need["cat"])) < 3:
-		return "%s ♥♥♥" % CAT_NAMES[int(need["cat"])]
+		return "%s 쓰다듬어 ♥♥♥" % CAT_NAMES[int(need["cat"])]
 	if photo_count() < int(need.get("photos", 0)):
 		return "여행 사진 %d장  (%d / %d)" % [int(need["photos"]), photo_count(), int(need["photos"])]
 	if need.has("cats"):
 		var n := range(5).filter(func(i): return cat_level(i) >= 3).size()
 		if n < 5:
-			return "다섯 모두 ♥♥♥  (%d / 5)" % n
+			return "모두 쓰다듬어 ♥♥♥  (%d / 5)" % n
 	return ""
 
 

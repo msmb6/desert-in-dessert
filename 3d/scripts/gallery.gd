@@ -132,7 +132,7 @@ func _entries(t: String) -> Array:
 	var out: Array = []
 	if t == "cats":
 		for i in 5:
-			out.append(["cat_%d" % (i + 1), CAT_TITLES[i], "%s ♥♥♥" % GameState.CAT_NAMES[i]])
+			out.append(["cat_%d" % (i + 1), CAT_TITLES[i], "%s 쓰다듬어 ♥♥♥" % GameState.CAT_NAMES[i]])
 	if t == "album":
 		for i in GameState.PHOTOS.size():
 			out.append(["ph_%d" % (i + 1), GameState.PHOTOS[i], "무한 모드에서 산 하나를 끝내면"])

@@ -254,7 +254,14 @@ func _event_card(e: Dictionary, ok: bool, seen: bool) -> Button:
 			pic.modulate = Color(0.13, 0.1, 0.14)
 		b.add_child(pic)
 	var l := _lab(Label.new(), 14, Color(1, 0.97, 0.95) if ok else Color(0.95, 0.8, 0.86))
-	l.text = ("★ " if ok and not seen else "") + (String(e["title"]) if ok else GameState.event_need_text(e).replace("네페르 ", "").replace("세크메트 ", ""))
+	var nt := GameState.event_need_text(e)
+	if e["who"] != "함께":      # '함께' 이야기는 누구 호감도인지 이름이 있어야 함 (83)
+		nt = nt.replace("네페르 ", "").replace("세크메트 ", "")
+	if ": 업적" in nt:      # 카드가 좁아 짧게 (전체 글은 마우스를 올리면)
+		nt = nt.get_slice(": ", 1)
+	elif nt.begins_with("옷장에서"):
+		nt = "옷장에서 옷 사기"
+	l.text = ("★ " if ok and not seen else "") + (String(e["title"]) if ok else nt)
 	UISkin.outline(l, 5)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
