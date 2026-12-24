@@ -548,3 +548,8 @@
 - 바꾼 파일: 3d/tools/patch_web.sh
 - 확인: 칸을 세 번 쓴 뒤 타이머 19개 → 0개, 전체 시험 26/26
 - 되돌리기: `git revert f2a45d6` (106·107·108번이 한 커밋이라 함께 되돌아감)
+
+## 109. F5·탭 닫기 직전까지 한 일이 남게
+- 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh, 3d/scripts/game_state.gd
+- 확인: 고치기 전 4번 모두 잃음 → 모두 남음, 새 시험 f5_t.py 7/7, 전체 시험 27/27
+- 되돌리기: `git revert 5641d2d`
