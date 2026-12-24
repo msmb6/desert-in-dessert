@@ -373,3 +373,13 @@
 - 바꾼 파일: 3d/scripts/main.gd, dessert.gd
 - 확인: 겹침 시험 통과, 화면 확인
 - 되돌리기: `git revert c6f282f`
+
+## 72. 클리어 창이나 만화에서 끄면 그 산의 만화를 못 보고 넘어가던 것
+- 바꾼 파일: 3d/scripts/main.gd, 새 시험 reload_t.py
+- 확인: 재현 → 고친 뒤 4/4
+- 되돌리기: `git revert 0a3a0cb`
+
+## 73. 엔딩 만화나 '클리어!' 창에서 끄면 피라미드가 다시 서 있던 것
+- 바꾼 파일: 3d/scripts/main.gd
+- 확인: 재현 → 고친 뒤 5/5. 전체 시험 13/13
+- 되돌리기: `git revert f301262`
