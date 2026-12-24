@@ -16,15 +16,17 @@ grep -q 'table.ddNext=i+1' "$F" || { echo "patch_web: getNewId를 못 찾음"; e
 # 그리고 저장소 연결이 끊겨 답이 아예 안 오면 영영 "쓰는 중"에 갇히던 것 → 20초(아주 느린 컴퓨터는 정상인데도 몇 초 걸림) 기다린 뒤 연결을 새로 열고 다시
 # (배포 서버에 파이썬이 없어서 bash만 씀)
 NEW=$(cat <<'JS'
-sync:function(){if(GodotFS._syncing){GodotFS._again=true;return Promise.resolve()}GodotFS._syncing=true;return new Promise(function(resolve){
+sync:function(){if(window.ddLock)return Promise.resolve();if(GodotFS._syncing){GodotFS._again=true;return Promise.resolve()}GodotFS._syncing=true;return new Promise(function(resolve){
 let over=false;const finish=function(error){if(over)return;over=true;clearTimeout(timer);GodotFS._syncing=false;resolve(error);
 if(error){Object.keys(IDBFS.dbs).forEach(function(k){try{IDBFS.dbs[k].close()}catch(e){}delete IDBFS.dbs[k]});
 GodotFS._fails=(GodotFS._fails||0)+1;if(GodotFS._fails<=5){console.warn("save retry "+GodotFS._fails+": "+(error.message||error.name||error));setTimeout(function(){GodotFS.sync()},1500)}else{GodotFS._fails=0;GodotRuntime.error("Failed to save IDB file system: "+(error.message||error.name||error))}}
 else{GodotFS._fails=0;if(GodotFS._again){GodotFS._again=false;GodotFS.sync()}}};
 const timer=setTimeout(function(){if(!over){FS.syncFSRequests=Math.max(0,FS.syncFSRequests-1);finish({message:"no answer"})}},20000);
-window.ddSync=GodotFS.sync;try{FS.syncfs(false,finish)}catch(e){finish(e)}})
+try{FS.syncfs(false,finish)}catch(e){finish(e)}})
 JS
 )
+# 저장 상태를 페이지에서도 볼 수 있게 (다른 창이 열리면 마지막 저장이 끝난 뒤 멈추게 — 자동 작업 99)
+NEW="$NEW},_dd:{on:(window.ddSync=function(){return GodotFS.sync()},window.ddSyncing=function(){return GodotFS._syncing},0)"
 S=$(<"$F"); A='sync:function(){if(GodotFS._syncing){'; B='},copy_to_fs:function'
 HEAD="${S%%"$A"*}"; REST="${S#*"$A"}"; TAIL="${REST#*"$B"}"
 [ "$HEAD" != "$S" ] && [ "$TAIL" != "$REST" ] || { echo "patch_web: 저장 동기화를 못 찾음"; exit 1; }
@@ -35,4 +37,6 @@ sed -i 's/IDBFS\.loadLocalEntry(path,(err,entry)=>{if(err)return done(err);/IDBF
 grep -q 'err.errno===44?undefined' "$F" || { echo "patch_web: loadLocalEntry를 못 찾음"; exit 1; }
 # 불러오는 화면의 히로인 그림 (web/shell.html)
 cp -r "$(dirname "$0")/../web/loading" "$1/"
+# 고친 js의 문법 확인 (node가 있을 때만)
+if command -v node >/dev/null; then node --check "$F" 2>/dev/null || { echo "patch_web: 고친 index.js의 문법이 틀림"; exit 1; }; fi
 echo "patch_web: ok"

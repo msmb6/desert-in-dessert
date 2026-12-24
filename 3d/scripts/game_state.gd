@@ -726,12 +726,18 @@ func _ready() -> void:
 			_hid_at = Time.get_unix_time_from_system()
 			get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_PAUSED))
 		_show_cb = JavaScriptBridge.create_callback(_on_tab_shown)
+		_lock_cb = JavaScriptBridge.create_callback(func(_a):     # 게임을 다른 창에서 또 열었음 → 저장하고 소리 끔 (web/shell.html — 자동 작업 99)
+			save_now()
+			AudioServer.set_bus_mute(0, true)
+			get_tree().paused = true)
+		JavaScriptBridge.get_interface("window").ddOnLock = _lock_cb
 		JavaScriptBridge.get_interface("window").ddOnShow = _show_cb
 		JavaScriptBridge.get_interface("window").ddOnHide = _hide_cb
 		JavaScriptBridge.eval("document.addEventListener('visibilitychange', () => { if (document.hidden) { ddOnHide(); if (window.ddSync) ddSync(); } else { ddOnShow(); } }); window.addEventListener('pagehide', () => { ddOnHide(); if (window.ddSync) ddSync(); });", true)
 
 
 var _hide_cb: JavaScriptObject
+var _lock_cb: JavaScriptObject
 var _show_cb: JavaScriptObject
 var _hid_at := 0.0
 signal came_back       # 다른 탭을 보다 돌아옴 (자리 비운 보상이 계산된 뒤)
