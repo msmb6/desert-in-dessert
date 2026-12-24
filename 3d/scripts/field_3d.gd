@@ -916,7 +916,9 @@ func _rebuild_chunk(kx: int, kz: int) -> void:
 			var gz := z0 + cz
 			var v := cz * n1 + cx
 			var q := (cz + 1) * CW + (cx + 1)
-			verts[v] = Vector3(gx * CELL - half(), ch[q], gz * CELL - half())
+			# 밭의 맨 가장자리는 땅 높이까지 내려 붙임 — 모래가 남아 있으면 옆면이 없어 밑으로 배경이 비쳤음 (자동 작업 96, 그리기만)
+			var rim := gx == 0 or gz == 0 or gx == N or gz == N
+			verts[v] = Vector3(gx * CELL - half(), 0.0 if rim else ch[q], gz * CELL - half())
 			normals[v] = Vector3(ch[q - 1] - ch[q + 1], 2.0 * CELL, ch[q - CW] - ch[q + CW]).normalized()
 			# 모서리 색 = 둘레 칸(밭 안의 것만) 평균
 			var col := Color(0, 0, 0)
