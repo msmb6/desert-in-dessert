@@ -533,3 +533,18 @@
 - 바꾼 파일: 3d/web/shell.html
 - 확인: 고치기 전 재현, 새 시험 blur_t.py 16/16, 전체 시험 24/24
 - 되돌리기: `git revert 822eebd` (104·105번이 한 커밋이라 함께 되돌아감)
+
+## 106. F5·F11·Ctrl+R 등 브라우저 단축키를 돌려주고, Ctrl과 같이 누른 글쇠는 게임 단축키로 안 침
+- 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh, 3d/scripts/main.gd
+- 확인: 고치기 전 재현, 새 시험 brow_t.py 19/19, 전체 시험 26/26
+- 되돌리기: `git revert f2a45d6` (106·107·108번이 한 커밋이라 함께 되돌아감)
+
+## 107. 저장 코드 붙여 넣기가 Ctrl+V 한 번에 되게
+- 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh, 3d/scripts/main.gd
+- 확인: 고치기 전 재현, 새 시험 paste_t.py 19/19, 전체 시험 26/26
+- 되돌리기: `git revert f2a45d6` (106·107·108번이 한 커밋이라 함께 되돌아감)
+
+## 108. 저장 코드 칸의 타이머가 쌓이지 않게
+- 바꾼 파일: 3d/tools/patch_web.sh
+- 확인: 칸을 세 번 쓴 뒤 타이머 19개 → 0개, 전체 시험 26/26
+- 되돌리기: `git revert f2a45d6` (106·107·108번이 한 커밋이라 함께 되돌아감)
