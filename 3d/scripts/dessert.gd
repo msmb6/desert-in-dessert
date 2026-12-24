@@ -400,6 +400,8 @@ func _on_costume_changed(target: String) -> void:
 		var lines: Dictionary = H().COSTUME_LINES
 		if visible and lines.has(outfit):
 			_say(lines[outfit])
+		elif visible:      # 기본 옷엔 전용 대사가 없어 앞서 입은 옷 얘기가 남아 있던 것 → 평소 인사 (자동 작업 76)
+			_say(Comics.now(H().pick(H().GREETINGS, GameState.aff_level(who))))
 
 
 func open(want := "") -> void:
