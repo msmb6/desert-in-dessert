@@ -2774,7 +2774,7 @@ func _refresh_achievements() -> void:
 			h.add_child(gap)
 	else:
 		var info := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
-		info.text = "옷 한 벌마다 호감도 +10%%   (네페르 +%d%% · 세크메트 +%d%%)" % [int(round(GameState.wardrobe_bonus("nefer") * 100.0)), int(round(GameState.wardrobe_bonus("sekhmet") * 100.0))]
+		info.text = "옷 한 벌마다 호감도 +10%%   (네페르 +%d%% · 세크메트 +%d%%)      진주는 업적·보물상자·레일라에게서" % [int(round(GameState.wardrobe_bonus("nefer") * 100.0)), int(round(GameState.wardrobe_bonus("sekhmet") * 100.0))]
 		ach_list.add_child(info)
 		for target in ["heroine", "sekhmet", "cat"]:
 			var head := _label(Label.new(), 19, Color(1, 0.8, 0.45) if target == "cat" else Color(1, 0.65, 0.8))
@@ -2809,8 +2809,14 @@ func _refresh_achievements() -> void:
 					cb = GameState.buy_costume.bind(id)
 					st = 1
 				else:
+					# '잠김'만으론 어떤 업적인지 마우스를 올려야 알 수 있었음 (84)
 					desc = "업적 '%s' 보상을 받으면 해금" % GameState.costume_source(id)
-					btn = "잠김"
+					btn = "업적 '%s'" % GameState.costume_source(id)
+					for a in GameState.ACHIEVEMENTS:      # 이미 깬 업적이면 여기서 바로 보상 받기
+						if a["reward"].get("costume", "") == id and GameState.achieved.has(a["id"]):
+							btn = "업적 보상 받기"
+							enabled = true
+							cb = _on_claim.bind(a["id"])
 				var th := ""
 				var tt := Color(1, 1, 1)
 				if target == "cat":
