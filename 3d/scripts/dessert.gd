@@ -647,7 +647,7 @@ func _on_talk() -> void:
 	if GameState.talks_left(who) > 0:      # 이야깃거리가 있을 때만 호감도가 오름
 		GameState.use_talk(who)
 		ups = GameState.add_affection(GameState.TALK_AFFECTION, who)
-		line += "   ♥+%d" % _real_gain(GameState.TALK_AFFECTION)
+		line += _gain_text(GameState.TALK_AFFECTION, "   ♥+%d") if ups == 0 else "   ♥+%d" % _real_gain(GameState.TALK_AFFECTION)
 	# 축복(잠깐 버프)은 예전처럼 45초마다
 	var blv := GameState.aff_level(who)
 	if blv >= 1 and now - GameState.last_talk >= GameState.TALK_COOLDOWN:
@@ -661,7 +661,7 @@ func _on_talk() -> void:
 func _refresh_talk_btn() -> void:
 	if talk_btn:
 		var n := GameState.talks_left(who)   # '♥0'만 보이면 뭔지 몰라서 풀어 씀 (12/18)
-		talk_btn.text = ("대화하기  ♥+%d  (새 화제 %d)" % [_real_gain(GameState.TALK_AFFECTION), n]) if n > 0 else ("대화하기  (잠시 뒤 새 화제)" if GameState.resting else "대화하기  (모래를 파면 새 화제)")
+		talk_btn.text = ("대화하기%s  (새 화제 %d)" % [_gain_text(GameState.TALK_AFFECTION, "  ♥+%d"), n]) if n > 0 else ("대화하기  (잠시 뒤 새 화제)" if GameState.resting else "대화하기  (모래를 파면 새 화제)")
 		talk_btn.tooltip_text = "산을 10%% 치울 때마다 새 화제가 하나 생겨요 (최대 %d개). 선물은 언제든 줄 수 있어요" % GameState.TOPIC_MAX
 
 
@@ -674,6 +674,11 @@ func _gift_mult(id: String) -> float:
 ## 옷 보너스까지 더한, 실제로 오르는 호감도 (버튼과 대사에 같은 숫자가 나오게 — 12/23)
 func _real_gain(v: float) -> int:
 	return int(round(v * (1.0 + GameState.wardrobe_bonus(who))))
+
+
+## 하트가 다 찼으면 더 오를 게 없으니 숫자를 안 붙임 ('최고 레벨!' 옆에 ♥+3이 나왔음 — 자동 작업 94)
+func _gain_text(v: float, form: String) -> String:
+	return "" if GameState.aff_level(who) + 1 >= GameState.AFFECTION_LEVELS.size() else form % _real_gain(v)
 
 
 func _toggle_gifts() -> void:
@@ -692,7 +697,7 @@ func _on_gift(id: String) -> void:
 	_hop()
 	var gline: String = H().GIFT_LINES.get(id, "고마워!")
 	_sek_face("spin" if _gift_mult(id) > 1.0 else _guess_face(gline, "grin"))
-	_after_affection(gline + ("   ♥+%d" % _real_gain(gain)), ups)   # 선물도 대화처럼 얼마 올랐는지 보여 줌 (12/18)
+	_after_affection(gline + (_gain_text(gain, "   ♥+%d") if ups == 0 else "   ♥+%d" % _real_gain(gain)), ups)   # 선물도 대화처럼 얼마 올랐는지 보여 줌 (12/18)
 
 
 func _after_affection(line: String, ups: int) -> void:
@@ -768,7 +773,7 @@ func _process_body(delta: float) -> void:
 		var c: Dictionary = GameState.CRAFTS[id]
 		var m := _gift_mult(id)
 		var tag := "  ♥좋아함" if m > 1.0 else ("" if m >= 1.0 else "  …시큰둥")
-		(r["label"] as Label).text = "%s ×%d  (+%d)%s" % [c["name"], int(GameState.crafts[id]), _real_gain(float(c["affection"]) * m), tag]
+		(r["label"] as Label).text = "%s ×%d%s%s" % [c["name"], int(GameState.crafts[id]), _gain_text(float(c["affection"]) * m, "  (+%d)"), tag]
 		(r["btn"] as Button).disabled = int(GameState.crafts[id]) <= 0
 	status_label.visible = not event_scroll.visible     # 이벤트 목록을 펼치면 축복 줄이 '사막으로' 단추에 반쯤 가렸음 (자동 작업 93)
 	status_label.text = ""     # 고양이·통 상태 줄은 뺌 (축복이 있을 때만 한 줄)
