@@ -4,8 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Desert in Dessert</title>
+<link rel="icon" href="3d/index.icon.png">
+<meta name="description" content="삽과 청소기, 고양이들과 거대한 모래산을 파서 바늘 조각 찾기">
+<!-- 링크를 메신저로 보낼 때 나오는 미리보기 (자동 작업 102) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Desert in Dessert">
+<meta property="og:description" content="삽과 청소기, 고양이들과 거대한 모래산을 파서 바늘 조각 찾기">
+<meta property="og:image" content="https://msmb6.github.io/desert-in-dessert/3d/index.png">
+<meta property="og:url" content="https://msmb6.github.io/desert-in-dessert/">
+<meta name="twitter:card" content="summary_large_image">
 <style>
-  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  body{margin:0;min-height:100vh;box-sizing:border-box;padding:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;
        background:linear-gradient(#f9d6a0,#d9a45a);font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#3c2319}
   h1{font-size:2.4rem;margin:0 0 .3rem}
   p{margin:0 0 2rem;opacity:.8}
@@ -15,7 +24,8 @@
   a:hover{transform:translateY(-3px)}
   a b{display:block;font-size:1.5rem;margin-bottom:.3rem}
   .info{margin:1.6rem 0 0;font-size:.95rem;line-height:1.7;text-align:center;opacity:.85}
-  .hero{width:min(608px,92vw);image-rendering:pixelated;border:4px solid #3c2319;border-radius:12px;box-shadow:0 6px 0 #3c2319;margin:0 0 1.4rem}
+  /* 창이 낮으면 그림을 줄여 게임 시작 단추가 스크롤 없이 보이게 (자동 작업 102) */
+  .hero{width:clamp(240px,min(92vw,(100vh - 382px) * 1.46),608px);image-rendering:pixelated;border:4px solid #3c2319;border-radius:12px;box-shadow:0 6px 0 #3c2319;margin:0 0 1.4rem}
 </style>
 </head>
 <body>
