@@ -571,6 +571,7 @@ func _ready() -> void:
 	hud.tool_requested.connect(set_tool)
 	hud.built.connect(_on_built)
 	menu.start_game.connect(_on_title_start)
+	GameState.came_back.connect(_on_came_back)
 	_apply_settings()
 	GameState.settings_changed.connect(func():
 		_may_full = true
@@ -605,6 +606,22 @@ func _on_title_start() -> void:
 		hud.show_welcome(float(off["secs"]), float(off["money"]), _after_offline)
 		return
 	_continue_start()
+
+
+## 다른 탭을 보다 돌아옴: 껐다 켠 것과 같은 보상. 뭔가 하던 중이면 창으로 끊지 않고 조용히 받음 (82)
+func _on_came_back() -> void:
+	if _title:
+		return      # 첫 화면이면 '게임 시작'을 누를 때 받음
+	var busy: bool = input_blocked or hud.popup_open() or dessert.visible or gallery.visible or cutscene.visible or menu.is_open() \
+			or hud.window.visible or hud.tree_open() or _intro_t >= 0.0
+	var off := GameState.take_offline()
+	if off.is_empty():
+		return
+	if busy or float(off["secs"]) < 300.0:
+		hud.show_banner("자리 비운 동안 고양이들이 일했어요  돈 +%s" % GameState.fmt(float(off["money"])))
+		return
+	_set_blocked(true)
+	hud.show_welcome(float(off["secs"]), float(off["money"]), func(): _set_blocked(false))
 
 
 func _after_offline() -> void:

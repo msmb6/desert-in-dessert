@@ -713,12 +713,29 @@ func _ready() -> void:
 	t.timeout.connect(save_game)
 	add_child(t)
 	if OS.has_feature("web"):      # 탭을 숨기거나 닫는 순간에도 바로 저장 (숨은 탭은 화면이 멈춰서 엔진이 저장소에 안 옮김 → 직접 옮기게 함)
-		_hide_cb = JavaScriptBridge.create_callback(func(_a): get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_PAUSED))
+		_hide_cb = JavaScriptBridge.create_callback(func(_a):
+			_hid_at = Time.get_unix_time_from_system()
+			get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_PAUSED))
+		_show_cb = JavaScriptBridge.create_callback(_on_tab_shown)
+		JavaScriptBridge.get_interface("window").ddOnShow = _show_cb
 		JavaScriptBridge.get_interface("window").ddOnHide = _hide_cb
-		JavaScriptBridge.eval("document.addEventListener('visibilitychange', () => { if (document.hidden) { ddOnHide(); if (window.ddSync) ddSync(); } }); window.addEventListener('pagehide', () => { ddOnHide(); if (window.ddSync) ddSync(); });", true)
+		JavaScriptBridge.eval("document.addEventListener('visibilitychange', () => { if (document.hidden) { ddOnHide(); if (window.ddSync) ddSync(); } else { ddOnShow(); } }); window.addEventListener('pagehide', () => { ddOnHide(); if (window.ddSync) ddSync(); });", true)
 
 
 var _hide_cb: JavaScriptObject
+var _show_cb: JavaScriptObject
+var _hid_at := 0.0
+signal came_back       # 다른 탭을 보다 돌아옴 (자리 비운 보상이 계산된 뒤)
+
+## 숨은 탭에선 게임이 멈춤 → 껐다 켰을 때와 똑같이 정산 (같은 10분인데 끄면 받고 탭만 바꾸면 0원이던 것 — 82)
+func _on_tab_shown(_a: Array) -> void:
+	if _hid_at <= 0.0:
+		return
+	last_seen = _hid_at
+	_hid_at = 0.0
+	_calc_offline()
+	if not pending_offline.is_empty():
+		came_back.emit()
 
 
 func _notification(what: int) -> void:
