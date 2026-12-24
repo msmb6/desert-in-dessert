@@ -1657,7 +1657,6 @@ func _update_altar_marker(on: bool) -> void:
 			break
 	# 첫 산에서는 무슨 숫자인지 말로 (그다음부터는 짧게). 알림 리본이 떠 있는 동안은 겹치지 않게 숨김 (자동 작업 41)
 	_altar_marker.text = (("▼ 제단까지 %d층" if GameState.stage == 1 and GameState.loop <= 1 else "▼ %d층") % left) if left > 0 else "▼ 제단!"
-	_altar_marker.visible = hud.banner_free()
 	# 화면 밖이면 가장자리에 방향 표시
 	var vs := get_viewport().get_visible_rect().size
 	var behind := camera.is_position_behind(_altar_marker.global_position)
@@ -1666,8 +1665,8 @@ func _update_altar_marker(on: bool) -> void:
 		sp = Vector2(1280.0 - sp.x, -100.0)
 	var inside := not behind and Rect2(Vector2(0, 20), Vector2(1280, 680)).has_point(sp)
 	# 배너가 위쪽 가운데에 떠 있으면 글자끼리 겹치지 않게 잠깐 흐리게
-	_altar_marker.transparency = 0.8 if (hud._banners.size() > 0 and sp.y < 190.0) else 0.0
-	_altar_marker.visible = inside and not hud.machine.covering()      # 화면 안이면 월드 글자, 밖이면 가장자리 화살표 — 둘이 동시에 뜨지 않게
+	# 리본이 떠 있는 자리면 숨김 (41번에서 숨기게 했지만 아래 줄이 다시 켜서 비쳐 보였음 — 자동 작업 90)
+	_altar_marker.visible = inside and not hud.machine.covering() and (hud.banner_free() or sp.y >= 190.0)      # 화면 안이면 월드 글자, 밖이면 가장자리 화살표 — 둘이 동시에 뜨지 않게
 	if inside:
 		hud.set_edge_hint(Vector2.ZERO, "")
 	else:
