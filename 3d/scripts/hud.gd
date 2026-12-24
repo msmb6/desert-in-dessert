@@ -2265,7 +2265,7 @@ func _build_skill_tree() -> void:
 	head.add_child(_label(tree_points, 20, Color(0.7, 1, 0.6)))
 	head.add_child(_close_button(toggle_tree, "닫기 (K)"))
 	var info := _label(Label.new(), 13, Color(0.8, 0.75, 0.65))
-	info.text = "포인트는 판매 목표 · 제단 도착으로 얻어요.   필살기는 R키"
+	info.text = "포인트는 판매 목표 · 제단 도착 · 히로인 호감도로 얻어요.   필살기는 R키"
 	info.visible = false     # 포인트 옆 "(다음: …)"과 같은 말 → 툴팁으로 (12/14 UI 줄이기)
 	tree_points.tooltip_text = info.text
 	tree_points.mouse_filter = Control.MOUSE_FILTER_STOP

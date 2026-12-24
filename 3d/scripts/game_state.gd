@@ -282,7 +282,13 @@ func needle_skill_points() -> int:
 func next_sp_hint() -> String:
 	if milestones_done < SALES_MILESTONES.size():
 		return "다음 포인트: 누적 판매 %s / %s" % [fmt(total_sales), fmt(SALES_MILESTONES[milestones_done])]
-	return "다음 포인트: 제단의 바늘, 히로인 호감도 Lv2·4·6"
+	# 더 받을 수 없는 곳은 빼고 알려 줌: 무한 모드의 제단은 포인트를 안 주고, 호감도 포인트는 Lv6까지뿐 (자동 작업 87)
+	var from: Array = []
+	if loop <= 1 and not game_cleared:
+		from.append("제단의 바늘")
+	if affection_level < int(AFFECTION_SP_LEVELS.back()) or sek_affection_level < int(AFFECTION_SP_LEVELS.back()):
+		from.append("히로인 호감도 Lv2·4·6")
+	return "다음 포인트: " + ", ".join(PackedStringArray(from)) if not from.is_empty() else "포인트를 모두 받았어요"
 const SAND_PER_GLASS := 10.0
 
 var money: float = 0.0
