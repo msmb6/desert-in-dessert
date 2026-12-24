@@ -22,6 +22,10 @@ async def main():
             return i
         await pg.goto(f'http://127.0.0.1:{sys.argv[2]}/index.html?debug'); await up(); await do('skip'); await asyncio.sleep(1); await do('ok'); await do('stage:3'); await asyncio.sleep(2); await do('skip'); await asyncio.sleep(1); await do('skip'); await asyncio.sleep(1)
         async def away(sec):
+            for _ in range(80):
+                if (await info(pg))['intro']<0: break
+                await asyncio.sleep(.5)
+            print('  연출',(await info(pg))['intro'])
             a=await info(pg); await pg.evaluate('HIDE()'); await asyncio.sleep(2); await pg.evaluate(f'SHOW({sec})'); await asyncio.sleep(2.5); z=await info(pg); return a,z
         a,z=await away(20); ok('20초 숨김: 창 없음',z['wins']==[],(z['wins'],round(z['money']-a['money'])))
         a,z=await away(600); print('10분 숨김',z['wins'],z['poptitle'],'돈 +',round(z['money']-a['money']),'놀이 시간 +',round(z['play']-a['play'],1)); await pg.screenshot(path='/tmp/c.png')
