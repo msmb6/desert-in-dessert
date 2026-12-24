@@ -758,6 +758,8 @@ func _process_body(delta: float) -> void:
 	var _t_mesh := Time.get_ticks_usec()
 	# 최적화(12/17): 바뀐 조각을 한 프레임에 다 다시 만들면 조각마다 ~3ms (고양이들이 여기저기 파서 매 프레임 2~3개 → 6~9ms)
 	# → 한 프레임에 하나씩 돌아가며 (60fps면 초당 60조각, 다 바뀌어도 0.6초 안에 따라잡음)
+	# 느린 화면(초당 10장 안팎)에선 한 바퀴 도는 데 몇 초가 걸려 옆 조각과 어긋나 산에 틈이 보였음 → 지난 시간만큼 더 (최대 4배, 초당 60장이면 그대로 — 자동 작업 95)
+	var quota := int(ceilf(MESH_PER_FRAME * clampf(delta * 60.0, 1.0, 4.0) - 0.01))
 	var nc := N / CHUNK
 	var any := false
 	var nre := 0
@@ -770,7 +772,7 @@ func _process_body(delta: float) -> void:
 			any = true
 			nre += 1
 			_rr = (k + 1) % total
-			if nre >= MESH_PER_FRAME and not _full_rebuild:
+			if nre >= quota and not _full_rebuild:
 				break
 	_full_rebuild = false
 	GameState.prof_add("field.mesh", _t_mesh)
