@@ -38,6 +38,9 @@ grep -q 'err.errno===44?undefined' "$F" || { echo "patch_web: loadLocalEntry를 
 # 그래픽 연결이 끊기면 영어 경고창 대신 한국어 안내와 다시 켜는 단추 (web/shell.html — 자동 작업 101)
 sed -i 's/alert("WebGL context lost, please reload the page")/window.ddGlLost?window.ddGlLost():alert("WebGL context lost, please reload the page")/' "$F"
 grep -q 'window.ddGlLost?' "$F" || { echo "patch_web: 그래픽 끊김 안내를 못 찾음"; exit 1; }
+# 한글 입력 상태에서는 글쇠 이름이 'ㅏ'나 'Process'로 와서 단축키가 하나도 안 먹었음 → 자판 위치(KeyK 등)로 받기 (자동 작업 103)
+sed -i 's/GodotRuntime\.stringToHeap(evt\.key,key,32);func(pressed/GodotRuntime.stringToHeap(window.ddKey?window.ddKey(evt):evt.key,key,32);func(pressed/' "$F"
+grep -q 'window.ddKey(evt)' "$F" || { echo "patch_web: 글쇠 받는 곳을 못 찾음"; exit 1; }
 # 불러오는 화면의 히로인 그림 (web/shell.html)
 cp -r "$(dirname "$0")/../web/loading" "$1/"
 # 고친 js의 문법 확인 (node가 있을 때만)
