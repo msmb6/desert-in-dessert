@@ -370,6 +370,7 @@ func _on_test_do(args: Array) -> void:
 			menu._import()
 			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(menu._w["code_msg"].text), true)
 		"exp": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(GameState.export_save()), true)
+		"codetext": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(menu._w["code"].text), true)     # 저장 코드 칸의 글 (붙여 넣기 시험)
 		"ptlog": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(get_node("Playtest").report() if has_node("Playtest") else "없음"), true)
 		"pause": menu.open_pause()
 		"help": hud.show_help()
@@ -801,7 +802,7 @@ func _update_camera(delta: float) -> void:
 		return
 	# WASD / 방향키: 보는 방향 기준으로 카메라 이동
 	var move := Vector2.ZERO
-	if not input_blocked and not dessert.visible:
+	if not input_blocked and not dessert.visible and not Input.is_key_pressed(KEY_CTRL) and not Input.is_key_pressed(KEY_META):
 		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): move.y -= 1.0
 		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): move.y += 1.0
 		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): move.x -= 1.0
@@ -2323,6 +2324,12 @@ func _use_ult() -> void:
 
 
 # ── 입력 ──────────────────────────────────────────────────
+## Ctrl·Cmd와 같이 누른 글쇠는 게임 단축키로 치지 않음 (글 칸에서 복사·붙여 넣기 할 때만 넘김 — 자동 작업 106)
+func _input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and (e.ctrl_pressed or e.meta_pressed) and not get_viewport().gui_get_focus_owner() is LineEdit:
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(e: InputEvent) -> void:
 	if _title:
 		return

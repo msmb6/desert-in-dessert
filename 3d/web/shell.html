@@ -207,6 +207,19 @@ window.ddKey = function (e) {
 	if (/^Digit[0-9]$/.test(c)) return c[5];
 	return c === 'Space' ? ' ' : (c || k);
 };
+// 누른 글쇠를 어디로 보낼지: 게임(game) / 브라우저(browser) / 둘 다(both) / 아무 데도(none) (자동 작업 106·107, tools/patch_web.sh에서 부름)
+// 게임이 모든 글쇠를 가로채서 새로고침·전체 화면·확대가 안 되고, Ctrl+J가 업적 창을 열던 것
+window.ddKeyTo = function (e) {
+	const c = e.code || '';
+	if (/^(Control|Shift|Alt|Meta|OS)/.test(c)) return 'game';
+	if (/^F([2-9]|1[0-2])$/.test(c)) return 'browser';        // F1은 게임 도움말
+	if (e.altKey) return 'browser';
+	if (!e.ctrlKey && !e.metaKey) return 'game';
+	if (c === 'KeyV') return 'both';                           // 막으면 브라우저가 붙여 넣을 글을 안 줘서 두 번 눌러야 했음
+	if (/^Key[ACXZ]$/.test(c)) return 'game';                  // 저장 코드 칸의 전체 선택·복사
+	if (c === 'KeyS') return 'none';                           // 버릇처럼 누르는 저장 — 페이지 저장 창이 뜨지 않게
+	return 'browser';
+};
 // 마우스를 누른 채 다른 창으로 가면 뗀 신호가 안 와서, 돌아와도 계속 파거나 화면이 돌던 것 → 대신 떼 줌 (자동 작업 104)
 // 떼기 전에 위쪽 화면 밖으로 옮겨서, 누르고 있던 단추가 '눌린 것'으로 되지 않게 (가로는 그대로 — 소리 크기 막대가 0으로 튀지 않게)
 (function () {

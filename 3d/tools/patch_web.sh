@@ -41,6 +41,12 @@ grep -q 'window.ddGlLost?' "$F" || { echo "patch_web: 그래픽 끊김 안내를
 # 한글 입력 상태에서는 글쇠 이름이 'ㅏ'나 'Process'로 와서 단축키가 하나도 안 먹었음 → 자판 위치(KeyK 등)로 받기 (자동 작업 103)
 sed -i 's/GodotRuntime\.stringToHeap(evt\.key,key,32);func(pressed/GodotRuntime.stringToHeap(window.ddKey?window.ddKey(evt):evt.key,key,32);func(pressed/' "$F"
 grep -q 'window.ddKey(evt)' "$F" || { echo "patch_web: 글쇠 받는 곳을 못 찾음"; exit 1; }
+# 브라우저 단축키(F5·F11·Ctrl+R 등)는 브라우저에 돌려주고, 붙여 넣기는 첫 번에 되게 (web/shell.html의 ddKeyTo — 자동 작업 106·107)
+sed -i 's/function key_cb(pressed,evt){const modifiers=GodotInput\.getModifiers(evt);/function key_cb(pressed,evt){const to=pressed\&\&window.ddKeyTo?window.ddKeyTo(evt):"game";if(to==="browser")return;if(to==="none"){evt.preventDefault();return}const modifiers=GodotInput.getModifiers(evt);/; s/func(pressed,evt\.repeat,modifiers);evt\.preventDefault()}GodotEventListeners\.add(GodotConfig\.canvas,"keydown"/func(pressed,evt.repeat,modifiers);if(to!=="both")evt.preventDefault()}GodotEventListeners.add(GodotConfig.canvas,"keydown"/' "$F"
+grep -q 'window.ddKeyTo(evt)' "$F" && grep -q 'if(to!=="both")evt.preventDefault()}GodotEventListeners' "$F" || { echo "patch_web: 글쇠 돌려주는 곳을 못 찾음"; exit 1; }
+# 저장 코드 칸(글 칸)도 같은 규칙. 그리고 칸을 누를 때마다 0.1초마다 도는 타이머가 하나씩 쌓이고 안 꺼지던 것 → 하나만 쓰고 끔 (자동 작업 107·108)
+sed -i 's/function key_event_cb(pressed,evt){const modifiers=GodotIME\.getModifiers(evt);/function key_event_cb(pressed,evt){const to=pressed\&\&window.ddKeyTo?window.ddKeyTo(evt):"game";if(to==="browser")return;if(to==="none"){evt.preventDefault();return}const modifiers=GodotIME.getModifiers(evt);/; s/key_cb(pressed,evt\.repeat,modifiers);evt\.preventDefault()}function ime_event_cb/key_cb(pressed,evt.repeat,modifiers);if(to!=="both")evt.preventDefault()}function ime_event_cb/; s/GodotIME\.ime\.style\.display="block";setInterval(focus_timer,100)}else{/GodotIME.ime.style.display="block";clearInterval(GodotIME.ddT);GodotIME.ddT=setInterval(focus_timer,100)}else{clearInterval(GodotIME.ddT);/; s/ime\.onblur=function(){this/ime.onpaste=function(e){e.preventDefault()};ime.onblur=function(){clearInterval(GodotIME.ddT);this/' "$F"
+grep -q 'function key_event_cb(pressed,evt){const to=' "$F" && grep -q 'if(to!=="both")evt.preventDefault()}function ime_event_cb' "$F" && grep -q 'GodotIME.ddT=setInterval' "$F" && grep -q 'ime.onpaste=' "$F" || { echo "patch_web: 글 칸을 못 찾음"; exit 1; }
 # 불러오는 화면의 히로인 그림 (web/shell.html)
 cp -r "$(dirname "$0")/../web/loading" "$1/"
 # 고친 js의 문법 확인 (node가 있을 때만)
