@@ -92,6 +92,9 @@ body {
 #status-notice button { margin-top: 12px; padding: 8px 22px; font: inherit; font-weight: 700; color: #2a1a0c; background: #f0b440; border: 3px solid #1a100a; cursor: pointer; }
 #status-notice small { display: block; margin-top: 10px; color: #b89a70; font-size: 12px; overflow-wrap: anywhere; }
 #dd-narrow { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 10px 18px; background: rgba(41, 28, 20, .92); border: 3px solid #d9a03c; color: #ffe9bf; font: 700 15px/1.5 'Noto Sans KR', 'Malgun Gothic', sans-serif; text-align: center; pointer-events: none; opacity: 0; transition: opacity .4s; width: max-content; max-width: 86vw; }
+#dd-nosave { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 15; max-width: 88vw; box-sizing: border-box; display: flex; gap: 14px; opacity: .97; align-items: center; padding: 10px 14px; background: rgba(90, 31, 22, .97); border: 3px solid #f0b440; color: #ffe9bf; font: 14px/1.6 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+#dd-nosave b { color: #ffd27a; }
+#dd-nosave button { flex: none; padding: 5px 12px; font: inherit; font-weight: 700; color: #2a1a0c; background: #f0b440; border: 2px solid #1a100a; cursor: pointer; }
 #dd-other { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(26, 16, 10, .82); font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
 #dd-other div { background: #3a2618; border: 3px solid #d9a03c; color: #ffe9bf; font-size: clamp(14px, 2.4vmin, 18px); line-height: 1.7; max-width: 520px; margin: 0 2rem; padding: 1.4rem 1.8rem; text-align: center; }
 #dd-other b { display: block; color: #ffc65a; font-size: 1.25em; margin-bottom: 6px; }
@@ -166,6 +169,20 @@ body {
 // 게임을 두 창에서 열면 저장소를 함께 써서 옛 진행이 새 진행을 번갈아 덮었음 (자동 작업 99)
 // → 새 창이 열리면 먼저 열려 있던 창은 마지막으로 저장하고 멈춤. 새 창은 그 저장이 끝난 뒤에 시작
 window.ddAlone = Promise.resolve();
+// 브라우저가 저장을 막았거나 저장이 거듭 실패하면 알림. 예전엔 아무 말 없이 '저장됨'까지 떴음 (자동 작업 100)
+window.ddSaveBad = false;
+window.ddSaveState = function (bad) {
+	if (bad === window.ddSaveBad) return;
+	window.ddSaveBad = bad;
+	const old = document.getElementById('dd-nosave');
+	if (old) old.remove();
+	if (!bad) return;      // 다시 저장되기 시작하면 저절로 사라짐
+	const box = document.createElement('div');
+	box.id = 'dd-nosave';
+	box.innerHTML = '<span><b>지금 저장이 안 되고 있어요.</b> 창을 닫으면 진행이 사라져요.<br>ESC → 환경설정 → 저장 옮기기의 \'내보내기\'로 코드를 복사해 두세요.</span><button>알겠어요</button>';
+	box.querySelector('button').onclick = function () { box.remove(); };
+	document.body.append(box);
+};
 (function () {
 	if (!window.BroadcastChannel) return;
 	const ch = new BroadcastChannel('desert-in-dessert');

@@ -19,8 +19,8 @@ NEW=$(cat <<'JS'
 sync:function(){if(window.ddLock)return Promise.resolve();if(GodotFS._syncing){GodotFS._again=true;return Promise.resolve()}GodotFS._syncing=true;return new Promise(function(resolve){
 let over=false;const finish=function(error){if(over)return;over=true;clearTimeout(timer);GodotFS._syncing=false;resolve(error);
 if(error){Object.keys(IDBFS.dbs).forEach(function(k){try{IDBFS.dbs[k].close()}catch(e){}delete IDBFS.dbs[k]});
-GodotFS._fails=(GodotFS._fails||0)+1;if(GodotFS._fails<=5){console.warn("save retry "+GodotFS._fails+": "+(error.message||error.name||error));setTimeout(function(){GodotFS.sync()},1500)}else{GodotFS._fails=0;GodotRuntime.error("Failed to save IDB file system: "+(error.message||error.name||error))}}
-else{GodotFS._fails=0;if(GodotFS._again){GodotFS._again=false;GodotFS.sync()}}};
+GodotFS._bad=(GodotFS._bad||0)+1;if(GodotFS._bad>=2&&window.ddSaveState)window.ddSaveState(true);GodotFS._fails=(GodotFS._fails||0)+1;if(GodotFS._fails<=5){console.warn("save retry "+GodotFS._fails+": "+(error.message||error.name||error));setTimeout(function(){GodotFS.sync()},1500)}else{GodotFS._fails=0;GodotRuntime.error("Failed to save IDB file system: "+(error.message||error.name||error))}}
+else{GodotFS._fails=0;GodotFS._bad=0;if(window.ddSaveState&&GodotFS._idbfs)window.ddSaveState(false);if(GodotFS._again){GodotFS._again=false;GodotFS.sync()}}};
 const timer=setTimeout(function(){if(!over){FS.syncFSRequests=Math.max(0,FS.syncFSRequests-1);finish({message:"no answer"})}},20000);
 try{FS.syncfs(false,finish)}catch(e){finish(e)}})
 JS

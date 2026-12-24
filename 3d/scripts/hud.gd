@@ -683,6 +683,8 @@ func _on_saved() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _saved_at < 30.0:
 		return
+	if OS.has_feature("web") and bool(JavaScriptBridge.eval("!!window.ddSaveBad", true)):      # 저장이 안 되고 있는데 '저장됨'이라고 하지 않게 (100)
+		return
 	_saved_at = now
 	if _saved_label == null:
 		_saved_label = _label(Label.new(), 13, Color(1, 0.95, 0.85))

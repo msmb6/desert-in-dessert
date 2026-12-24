@@ -731,6 +731,8 @@ func _ready() -> void:
 			AudioServer.set_bus_mute(0, true)
 			get_tree().paused = true)
 		JavaScriptBridge.get_interface("window").ddOnLock = _lock_cb
+		if not OS.is_userfs_persistent():      # 브라우저가 저장소를 아예 막음 → 화면에 알림 (자동 작업 100)
+			JavaScriptBridge.eval("window.ddSaveState && ddSaveState(true)", true)
 		JavaScriptBridge.get_interface("window").ddOnShow = _show_cb
 		JavaScriptBridge.get_interface("window").ddOnHide = _hide_cb
 		JavaScriptBridge.eval("document.addEventListener('visibilitychange', () => { if (document.hidden) { ddOnHide(); if (window.ddSync) ddSync(); } else { ddOnShow(); } }); window.addEventListener('pagehide', () => { ddOnHide(); if (window.ddSync) ddSync(); });", true)
