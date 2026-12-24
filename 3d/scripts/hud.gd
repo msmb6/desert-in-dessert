@@ -2386,7 +2386,7 @@ func toggle_tree() -> void:
 	if popup_open():
 		return
 	if not GameState.has_building("research") and not tree_root.visible:
-		show_banner("연구 책상을 먼저 지어야 해요 (건설 부지)")
+		show_banner("건설에서 '연구 책상'을 지으면 열려요" if GameState.goods_owned("bp_research") else "상점에서 '연구 책상 설계도'부터 사요")
 		return
 	close_window()
 	ach_root.visible = false
