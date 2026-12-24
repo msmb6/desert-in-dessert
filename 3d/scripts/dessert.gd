@@ -205,6 +205,7 @@ func _toggle_events() -> void:
 	event_scroll.visible = not event_scroll.visible
 	gift_panel.visible = false
 	dress_btn.visible = not event_scroll.visible      # 목록을 펼치면 '사막으로' 버튼에 반쯤 가렸음 (12/23)
+	status_label.visible = not event_scroll.visible
 	_refresh_events()
 
 
@@ -769,6 +770,7 @@ func _process_body(delta: float) -> void:
 		var tag := "  ♥좋아함" if m > 1.0 else ("" if m >= 1.0 else "  …시큰둥")
 		(r["label"] as Label).text = "%s ×%d  (+%d)%s" % [c["name"], int(GameState.crafts[id]), _real_gain(float(c["affection"]) * m), tag]
 		(r["btn"] as Button).disabled = int(GameState.crafts[id]) <= 0
+	status_label.visible = not event_scroll.visible     # 이벤트 목록을 펼치면 축복 줄이 '사막으로' 단추에 반쯤 가렸음 (자동 작업 93)
 	status_label.text = ""     # 고양이·통 상태 줄은 뺌 (축복이 있을 때만 한 줄)
 	status_label.tooltip_text = "단축키  T 대화 · G 선물 · E 이벤트 · C 옷 · Tab 캐릭터\n호감도 Lv.1부터 대화하면 축복(잠깐 버프)을 받아요"
 	var bt := GameState.blessing_text()
