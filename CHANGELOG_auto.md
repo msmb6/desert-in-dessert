@@ -393,3 +393,8 @@
 - 바꾼 파일: 3d/scripts/main.gd, menu.gd, 새 시험 set_t.py
 - 확인: 재현 → 고친 뒤 15/15, 전체 시험 14/14
 - 되돌리기: `git revert 16a1cc6`
+
+## 76. 기본 옷으로 갈아입으면 앞 옷 대사가 남던 것 → 평소 인사말
+- 바꾼 파일: 3d/scripts/dessert.gd, 새 시험 scenes_t.py·dress_t.py
+- 확인: 옷 10벌 화면 확인, 장면 64/64, 핵심 흐름·선물 시험 통과
+- 되돌리기: `git revert 1a4eda7`
