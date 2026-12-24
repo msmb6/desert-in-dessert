@@ -227,10 +227,13 @@ window.ddKey = function (e) {
 			const f = {};
 			for (const n of files()) f[n] = window.ddFS.readFile(n, { encoding: 'utf8' });
 			localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), files: f }));
+			kept = performance.now();
 		} catch (e) { try { localStorage.removeItem(KEY); } catch (_) { } }
 	};
+	// 지울 때는 컴퓨터 시계를 믿지 않음: 시계가 앞서 있던 때 적은 것이 남아 있다가 옛 진행을 되살리던 것 (자동 작업 111)
+	let kept = -1;       // 이번에 켠 뒤 마지막으로 적은 때 (페이지가 켜진 뒤 ms). 지난번에 적은 것은 켤 때 이미 썼으니 지워도 됨
 	window.ddKept = function (began) {
-		try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.t <= began) localStorage.removeItem(KEY); } catch (e) { }
+		try { if (kept <= began) localStorage.removeItem(KEY); } catch (e) { }
 	};
 	window.ddRestore = function () {
 		try {
