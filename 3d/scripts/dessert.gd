@@ -343,6 +343,8 @@ func _set_who(id: String) -> void:
 
 
 func _flash_small() -> void:
+	if not bool(GameState.settings.get("shake", true)):      # '화면 흔들림·깜빡임'을 끄면 번쩍이지 않음 (자동 작업 91)
+		return
 	fade.color.a = 0.5
 	var tw := create_tween()
 	tw.tween_property(fade, "color:a", 0.0, 0.3)
@@ -445,6 +447,8 @@ func close() -> void:
 
 
 func _flash() -> void:
+	if not bool(GameState.settings.get("shake", true)):      # '화면 흔들림·깜빡임'을 끄면 번쩍이지 않음 (자동 작업 91)
+		return
 	fade.color.a = 1.0
 	var tw := create_tween()
 	tw.tween_property(fade, "color:a", 0.0, 0.6)
@@ -611,6 +615,8 @@ func _say(text: String) -> void:
 var _shake_tw: Tween
 var _shake_x := -1.0
 func _hop() -> void:
+	if not bool(GameState.settings.get("shake", true)):      # 그림 흔들림도 (자동 작업 91)
+		return
 	if _shake_x < 0.0:
 		_shake_x = portrait.position.x
 	if _shake_tw:
@@ -716,7 +722,7 @@ func _process_body(delta: float) -> void:
 	if event_btn and int(_t * 2.0) != int((_t - delta) * 2.0):
 		var n := GameState.new_event_count(H().NAME)
 		event_btn.text = ("이벤트  ★%d" % n) if n > 0 else "이벤트"
-		event_btn.modulate = Color(1.0, 1.0, 1.0) if n == 0 else Color(1.0, 0.92 + 0.08 * sin(_t * 6.0), 0.7)
+		event_btn.modulate = Color(1.0, 1.0, 1.0) if n == 0 else Color(1.0, 0.92 + (0.08 * sin(_t * 6.0) if bool(GameState.settings.get("shake", true)) else 0.0), 0.7)
 		for k in who_tabs:
 			var nm: String = "네페르" if k == "nefer" else "세크메트"
 			(who_tabs[k] as Button).text = nm + ("  ●" if GameState.new_event_count(nm) > 0 else "")
