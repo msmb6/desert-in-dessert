@@ -205,6 +205,9 @@ func _on_test_do(args: Array) -> void:
 		"next":      # 무한 모드에서 다음 모래산 부르기
 			if GameState.resting:
 				_new_game_plus()
+		"pyrend":    # 디버그만: 피라미드를 한꺼번에 무너뜨림 → 엔딩
+			if GameState.debug:
+				field.debug_crumble_all()
 		"rest":      # 디버그만: 엔딩 뒤 쉬는 사막으로
 			if GameState.debug:
 				_enter_rest()
@@ -1318,7 +1321,11 @@ func _on_pyramid_destroyed() -> void:
 	GameState.set_stat("cleared", 1)
 	var eid := "ending" if GameState.loop <= 1 else "ending_" + GameState.loop_rule()
 	GameState.seen_comics.erase(eid)
+	# 무너진 피라미드를 바로 저장 — 엔딩을 보다가 끄면 피라미드가 다시 서 있어 또 무너뜨려야 했음 (자동 작업 73)
+	GameState.stats["q_end_pending"] = 1
+	GameState.resting = true
 	GameState.save_game()
+	field.save_state()
 	if not _try_comic(eid):
 		_show_victory()
 
@@ -1346,12 +1353,13 @@ func _show_victory() -> void:
 		GameState.stats["loop_best"] = took
 	hud.show_popup("클리어!",
 		("피라미드를 무너뜨리고 바늘을 완성했다!" if GameState.loop <= 1 else "피라미드를 또 하나 무너뜨렸다!") + "\n%s\n지금까지 모은 모래: %s" % [tline, GameState.fmt(GameState.stat("sand"))] + ("\n\n이야기는 여기까지예요.\n더 놀고 싶다면 무한 모드로!" if GameState.loop <= 1 else ""),
-		[["무한 모드로 계속 ▶", _photo_then.bind(_enter_rest)]])
+		[["무한 모드로 계속 ▶", func():
+			GameState.stats.erase("q_end_pending")
+			_photo_then(_enter_rest.bind(GameState.loop <= 1))]])
 
 
 ## 엔딩 뒤: 디저트가 쏟아진 사막 그대로 계속 (12/23 사용자). 산은 준비되면 '다음 모래산 부르기'로
-func _enter_rest() -> void:
-	var first := GameState.loop <= 1 and not GameState.resting
+func _enter_rest(first := false) -> void:
 	GameState.resting = true
 	GameState.save_game()
 	field.save_state()
