@@ -518,3 +518,8 @@
 - 바꾼 파일: web/index.html, 3d/web/shell.html
 - 확인: 창 크기 네 가지 확인, 불러오기 화면·핵심 흐름·두 창 시험 통과 (메신저 미리보기는 배포한 뒤에야 볼 수 있음)
 - 되돌리기: `git revert 30647f5`
+
+## 103. 한글 입력 상태에서도 단축키가 먹게 (자판 위치로 받기)
+- 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh, 3d/scripts/main.gd(시험용 정보)
+- 확인: 고치기 전 재현, 새 시험 ime_t.py 29/29, 전체 시험 23개
+- 되돌리기: `git revert 1fe8fe1`
