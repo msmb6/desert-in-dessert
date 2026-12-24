@@ -403,3 +403,13 @@
 - 바꾼 파일: 3d/scripts/game_state.gd, hud.gd
 - 확인: 코드 대조, 데이터 검사·핵심 흐름·선물 시험 통과
 - 되돌리기: `git revert 9f40b16`
+
+## 78·79. 작은 기계에도 '돈으로/포대로' 단추, 엔딩·사진 창이 떠 있을 땐 다음 산을 안 부름 (한 커밋)
+- 바꾼 파일: 3d/scripts/machine.gd, main.gd, 새 봇 tools/bot_gallery.js·3d/tools/local_web/galrun.py
+- 확인: 고치기 전 주문 8번에서 멈춤 → 고친 뒤 49~53번, 갤러리 64/64
+- 되돌리기: `git revert 9258623`
+
+## 80·81. 첫 만남 만화를 보다 꺼도 다시 나옴, 만나기 전엔 그 사람의 이야기가 안 열림 (한 커밋)
+- 바꾼 파일: 3d/scripts/main.gd, game_state.gd, 새 시험 meet_t.py
+- 확인: 첫 만남 6/6, 전체 시험 15/15
+- 되돌리기: `git revert 85bb835`
