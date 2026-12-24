@@ -503,3 +503,8 @@
 - 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh, 3d/scripts/game_state.gd
 - 확인: 고치기 전 재현 → 고친 뒤 두 창 시험 8/8, 전체 시험 18/18
 - 되돌리기: `git revert 48cfa2b`
+
+## 100. 저장소가 막혔거나 저장이 두 번 넘게 실패하면 알림, 그동안 '저장됨' 표시 안 함
+- 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh, 3d/scripts/game_state.gd, 3d/scripts/hud.gd
+- 확인: 막힘·거듭 실패·정상 세 경우 확인, 전체 시험 21/21
+- 되돌리기: `git revert 8e7224b`
