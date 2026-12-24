@@ -553,3 +553,8 @@
 - 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh, 3d/scripts/game_state.gd
 - 확인: 고치기 전 4번 모두 잃음 → 모두 남음, 새 시험 f5_t.py 7/7, 전체 시험 27/27
 - 되돌리기: `git revert 5641d2d`
+
+## 110. 전체 화면에서도 안내 상자가 보이고 눌리게
+- 바꾼 파일: 3d/tools/patch_web.sh
+- 확인: 고치기 전 재현, 새 시험 fs_t.py 9/9, 전체 시험 29/29
+- 되돌리기: `git revert 6b387ff`
