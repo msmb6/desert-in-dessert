@@ -1339,6 +1339,15 @@ func can_buy_skill(id: String) -> bool:
 	return not has_skill(id) and skill_unlocked(id) and skill_points >= int(SKILLS[id]["cost"])
 
 
+## 지금 포인트로 배울 수 있는 스킬이 있는지 (없는데도 '스킬 배우기'와 느낌표가 떠 있던 것 — 자동 작업 74)
+func any_skill_buyable() -> bool:
+	return SKILLS.keys().any(func(id): return can_buy_skill(id))
+
+
+func all_skills_learned() -> bool:
+	return SKILLS.keys().all(func(id): return has_skill(id))
+
+
 func buy_skill(id: String) -> bool:
 	if not can_buy_skill(id):
 		return false

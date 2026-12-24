@@ -208,6 +208,31 @@ func _on_test_do(args: Array) -> void:
 		"pyrend":    # 디버그만: 피라미드를 한꺼번에 무너뜨림 → 엔딩
 			if GameState.debug:
 				field.debug_crumble_all()
+		"late":      # 디버그만: 무한 모드 후반 ("late:10" = 10회차, 다 사고 숫자가 아주 큰 상태)
+			if GameState.debug:
+				for k in GameState.UPGRADES:
+					GameState.levels[k] = int(GameState.UPGRADES[k]["max"])
+				for k in GameState.SKILLS:
+					if not GameState.skills.has(k):
+						GameState.skills.append(k)
+				for g in GameState.GOODS:
+					if not GameState.goods.has(g["id"]):
+						GameState.goods.append(g["id"])
+				GameState.loop = int(p[1])
+				GameState.game_cleared = true
+				GameState.drill_unlocked = true
+				GameState.money = 8.8888e15
+				GameState.total_sales = 9.99e16
+				GameState.sacks = 88888888
+				GameState.pearls = 8888
+				GameState.skill_points = 88
+				GameState.crafts["flower"] = 888
+				for k in ["sand", "sacks", "bricks", "orders", "talks", "gifts", "needles", "chests"]:
+					GameState.set_stat(k, 8.8888e13 if k == "sand" else 88888.0)
+				GameState.upgrades_changed.emit()
+				GameState.money_changed.emit(GameState.money)
+				hud.refresh()
+				debug_go_stage(1)
 		"rest":      # 디버그만: 엔딩 뒤 쉬는 사막으로
 			if GameState.debug:
 				_enter_rest()

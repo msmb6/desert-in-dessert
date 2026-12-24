@@ -458,7 +458,7 @@ func _hotbar_attention(id: String) -> bool:
 					return true
 			return false
 		"dessert": return GameState.new_event_count("네페르") + GameState.new_event_count("세크메트") > 0
-		"skill": return GameState.skill_points > 0
+		"skill": return GameState.any_skill_buyable()
 		"ach": return GameState.unclaimed_count() > 0
 	return false
 
@@ -493,7 +493,7 @@ func _refresh_hotbar_inner() -> void:
 		match id:
 			"skill":
 				b.visible = GameState.has_building("research")
-				if GameState.skill_points > 0:
+				if GameState.skill_points > 0 and not GameState.all_skills_learned():
 					label = "스킬 %d" % GameState.skill_points
 			"ach":
 				if GameState.unclaimed_count() > 0:
@@ -2353,7 +2353,7 @@ func _make_skill_node(id: String) -> Control:
 
 
 func _refresh_tree() -> void:
-	tree_points.text = "남은 포인트 %d   (%s)" % [GameState.skill_points, GameState.next_sp_hint()]
+	tree_points.text = "스킬을 모두 배웠어요!" if GameState.all_skills_learned() else "남은 포인트 %d   (%s)" % [GameState.skill_points, GameState.next_sp_hint()]
 	for id in tree_nodes:
 		var n: Dictionary = tree_nodes[id]
 		var sk: Dictionary = GameState.SKILLS[id]
@@ -3569,7 +3569,7 @@ func _suggestions() -> Array:
 		out.append(["히로인 새 이벤트", "dessert"])
 	if G.unclaimed_count() > 0:
 		out.append(["업적 보상 받기 (%d)" % G.unclaimed_count(), "claim_ach"])
-	if G.skill_points > 0 and G.has_building("research"):
+	if G.has_building("research") and G.any_skill_buyable():
 		out.append(["스킬 배우기 (%d)" % G.skill_points, "skill"])
 	if G.sacks >= 20 and not G.auto_sell:
 		out.append(["포대 %d개 팔기" % G.sacks, "sell_sacks"])
