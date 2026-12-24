@@ -95,10 +95,10 @@ body {
 #dd-nosave { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 15; max-width: 88vw; box-sizing: border-box; display: flex; gap: 14px; opacity: .97; align-items: center; padding: 10px 14px; background: rgba(90, 31, 22, .97); border: 3px solid #f0b440; color: #ffe9bf; font: 14px/1.6 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
 #dd-nosave b { color: #ffd27a; }
 #dd-nosave button { flex: none; padding: 5px 12px; font: inherit; font-weight: 700; color: #2a1a0c; background: #f0b440; border: 2px solid #1a100a; cursor: pointer; }
-#dd-other { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(26, 16, 10, .82); font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
-#dd-other div { background: #3a2618; border: 3px solid #d9a03c; color: #ffe9bf; font-size: clamp(14px, 2.4vmin, 18px); line-height: 1.7; max-width: 520px; margin: 0 2rem; padding: 1.4rem 1.8rem; text-align: center; }
-#dd-other b { display: block; color: #ffc65a; font-size: 1.25em; margin-bottom: 6px; }
-#dd-other button { margin-top: 14px; padding: 8px 22px; font: inherit; font-weight: 700; color: #2a1a0c; background: #f0b440; border: 3px solid #1a100a; cursor: pointer; }
+.dd-stop { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(26, 16, 10, .82); font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+.dd-stop div { background: #3a2618; border: 3px solid #d9a03c; color: #ffe9bf; font-size: clamp(14px, 2.4vmin, 18px); line-height: 1.7; max-width: 520px; margin: 0 2rem; padding: 1.4rem 1.8rem; text-align: center; }
+.dd-stop b { display: block; color: #ffc65a; font-size: 1.25em; margin-bottom: 6px; }
+.dd-stop button { margin-top: 14px; padding: 8px 22px; font: inherit; font-weight: 700; color: #2a1a0c; background: #f0b440; border: 3px solid #1a100a; cursor: pointer; }
 		</style>
 		$GODOT_HEAD_INCLUDE
 	</head>
@@ -166,6 +166,33 @@ body {
 }());
 		</script>
 		<script>
+// 저장하고 게임을 멈춘 뒤 안내와 다시 켜는 단추를 보여 줌
+window.ddStop = function (id, title, body, label, after) {
+	if (document.querySelector('.dd-stop')) return;
+	if (window.ddSaveBad) body = body.replace('여기까지 한 것은 저장해 뒀어요.', '저장이 막혀 있어서 여기까지 한 것이 남지 않을 수 있어요.');
+	try { if (window.ddOnLock) window.ddOnLock(); } catch (e) { /* 아직 덜 켜진 창 */ }      // 저장하고 소리 끄기
+	if (window.ddSync) window.ddSync();
+	const t0 = Date.now();
+	const timer = setInterval(function () {
+		if (window.ddSyncing && window.ddSyncing() && Date.now() - t0 < 5000) return;
+		clearInterval(timer);
+		window.ddLock = true;                                   // 이 뒤로는 저장소에 안 씀 (index.js의 sync)
+		window.requestAnimationFrame = function () { return 0; };      // 게임도 멈춤
+		if (after) after();
+	}, 50);
+	const box = document.createElement('div');
+	box.id = id;
+	box.className = 'dd-stop';
+	box.innerHTML = '<div><b>' + title + '</b>' + body + '<br><button>' + label + '</button></div>';
+	const btn = box.querySelector('button');
+	btn.onclick = function () { window.location.reload(); };
+	document.body.append(box);
+	btn.focus();
+};
+// 절전에서 깨거나 그래픽 드라이버가 다시 켜지면 화면이 끊김. 예전엔 영어 경고창 하나만 뜨고 검은 화면으로 남았음 (자동 작업 101)
+window.ddGlLost = function () {
+	window.ddStop('dd-gl', '그래픽 연결이 끊겼어요', '컴퓨터가 절전에서 깨어났을 때 가끔 생겨요.<br>여기까지 한 것은 저장해 뒀어요.', '게임 다시 켜기');
+};
 // 게임을 두 창에서 열면 저장소를 함께 써서 옛 진행이 새 진행을 번갈아 덮었음 (자동 작업 99)
 // → 새 창이 열리면 먼저 열려 있던 창은 마지막으로 저장하고 멈춤. 새 창은 그 저장이 끝난 뒤에 시작
 window.ddAlone = Promise.resolve();
@@ -191,23 +218,7 @@ window.ddSaveState = function (bad) {
 		if (stopped) return;
 		stopped = true;
 		ch.postMessage('wait');
-		try { if (window.ddOnLock) window.ddOnLock(); } catch (e) { /* 아직 덜 켜진 창 */ }      // 저장하고 소리 끄기
-		if (window.ddSync) window.ddSync();
-		const t0 = Date.now();
-		const timer = setInterval(function () {
-			if (window.ddSyncing && window.ddSyncing() && Date.now() - t0 < 5000) return;
-			clearInterval(timer);
-			window.ddLock = true;                                   // 이 뒤로는 저장소에 안 씀 (index.js의 sync)
-			window.requestAnimationFrame = function () { return 0; };      // 게임도 멈춤
-			ch.postMessage('done');
-		}, 50);
-		const box = document.createElement('div');
-		box.id = 'dd-other';
-		box.innerHTML = '<div><b>다른 창에서 게임을 열었어요</b>저장이 엉키지 않게 이 창은 멈췄어요.<br>여기까지 한 것은 저장해 뒀어요.<br><button>이 창에서 계속하기</button></div>';
-		const btn = box.querySelector('button');
-		btn.onclick = function () { window.location.reload(); };
-		document.body.append(box);
-		btn.focus();
+		window.ddStop('dd-other', '다른 창에서 게임을 열었어요', '저장이 엉키지 않게 이 창은 멈췄어요.<br>여기까지 한 것은 저장해 뒀어요.', '이 창에서 계속하기', function () { ch.postMessage('done'); });
 	}
 	ch.onmessage = function (e) {
 		if (e.data === 'open') stop();

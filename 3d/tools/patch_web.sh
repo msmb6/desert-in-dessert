@@ -35,6 +35,9 @@ grep -q 'save retry' "$F" || { echo "patch_web: 저장 동기화를 못 바꿈";
 # 저장소로 옮기는 중에 파일이 지워지면(초기화·다음 산) 그 파일만 건너뜀. 예전엔 나머지까지 통째로 실패했음 (자동 작업 68)
 sed -i 's/IDBFS\.loadLocalEntry(path,(err,entry)=>{if(err)return done(err);/IDBFS.loadLocalEntry(path,(err,entry)=>{if(err)return err.errno===44?undefined:done(err);/' "$F"
 grep -q 'err.errno===44?undefined' "$F" || { echo "patch_web: loadLocalEntry를 못 찾음"; exit 1; }
+# 그래픽 연결이 끊기면 영어 경고창 대신 한국어 안내와 다시 켜는 단추 (web/shell.html — 자동 작업 101)
+sed -i 's/alert("WebGL context lost, please reload the page")/window.ddGlLost?window.ddGlLost():alert("WebGL context lost, please reload the page")/' "$F"
+grep -q 'window.ddGlLost?' "$F" || { echo "patch_web: 그래픽 끊김 안내를 못 찾음"; exit 1; }
 # 불러오는 화면의 히로인 그림 (web/shell.html)
 cp -r "$(dirname "$0")/../web/loading" "$1/"
 # 고친 js의 문법 확인 (node가 있을 때만)
