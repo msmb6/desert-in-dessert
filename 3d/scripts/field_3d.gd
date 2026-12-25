@@ -128,7 +128,7 @@ void fragment(){
 	for k in nc * nc:
 		var mi := MeshInstance3D.new()
 		mi.material_override = mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # 해(55도)보다 완만해서 바깥엔 그림자가 안 지고, 제 몸에만 검은 얼룩·빗금이 졌음 (12/26)
 		add_child(mi)
 		chunks.append(mi)
 	chunk_dirty.resize(nc * nc)
@@ -903,6 +903,8 @@ func _corner_col(cx: int, cz: int) -> Color:
 	return col / float(n) if n > 0 else ROCK_COLOR
 
 
+const SHADE_K := 1.0 / (4.0 * CELL * CELL * 1.69)      # 1.69 = tan(52.4도)²
+
 func _build_chunk(kx: int, kz: int) -> ArrayMesh:
 	# 최적화(12/17): 예전엔 모서리마다 높이·색을 이웃 칸에서 매번 다시 계산(조각 하나 ~3ms)
 	# → 조각 주변 칸의 높이·색을 한 번만 계산해 두고 씀
@@ -957,7 +959,10 @@ func _build_chunk(kx: int, kz: int) -> ArrayMesh:
 			# 밭의 맨 가장자리는 땅 높이까지 내려 붙임 — 모래가 남아 있으면 옆면이 없어 밑으로 배경이 비쳤음 (자동 작업 96, 그리기만)
 			var rim := gx == 0 or gz == 0 or gx == N or gz == N
 			verts[v] = Vector3(gx * CELL - half(), 0.0 if rim else ch[q], gz * CELL - half())
-			normals[v] = Vector3(ch[q - 1] - ch[q + 1], 2.0 * CELL, ch[q - CW] - ch[q + CW]).normalized()
+			# 빛 계산용 기울기는 52도까지로 눌러 담음 — 해 높이보다 가파른 곳이 새까만 얼룩으로 보이던 것 (12/26)
+			var nx := ch[q - 1] - ch[q + 1]
+			var nz := ch[q - CW] - ch[q + CW]
+			normals[v] = Vector3(nx, 2.0 * CELL * sqrt(1.0 + (nx * nx + nz * nz) * SHADE_K), nz).normalized()
 			# 모서리 색 = 둘레 칸(밭 안의 것만) 평균
 			var col := Color(0, 0, 0)
 			var n := 0
@@ -978,7 +983,9 @@ func _build_chunk(kx: int, kz: int) -> ArrayMesh:
 			var v := base + z * CHUNK + x
 			var w := (z + 2) * W + (x + 2)
 			verts[v] = Vector3((gx + 0.5) * CELL - half(), hh[w], (gz + 0.5) * CELL - half())
-			normals[v] = Vector3(hh[w - 1] - hh[w + 1], 2.0 * CELL, hh[w - W] - hh[w + W]).normalized()
+			var nx := hh[w - 1] - hh[w + 1]
+			var nz := hh[w - W] - hh[w + W]
+			normals[v] = Vector3(nx, 2.0 * CELL * sqrt(1.0 + (nx * nx + nz * nz) * SHADE_K), nz).normalized()
 			cols[v] = cc[w]
 	var idx := PackedInt32Array()
 	idx.resize(CHUNK * CHUNK * 12)
