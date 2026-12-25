@@ -1,6 +1,7 @@
-# 안 쓰는 것으로 보이는 파일 (2026-12-23)
+# 안 쓰는 것으로 보이는 파일·함수 (2026-12-25 다시 잼)
 
-지우지 않음 — 지울지는 사용자가 정함. 다시 뽑기: `python3 3d/tools/check/unused.py`
+지우지 않음. 지울지는 사용자가 정함. 다시 뽑기: `python3 3d/tools/check/unused.py`
+12/23에 잰 것과 파일 목록이 같음 (그 뒤로 새로 생긴 안 쓰는 파일 없음). 함수·상수는 이번에 처음 잼: 없어진 기능(유리·흥정·온도)의 흔적이고 용량은 거의 없음.
 
 ```
 안 쓰는 것으로 보이는 파일 14개, 0.4 MB
@@ -18,4 +19,30 @@
       5 KB  assets/fx/star_04.png
       2 KB  assets/ui/icons/check.png
       2 KB  assets/ui/icons/plus.png
+
+안 부르는 함수·상수 24개
+  dessert.gd:474  func _cycle_costume
+  economy.gd:32  var temp
+  economy.gd:33  var overheat
+  economy.gd:71  func temp_zone
+  economy.gd:75  func temp_in_zone
+  economy.gd:79  func pad_working
+  economy.gd:117  func feed_kiln
+  field_3d.gd:868  func _corner_h
+  field_3d.gd:872  func _corner_col
+  fx_3d.gd:309  func show_needle
+  game_state.gd:107  const DESSERT_UNLOCK_STAGE
+  game_state.gd:1000  var order_cd
+  game_state.gd:1426  const SHOVEL_UNLOCK_PROGRESS
+  game_state.gd:1548  func kiln_slots
+  game_state.gd:1551  func kiln_time
+  game_state.gd:1554  func glass_per_sack
+  heroine.gd:12  const IMAGE_HAPPY
+  heroine_sek.gd:9  const ID
+  hud.gd:1037  func window_open
+  hud.gd:1271  const MERCHANT_NAME
+  hud.gd:2618  const ACH_ICON
+  vacuum.gd:5  var hose
+  workshop.gd:21  const MERCHANT_FACE
+  workshop.gd:709  func _mark
 ```
