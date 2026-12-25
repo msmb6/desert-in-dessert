@@ -548,14 +548,8 @@ func _ready() -> void:
 		var ember := StandardMaterial3D.new()
 		ember.albedo_color = Color(1.0, 0.42, 0.1)
 		ember.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		var flame := StandardMaterial3D.new()
-		flame.albedo_color = Color(1.0, 0.72, 0.2)
-		flame.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_box(kiln, Vector3(0.9, 0.06, 0.9), Vector3(0, 1.3, 0), ember)
-		for f in 5:                                                                  # 위로 솟는 불꽃
-			var fa := f * TAU / 5.0
-			var fr := 0.0 if f == 0 else 0.26
-			_cyl(kiln, 0.0, 0.2 if f == 0 else 0.13, 0.75 if f == 0 else 0.42, Vector3(cos(fa) * fr, 1.66 if f == 0 else 1.5, sin(fa) * fr), flame if f % 2 == 0 else ember)
+		Flame.fire(kiln, Vector3(0, 1.3, 0), 0.85, 5)                                 # 위로 솟는 불꽃
 		var fire_mat := StandardMaterial3D.new()
 		fire_mat.albedo_color = Color(1, 0.5, 0.15)
 		fire_mat.emission_enabled = true

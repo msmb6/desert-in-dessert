@@ -71,34 +71,59 @@ func _ready() -> void:
 		probe.append([p[0], inst])
 	# 모닥불 불빛 (깜빡임)
 	campfire_light.position = Vector3(-12.5, 0.8, 21)
-	campfire_light.light_color = Color(1.0, 0.6, 0.25)
-	campfire_light.light_energy = 1.4
+	campfire_light.light_color = Color(1.0, 0.5, 0.18)      # 노란빛이 바닥을 레몬색으로 태우던 것 → 주황, 조금 약하게 (12/26)
+	campfire_light.light_energy = 0.8
 	campfire_light.omni_range = 5.0
 	add_child(campfire_light)
-	var flame := MeshInstance3D.new()
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.0
-	cone.bottom_radius = 0.35
-	cone.height = 0.8
-	var fm := StandardMaterial3D.new()
-	fm.albedo_color = Color(1.0, 0.55, 0.15)
-	fm.emission_enabled = true
-	fm.emission = Color(1.0, 0.5, 0.1)
-	fm.emission_energy_multiplier = 3.0
-	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	cone.material = fm
-	flame.mesh = cone
-	flame.position = Vector3(-12.5, 0.45, 21)
+	_campfire(Vector3(-12.5, 0, 21))
 	for e in probe:
 		var bb := _aabb_of(e[1] as Node3D)
 		probe_info.append([e[0], snappedf(bb.get_center().x, 0.1), snappedf(bb.get_center().z, 0.1), snappedf(bb.size.y, 0.1)])
 	probe.clear()
-	flame.name = "Flame"
-	add_child(flame)
-	MeshBaker.bake(self, [flame], true)   # 최적화(12/17): 야자수·선인장·바위 수십 개 → 재질별 한 덩어리
+	MeshBaker.bake(self, [], true)   # 최적화(12/17): 야자수·선인장·바위 수십 개 → 재질별 한 덩어리
 	for c in get_children():       # 외곽선 (12/23 사용자: 3D 모델들이 눈에 잘 안 띔)
-		if c is MeshInstance3D and c != flame:
+		if c is MeshInstance3D:
 			MeshBaker.add_outline(c)
+
+
+## 모닥불: 맞대어 세운 장작 다섯 개 + 숯 + 불꽃 (둘레의 돌은 campfire_stones 모델)
+func _campfire(at: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = at
+	add_child(root)
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.38, 0.22, 0.12)
+	wood.roughness = 0.95
+	var coal := StandardMaterial3D.new()
+	coal.albedo_color = Color(0.12, 0.08, 0.07)
+	coal.roughness = 1.0
+	var log_mesh := CylinderMesh.new()
+	log_mesh.top_radius = 0.07
+	log_mesh.bottom_radius = 0.09
+	log_mesh.height = 1.0
+	log_mesh.radial_segments = 7
+	log_mesh.rings = 1
+	log_mesh.material = wood
+	for k in 5:
+		var a := TAU * k / 5.0 + 0.3
+		var l := MeshInstance3D.new()
+		l.mesh = log_mesh
+		var out := Vector3(cos(a), 0, sin(a))
+		l.position = out * 0.26 + Vector3(0, 0.34, 0)
+		l.basis = Basis(out.cross(Vector3.UP).normalized(), deg_to_rad(40.0))      # 위쪽 끝이 가운데로 모이게
+		root.add_child(l)
+	var bed := CylinderMesh.new()
+	bed.top_radius = 0.34
+	bed.bottom_radius = 0.42
+	bed.height = 0.1
+	bed.radial_segments = 9
+	bed.rings = 1
+	bed.material = coal
+	var b := MeshInstance3D.new()
+	b.mesh = bed
+	b.position.y = 0.05
+	root.add_child(b)
+	Flame.fire(root, Vector3(0, 0.1, 0), 1.15, 4)
 
 
 ## 모델 재질이 금속 1이라 해를 등진 면이 새까맸음 → 금속 0 + 색을 진하게(그냥 0이면 석상이 하얗고 야자수가 민트색), 석상은 사암색
@@ -137,10 +162,7 @@ func _process(delta: float) -> void:
 
 func _process_body(delta: float) -> void:
 	_t += delta
-	campfire_light.light_energy = 1.2 + sin(_t * 9.0) * 0.15 + sin(_t * 23.0) * 0.1
-	var f: Node3D = get_node_or_null("Flame")
-	if f:
-		f.scale = Vector3(1.0, 1.0 + sin(_t * 11.0) * 0.12 + sin(_t * 27.0) * 0.06, 1.0)
+	campfire_light.light_energy = 0.75 + sin(_t * 9.0) * 0.12 + sin(_t * 23.0) * 0.08
 
 
 ## 시험용: 노드 아래 메시들의 월드 AABB

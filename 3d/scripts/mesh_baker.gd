@@ -128,6 +128,9 @@ static func add_outline(n: Node) -> void:
 	var nor := PackedVector3Array()
 	var idx := PackedInt32Array()
 	for s in src.get_surface_count():
+		var own := (n as MeshInstance3D).get_active_material(s)
+		if own and own.has_meta("no_outline"):      # 불꽃에는 검은 선을 안 두름 (12/26)
+			continue
 		var a := src.surface_get_arrays(s)
 		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		if a[Mesh.ARRAY_NORMAL] == null:
