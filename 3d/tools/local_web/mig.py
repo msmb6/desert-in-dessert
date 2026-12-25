@@ -28,7 +28,7 @@ async def main():
             await Z(5); i=await info(pg)
             if i['stage']>=2: break
         await pg.evaluate("window.botTick=null;ddHold(false);ddSpeed(1);0"); await Z(2); await pg.evaluate("ddDo('skip');ddDo('close');ddDo('ok')"); await Z(25)
-        a=await info(pg); print('옛 버전: 단계',a['stage'],'플레이',round(a['play']/60),'분 산',a['prog'],'사건',len(a['evs']),'갤러리',len(a['gal'])); await pg.goto('about:blank'); await Z(1)
+        a=await info(pg); print('옛 버전: 단계',a['stage'],'플레이',round(a['play']/60),'분 산',a['prog'],'사건',len(a.get('evs',[])),'갤러리',len(a.get('gal',[]))); await pg.goto('about:blank'); await Z(1)
         def cmp(a,z): return [k for k in KEYS if k in a and a[k]!=z.get(k)]
         for n,m in (('새 버전',{'*':N}),('새 페이지 + 옛 나머지',{'*':O,'index.html':N}),('새 페이지·js + 옛 게임',{'*':N,'index.pck':O}),('옛 페이지 + 새 나머지',{'*':N,'index.html':O}),('옛 버전으로 되돌림',{'*':O}),('다시 새 버전',{'*':N})):
             src.clear(); src.update(m); T0=await pg.evaluate('1'); up=await go(); print('   되살림' if any('나갈 때' in l for l in logs) else '   저장소에서 읽음'); z=await info(pg) if up else {}

@@ -18,16 +18,25 @@ async def main():
                 await Z(.5)
             await Z(2)
         await go('trial&reset'); await pg.mouse.click(320,200); await do('start'); await pg.keyboard.press('Enter'); await Z(2)
-        for _ in range(12): await do('ok'); await do('skip'); await pg.mouse.click(320,180); await pg.keyboard.press('Escape'); await Z(.4)
+        async def run():      # 시간이 흐를 때까지 (첫 화면·만화·일시정지 창을 넘김. 옛 버전엔 넘기는 명령이 없음)
+            for k in range(25):
+                a=(await info(pg))['play']; await Z(1.2)
+                if (await info(pg))['play']>a: return True
+                for c in('start','skip','ok'): await do(c)
+                await pg.mouse.click(320,210) if k%2 else await pg.keyboard.press('Escape')
+                await Z(.6)
+        ok('옛 버전이 켜져서 시간이 흐름',await run())
+        for _ in range(6): await pg.mouse.click(588,20); await do('skip'); await do('ok'); await Z(.5)      # 처음 만화의 '건너뛰기' 단추
         for c in('ok','closewin','close'): await do(c)
-        await pg.screenshot(path='/tmp/old_a.png'); await pg.evaluate("ddHold(true);0"); import time; t0=time.time()
-        while time.time()-t0<SEC:
-            i=await info(pg)
-            if i['bin']>=i['cap']*.9:
+        import time; t0=time.time(); n=0
+        while time.time()-t0<SEC:      # 마우스로 파고 통을 누름 (어느 버전에서나 되는 방법)
+            n+=1; await pg.mouse.move(300+n*13%60,170+n*7%40); await pg.mouse.down(); await pg.evaluate("ddHold(true);for(let k=0;k<6;k++){try{ddDo('dig')}catch(e){}}0"); await Z(2.2); await pg.mouse.up(); await pg.evaluate("ddHold(false);0"); i=await info(pg)
+            if i['bin']>=i['cap']*.85:
                 for c in('machine','pour'): await do(c)
-            for c in('sell','buy:shovel','buy:bin','buy:price','buy:pour','buy:radius','buy:speed','goods:bp_research','build:research','skill:compress','ok'): await do(c)
-            await Z(.7)
-        await pg.evaluate("ddHold(false);0"); await Z(12); a=await info(pg); await pg.screenshot(path='/tmp/old_1.png'); print('  옛 버전: 산',a['stage'],'돈',round(a['money']),'누적 판매',round(a.get('sales',0)),'포대',a['sacks'],'레벨',{k:v for k,v in a['lv'].items() if v},'꼭대기',a.get('peak'),'플레이',round(a['play'])); await pg.goto('about:blank'); await Z(2)
+                await Z(5)
+            for c in('sell','buy:shovel','buy:bin','buy:price','buy:pour','buy:radius','buy:speed','goods:bp_research','build:research','skill:compress','ok','skip'): await do(c)
+            if n%8==0: await pg.screenshot(path='/tmp/old_a.png'); await run()
+        await pg.evaluate("ddHold(false);0"); await run(); await Z(12); a=await info(pg); await pg.screenshot(path='/tmp/old_1.png'); print('  옛 버전: 산',a['stage'],'돈',round(a['money']),'누적 판매',round(a.get('sales',0)),'포대',a['sacks'],'레벨',{k:v for k,v in a['lv'].items() if v},'꼭대기',a.get('peak'),'플레이',round(a['play'])); await pg.goto('about:blank'); await Z(2)
         cur[0]=N; logs.clear(); await go('trial'); z=await info(pg)
         ok('산·업그레이드가 그대로',z['stage']==a['stage'] and all(z['lv'].get(k,0)>=v for k,v in a['lv'].items() if v and k in z['lv']),{k:(v,z['lv'].get(k)) for k,v in a['lv'].items() if v!=z['lv'].get(k,0)})
         ok('돈·포대가 그대로 (자리 비운 몫만큼 늘 수는 있음)',z['money']>=a['money']-1 and z['sacks']>=a['sacks'],(round(a['money']),round(z['money']),a['sacks'],z['sacks'])); ok('한 시간이 그대로',abs(z['play']-a['play'])<15,(round(a['play']),round(z['play'])))

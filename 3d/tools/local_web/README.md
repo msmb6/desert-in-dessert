@@ -8,3 +8,19 @@
 5. 데이터만 빨리: `bash 3d/tools/check/run.sh` (빠진 그림·끊긴 연결·글꼴에 없는 글자)
 - 그림 카드가 없어 4~5fps. 시간 재기는 집 컴퓨터 브라우저 봇으로
 - 웹판은 스크립트 오류를 콘솔에 안 보여 줌 → `Godot --headless --import` 로그의 SCRIPT ERROR와, xvfb 데스크톱 실행으로 확인
+
+## 브라우저마다 다른 점 (12/25 코드로 훑음, 자동 작업 145)
+크롬에서만 시험할 수 있어서, 쓰는 기능마다 다른 브라우저에 있는지와 없을 때 어떻게 되는지를 적음. 게임 자체는 WebGL 2가 필요 (크롬 56, 파이어폭스 51, 사파리 15부터).
+
+| 쓰는 것 | 어디에 | 파이어폭스·사파리 | 없으면 |
+|---|---|---|---|
+| `BroadcastChannel` 두 창 막기 | shell.html | 둘 다 있음 (사파리는 15.4부터) | 두 창 막기만 빠짐 |
+| `navigator.clipboard` 저장 코드 복사 | shell.html `ddCopy` | 둘 다 있지만 단추를 누른 순간에만 허락 | '복사하기' 창 → 그것도 막히면 글을 골라 두고 Ctrl+C |
+| 휠 한 칸의 크기 | shell.html `ddWheel` | 크롬 100~120, 파이어폭스 48, 사파리 12픽셀 (모질라 버그 1708829) | 간격과 크기로 한 칸을 알아봄 |
+| `wheelDeltaY` (표준 아님) | shell.html `ddWheel` | 값의 뜻이 다름 | 없으면 0으로 보고 `deltaY`만 씀 |
+| 전체 화면 | 엔진 | 사파리 16.4 전에는 앞에 webkit이 붙음 | 엔진이 두 이름을 다 부름 |
+| `localStorage` 나갈 때 저장 | shell.html `ddKeep` | 둘 다 있음 (한 주소에 5MB쯤, 우리는 0.1MB) | IndexedDB 저장만 씀 |
+| `:is()`, `inset`, `aspect-ratio` | shell.html CSS | WebGL 2가 되는 버전이면 모두 있음 | |
+| `overflow-wrap: anywhere`, `image-rendering: pixelated` | shell.html CSS | 옛 버전엔 없음 | 긴 오류 글이 안 꺾임 / 불러오기 그림이 조금 흐림 |
+
+진짜 파이어폭스·사파리에서는 아직 확인하지 못함.
