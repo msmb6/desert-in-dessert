@@ -15,7 +15,7 @@ async def main():
         N=await pg.evaluate("ddDo('notes'),ddOut"); i=await info(pg); L=await pg.evaluate('log'); await b.close()
         json.dump([N,L],open(f'/tmp/notes_{A[2]}.json','w'),ensure_ascii=False)
         T=N[-1][0] if N else 0; print(f'게임 {T/60:.1f}분, 알림 {len(N)}개 (1분에 {len(N)/max(T/60,.1):.1f}개), 산 {i["loop"]}-{i["stage"]} 오류 {logs[:2]}')
-        short=[r for r in N[:-3] if r[3]<r[4]-.35]; print('읽을 시간이 모자란 것',len(short)); [print('  ',f'{r[0]:.0f}초',r[1],r[2][:40],f'보임 {r[3]:.1f} / 필요 {r[4]:.1f}') for r in short[:25]]
+        short=[r for r in N[:-3] if r[3]<r[4]-.35 and '바뀜' not in r[1]]; print('읽을 시간이 모자란 것',len(short)); [print('  ',f'{r[0]:.0f}초',r[1],r[2][:40],f'보임 {r[3]:.1f} / 필요 {r[4]:.1f}') for r in short[:25]]
         best=max((sum(1 for q in N if r[0]<=q[0]<r[0]+10) for r in N),default=0); print('10초 안에 가장 많이 뜬 수',best); last=-99
         for r in N:
             W=[q for q in N if r[0]<=q[0]<r[0]+10]

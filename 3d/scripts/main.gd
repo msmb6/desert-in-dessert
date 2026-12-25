@@ -372,6 +372,54 @@ func _on_test_do(args: Array) -> void:
 			menu._import()
 			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(menu._w["code_msg"].text), true)
 		"exp": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(GameState.export_save()), true)
+		"camscan":     # 시험용: 바라보는 곳·방향·거리마다 카메라가 모래 속에 들어가는지 [본 수, 고치기 전 속, 고친 뒤 속]
+			var keep := [cam_target, cam_yaw, cam_dist]
+			var cnt := [0, 0, 0]
+			for tx in range(-12, 13, 3):
+				for tz in range(-12, 13, 3):
+					for d in [5.0, 6.5, 12.0, 20.0, 34.0]:
+						for y in 8:
+							cam_target = Vector3(tx, 0, tz)
+							cam_target.y = field.surface_height(cam_target) + 1.0
+							cam_yaw = TAU * y / 8.0
+							cam_dist = d
+							cnt[0] += 1
+							for w in 2:
+								var at := _cam_at(cam_pitch if w == 0 else _clear_pitch())
+								if field.contains(at) and field.surface_height(at) + 0.2 > at.y:
+									cnt[1 + w] += 1
+			cam_target = keep[0]
+			cam_yaw = keep[1]
+			cam_dist = keep[2]
+			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(cnt), true)
+		"sparkle":     # 디버그만: 반짝이를 바로 나오게 (take = 바로 줍기)
+			if GameState.debug:
+				if sparkle == null:
+					_spawn_sparkle()
+				if p.size() > 1 and sparkle:
+					_try_collect_sparkle(sparkle.position)
+		"chest":       # 디버그만: 안 연 보물상자 하나를 연 것으로
+			if GameState.debug:
+				for c3 in treasure.chests:
+					if int(c3["state"]) < 2:
+						c3["state"] = 2
+						if c3["node"]:
+							(c3["node"] as Node3D).queue_free()
+							c3["node"] = null
+						treasure.opened.emit(field.col_pos(int(c3["col"])), c3["rarity"])
+						break
+		"questto":     # 디버그만: 이 부탁이 지금 할 일이 되게 (앞의 것은 다 한 것으로) ddDo("questto:s1_gift")
+			if GameState.debug:
+				_quest_to(p[1])
+		"guideinfo":   # 시험용: 할 일 카드가 무엇을 가리키는지, 그 단추가 보이는지
+			var go := []
+			for b in hud.guide_sugg_btns:
+				if (b as Control).is_visible_in_tree():
+					var bc: Vector2 = get_viewport().get_screen_transform() * (b as Control).get_global_rect().get_center()
+					go.append([(b as Button).text, bc.x, bc.y])
+			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify({"title": hud.guide_title.text, "text": hud.guide_text.text, "target": hud.guide_target, "bar": hud.guide_bar.value if hud.guide_bar.visible else -1.0, "go": go,
+				"dock": hud.dock_rows.filter(func(r): return (r["row"] as Control).is_visible_in_tree()).map(func(r): return r["key"]), "hot": hud.hot_btns.keys().filter(func(k): return (hud.hot_btns[k] as Control).is_visible_in_tree()),
+				"ids": QUESTS.keys().map(func(k): return QUESTS[k].map(func(q): return [k, q["id"], q["text"], q["kind"], q.get("key", ""), q.get("target", "")]))}), true)
 		"notes":       # 시험용: 알림 기록 [뜬 때, 종류, 글, 실제로 보인 시간, 읽는 데 필요한 시간]
 			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(hud.note_log.map(func(r): return r.slice(0, 5))), true)
 		"note":        # 디버그만: 알림 띄우기 ddDo("note:띠:글") ddDo("note:알림:제목:글") ddDo("note:카드:제목:글")
@@ -480,7 +528,7 @@ func _on_test_info(_args: Array) -> void:
 		"prof": _prof_read(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks"), "sand": GameState.stat("sand"), "orders": GameState.stat("orders"), "ults": GameState.stat("ults"), "chests": GameState.stat("chests"), "sparkles": GameState.stat("sparkles"), "topics": GameState.topics},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
-		"prog": field.progress(), "bless": [GameState.blessing, GameState.blessing_left(), GameState.blessing_power], "mpref": [GameState.mach_pref, hud.machine.mode], "price": GameState.sand_price(), "unpaid": hud.machine.unpaid() if hud.machine.has_method("unpaid") else 0.0, "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "wins": _open_wins(), "intro": _intro_t, "hov": str(get_viewport().gui_get_hovered_control().get_path()) if get_viewport().gui_get_hovered_control() else "", "talkn": GameState.stat("talks"), "stuck": _stuck_cd, "snd": Sfx.counts, "photos": GameState.photo_count(), "cam": [cam_dist, cam_yaw, cam_target.x, cam_target.z, _follow], "mini": field.mini_pile, "lock": _suck_lock, "set": GameState.settings, "gal": GameState.gallery, "pearls": GameState.pearls, "cats": GameState.cat_bond, "catchat": GameState.cat_chat, "owned": GameState.owned_costumes, "achn": GameState.achieved.size(), "applied": [sun.shadow_enabled, DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN, Engine.max_fps, GameState.notation], "boot": GameState.boot_marks, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
+		"prog": field.progress(), "bless": [GameState.blessing, GameState.blessing_left(), GameState.blessing_power], "mpref": [GameState.mach_pref, hud.machine.mode], "price": GameState.sand_price(), "catoff": partners.filter(func(c): return c.visible).map(func(c): return snappedf(c.global_position.y - field.surface_height(c.global_position), 0.01)), "spk": GameState.sparkle_cd if sparkle == null else -1.0, "chests": treasure.remaining(), "unpaid": hud.machine.unpaid() if hud.machine.has_method("unpaid") else 0.0, "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "wins": _open_wins(), "intro": _intro_t, "hov": str(get_viewport().gui_get_hovered_control().get_path()) if get_viewport().gui_get_hovered_control() else "", "talkn": GameState.stat("talks"), "stuck": _stuck_cd, "snd": Sfx.counts, "photos": GameState.photo_count(), "cam": [cam_dist, cam_yaw, cam_target.x, cam_target.z, _follow], "mini": field.mini_pile, "lock": _suck_lock, "set": GameState.settings, "gal": GameState.gallery, "pearls": GameState.pearls, "cats": GameState.cat_bond, "catchat": GameState.cat_chat, "owned": GameState.owned_costumes, "achn": GameState.achieved.size(), "applied": [sun.shadow_enabled, DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN, Engine.max_fps, GameState.notation], "boot": GameState.boot_marks, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
 
 
@@ -2073,6 +2121,46 @@ func _quest_progress(q: Dictionary) -> float:
 		"skill": return 1.0 if G.skills.size() > 0 else 0.0
 		"ult": return 1.0 if G.equipped_ult != "" else 0.0
 	return 0.0
+
+## 시험용(디버그만): 앞의 부탁은 다 한 것으로, 이 부탁은 아직인 것으로
+func _quest_to(id: String) -> void:
+	var G := GameState
+	var past := true
+	G.total_sales = maxf(G.total_sales, 100.0)      # 처음 안내(할 일 1~4)는 마친 것으로
+	G.levels["shovel"] = maxi(1, G.level("shovel"))
+	for k in ["sand", "sacks"]:
+		G.stats[k] = maxf(G.stat(k), G.stat("q_from_" + k) + 1000.0)
+	for st in QUESTS:
+		for q in QUESTS[st]:
+			if q["id"] == id:
+				past = false
+			var k := String(q.get("key", ""))
+			G.stats.erase("q_" + String(q["id"]))
+			G.stats.erase("q_b_" + String(q["id"]))
+			if not past:
+				continue
+			G.stats["q_" + String(q["id"])] = 1.0
+			match String(q["kind"]):
+				"level": G.levels[k] = maxi(G.level(k), int(q["n"]))
+				"goods":
+					if k == "vacuum":
+						G.levels["vacuum"] = maxi(1, G.level("vacuum"))
+					else:
+						G.drill_unlocked = true
+				"build":
+					if not G.has_building(k):
+						G.goods.append("bp_" + k)
+						G.pads[G.first_empty_pad()]["type"] = k
+				"skill":
+					if not G.has_skill("compress"):
+						G.skills.append("compress")
+				"ult":
+					if not G.has_skill("ult_storm"):
+						G.skills.append("ult_storm")
+					G.equip_ult("ult_storm")
+	G.upgrades_changed.emit()
+	hud.refresh()
+
 
 func _complete_quest(q: Dictionary) -> void:
 	var G := GameState

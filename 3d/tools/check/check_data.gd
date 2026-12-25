@@ -90,6 +90,16 @@ func _ready() -> void:
 	for u in G.UPGRADE_ORDER:
 		if not G.UPGRADES.has(u): no("업그레이드 %s 없음" % u)
 
+	# 방금 한 말을 또 하지 않는지 (자동 작업 135·136)
+	for n in range(1, 13):
+		var words := range(n).map(func(k): return "말%d" % k)
+		var said := []
+		for k in 300:
+			said.append(G.fresh_pick(words, "검사%d" % n))
+			var near := mini(5, n - 1)
+			if said.slice(maxi(0, said.size() - 1 - near), said.size() - 1).has(said[-1]): no("말 고르기: %d개 중에서 최근 %d마디 안에 되풀이" % [n, near])
+		if n > 1 and words.any(func(w): return not said.has(w)): no("말 고르기: %d개 중 안 나오는 말" % n)
+
 	# 코드에 적힌 그림·소리 경로
 	var re := RegEx.create_from_string('"(res://[^"%]+\\.[a-z0-9]+)"')
 	for f in src:
