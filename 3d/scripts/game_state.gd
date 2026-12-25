@@ -1292,6 +1292,9 @@ func upgrade_preview(key: String) -> String:
 		cut = nxt.rfind(" ", cut - 1)
 	if cut > 0:
 		nxt = nxt.substr(cut + 1)
+	for unit in ["회", "줌", "m"]:      # 단위는 뒤에 한 번만: "한 삽에 10 → 12줌" (글씨를 키우면 오른쪽 칸에서 잘리던 것 — 자동 작업 122)
+		if cur.ends_with(unit) and nxt.ends_with(unit):
+			cur = cur.trim_suffix(unit)
 	# 레벨 단계가 다음 레벨이면 강조, 아니면 다음 목표를 짧게 (사고 싶은 이유가 숫자 말고도 보이게)
 	var ms := milestone_next(key)
 	if not ms.is_empty():
@@ -1316,7 +1319,7 @@ func _effect_value(key: String) -> String:
 		"kiln_speed": return "굽기 ×%.1f" % (1.0 + 0.3 * level("kiln_speed"))
 		"craft_speed": return "×%.1f" % (1.0 + 0.3 * level("craft_speed"))
 		"craft_price": return "×%.1f" % (1.0 + 0.2 * level("craft_price"))
-		"shovel": return "한 삽에 모래 %d줌" % shovel_hits()
+		"shovel": return "한 삽에 %d줌" % shovel_hits()
 	return ""
 
 

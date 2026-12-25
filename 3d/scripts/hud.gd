@@ -1867,7 +1867,7 @@ func _build_craft() -> void:
 			h.add_child(tv)
 			var nl := _label(Label.new(), 16)
 			tv.add_child(nl)
-			var dl := _label(Label.new(), 12, Color(0.8, 0.75, 0.65))
+			var dl := _label(Label.new(), 14, Color(0.8, 0.75, 0.65))
 			tv.add_child(dl)
 			var btn := Button.new()
 			btn.text = "만들기"
@@ -1911,7 +1911,7 @@ func _build_kiln() -> void:
 		h.add_child(tv)
 		var nl := _label(Label.new(), 16)
 		tv.add_child(nl)
-		var dl := _label(Label.new(), 12, Color(0.8, 0.75, 0.65))
+		var dl := _label(Label.new(), 14, Color(0.8, 0.75, 0.65))
 		tv.add_child(dl)
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(96, 40)
@@ -3193,7 +3193,7 @@ func _build_dock() -> void:
 		UISkin.outline(nm, 4)
 		nm.clip_text = true
 		tv.add_child(nm)
-		var ef := _label(Label.new(), 12, Color(0.75, 1.0, 0.65))
+		var ef := _label(Label.new(), 14, Color(0.75, 1.0, 0.65))
 		UISkin.outline(ef, 3)
 		ef.clip_text = true
 		tv.add_child(ef)
@@ -3310,10 +3310,12 @@ func _refresh_dock() -> void:
 		var can := GameState.can_buy(k)
 		var sell_buy := not can and _can_sell_buy(k)
 		if sell_buy:
-			eff = "누르면 포대를 팔아서 바로 사요"
+			eff = "포대를 팔아서 사기"
 		elif not can:
 			eff = _wait_hint(GameState.upgrade_cost(k))
-		(e["eff"] as Label).text = eff
+		if (e["eff"] as Label).text != eff:
+			(e["eff"] as Label).text = eff
+			UISkin.fit_line(e["eff"], 150.0)
 		var b: Button = e["btn"]
 		b.text = GameState.fmt(GameState.upgrade_cost(k))
 		b.disabled = not (can or sell_buy)

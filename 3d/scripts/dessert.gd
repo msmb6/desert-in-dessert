@@ -147,7 +147,7 @@ func _ready() -> void:
 		b.custom_minimum_size = Vector2(70, 34)
 		h.add_child(b)
 		gift_rows[id] = {"label": l, "btn": b}
-	var hint := _lab(Label.new(), 12, Color(0.55, 0.45, 0.45))
+	var hint := _lab(Label.new(), 14, Color(0.5, 0.4, 0.4))
 	hint.text = "선물은 용광로에서 포대로 구워요."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gift_panel.add_child(hint)

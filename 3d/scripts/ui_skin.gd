@@ -306,3 +306,12 @@ static func read_sec(text: String) -> float:
 	for i in text.length():
 		n += 1.0 if text.unicode_at(i) > 0x2e80 else 0.5
 	return 0.6 + n / 12.0
+
+
+## 한 줄짜리 칸: 보통은 14로, 글이 칸보다 길면 잘리는 대신 12까지만 줄임 (자동 작업 122)
+static func fit_line(l: Label, width: float) -> void:
+	var f := l.get_theme_font("font")
+	var fs := 14
+	while fs > 12 and f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > maxf(width, l.size.x):
+		fs -= 1
+	l.add_theme_font_size_override("font_size", fs)

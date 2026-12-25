@@ -141,7 +141,7 @@ func _draw() -> void:
 	if full and not pouring:
 		_center_text("가득! 누르기", mid, 15, Color(1, 0.75, 0.5))
 	elif r > 0.0 and r < 1.0 and hover and not pouring:
-		_center_text("눌러서 팔기", JAR.position.y + 14, 12, Color(1, 0.95, 0.85))
+		_center_text("눌러서 팔기", JAR.position.y + 15, 14, Color(1, 0.95, 0.85))
 
 
 func _center_text(t: String, y: float, fs: int, col: Color) -> void:
