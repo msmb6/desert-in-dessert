@@ -377,6 +377,7 @@ func _on_test_do(args: Array) -> void:
 					var c2: Vector2 = get_viewport().get_screen_transform() * ((q as Control).get_global_rect().get_center())
 					out.append([c2.x, c2.y, (q as ScrollContainer).scroll_vertical])
 			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(out), true)
+		"achlist": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify([GameState.achieved, GameState.claimed, GameState.stats]), true)     # 딴 업적·기록 (업적을 다 딸 수 있는지 확인용)
 		"codetext": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(menu._w["code"].text), true)     # 저장 코드 칸의 글 (붙여 넣기 시험)
 		"ptlog": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(get_node("Playtest").report() if has_node("Playtest") else "없음"), true)
 		"pause": menu.open_pause()
