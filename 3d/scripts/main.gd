@@ -804,9 +804,33 @@ func _update_intro(delta: float) -> void:
 	_place_camera()
 
 
+var _cam_lift := 0.0      # 모래벽에 막혀 더 위에서 내려다보는 각도
+
+## 바라보는 점에서 이 각도로 뒤로 물러난 자리
+func _cam_at(pitch: float, k := 1.0) -> Vector3:
+	return cam_target + Vector3(sin(cam_yaw) * cos(pitch), sin(pitch), cos(cam_yaw) * cos(pitch)) * cam_dist * k
+
+
+## 카메라가 모래 속에 들어가지 않고 앞도 트이는 가장 낮은 각도 (가까이서 구덩이나 비탈 쪽을 보면 갈색만 보이던 것 — 자동 작업 133)
+func _clear_pitch() -> float:
+	var pitch := cam_pitch
+	while pitch < deg_to_rad(82.0):
+		var ok := true
+		for k in [0.45, 0.6, 0.75, 0.9, 1.0]:
+			var at := _cam_at(pitch, k)
+			if field.contains(at) and field.surface_height(at) + 0.5 > at.y:
+				ok = false
+				break
+		if ok:
+			break
+		pitch += deg_to_rad(3.0)
+	return pitch
+
+
 func _place_camera() -> void:
-	var dir := Vector3(sin(cam_yaw) * cos(cam_pitch), sin(cam_pitch), cos(cam_yaw) * cos(cam_pitch))
-	camera.position = cam_target + dir * cam_dist
+	var want := _clear_pitch() - cam_pitch
+	_cam_lift = lerpf(_cam_lift, want, clampf(get_process_delta_time() * (14.0 if want > _cam_lift else 3.0), 0.0, 1.0))
+	camera.position = _cam_at(cam_pitch + _cam_lift)
 	camera.look_at(cam_target, Vector3.UP)
 
 
