@@ -2183,6 +2183,20 @@ func run_stat(k: String) -> float:
 	return stat(k) - stat("q_from_" + k)
 
 
+var _said := {}      # 묶음마다 최근에 한 말
+
+## 여러 말 가운데 하나를 고르되, 같은 묶음에서 최근에 한 말(keep마디)은 뺌 — 방금 한 말을 또 하던 것 (자동 작업 135·136)
+func fresh_pick(arr: Array, who: String, keep := 5) -> Variant:
+	var past: Array = _said.get(who, [])
+	var left := arr.filter(func(e): return not past.has(e))
+	var e = (left if not left.is_empty() else arr).pick_random()
+	past.append(e)
+	while past.size() > mini(keep, arr.size() - 1):
+		past.pop_front()
+	_said[who] = past
+	return e
+
+
 func reset_all() -> void:
 	money = 0.0
 	total_sales = 0.0
