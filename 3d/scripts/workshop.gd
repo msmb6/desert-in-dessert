@@ -59,7 +59,8 @@ func _mat_unique(c: Color, rough := 0.85, metal := 0.0) -> StandardMaterial3D:
 	return m
 
 
-const TAIL := Vector3(0.294, 1.64, -0.566)      # 사자상 꼬리 끝
+const LION_TOP := 0.86       # 사자 제단 돌 단의 윗면
+const LION_FOOT := 0.497     # 사자상 모델에서 발바닥 높이 (tools/paint_models.py)
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -143,11 +144,20 @@ func _ai_model(parent: Node3D, path: String, scl: float, yaw: float, pos: Vector
 	m.rotation_degrees = Vector3(0, yaw, 0)
 	m.position = pos
 	parent.add_child(m)
-	var sm := StandardMaterial3D.new()
-	sm.vertex_color_use_as_albedo = true
-	sm.roughness = 0.9
-	_override_mat(m, sm)
+	_override_mat(m, _facet())
 	return true
+
+
+## 정점 색 + 각진 면. 매끈하게 칠하면 녹은 버터처럼 보여서, 다른 소품(야자수·바위)처럼 면이 또렷하게 (12/26)
+var _facet_mat: ShaderMaterial = null
+
+func _facet() -> ShaderMaterial:
+	if _facet_mat == null:
+		var sh := Shader.new()
+		sh.code = "shader_type spatial;\nvoid fragment(){ ALBEDO = COLOR.rgb; ROUGHNESS = 0.7; vec3 n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX))); NORMAL = dot(n, VERTEX) > 0.0 ? -n : n; }"
+		_facet_mat = ShaderMaterial.new()
+		_facet_mat.shader = sh
+	return _facet_mat
 
 
 const SACK_MODEL := "res://assets/models/sack_ai.glb"
@@ -599,7 +609,7 @@ func _ready() -> void:
 		# 사자 제단 (세크메트): 돌 단 + 붉은 천 + 금빛 사자 머리 + 불꽃 그릇 둘
 		var ln := Node3D.new()
 		pad.add_child(ln)
-		if not _ai_model(ln, "res://assets/models/lion_ai.glb", 1.9, 90.0, Vector3(0, 0.12, 0)):   # 12/17 ComfyUI 3D (금빛 사자상)
+		if not _ai_model(ln, "res://assets/models/lion_ai.glb", 2.35, 90.0, Vector3(0, LION_TOP - LION_FOOT * 2.35, -0.1)):   # 12/17 ComfyUI 3D (금빛 사자상)
 			_box(ln, Vector3(1.8, 0.4, 1.4), Vector3(0, 0.32, 0), stone)
 			_box(ln, Vector3(1.3, 0.35, 1.0), Vector3(0, 0.7, 0), stone)
 			_box(ln, Vector3(1.32, 0.05, 0.5), Vector3(0, 0.9, 0.3), _mat(Color(0.75, 0.12, 0.15), 0.8))
@@ -629,27 +639,23 @@ func _ready() -> void:
 				flame_m.emission_energy_multiplier = 2.0
 				flame_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 				_cyl(ln, 0.0, 0.12, 0.3, Vector3(x, 1.27, 0.45), flame_m)
-		if ln.get_child_count() == 1:     # 사자상(AI 모델)만 있으면 양옆에 불꽃 그릇을 더함
-			var fl := StandardMaterial3D.new()
-			fl.albedo_color = Color(1, 0.55, 0.15)
-			fl.emission_enabled = true
-			fl.emission = Color(1, 0.45, 0.1)
-			fl.emission_energy_multiplier = 2.0
-			fl.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			for x in [-0.95, 0.95]:
-				_cyl(ln, 0.05, 0.07, 0.55, Vector3(x, 0.4, 0.55), _mat(Color(0.35, 0.3, 0.26), 0.6, 0.5))
-				_cyl(ln, 0.17, 0.1, 0.14, Vector3(x, 0.72, 0.55), _mat(Color(0.95, 0.75, 0.25), 0.3, 0.7))
-				_cyl(ln, 0.0, 0.11, 0.28, Vector3(x, 0.92, 0.55), fl)
-			# AI 모델 받침이 울퉁불퉁해 외곽선이 까만 얼룩으로 비침 → 반듯한 돌 단으로 감쌈 (12/23)
-			var base_m := _mat(Color(0.6, 0.47, 0.33), 0.95)
-			_box(ln, Vector3(1.62, 0.16, 1.62), Vector3(0, 0.16, 0), base_m)
-			_box(ln, Vector3(1.4, 0.4, 1.4), Vector3(0, 0.42, 0), base_m)
-			_box(ln, Vector3(1.46, 0.07, 1.46), Vector3(0, 0.6, 0), _mat(Color(0.72, 0.5, 0.16), 0.8))
-			_box(ln, Vector3(0.46, 0.4, 0.03), Vector3(0, 0.4, 0.71), _mat(Color(0.55, 0.12, 0.13), 0.8))
-			# 꼬리 끝 털도 모델이 깨져 까만 조각으로 보임 → 불꽃 모양 털뭉치로 덮음
-			var tuft := _mat(Color(0.62, 0.3, 0.1), 0.9)
-			_cyl(ln, 0.0, 0.18, 0.36, TAIL + Vector3(0, 0.1, 0), tuft)
-			_cyl(ln, 0.18, 0.05, 0.22, TAIL + Vector3(0, -0.19, 0), tuft)
+		if ln.get_child_count() == 1:     # 사자상(AI 모델)만 있음 → 반듯한 돌 단·붉은 천·불꽃 그릇 (12/26 다시)
+			var sand_a := _mat(Color(0.80, 0.64, 0.43), 0.95)
+			var sand_b := _mat(Color(0.70, 0.54, 0.36), 0.95)
+			var trim := _mat(Color(0.86, 0.58, 0.18), 0.7)
+			var cloth := _mat(Color(0.68, 0.13, 0.13), 0.9)
+			_box(ln, Vector3(1.5, 0.14, 1.62), Vector3(0, 0.19, 0), sand_b)
+			_box(ln, Vector3(1.24, 0.12, 1.42), Vector3(0, 0.32, 0), sand_a)
+			_box(ln, Vector3(0.96, 0.4, 1.16), Vector3(0, 0.57, 0), sand_b)
+			_box(ln, Vector3(1.02, 0.05, 1.22), Vector3(0, 0.755, 0), trim)
+			_box(ln, Vector3(1.10, 0.08, 1.30), Vector3(0, LION_TOP - 0.04, 0), sand_a)
+			_box(ln, Vector3(0.5, 0.02, 1.32), Vector3(0, LION_TOP + 0.005, 0), cloth)
+			_box(ln, Vector3(0.5, 0.42, 0.03), Vector3(0, LION_TOP - 0.2, 0.66), cloth)
+			_box(ln, Vector3(0.5, 0.05, 0.036), Vector3(0, LION_TOP - 0.39, 0.66), trim)
+			for x: float in [-0.74, 0.74]:
+				_cyl(ln, 0.05, 0.08, 0.5, Vector3(x, 0.37, 0.62), sand_b)
+				_cyl(ln, 0.17, 0.09, 0.13, Vector3(x, 0.68, 0.62), trim)
+				Flame.fire(ln, Vector3(x, 0.72, 0.62), 0.42, 3)
 		ln.visible = false
 		pad_lion.append(ln)
 
