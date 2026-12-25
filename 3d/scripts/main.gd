@@ -2044,6 +2044,8 @@ func _complete_quest(q: Dictionary) -> void:
 	G.add_money(reward)
 	var nxt := _current_quest()
 	var done_line := "이제 피라미드를 끝까지 무너뜨려요!" if field.is_final else "이제 산 가운데를 파서 제단까지! (제단을 깨우면 장비 한계가 풀려요)"
+	if field.needle_col >= 0 and field.top[field.needle_col] <= 0:      # 제단을 먼저 찾아 둔 채 마지막 부탁을 끝냄 → 더 팔 것이 없음 (자동 작업 147)
+		done_line = "찾아 둔 제단이 깨어나요!"
 	var line := "다음 부탁: " + String(nxt["text"]) if not nxt.is_empty() else done_line
 	hud.show_quest_card(UISkin.icon(String(q["icon"])), reward, line)
 	hud.coin_fly(Vector2(160, 190), 8)
