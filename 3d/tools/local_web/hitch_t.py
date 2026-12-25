@@ -2,7 +2,7 @@
 import sys,time; sys.path.insert(0,'/tmp/gd'); from run import *
 async def main():
     async with async_playwright() as p:
-        serve(sys.argv[1],int(sys.argv[2])); b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']); pg=await b.new_page(viewport={'width':160,'height':90}); do=lambda c:pg.evaluate("c=>ddDo(c)",c)
+        serve(sys.argv[1],int(sys.argv[2]),fast=False); b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']); pg=await b.new_page(viewport={'width':160,'height':90}); do=lambda c:pg.evaluate("c=>ddDo(c)",c)
         await pg.add_init_script("window.__g=[];const R=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>R(t=>{const a=performance.now();f(t);__g.push(Math.round(performance.now()-a))})")
         await pg.goto(f'http://127.0.0.1:{sys.argv[2]}/index.html?debug')
         for _ in range(120):

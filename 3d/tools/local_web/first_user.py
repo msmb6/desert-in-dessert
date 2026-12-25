@@ -3,7 +3,7 @@ from PIL import Image
 fs=[]
 async def main():
     async with async_playwright() as p:
-        serve('webJ',int(sys.argv[1])); b=await p.chromium.launch(args=['--mute-audio']); pg=await b.new_page(viewport={'width':1280,'height':720}); 
+        serve('webJ',int(sys.argv[1]),fast=False); b=await p.chromium.launch(args=['--mute-audio']); pg=await b.new_page(viewport={'width':1280,'height':720}); 
         await pg.goto(f'http://127.0.0.1:{sys.argv[1]}/index.html?trial&reset')
         for _ in range(90):
             if await pg.evaluate("typeof window.ddDo==='function'&&!document.getElementById('status')"): break

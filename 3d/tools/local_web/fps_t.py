@@ -2,7 +2,7 @@
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 async def main():
     async with async_playwright() as p:
-        b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),w=160,h=90); do=lambda c:pg.evaluate("c=>ddDo(c)",c)
+        b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),w=160,h=90,fast=False); do=lambda c:pg.evaluate("c=>ddDo(c)",c)
         await do('ok'); await do('goods:vacuum'); await do('lv:bin:16'); await do('tool:vacuum'); r=[]
         for sp in (1,2,4):
             await do('machine'); await asyncio.sleep(2)

@@ -3,7 +3,7 @@ import asyncio,sys; sys.path.insert(0,'/tmp/gd'); from run import *
 shots=[]
 async def main():
     async with async_playwright() as p:
-        b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),w=1280,h=720)
+        b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),w=1280,h=720,fast=False)
         for s in sys.argv[3].split(';;'):
             s=s.strip()
             if s.startswith('@'): shots.append(s[1:]); await pg.screenshot(path=f'/tmp/gd/{s[1:]}.png')

@@ -18,7 +18,7 @@ E1=[('처음 화면',[]),('도움말',['help']),('포대 창',['win:sacks']),('�
 E2=[('늦은 화면',[]),('상점',['win:merchant']),('용광로',['win:kiln']),('작업대',['win:workbench']),('포대 창',['win:sacks']),('건설',['win:build']),('스킬트리',['build:research','tree']),('업적',['ach']),('도감',['ach','achtab:dex']),('옷장',['ach','achtab:wardrobe']),('통계',['ach','achtab:stats']),('네페르',['talk:nefer']),('네페르+이벤트',['talk:nefer','devents']),('네페르+선물',['talk:nefer','dgifts']),('세크메트',['talk:sekhmet']),('갤러리',['gal0']),('다녀오셨어요',['welcome']),('회차',['loopcard:gold']),('메뉴',['pause'])]
 async def main():
     async with async_playwright() as p:
-        serve(sys.argv[1],int(sys.argv[2])); PICK=sys.argv[4:]; b=await p.chromium.launch(args=['--mute-audio']); pg=await b.new_page(viewport={'width':1280,'height':720}); do=lambda c:pg.evaluate("c=>ddDo(c)",c); Z=asyncio.sleep; tot={}
+        serve(sys.argv[1],int(sys.argv[2]),fast=False); PICK=sys.argv[4:]; b=await p.chromium.launch(args=['--mute-audio']); pg=await b.new_page(viewport={'width':1280,'height':720}); do=lambda c:pg.evaluate("c=>ddDo(c)",c); Z=asyncio.sleep; tot={}
         async def audit(name):
             await pg.evaluate("ddDo('uiaudit')"); A=json.loads(json.dumps(await pg.evaluate("ddOut"))); im=Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); im.save(f'/tmp/ui_{name}.png'); seen=set(); out=[]
             for a in A:

@@ -1,11 +1,17 @@
-import asyncio,sys,json,http.server,threading,functools
+import asyncio,sys,os,json,http.server,threading,functools
 from playwright.async_api import async_playwright
-def serve(d,port):
+FAST=True      # 3D만 거칠게 그려 두 배 넘게 빨리 (글자·창은 그대로). 화면을 눈으로 볼 시험은 import한 뒤 run.FAST=False 대신 serve(…,fast=False)
+def serve(d,port,fast=None):
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(self,*a): pass
+        def do_GET(self):
+            if (FAST if fast is None else fast) and self.path.split('?')[0].endswith('/index.html'):
+                t=open(os.path.join(d,'index.html'),'rb').read().replace(b'<head>',b'<head><script>window.ddFast=1</script>',1)
+                self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Content-Length',str(len(t))); self.end_headers(); self.wfile.write(t)
+            else: super().do_GET()
     s=http.server.ThreadingHTTPServer(('127.0.0.1',port),functools.partial(H,directory=d)); threading.Thread(target=s.serve_forever,daemon=True).start(); return s
-async def boot(p,d,port,q='?debug',w=640,h=360):
-    serve(d,port); b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required','--mute-audio']); pg=await b.new_page(viewport={'width':w,'height':h})
+async def boot(p,d,port,q='?debug',w=640,h=360,fast=None):
+    serve(d,port,fast); b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required','--mute-audio']); pg=await b.new_page(viewport={'width':w,'height':h})
     pg.logs=[]; pg.on('console',lambda m:pg.logs.append(m.text[:300])); pg.on('pageerror',lambda e:pg.logs.append('PE '+str(e)[:300]))
     await pg.goto(f'http://127.0.0.1:{port}/index.html{q}'); 
     for _ in range(120):

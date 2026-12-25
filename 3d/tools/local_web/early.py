@@ -2,7 +2,7 @@
 import asyncio,sys; sys.path.insert(0,'/tmp/gd'); from run import *
 async def main():
     async with async_playwright() as p:
-        b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),q='?trial&reset',w=1280,h=720)
+        b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),q='?trial&reset',w=1280,h=720,fast=False)
         await pg.evaluate("ddSpeed(6);ddHold(true)"); last='';n=0;t=0
         while t<150 and n<12:
             i=await info(pg); g=i['guide']; t+=1

@@ -4,7 +4,7 @@ if len(sys.argv)>3: ACT=sys.argv[3].split(',')
 else: ACT=['win:merchant','closewin','win:build:4','closewin','win:kiln:2','closewin','win:workbench','closewin','tree','tree','ach','achtab:dex','achtab:clothes','achtab:stats','ach','gal:네페르','close','gal:고양이들','close','talk:nefer','close','talk:sekhmet','close','machine','comic:ev_all_1','skip','help','ok','pause','k','event','skip','close','stage:3','skip','stage:4','skip','ok']
 async def main():
     async with async_playwright() as p:
-        b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),w=320,h=180)
+        b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),w=320,h=180,fast=False)
         await pg.evaluate("ddDo('ok');ddDo('allgoods');window.__f=[];(()=>{let l=performance.now();const g=()=>{const n=performance.now();__f.push(n-l);l=n;requestAnimationFrame(g)};requestAnimationFrame(g)})();0"); await asyncio.sleep(3)
         for t in('research','priest','kiln','lion'): await pg.evaluate("c=>ddDo(c)",'build:'+t); await asyncio.sleep(.5); await pg.evaluate("ddDo('skip')"); await pg.evaluate("ddDo('ok')")
         await asyncio.sleep(3); r=[]

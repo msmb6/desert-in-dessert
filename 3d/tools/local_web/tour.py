@@ -2,7 +2,7 @@ import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 from PIL import Image
 async def main():
     async with async_playwright() as p:
-        serve(sys.argv[1],int(sys.argv[2])); b=await p.chromium.launch(args=['--mute-audio','--autoplay-policy=no-user-gesture-required']); pg=await b.new_page(viewport={'width':1280,'height':720}); 
+        serve(sys.argv[1],int(sys.argv[2]),fast=False); b=await p.chromium.launch(args=['--mute-audio','--autoplay-policy=no-user-gesture-required']); pg=await b.new_page(viewport={'width':1280,'height':720}); 
         await pg.goto(f'http://127.0.0.1:{sys.argv[2]}/index.html?{sys.argv[3]}')
         for _ in range(90):
             if await pg.evaluate("typeof window.ddDo==='function'&&!document.getElementById('status')"): break

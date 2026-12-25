@@ -79,6 +79,14 @@ var _test_t := 0.0
 var _test_aim := 1.0
 var _test_cb: JavaScriptObject
 
+## 시험용: 시험 서버(tools/local_web/run.py)가 window.ddFast를 넣어 주면 3D만 거칠게, 그림자는 코앞만 그려서 시험을 빨리 끝냄 (?debug·?trial에서만 — 자동 작업 142)
+func _fast_if_asked() -> void:
+	if (GameState.debug or GameState.trial) and OS.has_feature("web") and bool(JavaScriptBridge.eval("!!window.ddFast", true)):
+		get_viewport().scaling_3d_scale = 0.25
+		sun.directional_shadow_max_distance = 0.5
+		RenderingServer.directional_shadow_atlas_set_size(256, true)
+
+
 func _setup_test_hook() -> void:
 	if not ((GameState.trial or GameState.debug) and OS.has_feature("web")):
 		return
@@ -420,6 +428,8 @@ func _on_test_do(args: Array) -> void:
 			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify({"title": hud.guide_title.text, "text": hud.guide_text.text, "target": hud.guide_target, "bar": hud.guide_bar.value if hud.guide_bar.visible else -1.0, "go": go,
 				"dock": hud.dock_rows.filter(func(r): return (r["row"] as Control).is_visible_in_tree()).map(func(r): return r["key"]), "hot": hud.hot_btns.keys().filter(func(k): return (hud.hot_btns[k] as Control).is_visible_in_tree()),
 				"ids": QUESTS.keys().map(func(k): return QUESTS[k].map(func(q): return [k, q["id"], q["text"], q["kind"], q.get("key", ""), q.get("target", "")]))}), true)
+		"dockinfo":    # 시험용: 오른쪽 칸 줄마다 [이름, 효과 글, 못 사는지]
+			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(hud.dock_rows.filter(func(r): return String(r["key"]) != "").map(func(r): return [r["key"], (r["eff"] as Label).text, (r["btn"] as Button).disabled])), true)
 		"notes":       # 시험용: 알림 기록 [뜬 때, 종류, 글, 실제로 보인 시간, 읽는 데 필요한 시간]
 			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(hud.note_log.map(func(r): return r.slice(0, 5))), true)
 		"note":        # 디버그만: 알림 띄우기 ddDo("note:띠:글") ddDo("note:알림:제목:글") ddDo("note:카드:제목:글")
@@ -581,6 +591,7 @@ func _ready() -> void:
 	_setup_test_hook()
 	_tell_web_ready.call_deferred()
 	_build_world()
+	_fast_if_asked()
 	GameState.mark("세계")
 	add_child(field)
 	add_child(altar)
