@@ -11,11 +11,12 @@ async def main():
             await asyncio.sleep(.5)
         do=lambda c:pg.evaluate("c=>ddDo(c)",c)
         await do('start'); await asyncio.sleep(3); await do('skip'); await do('ok'); await do('goods:vacuum'); await do('lv:bin:8'); await do('lv:pour:6'); await do('tool:vacuum')
-        await asyncio.sleep(1); T=float(sys.argv[3]); v=[]; t0=asyncio.get_event_loop().time(); i0=await info(pg); hold=False; top=[]
+        await asyncio.sleep(1); T=float(sys.argv[3]); v=[]; t0=asyncio.get_event_loop().time(); i0=await info(pg); hold=False; top=[]; k=-1
         while (t:=asyncio.get_event_loop().time()-t0)<T:
             ph=t%40; w=ph<26
             if w!=hold: await pg.evaluate(f"ddHold({'true' if w else 'false'})"); hold=w; 
             if 27<ph<28: await do('fillbin'); await do('machine')
+            if 29<ph<29.5 and k!=int(t//40): k=int(t//40); [await do(c) for c in ('sparkle:take','chest','note:알림:업적 달성!:겹치는 소리','petcat:0:15','ultnow')]      # 붓는 소리·동전·음악 위에 축하 소리 여러 개를 한꺼번에 (자동 작업 138)
             s,q=await pg.evaluate('__l()'); L=-0.691+10*math.log10(s+1e-12); v.append((s,L)); top.append((q,round(t),'파기' if ph<26 else '붓기')); await asyncio.sleep(.37)
         g=[s for s,l in v if l>-70]; m=-0.691+10*math.log10(sum(g)/len(g)); g=[s for s,l in v if l>m-10]; m=-0.691+10*math.log10(sum(g)/len(g))
         i=await info(pg); d={k:i['snd'].get(k,0)-i0['snd'].get(k,0) for k in i.get('snd',{})}; mn=(i['play']-i0['play'])/60

@@ -1,4 +1,4 @@
-"""마구 누르기: 아무 데나 누르고 아무 글쇠나 눌러서 오류·멈춤·이상한 값을 찾음. python3 fuzz.py <빌드> <포트> <분> <씨앗> [산 1~4 | rest | late]"""
+"""마구 누르기: 아무 데나 누르고 아무 글쇠나 눌러서 오류·멈춤·이상한 값을 찾음. python3 fuzz.py <빌드> <포트> <분> <씨앗> [산 1~4 | rest | late | late200]"""
 import sys,random,time,math; sys.path.insert(0,'/tmp/gd'); from run import *
 B,PORT,MIN,SEED=sys.argv[1],int(sys.argv[2]),float(sys.argv[3]),int(sys.argv[4]); ST=sys.argv[5] if len(sys.argv)>5 else '1'
 R=random.Random(SEED); LOG=[]
@@ -15,7 +15,7 @@ async def main():
             await Z(1.5); await do('start'); await Z(2)
         await up(); await do('skip'); await do('ok'); await Z(1)
         if ST in '234': await do('stage:'+ST); await Z(2)
-        if ST=='late': await do('late:9'); await Z(1)
+        if ST.startswith('late'): await do('late:'+(ST[4:] or '9')); await Z(1)
         if ST=='rest': await do('stage:4'); await Z(2); await do('skip'); await do('rest'); await Z(1)
         for c in('skip','skip','ok'): await do(c); await Z(.6)
         await do('hearts:3') if ST!='1' else None

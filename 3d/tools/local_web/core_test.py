@@ -31,7 +31,7 @@ async def main():
         await do('stage:4'); await Z(4)
         for _ in range(3): await do('skip'); await do('ok'); await Z(.7)
         i=await I(); chk('4장 피라미드',i['stage']==4 and len(i['pyr'])>0,i['pyr']); await do('pyrwin')
-        r,i=await until(lambda i:i['prog']>=1 or i['loop']>1,60); 
+        r,i=await until(lambda i:i['prog']>=1 or i['loop']>1,60); r=i['loop']>1
         for _ in range(60):
             if r: break
             await do('skip'); await do('first'); await do('next'); await Z(1); i=await I(); r=i['loop']>1

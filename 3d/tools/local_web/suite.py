@@ -1,18 +1,24 @@
 """전체 시험 한 벌: python3 suite.py <빌드 폴더> <포트> [이름 일부 ...]   (오류까지 보려면 buildD.sh 로 만든 디버그 빌드로)
 시험 파일마다 '# 전체 시험: 이름 | 인자' 줄이 있으면 여기서 찾아 돌림 → 새 시험을 넣을 때 이 파일을 안 고쳐도 됨 (항목끼리 안 겹쳐 하나만 되돌리기 쉬움)
 이름을 주면 그것만: python3 suite.py /tmp/gd/webF 12000 저장 한글"""
-import subprocess,sys,time,os,glob,re
-B,port,pick=sys.argv[1],int(sys.argv[2]),sys.argv[3:]; H=os.path.dirname(os.path.abspath(__file__)); res=[]; T=[]
+import subprocess,sys,time,os,glob,re,concurrent.futures
+B,port,pick=sys.argv[1],int(sys.argv[2]),sys.argv[3:]; H=os.path.dirname(os.path.abspath(__file__)); T=[]
 CK=[os.path.join(H,'../check/run.sh'),'/home/claude/repo/3d/tools/check/run.sh']; T.append(('데이터 검사',['bash',[c for c in CK if os.path.exists(c)][0]]))
 for f in sorted(glob.glob(os.path.join(H,'*.py'))):
     if f.endswith('suite.py'): continue
     for m in re.finditer(r'^# 전체 시험: ([^|\n]+)(?:\|(.*))?$',open(f).read(),re.M): T.append((m[1].strip(),[os.path.basename(f),*(m[2] or '').split()]))
 if pick: T=[t for t in T if any(q in t[0] for q in pick)]
-for k,(n,cmd) in enumerate(T):
-    c=cmd if cmd[0]=='bash' else [sys.executable,os.path.join(H,cmd[0]),B,str(port+k),*cmd[1:]]
-    t=time.time(); r=subprocess.run(c,capture_output=True,text=True,timeout=900); out=r.stdout+r.stderr
-    last=[l for l in out.split('\n') if l.startswith('결과')]
-    good=r.returncode==0 and '실패 ' not in out and 'Traceback' not in out and 'SCRIPT ERROR' not in out
-    res.append((good,n)); print('통과' if good else '실패',n,'%d초'%(time.time()-t),last[-1] if last else '',flush=True)
-    if not good: print(out[-1500:],flush=True)
-print('전체',sum(g for g,_ in res),'/',len(res),*[n for g,n in res if not g]); sys.exit(0 if all(g for g,_ in res) else 1)
+def one(k,n,cmd,again=False):
+    c=cmd if cmd[0]=='bash' else [sys.executable,os.path.join(H,cmd[0]),B,str(port+k+(500 if again else 0)),*cmd[1:]]
+    t=time.time()
+    try: r=subprocess.run(c,capture_output=True,text=True,timeout=900); out=r.stdout+r.stderr; code=r.returncode
+    except subprocess.TimeoutExpired: out='시간 넘김 (900초)'; code=1
+    last=[l for l in out.split('\n') if l.startswith('결과')]; good=code==0 and '실패 ' not in out and 'Traceback' not in out and 'SCRIPT ERROR' not in out
+    print('통과' if good else '실패',n,'%d초'%(time.time()-t),last[-1] if last else '','(혼자 다시)' if again else '',flush=True)
+    if not good and (again or JOBS==1): print(out[-1500:],flush=True)
+    return good
+# 둘씩 함께 돌림(JOBS=1이면 하나씩). 느려져서 실패했을 수 있으니 실패한 것은 끝난 뒤 혼자 한 번 더 (자동 작업 142)
+JOBS=int(os.environ.get('JOBS','2')); t0=time.time()
+with concurrent.futures.ThreadPoolExecutor(JOBS) as ex: res=list(ex.map(lambda a:(one(a[0],*a[1]),a[1][0],a[0]),enumerate(T)))
+if JOBS>1: res=[(g or one(k,n,T[k][1],True),n,k) for g,n,k in res]
+print('전체',sum(g for g,*_ in res),'/',len(res),'%.0f분'%((time.time()-t0)/60),*[n for g,n,_ in res if not g]); sys.exit(0 if all(g for g,*_ in res) else 1)
