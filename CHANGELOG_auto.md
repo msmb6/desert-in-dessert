@@ -563,3 +563,8 @@
 - 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh
 - 확인: 고치기 전 재현, 새 시험 clock_t.py 2/2, 전체 시험 30/30
 - 되돌리기: `git revert 4f3a8b9`
+
+## 112. 노트북 터치패드로 살짝 밀어도 끝까지 확대되지 않게
+- 바꾼 파일: 3d/web/shell.html, 3d/tools/patch_web.sh, 3d/scripts/main.gd(시험용)
+- 확인: 고치기 전 재현, 새 시험 pad_t.py 12/12, 전체 시험 31개 중 30개 + 기준 값을 바로잡은 pad_t.py 3번 통과
+- 되돌리기: `git revert 3682e1c`

@@ -11,7 +11,7 @@ async def main():
             await pg.evaluate("ddDo('cam:0:0:20:0')"); await Z(.4); await pg.evaluate(W,[320,230,n,dy,dx,mode,ctrl]); await Z(.8); return (await info(pg))['cam'][0]
         a=await zoom(1,100); chk('마우스 휠 한 칸(크롬 100)',abs(a-22)<.05,a); a=await zoom(1,-100); chk('반대로 한 칸',abs(a-18)<.05,a)
         a=await zoom(1,120); chk('휠 한 칸(120)',abs(a-22)<.05,a); a=await zoom(1,3,mode=1); chk('파이어폭스 휠 한 칸(3줄)',abs(a-22)<.05,a); a=await zoom(3,100); chk('세 칸',abs(a-26.62)<.1,a)
-        a=await zoom(40,4); chk('터치패드로 살짝 밀기(4×40=160)는 끝까지 안 감',21.5<a<27,a); a=await zoom(40,-4); chk('반대로',15<a<18.5,a)
+        a=await zoom(40,4); chk('터치패드로 살짝 밀기(4×40=160)는 끝까지 안 감',21.5<a<27,a); a=await zoom(40,-4); chk('반대로 (세 칸 = 14.58까지)',14.5<a<18.5,a)
         a=await zoom(3,2); chk('아주 살짝은 거의 그대로',abs(a-20)<2.1,a); a=await zoom(20,0,dx=5); chk('옆으로 밀기는 확대 안 함',abs(a-20)<.05,a)
         a=await zoom(20,-3,ctrl=True); chk('두 손가락 벌리기(ctrl+휠)는 확대',10<a<19.9,a)
         # 창 목록도: 상점 창 위에서
