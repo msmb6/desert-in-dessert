@@ -2000,6 +2000,7 @@ func save_now() -> void:
 		"ult_gauge": ult_gauge,
 		"last_seen": Time.get_unix_time_from_system(),
 		"dex": dex,
+		"bless": [blessing, blessing_power, blessing_left()],
 	}
 	_keep_backup()
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2152,6 +2153,11 @@ func load_game() -> void:
 	ult_gauge = clampf(float(data.get("ult_gauge", 0.0)), 0.0, 1.0)
 	last_seen = float(data.get("last_seen", 0.0))
 	dex = data.get("dex", {})
+	var bl = data.get("bless", [])      # 축복을 받은 채 새로고침하면 남은 시간이 사라지던 것 (자동 작업 116)
+	if typeof(bl) == TYPE_ARRAY and bl.size() == 3 and String(bl[0]) in ["nefer", "sekhmet"]:
+		blessing = String(bl[0])
+		blessing_power = clampf(float(bl[1]), 0.0, 1.0)
+		blessing_until = _now() + clampf(float(bl[2]), 0.0, BLESS_TIME)
 
 
 ## '처음부터' 뒤로 이번 판에서 센 양 (모래·포대)
@@ -2173,6 +2179,7 @@ func reset_all() -> void:
 	drill_unlocked = false
 	haggle_until = 0.0
 	haggle_ready_at = 0.0
+	blessing = ""
 	unpaid = Callable()      # 지난 판의 기계에 남은 동전이 새 판에 더해지지 않게
 	bin = 0.0
 	sack_fill = 0.0
