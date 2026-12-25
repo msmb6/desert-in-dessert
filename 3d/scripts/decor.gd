@@ -60,7 +60,7 @@ func _ready() -> void:
 		inst.position = p[1]
 		inst.scale = Vector3.ONE * float(p[2])
 		inst.rotation_degrees.y = float(p[3])
-		_tone(inst)
+		_tone(inst, OWN.get(p[0], {}))
 		add_child(inst)
 		# 일부 모델(formation_rock·ship_wreck 등)은 원점에서 멀리 떨어진 곳에 메시가 있어서, 돌리면 엉뚱한 곳에 섬
 		# → formation_rock 하나가 모래밭 앞(-7, 11)에 서서 '모래 기둥'처럼 보였음 (12/18). 메시 가운데를 지정 위치로 맞춤
@@ -137,23 +137,26 @@ func _campfire(at: Vector3) -> void:
 const TONES := {
 	"leafsGreen": Color(0.16, 0.42, 0.24), "grass": Color(0.36, 0.48, 0.22), "foliage": Color(0.18, 0.42, 0.26),
 	"woodBark": Color(0.48, 0.30, 0.17), "woodBarkDark": Color(0.38, 0.23, 0.13), "wood": Color(0.55, 0.35, 0.20), "woodDark": Color(0.40, 0.25, 0.14), "woodInner": Color(0.76, 0.58, 0.38),
+	"leaves": Color(0.30, 0.47, 0.29), "sand": Color(0.76, 0.60, 0.42), "iron": Color(0.33, 0.31, 0.31), "window": Color(0.40, 0.47, 0.50), "textile": Color(0.78, 0.68, 0.53),
 	"stone": Color(0.72, 0.60, 0.44), "stoneDark": Color(0.56, 0.45, 0.32), "dirt": Color(0.66, 0.46, 0.29), "colorRed": Color(0.66, 0.16, 0.14),
 }
+## 파일마다 다르게 줄 색 (삽날은 쇠, 바위의 "wood"는 사암)
+const OWN := {"shovel.gltf": {"stone": Color(0.50, 0.54, 0.58)}, "formation_rock.gltf": {"wood": Color(0.72, 0.52, 0.35)}}
 static var _toned := {}
 
-func _tone(n: Node) -> void:
+func _tone(n: Node, own := {}) -> void:
 	for c in n.get_children():
-		_tone(c)
+		_tone(c, own)
 	if not (n is MeshInstance3D) or (n as MeshInstance3D).mesh == null:
 		return
 	var mi := n as MeshInstance3D
 	for k in mi.mesh.get_surface_count():
 		var m := mi.mesh.surface_get_material(k)
-		if not (m is BaseMaterial3D) or (m as BaseMaterial3D).metallic < 0.5:
+		if not (m is BaseMaterial3D) or (m as BaseMaterial3D).metallic < 0.2:      # 난파선·바위·삽(0.25)도 햇빛에 하얗게 날아가던 것 (12/26)
 			continue
 		if not _toned.has(m):
 			var d: BaseMaterial3D = m.duplicate()
-			d.albedo_color = TONES.get(String(m.resource_name), Color(d.albedo_color.srgb_to_linear() * 0.95, 1.0))
+			d.albedo_color = own.get(String(m.resource_name), TONES.get(String(m.resource_name), Color(d.albedo_color.srgb_to_linear() * 0.95, 1.0)))
 			d.metallic = 0.0
 			d.roughness = 0.9
 			_toned[m] = d
