@@ -73,6 +73,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	visible = false
+	GameState.unpaid = unpaid
 	for n in ["back", "front", "coin_flat", "sack_big"]:
 		_tex[n] = load(P % n)
 	var hit := _hit          # 기계를 누르고 있으면 더 빨리
@@ -285,6 +286,20 @@ func close() -> void:
 	_pay(rest)
 	if _got > 0.0:
 		payout_done.emit(position + Vector2(CX, FLOOR_Y - 60.0) * scale.x, 6 if auto else 14)
+
+
+## 아직 돈 칸에 안 들어간 돈: 관 속과 떨어지는 중인 동전 (저장할 때 함께 적음 — 자동 작업 115)
+func unpaid() -> float:
+	if not open_:
+		return 0.0
+	var v := _pend
+	for q in _queue:
+		v += float(q)
+	for c in _coins:
+		v += float(c["v"])
+	if economy:
+		v += float(economy.machine_out) * GameState.sand_price() * GameState.haggle_bonus()
+	return v
 
 
 func _pay(v: float) -> void:

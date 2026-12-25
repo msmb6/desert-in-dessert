@@ -1941,6 +1941,7 @@ const SAVE_GAP := 1.0              # 파일은 이 간격(초)보다 자주 쓰�
 var save_writes := 0               # 시험용: 실제로 파일을 쓴 횟수
 var _save_dirty := false
 var _save_wait := 0.0
+var unpaid := Callable()           # 판매 기계(machine.gd)가 넣어 줌: 아직 돈 칸에 안 들어간 돈
 var _backup_at := -999.0
 
 ## 저장 예약: 물건을 연달아 사면 파일을 그때마다 통째로 다시 쓰던 것 → 1초에 한 번으로 묶음 (웹에선 쓰기가 겹치면 실패하기도 함)
@@ -1960,9 +1961,10 @@ func save_now() -> void:
 	_save_wait = SAVE_GAP
 	if _skip_save:
 		return
+	var owe: float = unpaid.call() if unpaid.is_valid() else 0.0      # 판매 기계에서 떨어지는 중인 동전 (붓다가 닫으면 사라지던 것 — 자동 작업 115)
 	var data := {
-		"money": money,
-		"total_sales": total_sales,
+		"money": money + owe,
+		"total_sales": total_sales + owe,
 		"stage": stage,
 		"levels": levels,
 		"skills": skills,
@@ -2171,6 +2173,7 @@ func reset_all() -> void:
 	drill_unlocked = false
 	haggle_until = 0.0
 	haggle_ready_at = 0.0
+	unpaid = Callable()      # 지난 판의 기계에 남은 동전이 새 판에 더해지지 않게
 	bin = 0.0
 	sack_fill = 0.0
 	sacks = 0
