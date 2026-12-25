@@ -1,3 +1,4 @@
+# 전체 시험: 저장 코드
 import sys,base64; sys.path.insert(0,'/tmp/gd'); from run import *
 async def main():
     async with async_playwright() as p:

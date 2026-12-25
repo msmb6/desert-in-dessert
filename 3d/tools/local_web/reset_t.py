@@ -1,4 +1,5 @@
 """'처음부터' 뒤가 정말 처음과 같은지 (제단 보상·단계·도구). python3 reset_t.py <빌드> <포트>"""
+# 전체 시험: 처음부터
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x)

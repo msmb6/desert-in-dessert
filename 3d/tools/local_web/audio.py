@@ -17,4 +17,4 @@ async def main():
         await m('조용',3); await pg.evaluate("ddHold(true)"); await asyncio.sleep(12); await pg.evaluate("ddHold(false)"); await asyncio.sleep(3); await m('판 뒤 조용',2)
         await do('machine',.1); await m('모래만(첫 0.7초)',.7); await m('붓는 중',4); await m('끝날 때',4)
         await b.close()
-asyncio.run(main())
+if __name__=="__main__": asyncio.run(main())

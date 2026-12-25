@@ -1,4 +1,5 @@
 """키·마우스를 누른 채 다른 창으로 갔다 올 때 (뗀 신호가 안 옴). python3 blur_t.py <빌드> <포트>"""
+# 전체 시험: 누른 채 나가기
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 ok=[]
 def chk(n,c,x=''): ok.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

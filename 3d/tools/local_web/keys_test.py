@@ -1,4 +1,5 @@
 """창마다 ESC로 닫히는지, 창이 열렸을 때 단축키가 뒤에서 먹지 않는지. python3 keys_test.py <빌드> <포트>"""
+# 전체 시험: ESC·단축키
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 ok=[]
 def chk(n,c,x=''): ok.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

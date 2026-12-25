@@ -1,4 +1,5 @@
 """환경설정을 진짜 클릭으로 하나씩: 듣는지, 새로고침 뒤에 남는지, 전체 화면을 ESC로 나온 뒤. python3 set_t.py <빌드> <포트>"""
+# 전체 시험: 환경설정
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

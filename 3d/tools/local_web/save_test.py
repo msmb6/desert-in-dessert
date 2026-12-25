@@ -1,3 +1,4 @@
+# 전체 시험: 저장
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 ok=[]
 def chk(n,c,x=''): ok.append(bool(c)); print('통과' if c else '실패',n,x)

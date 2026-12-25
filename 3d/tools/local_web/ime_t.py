@@ -1,4 +1,5 @@
 """한글 입력 상태에서 단축키가 먹는지. python3 ime_t.py <빌드> <포트>  (맥·파폭: key='ㅏ' / 조합 중: key='Process', keyCode 229)"""
+# 전체 시험: 한글 자판
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 ok=[]
 def chk(n,c,x=''): ok.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

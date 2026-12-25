@@ -1,4 +1,5 @@
 """시작·판매·업그레이드·건설·선물·이벤트·갤러리·엔딩·무한 모드. python3 core_test.py <빌드 폴더> <포트>"""
+# 전체 시험: 핵심 흐름
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 ok=[]
 def chk(n,c,x=''): ok.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

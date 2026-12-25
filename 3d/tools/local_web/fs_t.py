@@ -1,4 +1,5 @@
 """전체 화면에서도 안내 상자가 보이고 눌리는지. python3 fs_t.py <빌드> <포트>"""
+# 전체 시험: 전체 화면 안내
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 from PIL import Image
 ok=[]

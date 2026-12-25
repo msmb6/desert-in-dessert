@@ -1,4 +1,6 @@
 """연타·겹침: 창이 떠 있을 때 산이 끝남, 다음 산 부르기 직후 초기화 창, 창 위 휠, 같은 단추 연타, 이벤트 도중 새로고침. python3 overlap_t.py <빌드> <포트>"""
+# 전체 시험: 창 겹침 1
+# 전체 시험: 창 겹침 2 | 2
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x)

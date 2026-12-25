@@ -1,4 +1,5 @@
 """제사장의 집·사자 제단을 진짜 클릭으로 지으면 첫 만남 만화가 나오고 갤러리에 남는지. python3 meet.py <빌드> <포트>"""
+# 전체 시험: 첫 만남
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

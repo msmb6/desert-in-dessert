@@ -377,6 +377,8 @@ func _on_test_do(args: Array) -> void:
 					var c2: Vector2 = get_viewport().get_screen_transform() * ((q as Control).get_global_rect().get_center())
 					out.append([c2.x, c2.y, (q as ScrollContainer).scroll_vertical])
 			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(out), true)
+		"uiaudit":     # 시험용: 보이는 글·단추의 글씨 크기, 색, 자리, 잘림 (창마다 재서 작은 글씨·낮은 대비·잘린 글을 찾음)
+			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(_ui_audit()), true)
 		"achlist": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify([GameState.achieved, GameState.claimed, GameState.stats]), true)     # 딴 업적·기록 (업적을 다 딸 수 있는지 확인용)
 		"codetext": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(menu._w["code"].text), true)     # 저장 코드 칸의 글 (붙여 넣기 시험)
 		"ptlog": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(get_node("Playtest").report() if has_node("Playtest") else "없음"), true)
@@ -2621,3 +2623,53 @@ func _notification(what: int) -> void:
 			field.save_state()
 		if treasure and is_instance_valid(treasure):
 			treasure.save_state()
+
+## 시험용: 화면에 보이는 글과 단추를 모두 모음 (화면 픽셀 기준)
+func _ui_audit() -> Array:
+	var out := []
+	var xf := get_viewport().get_screen_transform()
+	var sc := xf.get_scale().x
+	for q in get_tree().root.find_children("*", "Control", true, false):
+		var c := q as Control
+		if not c.is_visible_in_tree() or c.size.x < 1.0 or c.size.y < 1.0:
+			continue
+		var txt := ""
+		var cut := false
+		var fs := 0
+		var col := Color.WHITE
+		if c is Label:
+			txt = (c as Label).text
+			fs = (c as Label).get_theme_font_size("font_size")
+			if (c as Label).label_settings:
+				fs = (c as Label).label_settings.font_size
+				col = (c as Label).label_settings.font_color
+			else:
+				col = c.get_theme_color("font_color")
+			var wrap := (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF
+			cut = (c as Label).get_visible_line_count() < (c as Label).get_line_count() or (not wrap and (c as Label).get_theme_font("font").get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > c.size.x + 1.0 and not "\n" in txt)
+		elif c is Button:
+			txt = (c as Button).text
+			fs = c.get_theme_font_size("font_size")
+			col = c.get_theme_color("font_disabled_color" if (c as Button).disabled else "font_color")
+			cut = txt != "" and c.get_theme_font("font").get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > c.size.x
+		elif c is RichTextLabel:
+			txt = (c as RichTextLabel).get_parsed_text()
+			fs = c.get_theme_font_size("normal_font_size")
+			col = c.get_theme_color("default_color")
+			cut = (c as RichTextLabel).get_content_height() > c.size.y + 2.0 and not (c as RichTextLabel).scroll_active
+		var hit := c.mouse_filter == Control.MOUSE_FILTER_STOP and (c is BaseButton or c.gui_input.get_connections().size() > 0)
+		if txt == "" and not hit and c.tooltip_text == "":
+			continue
+		var r := c.get_global_rect()
+		var a := xf * r.position
+		var clip := false          # 스크롤 목록 밖으로 나간 것은 빼기
+		var par := c.get_parent()
+		var alpha := c.modulate.a * c.self_modulate.a
+		while par:
+			if par is Control:
+				alpha *= (par as Control).modulate.a
+				if (par is ScrollContainer or (par as Control).clip_contents) and not (par as Control).get_global_rect().grow(1.0).encloses(r):
+					clip = true
+			par = par.get_parent()
+		out.append({"t": c.get_class(), "p": str(c.get_path()).right(70), "s": txt.left(80), "fs": fs * sc * c.get_global_transform().get_scale().x, "c": [col.r, col.g, col.b, col.a * alpha], "r": [a.x, a.y, r.size.x * sc, r.size.y * sc], "cut": cut, "hit": hit, "off": (c as BaseButton).disabled if c is BaseButton else false, "clip": clip, "tip": c.tooltip_text.left(120)})
+	return out

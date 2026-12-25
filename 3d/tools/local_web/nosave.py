@@ -1,4 +1,7 @@
 """브라우저가 저장을 막았을 때. python3 nosave.py <빌드> <포트> <open|write|ok>  (open = 저장소를 못 엶, write = 쓰기가 계속 실패)"""
+# 전체 시험: 저장 막힘 | open 6
+# 전체 시험: 저장 실패 | write 50
+# 전체 시험: 저장 정상 | ok 30
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 SHIM={'ok':'','open':"Object.defineProperty(window,'indexedDB',{get(){return {open(){const r={};setTimeout(()=>{r.error=new DOMException('denied','InvalidStateError');r.onerror&&r.onerror({target:r,preventDefault(){}})},5);return r}}}});",
 'write':"const o=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...a){if(a[1]==='readwrite')throw new DOMException('full','QuotaExceededError');return o.apply(this,a)};"}

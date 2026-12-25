@@ -1,5 +1,6 @@
 """브라우저 확대·축소 (Ctrl +/-)에서 화면이 꽉 차고 누른 자리가 맞는지. python3 zoom_t.py <빌드> <포트>
 확대 z = CSS 창 크기는 1/z, devicePixelRatio는 z배. 켜 둔 채로 바꿈"""
+# 전체 시험: 확대·축소
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 from PIL import Image
 ok=[]

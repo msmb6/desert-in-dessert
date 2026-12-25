@@ -1,4 +1,5 @@
 """용광로 → 선물 → 하트 → 이벤트를 진짜 클릭으로 (hook은 준비에만). python3 gift.py <빌드 폴더> <포트>"""
+# 전체 시험: 선물·이벤트 클릭
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 from PIL import Image
 sh=[]

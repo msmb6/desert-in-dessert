@@ -1,4 +1,5 @@
 """시계가 앞서 있던 때 '나갈 때 적어 둔 저장'이 시계를 바로잡은 뒤 옛 진행을 되살리지 않는지. python3 clock_t.py <빌드> <포트>"""
+# 전체 시험: 시계 바뀜
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 ok=[]
 def chk(n,c,x=''): ok.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

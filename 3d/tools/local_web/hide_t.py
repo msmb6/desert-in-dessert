@@ -1,4 +1,5 @@
 """탭을 숨겼다가 돌아왔을 때와 껐다 켰을 때 비교. 시계를 앞당겨 자리 비운 시간을 흉내. python3 hide_t.py <빌드> <포트>"""
+# 전체 시험: 탭 숨김
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

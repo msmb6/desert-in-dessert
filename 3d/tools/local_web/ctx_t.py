@@ -1,4 +1,5 @@
 """그래픽 장치가 끊겼을 때(절전·드라이버 재시작). python3 ctx_t.py <빌드> <포트> [restore]"""
+# 전체 시험: 그래픽 끊김
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 async def main():
     async with async_playwright() as p:

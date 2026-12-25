@@ -1,4 +1,5 @@
 """저장 코드 칸: 밖에서 복사한 글이 Ctrl+V 한 번에 들어가는지, 칸을 쓴 뒤에도 단축키가 먹는지. python3 paste_t.py <빌드> <포트>"""
+# 전체 시험: 붙여 넣기
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 ok=[]
 def chk(n,c,x=''): ok.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

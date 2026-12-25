@@ -1,4 +1,5 @@
 """산 시작 연출 중 누르기: 초반에 누른 채 있으면 바로 파고, 끝 무렵 건물 클릭은 창이 열림. python3 intro_t.py <빌드> <포트>"""
+# 전체 시험: 시작 연출 클릭
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 async def main():
     async with async_playwright() as p:

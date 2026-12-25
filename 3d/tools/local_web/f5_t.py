@@ -1,4 +1,5 @@
 """한 일 직후 바로 F5를 누르면 얼마나 되돌아가는지. python3 f5_t.py <빌드> <포트> [되풀이]"""
+# 전체 시험: 바로 F5 | 1
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 ok=[]
 def chk(n,c,x=''): ok.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

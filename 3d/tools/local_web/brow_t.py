@@ -1,4 +1,5 @@
 """브라우저 단축키(F5·Ctrl+R 등)를 게임이 가로채지 않고, 게임 단축키로도 먹지 않는지. python3 brow_t.py <빌드> <포트>"""
+# 전체 시험: 브라우저 단축키
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 ok=[]
 def chk(n,c,x=''): ok.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

@@ -1,4 +1,5 @@
 """게임을 두 창에서 열었을 때 옛 창이 새 진행을 덮는지. python3 two_t.py <빌드> <포트>"""
+# 전체 시험: 두 창 | full
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

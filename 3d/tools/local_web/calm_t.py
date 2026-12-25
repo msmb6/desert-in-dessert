@@ -1,4 +1,5 @@
 """'화면 흔들림·깜빡임'을 끄면 디저트가 번쩍이거나 흔들리지 않는지. 연달아 찍어 앞뒤 그림의 차이를 잼. python3 calm_t.py <빌드> <포트>"""
+# 전체 시험: 흔들림 끄기
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 async def main():
     async with async_playwright() as p:

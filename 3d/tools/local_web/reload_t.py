@@ -1,4 +1,6 @@
 """진행의 여러 순간에 새로고침. python3 reload_t.py <빌드> <포트> [부분]"""
+# 전체 시험: 만화 전 새로고침 | 1
+# 전체 시험: 엔딩 중 새로고침 | 2
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
