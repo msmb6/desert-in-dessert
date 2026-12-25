@@ -13,7 +13,7 @@ async def main():
                 if i['intro']<0 and i['wins']==[]: return
                 for c in('skip','ok','close'): await do(c)
                 await Z(.4)
-        async def notes(): await do('notes'); return json.loads(await pg.evaluate('ddOut'))
+        async def notes(): await do('notes'); return await pg.evaluate('ddOut')
         async def quiet():
             for _ in range(60):
                 n=await notes(); await Z(1.2)
