@@ -668,8 +668,11 @@ func _float_money(text: String) -> void:
 	_gain_t = 0.9
 
 
+var quiet_sp := false      # 산을 끝낸 창에 같은 말이 나올 때 (자동 작업 124)
+
 func _on_skill_point(n: int) -> void:
-	show_banner("스킬 포인트 +%d  (K키로 스킬트리)" % n)
+	if not quiet_sp and hot_btns.has("skill") and (hot_btns["skill"] as Control).visible:      # 처음엔 곧바로 '새 메뉴: 스킬'이 나옴
+		show_banner("스킬 포인트 +%d  (K키로 스킬트리)" % n)
 	skill_btn.pivot_offset = skill_btn.size * 0.5
 	var tw := skill_btn.create_tween()
 	tw.tween_property(skill_btn, "scale", Vector2(1.25, 1.25), 0.12)
@@ -790,8 +793,21 @@ func _tick_notes(delta: float) -> void:
 
 ## 화면 위 리본 알림. 한 번에 하나씩만 보여 줌 (여러 개가 한꺼번에 오면 줄 세워서 차례로 — 겹쳐 쌓이면 지저분하고 못 읽음)
 ## 같은 글자가 이미 떠 있으면 "×2"로 합침
-func show_banner(text: String) -> void:
+## group: 같은 묶음이 떠 있거나 기다리면 줄을 서지 않고 그 글을 바꿈 ("반짝이 등장!" → "반짝이! 돈 +1.5K")
+## minor: 없어도 되는 소식. 다른 알림이 있으면 넘어감 (처음 10분에 10초 동안 8개까지 몰리던 것 — 자동 작업 124)
+func show_banner(text: String, group := "", minor := false) -> void:
 	_banners = _banners.filter(func(b): return is_instance_valid(b))
+	if minor and _banners.size() + _banner_queue.size() + _toasts.size() + _toast_queue.size() + _cards.size() + _card_queue.size() > 0:
+		return
+	if group != "":
+		for b in _banners:
+			if b.get_meta("group", "") == group and not b.get_meta("leaving", false):
+				_retext_banner(b, text)
+				return
+		for q in _banner_queue:
+			if q[1] == group:
+				q[0] = text
+				return
 	for b in _banners:
 		var bp := b as PanelContainer
 		if bp.get_meta("base", "") == text and bp.modulate.a > 0.3:
@@ -808,15 +824,46 @@ func show_banner(text: String) -> void:
 			bp.set_meta("hold", maxf(float(bp.get_meta("hold", 0.0)), 1.6))
 			return
 	if _banners.size() > 0 or machine.covering():     # 판매 기계 깔때기와 겹치지 않게 닫힌 뒤에
-		if not _banner_queue.has(text):
-			_banner_queue.append(text)
+		if not _banner_queue.any(func(q): return q[0] == text):
+			_banner_queue.append([text, group])
 		return
-	_spawn_banner(text)
+	_spawn_banner(text, group)
 
 
-func _spawn_banner(text: String) -> void:
+## 떠 있는 띠의 글만 바꿈
+func _retext_banner(p: PanelContainer, text: String) -> void:
+	var l := p.get_child(0) as Label
+	l.text = text
+	l.add_theme_font_size_override("font_size", 24)
+	for k in ["small", "count"]:
+		if p.has_meta(k):
+			p.remove_meta(k)
+	p.set_meta("base", text)
+	p.set_meta("hold", maxf(2.0, UISkin.read_sec(text)))
+	p.reset_size()
+	p.pivot_offset = p.get_combined_minimum_size() * 0.5
+	p.position.x = _fit_banner(p) - p.size.x * 0.5
+	p.scale = Vector2(1.12, 1.12)
+	p.create_tween().tween_property(p, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for r in note_log:
+		if r[5] == p:
+			r[5] = null
+			r[1] += "(바뀜)"
+	_note("띠", text, p)
+
+
+## 이 말로 시작하는 띠를 거둠 (같은 내용이 창에 이미 나올 때)
+func drop_banner(head: String) -> void:
+	_banner_queue = _banner_queue.filter(func(q): return not String(q[0]).begins_with(head))
+	for b in _banners:
+		if is_instance_valid(b) and String(b.get_meta("base", "")).begins_with(head):
+			b.set_meta("hold", 0.0)
+
+
+func _spawn_banner(text: String, group := "") -> void:
 	var p := PanelContainer.new()
 	p.set_meta("base", text)
+	p.set_meta("group", group)
 	var st := StyleBoxTexture.new()
 	st.texture = UISkin.tex("ribbon")
 	st.texture_margin_left = 34.0
@@ -886,12 +933,14 @@ func _tick_banners(delta: float) -> void:
 				ntw.play()
 	if _card_queue.size() > 0 and not machine.covering() and not covered and not popup_open() and _cards.is_empty():
 		var cq: Array = _card_queue.pop_front()
-		show_item_card(cq[0], cq[1], cq[2], cq[3], cq[4])
-	if _toast_queue.size() > 0 and not machine.covering() and not covered and _toasts.size() < 2:
+		show_item_card(cq[0], cq[1], cq[2], cq[3], cq[4], cq[5])
+	_toast_waited = _toast_waited + delta if _toast_queue.size() > 0 and not covered else 0.0
+	if _toast_queue.size() > 0 and not machine.covering() and not covered and (_toast_waited > 12.0 or not _toast_must_wait()):
+		_toast_waited = 0.0
 		var tq: Array = _toast_queue.pop_front()
-		show_toast(tq[0], tq[1], tq[2])
+		_spawn_toast(tq[0], tq[1], tq[2])
 	if _banners.is_empty() and _banner_queue.size() > 0 and not machine.covering():
-		_spawn_banner(_banner_queue.pop_front())
+		_next_banner()
 	# 위에서부터 업적 카드 → 리본 → 그림 카드 순서로 쌓아 서로 겹치지 않게 (12/23)
 	_toasts = _toasts.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion())
 	_cards = _cards.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion())
@@ -948,7 +997,12 @@ func _banner_done(p: PanelContainer) -> void:
 	_banners.erase(p)
 	p.queue_free()
 	if _banners.is_empty() and _banner_queue.size() > 0:
-		_spawn_banner(String(_banner_queue.pop_front()))
+		_next_banner()
+
+
+func _next_banner() -> void:
+	var q: Array = _banner_queue.pop_front()
+	_spawn_banner(q[0], q[1])
 
 
 # ── 상호작용 창 ─────────────────────────────────────────────
@@ -2616,10 +2670,32 @@ func dex_tex(id: String) -> Texture2D:
 
 
 ## 보물 그림 카드: 상자를 열면 가운데 위에 그림 + 이름이 톡 튀어나왔다 사라짐 (글자 리본보다 한눈에)
-func show_item_card(tex: Texture2D, title: String, line: String, col: Color, hold := 2.4) -> void:
+func show_item_card(tex: Texture2D, title: String, line: String, col: Color, hold := 2.4, group := "") -> void:
+	if group != "":      # 같은 묶음이 떠 있거나 기다리면 그 카드의 글을 바꿈 (자동 작업 124)
+		for c in _cards:
+			if is_instance_valid(c) and c.get_meta("group", "") == group and c.modulate.a > 0.95 and not c.is_queued_for_deletion():
+				(c.get_meta("tl") as Label).text = title
+				(c.get_meta("ll") as Label).text = line
+				c.reset_size()
+				c.position.x = 640.0 - c.get_combined_minimum_size().x * 0.5
+				c.pivot_offset = c.get_combined_minimum_size() * 0.5
+				(c.get_meta("tw") as Tween).kill()
+				for r in note_log:
+					if r[5] == c:
+						r[5] = null
+						r[1] += "(바뀜)"
+				_note("카드", title + line, c)
+				_card_life(c, maxf(hold, UISkin.read_sec(title + line)), 1.06)
+				return
+		for q in _card_queue:
+			if q[5] == group:
+				q[0] = tex
+				q[1] = title
+				q[2] = line
+				return
 	# 판매 기계 뒤에 깔리지 않게 닫힌 뒤에. 카드가 떠 있으면 다음 차례로 — 두 장이 쌓여 산을 가렸음 (자동 작업 49)
 	if machine.covering() or not _cards.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion()).is_empty():
-		_card_queue.append([tex, title, line, col, hold])
+		_card_queue.append([tex, title, line, col, hold, group])
 		return
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", UISkin.window("", 12))
@@ -2653,13 +2729,31 @@ func show_item_card(tex: Texture2D, title: String, line: String, col: Color, hol
 	_cards.append(p)
 	p.position = Vector2(640.0 - sz.x * 0.5, 150.0)
 	p.pivot_offset = sz * 0.5
-	p.scale = Vector2(0.3, 0.3)
+	p.set_meta("group", group)
+	p.set_meta("tl", tl)
+	p.set_meta("ll", ll)
+	_card_life(p, maxf(hold, UISkin.read_sec(title + line)), 0.3)      # 글을 다 읽을 시간은 늘 (자동 작업 121)
+
+
+func _card_life(p: Control, hold: float, from: float) -> void:
+	p.scale = Vector2(from, from)
 	var tw := p.create_tween()
 	tw.tween_property(p, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(maxf(hold, UISkin.read_sec(title + line)))      # 글을 다 읽을 시간은 늘 (자동 작업 121)
+	tw.tween_interval(hold)
 	p.set_meta("tw", tw)
 	tw.tween_property(p, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(p.queue_free)
+
+
+var _quest_n := 0
+var _quest_sum := 0.0
+
+## 미우의 부탁을 잇달아 끝내면 카드 한 장으로: "부탁 2개 완료!" (자동 작업 124)
+func show_quest_card(tex: Texture2D, reward: float, line: String) -> void:
+	var more := _card_queue.any(func(q): return q[5] == "quest") or _cards.any(func(c): return is_instance_valid(c) and c.get_meta("group", "") == "quest" and c.modulate.a > 0.95 and not c.is_queued_for_deletion())
+	_quest_n = _quest_n + 1 if more else 1
+	_quest_sum = _quest_sum + reward if more else reward
+	show_item_card(tex, ("부탁 완료!" if _quest_n == 1 else "부탁 %d개 완료!" % _quest_n) + "  돈 +%s" % GameState.fmt(_quest_sum), line, Color(0.7, 1.0, 0.6), 2.4, "quest")
 
 
 func _set_ach_tab(t: String) -> void:
@@ -2993,9 +3087,21 @@ var _card_queue: Array = []
 var _toast_queue: Array = []
 
 func show_toast(icon_name: String, title: String, sub: String) -> void:
-	if machine.covering() or ach_root.visible or tree_open() or (window.visible and window_kind == "merchant"):      # 판매 기계 양동이 뒤에 깔려 못 읽던 것 → 닫힌 뒤에
+	if machine.covering() or ach_root.visible or tree_open() or (window.visible and window_kind == "merchant") or _toast_must_wait():      # 판매 기계 양동이 뒤에 깔려 못 읽던 것 → 닫힌 뒤에
 		_toast_queue.append([icon_name, title, sub])
 		return
+	_spawn_toast(icon_name, title, sub)
+
+
+var _toast_waited := 0.0
+
+## 업적·새 이벤트 알림은 급하지 않음 → 그림 카드·다른 알림·밀린 띠가 끝난 뒤에 한 장씩. 단 12초 넘게는 안 기다림 (자동 작업 124)
+func _toast_must_wait() -> bool:
+	var on := func(x): return is_instance_valid(x) and not x.is_queued_for_deletion()
+	return _toasts.any(on) or _cards.any(on) or _card_queue.size() + _banner_queue.size() > 0
+
+
+func _spawn_toast(icon_name: String, title: String, sub: String) -> void:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", UISkin.card("gold", 10))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE

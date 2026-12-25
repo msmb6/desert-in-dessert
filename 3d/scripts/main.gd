@@ -768,7 +768,8 @@ func _start_view() -> Dictionary:
 
 func _begin_intro() -> void:
 	_intro_pending = false
-	hud.show_banner("무한 모드" if GameState.resting else ("무한 모드  %d번째 산" % GameState.endless_no() if GameState.loop > 1 else "스테이지 %d" % GameState.stage))
+	hud.show_banner(("무한 모드" if GameState.resting else ("무한 모드  %d번째 산" % GameState.endless_no() if GameState.loop > 1 else "스테이지 %d" % GameState.stage)) + _join_line)
+	_join_line = ""
 	if bool(GameState.settings.get("intro", true)):
 		_intro_t = 0.0
 	else:
@@ -1206,7 +1207,7 @@ func _check_new_events(delta: float) -> void:
 		return
 	GameState.save_game()
 	Sfx.play("jingle_love", 1.0, -4.0)
-	if fresh.size() > 2:      # 한꺼번에 여러 개가 열리면 알림이 줄줄이 뜨지 않게 하나로 (12/23)
+	if fresh.size() >= 2:      # 한꺼번에 여러 개가 열리면 알림이 줄줄이 뜨지 않게 하나로 (12/23, 두 개부터 — 자동 작업 124)
 		hud.show_toast("heart", "새 이야기 %d개!" % fresh.size(), "디저트 모드와 갤러리에서 볼 수 있어요")
 		return
 	for e in fresh:
@@ -1231,7 +1232,7 @@ func _on_comic_finished(id: String) -> void:
 	if id.begins_with("ev_"):
 		_set_blocked(false)
 		if GameState.finish_event(id):
-			hud.show_banner("이벤트 감상 보상: 사막 진주 +1")
+			hud.show_banner("이벤트 감상 보상: 사막 진주 +1", "", true)
 			Sfx.play("chime", 1.2, -3.0)
 		hud.refresh()
 		return
@@ -1302,7 +1303,9 @@ func _on_needle_found(at: Vector3) -> void:
 		bonus = GameState.needle_bonus()
 		GameState.add_money(bonus)
 		sp = GameState.needle_skill_points()
+		hud.quiet_sp = true      # 아래 창에 같은 말이 나옴
 		GameState.give_skill_points(sp)
+		hud.quiet_sp = false
 	GameState.save_game()
 	hud.show_popup("제단이 깨어났다!",
 		("%d번째 산 클리어!" % GameState.endless_no() if GameState.loop > 1 else "스테이지 %d 클리어!" % GameState.stage) + "\n돈 +%s" % GameState.fmt(bonus) + ("     스킬 포인트 +%d" % sp if sp > 0 else ""),
@@ -1347,14 +1350,16 @@ func _after_photo() -> void:
 		_advance_stage()
 
 
+var _join_line := ""
+
 func _advance_stage() -> void:
 	var before := GameState.cat_count()
 	GameState.stage = mini(GameState.stage + 1, GameState.MAX_STAGE)
 	GameState.save_game()
 	_set_blocked(false)
-	start_stage()
 	if GameState.cat_count() > before:
-		hud.show_banner("새 대원 %s 합류!  (%d명)" % [GameState.CAT_NAMES[GameState.cat_count() - 1], GameState.cat_count()])
+		_join_line = "   새 대원 %s 합류!" % GameState.CAT_NAMES[GameState.cat_count() - 1]      # '스테이지 2'와 한 띠에 (자동 작업 124)
+	start_stage()
 	if GameState.loop <= 1:
 		hud.show_item_card(UISkin.icon("arrow_up"), "장비 한계 풀림!", ("이번 산에선 업그레이드를 Lv%d까지" % GameState.level_cap("radius")) if GameState.stage < GameState.MAX_STAGE else "마지막 산! 이제 업그레이드 한계가 없어요", Color(0.6, 0.85, 1.0))
 	hud.refresh()   # (디저트는 히로인 건물을 지으면 열림 — 12/15)
@@ -1375,7 +1380,7 @@ func _altar_awaken(from: Vector3) -> void:
 	if best > 0.0 and took > 1.0 and took < best:
 		hud.show_banner("이번 산 %s  — 최고 기록! (%s 단축)" % [GameState.fmt_time(took), GameState.fmt_time(best - took)])
 	elif took > 1.0:
-		hud.show_banner("이번 산에 걸린 시간  %s" % GameState.fmt_time(took))
+		hud.show_banner("이번 산에 걸린 시간  %s" % GameState.fmt_time(took), "", true)
 	_clear_sparkle()
 	altar.activate(from)
 	Sfx.suction_on = false
@@ -1636,7 +1641,7 @@ func _update_goal_and_hint(delta: float) -> void:
 			_milestone = m
 			GameState.add_topics()
 			# 12/22: 10%마다 포대 6개 값을 주던 돈은 뺌 (산마다 54포대 = 1장 판매의 3분의 1이 공짜였음). 연출만
-			hud.show_banner("모래산 %d%% 치움!" % (m * 10))
+			hud.show_banner("모래산 %d%% 치움!" % (m * 10), "", true)
 			if m == 5:
 				miu_say("half%d" % GameState.stage, "벌써 반이나 치웠다냥! " + ("바늘 냄새가 난다냥…" if GameState.loop <= 1 else "우리 이제 선수다냥!"), true)
 			Sfx.play("chime", 1.0 + m * 0.05, -4.0)
@@ -2040,7 +2045,7 @@ func _complete_quest(q: Dictionary) -> void:
 	var nxt := _current_quest()
 	var done_line := "이제 피라미드를 끝까지 무너뜨려요!" if field.is_final else "이제 산 가운데를 파서 제단까지! (제단을 깨우면 장비 한계가 풀려요)"
 	var line := "다음 부탁: " + String(nxt["text"]) if not nxt.is_empty() else done_line
-	hud.show_item_card(UISkin.icon(String(q["icon"])), "부탁 완료!  돈 +%s" % G.fmt(reward), line, Color(0.7, 1.0, 0.6))
+	hud.show_quest_card(UISkin.icon(String(q["icon"])), reward, line)
 	hud.coin_fly(Vector2(160, 190), 8)
 	Sfx.play("jingle_build", 1.1, -3.0)
 	miu_say("", ["고맙다냥! 역시 믿음직하다냥!", "잘했다냥! 다음 것도 부탁한다냥~", "최고다냥! 상으로 돈 좀 챙겨 줬다냥!"].pick_random(), true)
@@ -2127,7 +2132,7 @@ func _spawn_sparkle() -> void:
 			sparkle.position = Vector3(p.x, field.surface_height(p) + 0.45, p.z)
 			add_child(sparkle)
 			_sparkle_life = SPARKLE_LIFE
-			hud.show_banner("반짝이 등장!  근처를 %s" % ("빨아들여요" if _has_vac() else "파 보세요"))
+			hud.show_banner("반짝이 등장!  근처를 %s" % ("빨아들여요" if _has_vac() else "파 보세요"), "sparkle")
 			Sfx.play("chime", 1.5, -6.0)
 			return
 
@@ -2161,22 +2166,22 @@ func _try_collect_sparkle(at: Vector3) -> void:
 	var roll := randi() % 4
 	if roll == 3:
 		GameState.frenzy_left = GameState.FRENZY_TIME
-		hud.show_banner("반짝이!  모래 광풍 — %d초 동안 모래 ×3" % int(GameState.FRENZY_TIME))
+		hud.show_banner("반짝이!  모래 광풍 — %d초 동안 모래 ×3" % int(GameState.FRENZY_TIME), "sparkle")
 	elif roll == 1 and GameState.equipped_ult != "" and GameState.ult_active == "" and GameState.ult_gauge < 1.0:
 		GameState.ult_gauge = minf(1.0, GameState.ult_gauge + 1.0)
 		GameState.ult_changed.emit()
-		hud.show_banner("반짝이!  필살기 게이지 가득!")
+		hud.show_banner("반짝이!  필살기 게이지 가득!", "sparkle")
 	elif roll == 2:
 		GameState.pearls += 2
 		GameState.pearls_changed.emit()
-		hud.show_banner("반짝이!  사막 진주 +2")
+		hud.show_banner("반짝이!  사막 진주 +2", "sparkle")
 	else:
 		var sum := 0.0
 		for e in _rate_window:
 			sum += float(e[1])
 		var gain := maxf(GameState.stage_value() * 0.015, sum / 5.0 * 60.0)   # 12/22: 판매 30초치 → 12초치 (또는 산 값의 0.5%)
 		GameState.add_money(gain)
-		hud.show_banner("반짝이!  돈 +%s" % GameState.fmt(gain))
+		hud.show_banner("반짝이!  돈 +%s" % GameState.fmt(gain), "sparkle")
 
 
 # ── 미우의 말풍선 ────────────────────────────────────────
@@ -2311,6 +2316,7 @@ func _on_chest_opened(pos: Vector3, rarity: String) -> void:
 		line += "  포대 +%d" % int(res["sacks"])
 	if int(res["pearls"]) > 0:
 		line += "  진주 +%d" % int(res["pearls"])
+	hud.drop_banner("보물상자 등장")
 	hud.show_item_card(hud.dex_tex(String(item["id"])), "%s %s" % [GameState.RARITY_NAME[rarity], item["name"]], line,
 			{"common": Color(1, 0.95, 0.85), "rare": Color(0.55, 0.8, 1.0), "epic": Color(1.0, 0.8, 0.3)}[rarity])
 	hud.refresh()
