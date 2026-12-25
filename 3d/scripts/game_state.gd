@@ -1323,6 +1323,14 @@ func _effect_value(key: String) -> String:
 	return ""
 
 
+## 이 건물이 있는 부지 번호 (없으면 -1)
+func first_pad(type: String) -> int:
+	for i in pads.size():
+		if pads[i]["type"] == type:
+			return i
+	return -1
+
+
 func first_empty_pad() -> int:
 	for i in pads.size():
 		if pads[i]["type"] == "":

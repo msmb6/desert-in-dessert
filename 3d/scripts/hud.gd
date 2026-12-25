@@ -3706,7 +3706,7 @@ func _suggestions() -> Array:
 		if G.new_event_count("네페르") + G.new_event_count("세크메트") > 0:
 			out.append(["히로인 새 이벤트", "dessert"])
 		return out
-	const QUEST_GO := {"build": "건설 열기", "skill": "스킬트리 열기", "dessert": "디저트 열기", "merchant": "상점 열기"}
+	const QUEST_GO := {"build": "건설 열기", "skill": "스킬트리 열기", "dessert": "디저트 열기", "merchant": "상점 열기", "kiln": "용광로 열기"}
 	if QUEST_GO.has(guide_target):
 		if G.unclaimed_count() > 0:
 			out.append(["업적 보상 받기 (%d)" % G.unclaimed_count(), "claim_ach"])
@@ -3743,7 +3743,7 @@ func _refresh_suggestions() -> void:
 		b.visible = i < _suggs.size()
 		if b.visible:
 			# 부탁과 상관없는 추천은 그렇게 보이게 — 바로 밑에 있어 부탁을 하는 방법처럼 읽혔음 (자동 작업 52)
-			var side: bool = not GameState.resting and not guide_target in ["build", "skill", "dessert", "merchant"]
+			var side: bool = not GameState.resting and not guide_target in ["build", "skill", "dessert", "merchant", "kiln"]
 			b.text = ("틈나면:  " if side else "▶ ") + String(_suggs[i][0])
 
 
@@ -3754,6 +3754,8 @@ func _on_suggestion(i: int) -> void:
 			_claim_all()      # 업적 창을 열고 받고 닫을 필요 없이 바로 받기
 		elif t == "next_mountain":
 			next_mountain_requested.emit()
+		elif t == "kiln":
+			open_window("pad", GameState.first_pad("kiln"))
 		elif t == "sell_sacks":
 			GameState.sell_sacks(GameState.sacks)     # 상인 창을 열 필요 없이 바로 팔기
 		else:

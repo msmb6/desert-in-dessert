@@ -1914,12 +1914,26 @@ func _update_guide() -> void:
 			if nb > 0 and G.sacks < nb:
 				qtext += "\n포대 %d개 필요  (지금 %d개)" % [nb, G.sacks]
 				qp = 0.95 * float(G.sacks) / float(nb)
+		elif String(q["id"]) == "s1_gift" and G.has_building("kiln"):      # 용광로를 지은 뒤에도 '건설 열기'를 가리켰음 (자동 작업 130)
+			qtarget = "kiln"
+			var kp: Dictionary = G.pads[G.first_pad("kiln")]
+			if not (kp["craft"] as Array).is_empty():
+				qtext = "선물이 구워지는 중이에요"
+				qp = 0.95 * float(kp["ct"])
+			else:
+				qtext = "용광로에서 선물 1개 굽기"
+				if G.sacks < G.quest_sacks:
+					qtext += "\n포대 %d개 필요  (지금 %d개)" % [G.quest_sacks, G.sacks]
+					qp = 0.95 * float(G.sacks) / float(G.quest_sacks)
 		elif String(q["kind"]) == "stat" and int(q["n"]) > 1 and qp > 0.0:      # 몇 개 했는지 (막대만으론 모름 — 자동 작업 50)
 			qtext += "  (%d / %d)" % [int(roundf(qp * float(q["n"]))), int(q["n"])]
 		elif String(q["id"]) == "s3_drill" and qp <= 0.0:      # 벽돌은 모래 밑에 묻혀 있어 처음엔 안 보임 (자동 작업 51)
 			qtext += "\n가운데 모래를 파 내려가면 벽돌이 나와요"
 		if String(q["kind"]) == "progress":
 			qtext += "  (지금 %d%%)" % int(field.progress() * 100.0)   # 막대만으론 얼마 남았는지 감이 안 옴
+		if String(q.get("key", "")) == "ults" and G.equipped_ult != "" and G.ult_active == "":      # 게이지가 덜 찼는데 '써 보기'라고만 해서 1분 반을 헤맴 (자동 작업 130)
+			qtext += "\n지금 R키를 누르세요!" if G.ult_gauge >= 1.0 else "\n모래를 파면 게이지가 차요  (%d%%)" % int(G.ult_gauge * 100.0)
+			qp = minf(0.97, qp + 0.95 * G.ult_gauge / float(q["n"]))
 		if String(q["key"] if q.has("key") else "") == "orders":
 			# 12/22 봇: 나오는 대로 팔면 포대가 안 모여 이 부탁에 11분 묶임 → 몇 개 모아야 하는지 보여 줌
 			var need_s := G.cheapest_order()
