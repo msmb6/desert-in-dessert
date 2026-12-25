@@ -45,7 +45,7 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR      # 304px 그림을 네 배로 키우면 도트가 인물보다 굵어 어지러움 → 초점이 나간 배경처럼 부드럽게 (12/26)
 	if ResourceLoader.exists(Heroine.BACKGROUND):
 		bg.texture = load(Heroine.BACKGROUND)
 	root.add_child(bg)
