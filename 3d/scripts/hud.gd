@@ -1794,7 +1794,7 @@ func _build_build() -> void:
 	tip.visible = false
 
 
-## 건물 그림 (assets/ui/buildings/<종류>.png, ComfyUI arca-dot 도트). 없으면 null
+## 건물 그림 (assets/ui/buildings/<종류>.png — 게임 속 건물을 찍은 것: tools/local_web/building_photos.py). 없으면 null
 func _bld_pic(type: String, px: int) -> TextureRect:
 	var path := "res://assets/ui/buildings/%s.png" % type
 	if not ResourceLoader.exists(path):
@@ -1804,7 +1804,7 @@ func _bld_pic(type: String, px: int) -> TextureRect:
 	t.custom_minimum_size = Vector2(px, px)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS      # 3D 건물을 찍은 사진이라 도트처럼 키우면 거칠게 깨짐
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return t

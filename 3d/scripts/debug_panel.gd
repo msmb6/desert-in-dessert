@@ -13,6 +13,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	toggle_btn = Button.new()
 	toggle_btn.text = "디버그 (F1)"
+	toggle_btn.add_to_group("debug_ui")
 	UISkin.button(toggle_btn, "pink", 13)
 	toggle_btn.position = Vector2(690, 8)     # 위쪽 가운데 (왼쪽 위 HUD·디저트 탭과 안 겹치게)
 	toggle_btn.pressed.connect(_toggle)

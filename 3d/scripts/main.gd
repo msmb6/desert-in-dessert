@@ -301,6 +301,7 @@ func _on_test_do(args: Array) -> void:
 				(l as Node3D).visible = hud.visible
 			for c in partners:
 				(c as Node3D).visible = hud.visible
+			get_tree().call_group("debug_ui", "set", "visible", hud.visible)
 		"catcam":  # ddDo("catcam:0:6") 시험용: n번째 고양이를 가까이서 (거리)
 			if partners.size() > int(p[1]):
 				var cp: Vector3 = (partners[int(p[1])] as Node3D).global_position
