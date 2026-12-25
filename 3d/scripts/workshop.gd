@@ -25,6 +25,7 @@ var roots := {}           # "kind:index" -> Node3D
 var rims := {}            # "kind:index" -> 바닥 테두리 재질 (오른쪽 건물: 마우스 올리면 금색)
 const RIM_COLOR := Color(0.32, 0.18, 0.09)
 const RIM_HOVER := Color(1.0, 0.78, 0.25)
+const MAT_COLOR := Color(0.66, 0.56, 0.43)      # 받침 돌판 (더 밝으면 햇빛에 하얀 종이처럼 보임)
 var sack_meshes: Array = []
 var pad_empty: Array = []     # 빈 부지 표시
 var pad_research: Array = []  # 연구 책상 모델
@@ -247,7 +248,7 @@ func _station(kind: String, index: int, pos: Vector3, pick_size: Vector3, label_
 		rim.emission_enabled = true
 		rim.emission = Color.BLACK
 		_box(model, Vector3(w, 0.1, d), Vector3(0, 0.05, 0), rim)
-		_box(model, Vector3(w - 0.3, 0.14, d - 0.3), Vector3(0, 0.07, 0), _mat(Color(0.86, 0.78, 0.62), 0.95))
+		_box(model, Vector3(w - 0.3, 0.14, d - 0.3), Vector3(0, 0.07, 0), _mat(MAT_COLOR, 0.95))
 		rims[key] = rim
 	return model
 
@@ -448,7 +449,13 @@ func _ready() -> void:
 	var brick := _mat(Color(0.62, 0.36, 0.25), 0.95)
 	for i in POS_PADS.size():
 		var pad := _station("pad", i, POS_PADS[i], Vector3(2.4, 2.4, 2.4), "", 2.6)
-		_cyl(pad, 1.05, 1.1, 0.12, Vector3(0, 0.06, 0), stone)
+		# 받침: 오른쪽 건물들과 같은 밝은 돌판 + 진한 테두리 (회색 원판이라 따로 놀던 것 — 12/26)
+		var prim := _mat_unique(RIM_COLOR, 0.9)
+		prim.emission_enabled = true
+		prim.emission = Color.BLACK
+		_cyl(pad, 1.18, 1.18, 0.09, Vector3(0, 0.045, 0), prim)
+		_cyl(pad, 1.06, 1.06, 0.12, Vector3(0, 0.06, 0), _mat(MAT_COLOR, 0.95))
+		rims["pad:%d" % i] = prim
 		# 빈 부지 표시 (말뚝 4개)
 		var empty := Node3D.new()
 		pad.add_child(empty)
