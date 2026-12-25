@@ -875,6 +875,13 @@ func _tick_banners(delta: float) -> void:
 	for t in _toasts:
 		if is_instance_valid(t):
 			(t as Control).visible = not covered
+	for t in _toasts + _cards:      # 창에 가려 안 보이는 동안은 시간도 멈춤 — 업적 창을 열면 못 본 채 사라졌음 (자동 작업 121)
+		var ntw: Tween = t.get_meta("tw") if is_instance_valid(t) and t.has_meta("tw") else null
+		if ntw and ntw.is_valid():
+			if covered:
+				ntw.pause()
+			elif not ntw.is_running():
+				ntw.play()
 	if _card_queue.size() > 0 and not machine.covering() and not covered and not popup_open() and _cards.is_empty():
 		var cq: Array = _card_queue.pop_front()
 		show_item_card(cq[0], cq[1], cq[2], cq[3], cq[4])
@@ -1217,7 +1224,7 @@ func _merchant_face(expr: String, line: String, secs := 2.5) -> void:
 	if tex:
 		(_w["m_face"] as TextureRect).texture = tex
 	(_w["m_line"] as Label).text = line
-	_merchant_face_t = secs
+	_merchant_face_t = maxf(secs, UISkin.read_sec(line))
 
 
 const MERCHANT_BIG := "res://assets/character/merchant/big_%s.png"   # 넓은 상인 화면용 큰 그림 (없으면 얼굴 그림을 크게)
@@ -2647,7 +2654,8 @@ func show_item_card(tex: Texture2D, title: String, line: String, col: Color, hol
 	p.scale = Vector2(0.3, 0.3)
 	var tw := p.create_tween()
 	tw.tween_property(p, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(hold)
+	tw.tween_interval(maxf(hold, UISkin.read_sec(title + line)))      # 글을 다 읽을 시간은 늘 (자동 작업 121)
+	p.set_meta("tw", tw)
 	tw.tween_property(p, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(p.queue_free)
 
@@ -3019,7 +3027,8 @@ func show_toast(icon_name: String, title: String, sub: String) -> void:
 	p.position = Vector2(640.0 - w * 0.5, -90.0)
 	var tw := p.create_tween()
 	tw.tween_property(p, "position:y", y, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(3.0)
+	tw.tween_interval(maxf(3.0, UISkin.read_sec(title + sub)))      # (자동 작업 121)
+	p.set_meta("tw", tw)
 	tw.tween_property(p, "position:y", -90.0, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tw.tween_callback(p.queue_free)
 
