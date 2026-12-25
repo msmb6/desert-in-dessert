@@ -67,7 +67,6 @@ var _miu_idle := 45.0      # 혼잣말 타이머
 var _was_full := false
 var _field_save_t := 10.0
 var _chest_hit = null      # 지난 프레임에 직접 빨던 지점 (보물상자 열기용)
-var _sparkle_cd := 90.0
 var _dry_t := 0.0          # 살 수 있는 게 없던 시간
 var _full_n := 0           # 통이 가득 찬 횟수 (미우 잔소리 줄이기)
 var _sparkle_life := 0.0
@@ -2096,8 +2095,8 @@ func _update_sparkle(delta: float) -> void:
 	var can := GameState.any_affordable("workbench") or GameState.any_affordable("merchant") or GameState.any_affordable("sack")
 	_dry_t = 0.0 if can else _dry_t + delta
 	if sparkle == null:
-		_sparkle_cd -= delta
-		if _sparkle_cd <= 0.0:
+		GameState.sparkle_cd -= delta
+		if GameState.sparkle_cd <= 0.0:
 			_spawn_sparkle()
 		return
 	_sparkle_life -= delta
@@ -2111,8 +2110,12 @@ func _update_sparkle(delta: float) -> void:
 		_clear_sparkle()
 
 
+func _next_sparkle() -> void:
+	GameState.sparkle_cd = randf_range(180.0, 300.0) * (0.5 if GameState.loop_rule() == "sparkle" else 1.0)
+
+
 func _spawn_sparkle() -> void:
-	_sparkle_cd = randf_range(180.0, 300.0) * (0.5 if GameState.loop_rule() == "sparkle" else 1.0)
+	_next_sparkle()
 	var h := SandField3D.half() * 0.9
 	for k in 40:
 		var p := Vector3(randf_range(-h, h), 0.0, randf_range(-h, h))
@@ -2148,6 +2151,7 @@ func _spawn_sparkle() -> void:
 			sparkle.position = Vector3(p.x, field.surface_height(p) + 0.45, p.z)
 			add_child(sparkle)
 			_sparkle_life = SPARKLE_LIFE
+			GameState.sparkle_cd = 10.0      # 떠 있을 때 새로고침하면 곧 다시 나오게. 없어질 때 _next_sparkle이 다음 때를 정함
 			hud.show_banner("반짝이 등장!  근처를 %s" % ("빨아들여요" if _has_vac() else "파 보세요"), "sparkle")
 			Sfx.play("chime", 1.5, -6.0)
 			return
@@ -2163,6 +2167,7 @@ func _override_material(n: Node, mat: Material) -> void:
 func _clear_sparkle() -> void:
 	if sparkle:
 		sparkle.queue_free()
+		_next_sparkle()
 	sparkle = null
 
 

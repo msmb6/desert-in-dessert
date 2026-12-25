@@ -1951,6 +1951,7 @@ static func fmt_time(secs: float) -> String:
 # ── 저장/불러오기 ───────────────────────────────────────────
 const SAVE_GAP := 1.0              # 파일은 이 간격(초)보다 자주 쓰지 않음
 var save_writes := 0               # 시험용: 실제로 파일을 쓴 횟수
+var sparkle_cd := 90.0             # 다음 반짝이까지 (초). 저장 안 하면 새로고침할 때마다 90초 뒤에 하나씩 나와서, 되풀이하면 두 배 넘게 받았음 (자동 작업 128)
 var _save_dirty := false
 var _save_wait := 0.0
 var unpaid := Callable()           # 판매 기계(machine.gd)가 넣어 줌: 아직 돈 칸에 안 들어간 돈
@@ -2014,6 +2015,7 @@ func save_now() -> void:
 		"dex": dex,
 		"bless": [blessing, blessing_power, blessing_left()],
 		"mach_pref": mach_pref,
+		"sparkle_cd": sparkle_cd,
 	}
 	_keep_backup()
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2172,6 +2174,8 @@ func load_game() -> void:
 		blessing_power = clampf(float(bl[1]), 0.0, 1.0)
 		blessing_until = _now() + clampf(float(bl[2]), 0.0, BLESS_TIME)
 	mach_pref = "sack" if String(data.get("mach_pref", "")) == "sack" else "money"
+	var cd := clampf(float(data.get("sparkle_cd", 90.0)), 0.0, 300.0)      # 자리 비운 동안도 셈. 오래 비웠으면 예전처럼 90초 안에
+	sparkle_cd = maxf(minf(cd, 90.0), cd - maxf(0.0, Time.get_unix_time_from_system() - last_seen))
 
 
 ## '처음부터' 뒤로 이번 판에서 센 양 (모래·포대)
@@ -2195,6 +2199,7 @@ func reset_all() -> void:
 	haggle_ready_at = 0.0
 	blessing = ""
 	mach_pref = "money"
+	sparkle_cd = 90.0
 	unpaid = Callable()      # 지난 판의 기계에 남은 동전이 새 판에 더해지지 않게
 	bin = 0.0
 	sack_fill = 0.0
