@@ -31,7 +31,7 @@ const PROPS := [
 	["statue_obelisk.glb", Vector3(14, 0, -25), 4.5, 0], ["statue_ring.glb", Vector3(-22, 0, -4), 3.0, 80],
 	["statue_block.glb", Vector3(-6, 0, -26), 2.4, 20], ["statue_block.glb", Vector3(7, 0, -27), 2.0, 60],
 	# 주인공의 야영지 (앞쪽 왼편 — 미우가 주인공을 깨운 곳)
-	["tent_detailedOpen.glb", Vector3(-15.5, 0, 22.5), 3.4, 160], ["campfire_stones.glb", Vector3(-12.5, 0, 21), 3.0, 0],
+	["campfire_stones.glb", Vector3(-12.5, 0, 21), 3.0, 0],
 	["log_stack.glb", Vector3(-11, 0, 23.5), 2.6, 80], ["shovel.gltf", Vector3(-13.5, 0.05, 24.5), 2.4, 30],
 	["bottle.gltf", Vector3(-14.4, 0, 20.4), 1.6, 0],
 	# 상인 수레 옆 항아리·표지판
@@ -76,6 +76,12 @@ func _ready() -> void:
 	campfire_light.omni_range = 5.0
 	add_child(campfire_light)
 	_campfire(Vector3(-12.5, 0, 21))
+	var tent := Node3D.new()      # 주인공의 천막 (입구가 모닥불 쪽)
+	tent.position = Vector3(-16.0, 0, 22.0)
+	tent.rotation_degrees.y = 72.0
+	tent.scale = Vector3.ONE * 1.75
+	add_child(tent)
+	Tent.build(tent, Color(0.24, 0.42, 0.52), Color(0.94, 0.86, 0.70), Color(0.62, 0.24, 0.18))
 	for e in probe:
 		var bb := _aabb_of(e[1] as Node3D)
 		probe_info.append([e[0], snappedf(bb.get_center().x, 0.1), snappedf(bb.get_center().z, 0.1), snappedf(bb.size.y, 0.1)])

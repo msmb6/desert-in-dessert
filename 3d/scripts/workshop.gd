@@ -106,35 +106,6 @@ func _tor(parent: Node3D, inner: float, outer: float, pos: Vector3, mat: Materia
 
 
 ## AI(ComfyUI Hunyuan3D)로 만든 모델 넣기: 정점 색 재질, 크기·돌림·위치. 파일이 없으면 false
-func _prop(parent: Node3D, file: String, scl: float, yaw: float, pos: Vector3, dark := 1.0) -> void:
-	var path := "res://assets/models/" + file
-	if not ResourceLoader.exists(path):
-		return
-	var m: Node3D = (load(path) as PackedScene).instantiate()
-	MeshBaker.unmetal(m)
-	if dark < 1.0:
-		_darken(m, dark)
-	m.scale = Vector3.ONE * scl
-	m.rotation_degrees = Vector3(0, yaw, 0)
-	m.position = pos
-	parent.add_child(m)
-
-
-## 햇빛에 색이 하얗게 날아가는 모델(천막)을 조금 진하게
-func _darken(n: Node, k: float) -> void:
-	for c in n.get_children():
-		_darken(c, k)
-	if n is MeshInstance3D and (n as MeshInstance3D).mesh:
-		var mi := n as MeshInstance3D
-		for s in mi.mesh.get_surface_count():
-			var m := mi.get_active_material(s)
-			if m is BaseMaterial3D:
-				var d: BaseMaterial3D = m.duplicate()
-				d.albedo_color = d.albedo_color.srgb_to_linear() * Color(k, k, k)
-				d.albedo_color.a = 1.0
-				mi.set_surface_override_material(s, d)
-
-
 func _ai_model(parent: Node3D, path: String, scl: float, yaw: float, pos: Vector3) -> bool:
 	if not ResourceLoader.exists(path):
 		return false
@@ -659,14 +630,30 @@ func _ready() -> void:
 		ln.visible = false
 		pad_lion.append(ln)
 
-		# 탐험대 숙소: 천막 + 장작 + 삽 + 발바닥 깃발
+		# 탐험대 숙소: 줄무늬 천막 + 장작 + 고양이 밥그릇 + 발바닥 깃발
 		var lg := Node3D.new()
 		pad.add_child(lg)
-		_prop(lg, "tent_detailedOpen.glb", 2.6, 0.0, Vector3(-0.1, 0.1, -0.1), 0.9)
-		_prop(lg, "log_stack.glb", 1.5, 70.0, Vector3(1.05, 0.1, 0.35), 0.9)
-		_prop(lg, "shovel.gltf", 1.3, 30.0, Vector3(-1.05, 0.12, 0.75))
-		_cyl(lg, 0.03, 0.03, 2.3, Vector3(0.95, 1.2, -0.7), _mat(Color(0.45, 0.3, 0.16)))
-		_box(lg, Vector3(0.62, 0.4, 0.04), Vector3(1.27, 2.1, -0.7), _mat(Color(0.95, 0.5, 0.2)))
+		var tent := Node3D.new()
+		tent.position = Vector3(0, 0.12, -0.1)
+		lg.add_child(tent)
+		Tent.build(tent, Color(0.80, 0.30, 0.20), Color(0.96, 0.88, 0.70), Color(0.22, 0.33, 0.58))
+		for k in 3:                                                                  # 장작 세 개
+			var lp := Vector3(0.70, 0.19 + (0.13 if k == 2 else 0.0), 0.68 + (0.075 if k == 2 else 0.15 * k))
+			Tent.pole(lg, lp - Vector3(0.2, 0, 0), lp + Vector3(0.2, 0, 0), 0.072, _mat(Color(0.45, 0.28, 0.15)))
+			Tent.pole(lg, lp - Vector3(0.204, 0, 0), lp + Vector3(0.204, 0, 0), 0.05, _mat(Color(0.80, 0.60, 0.38)))
+		_cyl(lg, 0.17, 0.12, 0.1, Vector3(-0.68, 0.17, 0.78), _mat(Color(0.30, 0.52, 0.62)))   # 밥그릇과 생선
+		_cyl(lg, 0.14, 0.14, 0.02, Vector3(-0.68, 0.215, 0.78), _mat(Color(0.18, 0.30, 0.36)))
+		var fish := _mat(Color(0.74, 0.80, 0.84), 0.6)
+		_sph(lg, 0.07, 0.14, Vector3(-0.68, 0.25, 0.78), fish, Vector3(1.7, 0.7, 0.8))
+		var fin := _cyl(lg, 0.0, 0.07, 0.1, Vector3(-0.83, 0.26, 0.78), fish)
+		fin.rotation_degrees = Vector3(0, 0, -90)
+		var flag := Vector3(0.0, 0.12 + Tent.H, -1.0)
+		Tent.pole(lg, flag, flag + Vector3(0, 0.86, 0), 0.024, _mat(Color(0.42, 0.27, 0.15)))
+		_box(lg, Vector3(0.6, 0.4, 0.03), flag + Vector3(0.31, 0.64, 0), _mat(Color(0.95, 0.56, 0.20)))
+		var paw := _mat(Color(1.0, 0.95, 0.84))
+		for d in [[0.31, 0.58, 0.085], [0.20, 0.68, 0.034], [0.275, 0.74, 0.036], [0.35, 0.74, 0.036], [0.42, 0.68, 0.034]]:
+			var toe := _cyl(lg, d[2], d[2], 0.045, flag + Vector3(d[0], d[1], 0), paw)
+			toe.rotation_degrees = Vector3(90, 0, 0)
 		lg.visible = false
 		pad_lodge.append(lg)
 	_bake_all()
