@@ -150,10 +150,19 @@ func _build_title() -> void:
 	for c in title_box.get_children():
 		if c is Button:
 			(c as Control).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var hint := _lab("저장은 자동으로 돼요 · 게임 중 ESC: 메뉴", 14, Color(1, 0.95, 0.85, 0.85))
-	hint.add_theme_constant_override("outline_size", 6)
-	hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
-	title_box.add_child(hint)
+	var hint := _lab("저장은 자동으로 돼요 · 게임 중 ESC: 메뉴", 14, Color(1, 0.95, 0.85))
+	var strip := PanelContainer.new()      # 뒤에 건물 부지가 지나가면 글씨가 묻히던 것 → 어두운 띠 위에 (12/26)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.17, 0.10, 0.06, 0.72)
+	sb.set_corner_radius_all(9)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 3
+	sb.content_margin_bottom = 4
+	strip.add_theme_stylebox_override("panel", sb)
+	strip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	strip.add_child(hint)
+	title_box.add_child(strip)
 
 
 # ── 일시정지 ───────────────────────────────────────────────

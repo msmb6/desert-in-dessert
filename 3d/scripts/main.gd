@@ -1711,7 +1711,7 @@ func _update_altar_marker(on: bool) -> void:
 		_altar_marker.fixed_size = true
 		_altar_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_altar_marker.no_depth_test = true
-		_altar_marker.modulate = Color(1.0, 0.86, 0.35)
+		_altar_marker.modulate = Color(1.0, 0.98, 0.92)      # 노란 글씨가 노란 모래에 묻혔음 → 흰색 (12/26)
 		_altar_marker.outline_modulate = Color(0.25, 0.1, 0.02, 0.95)
 		add_child(_altar_marker)
 	var show: bool = on and not field.is_final and field.needle_col >= 0 and not field.needle_done and not dessert.visible
