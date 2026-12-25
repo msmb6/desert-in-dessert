@@ -724,10 +724,12 @@ func _ready() -> void:
 	if OS.has_feature("web"):      # 탭을 숨기거나 닫는 순간에도 바로 저장 (숨은 탭은 화면이 멈춰서 엔진이 저장소에 안 옮김 → 직접 옮기게 함)
 		_hide_cb = JavaScriptBridge.create_callback(func(_a):
 			_hid_at = Time.get_unix_time_from_system()
+			AudioServer.set_bus_mute(0, true)      # 화면이 멈추면 소리를 끌 틈도 없어서, 파다가 다른 탭으로 가면 청소기 소리가 끝없이 나던 것 (자동 작업 113)
 			get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_PAUSED))
 		_show_cb = JavaScriptBridge.create_callback(_on_tab_shown)
 		_lock_cb = JavaScriptBridge.create_callback(func(_a):     # 게임을 다른 창에서 또 열었음 → 저장하고 소리 끔 (web/shell.html — 자동 작업 99)
 			save_now()
+			_locked = true
 			AudioServer.set_bus_mute(0, true)
 			get_tree().paused = true)
 		JavaScriptBridge.get_interface("window").ddOnLock = _lock_cb
@@ -742,10 +744,13 @@ var _hide_cb: JavaScriptObject
 var _lock_cb: JavaScriptObject
 var _show_cb: JavaScriptObject
 var _hid_at := 0.0
+var _locked := false      # 다른 창에서 열어서 이 창은 멈춤 (99)
 signal came_back       # 다른 탭을 보다 돌아옴 (자리 비운 보상이 계산된 뒤)
 
 ## 숨은 탭에선 게임이 멈춤 → 껐다 켰을 때와 똑같이 정산 (같은 10분인데 끄면 받고 탭만 바꾸면 0원이던 것 — 82)
 func _on_tab_shown(_a: Array) -> void:
+	if not _locked:
+		Sfx.apply_volume()      # 숨길 때 끈 소리를 다시
 	if _hid_at <= 0.0:
 		return
 	last_seen = _hid_at
