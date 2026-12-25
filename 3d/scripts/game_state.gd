@@ -489,6 +489,7 @@ var frenzy_left: float = 0.0
 # ── 히로인의 축복 (디저트 모드에서 대화하면 잠깐 버프, 호감도 Lv1부터) ──
 #   네페르: 모래 값 +  /  세크메트: 흡입·고양이 속도 +
 const BLESS_TIME := 150.0
+var mach_pref := "money"      # 판매 기계에서 마지막으로 고른 쪽 (다시 켜도 기억 — 자동 작업 117)
 var blessing := ""
 var blessing_until := 0.0
 var blessing_power := 0.0
@@ -2001,6 +2002,7 @@ func save_now() -> void:
 		"last_seen": Time.get_unix_time_from_system(),
 		"dex": dex,
 		"bless": [blessing, blessing_power, blessing_left()],
+		"mach_pref": mach_pref,
 	}
 	_keep_backup()
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -2158,6 +2160,7 @@ func load_game() -> void:
 		blessing = String(bl[0])
 		blessing_power = clampf(float(bl[1]), 0.0, 1.0)
 		blessing_until = _now() + clampf(float(bl[2]), 0.0, BLESS_TIME)
+	mach_pref = "sack" if String(data.get("mach_pref", "")) == "sack" else "money"
 
 
 ## '처음부터' 뒤로 이번 판에서 센 양 (모래·포대)
@@ -2180,6 +2183,7 @@ func reset_all() -> void:
 	haggle_until = 0.0
 	haggle_ready_at = 0.0
 	blessing = ""
+	mach_pref = "money"
 	unpaid = Callable()      # 지난 판의 기계에 남은 동전이 새 판에 더해지지 않게
 	bin = 0.0
 	sack_fill = 0.0

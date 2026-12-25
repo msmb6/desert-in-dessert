@@ -43,7 +43,6 @@ var _sacks_seen := 0
 var _end_t := 0.0
 var _boost := false
 var auto := false               # 자동 배출: 작은 기계가 왼쪽 아래에 (산을 안 가리게)
-var _pref := "money"            # 플레이어가 마지막으로 고른 쪽
 var _hit := Control.new()
 var _hop := 0.0                 # 깔때기에 찬 모래 (0~1)
 var _flow := 0.0                # 관으로 흘러내리는 정도
@@ -251,7 +250,7 @@ func open(is_auto := false) -> void:
 	_hop = 0.0
 	_flow = 0.0
 	# 설계도를 산 건물·부탁에 포대가 모자라면 '포대로'로 시작 (왜 못 짓는지 헤매지 않게)
-	_set_mode("sack" if GameState.sacks_short() > 0 else _pref)
+	_set_mode("sack" if GameState.sacks_short() > 0 else GameState.mach_pref)
 	# 통이 클수록 붓는 시간이 길고 동전도 많이, 붓기 속도가 빠를수록 동전도 빨리 (12/23 사용자)
 	var fill := GameState.bin / maxf(1.0, GameState.bin_capacity())
 	var n := clampf(roundf((40.0 + 5.0 * GameState.level("bin")) * fill), 14.0, 78.0)     # 78개면 산 꼭대기가 구멍 바로 밑
@@ -310,7 +309,8 @@ func _pay(v: float) -> void:
 
 ## '돈으로/포대로' 단추를 누름 (다음에 떠도 기억)
 func pick(m: String) -> void:
-	_pref = m
+	GameState.mach_pref = m
+	GameState.save_game()
 	_set_mode(m)
 
 
