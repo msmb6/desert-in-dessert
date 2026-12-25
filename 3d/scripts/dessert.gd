@@ -15,6 +15,7 @@ var status_label := Label.new()
 var dialog_name := Label.new()
 var dialog_text := Label.new()
 var gift_panel := VBoxContainer.new()
+var gift_hint := Label.new()
 var gift_rows := {}
 var event_btn: Button
 var dress_btn: Button
@@ -147,7 +148,7 @@ func _ready() -> void:
 		b.custom_minimum_size = Vector2(70, 34)
 		h.add_child(b)
 		gift_rows[id] = {"label": l, "btn": b}
-	var hint := _lab(Label.new(), 14, Color(0.5, 0.4, 0.4))
+	var hint := _lab(gift_hint, 14, Color(0.5, 0.4, 0.4))
 	hint.text = "선물은 용광로에서 포대로 구워요."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gift_panel.add_child(hint)
@@ -166,7 +167,7 @@ func _ready() -> void:
 	dress_btn = _btn("옷 갈아입기", _toggle_dress_menu)
 	v.add_child(dress_btn)
 	# '사막으로'는 패널에서 빼서 대화창 왼쪽에 크게 (12/14)
-	_lab(status_label, 13, Color(0.42, 0.36, 0.32))
+	_lab(status_label, 14, Color(0.42, 0.36, 0.32))
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(status_label)
 
@@ -775,7 +776,9 @@ func _process_body(delta: float) -> void:
 		var tag := "  ♥좋아함" if m > 1.0 else ("" if m >= 1.0 else "  …시큰둥")
 		(r["label"] as Label).text = "%s ×%d%s%s" % [c["name"], int(GameState.crafts[id]), _gain_text(float(c["affection"]) * m, "  (+%d)"), tag]
 		(r["btn"] as Button).disabled = int(GameState.crafts[id]) <= 0
-	status_label.visible = not event_scroll.visible     # 이벤트 목록을 펼치면 축복 줄이 '사막으로' 단추에 반쯤 가렸음 (자동 작업 93)
+	# 굽는 법은 구워 둔 선물이 없을 때만 (글씨를 키우니 맨 아래 축복 줄이 '사막으로' 단추에 닿았음 — 자동 작업 123)
+	gift_hint.visible = not gift_rows.keys().any(func(k): return int(GameState.crafts[k]) > 0)
+	status_label.visible = not event_scroll.visible and not (gift_panel.visible and gift_hint.visible)     # 이벤트 목록을 펼치면 축복 줄이 '사막으로' 단추에 반쯤 가렸음 (자동 작업 93)
 	status_label.text = ""     # 고양이·통 상태 줄은 뺌 (축복이 있을 때만 한 줄)
 	status_label.tooltip_text = "단축키  T 대화 · G 선물 · E 이벤트 · C 옷 · Tab 캐릭터\n호감도 Lv.1부터 대화하면 축복(잠깐 버프)을 받아요"
 	var bt := GameState.blessing_text()

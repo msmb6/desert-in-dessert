@@ -301,7 +301,7 @@ func _build_top_bar() -> void:
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 0)
 	ph.add_child(pv)
-	_label(progress_label, 13, Color(1, 0.92, 0.75))
+	_label(progress_label, 14, Color(1, 0.92, 0.75))
 	UISkin.outline(progress_label, 4)
 	pv.add_child(progress_label)
 	progress.custom_minimum_size = Vector2(200, 12)
@@ -689,7 +689,7 @@ func _on_saved() -> void:
 		return
 	_saved_at = now
 	if _saved_label == null:
-		_saved_label = _label(Label.new(), 13, Color(1, 0.95, 0.85))
+		_saved_label = _label(Label.new(), 14, Color(1, 0.95, 0.85))
 		UISkin.outline(_saved_label, 4)
 		_saved_label.text = "저장됨"
 		_saved_label.position = Vector2(1180, 694)
@@ -1613,7 +1613,7 @@ func _goods_row(g: Dictionary) -> void:
 	var n := _label(Label.new(), 16, UISkin.TEXT_GOLD)
 	n.text = String(g["name"])
 	v.add_child(n)
-	var d := _label(Label.new(), 13)
+	var d := _label(Label.new(), 14)
 	d.text = String(g["desc"])
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(d)
@@ -1643,7 +1643,7 @@ func _snack_row() -> void:
 	h.add_child(v)
 	var n := _label(Label.new(), 16, UISkin.TEXT_GOLD)
 	v.add_child(n)
-	var d := _label(Label.new(), 13)
+	var d := _label(Label.new(), 14)
 	d.text = "산 뒤 고양이를 누르면 줘요 (♥ +2)"
 	v.add_child(d)
 	var b := _button(str(GameState.SNACK_PEARLS), _on_buy_snack, 15)
@@ -1720,7 +1720,7 @@ func _build_build() -> void:
 		_style_button(btn, 15, "green")
 		btn.custom_minimum_size = Vector2(120, 40)
 		head.add_child(btn)
-		var d := _label(Label.new(), 13, Color(0.85, 0.8, 0.7))
+		var d := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
 		d.text = BUILD_EFFECT.get(type, b["desc"])
 		v.add_child(d)
 		var mats := VBoxContainer.new()
@@ -1732,7 +1732,7 @@ func _build_build() -> void:
 		for i in GameState.pads.size():
 			if GameState.pads[i]["type"] == type:
 				var n := opens.get_child_count() + 1
-				var ob := _button(("%s %d 열기" % [b["name"], n]) if int(b["max"]) > 1 else "열기", _open_pad.bind(i), 13)
+				var ob := _button(("%s %d 열기" % [b["name"], n]) if int(b["max"]) > 1 else "열기", _open_pad.bind(i), 14)
 				ob.custom_minimum_size = Vector2(0, 30)
 				opens.add_child(ob)
 		_w["card_" + type] = {"name": name_l, "btn": btn, "mats": mats, "root": card}
@@ -1786,7 +1786,7 @@ func _material_rows(box: VBoxContainer, cost: Dictionary) -> void:
 	var keys := cost.keys()
 	while box.get_child_count() < keys.size():
 		var h := HBoxContainer.new()
-		var l := _label(Label.new(), 13)
+		var l := _label(Label.new(), 14)
 		l.custom_minimum_size = Vector2(170, 0)
 		h.add_child(l)
 		var bar := ProgressBar.new()
@@ -2376,7 +2376,7 @@ func _make_skill_node(id: String) -> Control:
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UISkin.outline(name_l, 4)
 	v.add_child(name_l)
-	var desc := _label(Label.new(), 13, Color(0.85, 0.8, 0.7))
+	var desc := _label(Label.new(), 14, Color(0.85, 0.8, 0.7))
 	desc.text = String(sk["short"])      # 자세한 설명은 마우스를 올리면
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -2697,10 +2697,10 @@ func _ach_row(title: String, desc: String, right: String, btn_text: String, enab
 	var tl := _label(Label.new(), 17, Color(1, 0.95, 0.85) if style > 0 else Color(0.8, 0.75, 0.68))
 	tl.text = title
 	tv.add_child(tl)
-	var dl := _label(Label.new(), 13, Color(0.8, 0.75, 0.65))
+	var dl := _label(Label.new(), 14, Color(0.8, 0.75, 0.65))
 	dl.text = desc
 	tv.add_child(dl)
-	var rl := _label(Label.new(), 13, Color(0.75, 0.9, 1.0))
+	var rl := _label(Label.new(), 14, Color(0.75, 0.9, 1.0))
 	rl.text = right
 	rl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(rl)
@@ -2943,9 +2943,9 @@ func _costume_card(title: String, desc: String, btn_text: String, enabled: bool,
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.clip_text = true
 	v.add_child(l)
-	var b := _button(btn_text, cb, 13)
+	var b := _button(btn_text, cb, 14)
 	if style == 1:
-		_style_button(b, 13, "green")
+		_style_button(b, 14, "green")
 	b.custom_minimum_size = Vector2(0, 32)
 	b.disabled = not enabled
 	b.tooltip_text = desc
@@ -3558,12 +3558,12 @@ func _build_guide() -> void:
 		var sb := Button.new()
 		sb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		sb.custom_minimum_size = Vector2(340, 28)
-		_style_button(sb, 13, "gold")
+		_style_button(sb, 14, "gold")
 		sb.mouse_filter = Control.MOUSE_FILTER_STOP
 		sb.pressed.connect(func(): _on_suggestion(i))
 		guide_sugg_box.add_child(sb)
 		guide_sugg_btns.append(sb)
-	_label(guide_sub, 13, Color(1, 0.92, 0.78, 0.9))
+	_label(guide_sub, 14, Color(1, 0.92, 0.78, 0.9))
 	UISkin.outline(guide_sub, 4)
 	guide_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	guide_sub.custom_minimum_size = Vector2(340, 0)

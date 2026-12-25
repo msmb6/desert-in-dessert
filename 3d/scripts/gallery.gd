@@ -214,7 +214,7 @@ func _card(id: String, title: String, need: String, ok: bool) -> Control:
 	if not ok:
 		var n := Label.new()
 		n.text = need
-		n.add_theme_font_size_override("font_size", 13)
+		n.add_theme_font_size_override("font_size", 14)
 		n.add_theme_color_override("font_color", Color(0.8, 0.75, 0.68))
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
