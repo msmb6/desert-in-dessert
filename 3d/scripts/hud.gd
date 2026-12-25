@@ -544,7 +544,7 @@ func _process(delta: float) -> void:
 
 func _process_body(delta: float) -> void:
 	_tick_banners(delta)
-	if GameState.debug:
+	if GameState.debug or GameState.trial:
 		_tick_notes(delta)
 	_hotbar_guard = maxf(0.0, _hotbar_guard - delta)
 	if controls_help:
@@ -775,13 +775,15 @@ var _banners: Array = []
 
 var _banner_queue: Array = []
 
-var note_log: Array = []      # 시험용(디버그만): 알림마다 [뜬 때, 종류, 글, 실제로 보인 시간, 읽는 데 필요한 시간, 노드]
+var note_log: Array = []      # 시험용(?debug·?trial만): 알림마다 [뜬 때(게임 시간), 종류, 글, 실제로 보인 시간, 읽는 데 필요한 시간, 노드]
+var _note_t := 0.0
 func _note(kind: String, text: String, n: Node) -> void:
-	if GameState.debug:
-		note_log.append([Time.get_ticks_msec() / 1000.0, kind, text, 0.0, UISkin.read_sec(text), n])
+	if GameState.debug or GameState.trial:
+		note_log.append([_note_t, kind, text, 0.0, UISkin.read_sec(text), n])
 
 
 func _tick_notes(delta: float) -> void:
+	_note_t += delta
 	for r in note_log.slice(-16):
 		if is_instance_valid(r[5]) and (r[5] as Control).is_visible_in_tree() and (r[5] as Control).modulate.a > 0.5:
 			r[3] += delta
