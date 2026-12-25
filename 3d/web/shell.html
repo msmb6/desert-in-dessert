@@ -253,12 +253,14 @@ window.ddKey = function (e) {
 // 휠: 마우스는 한 칸에 한 번 그대로, 터치패드의 잔 신호는 50픽셀씩 모아서 한 칸으로 (자동 작업 112, tools/patch_web.sh에서 부름)
 // 넘길 세로 값을 돌려줌. null = 아직 덜 모임, 0 = 가로로만 굴린 마우스
 (function () {
-	let sum = 0, last = 0;
+	let sum = 0, last = -1e9;
 	window.ddWheel = function (e) {
-		const y = e.deltaY || 0;
-		if (e.deltaMode !== 0 || Math.abs(y) >= 50 || Math.abs(e.wheelDeltaY || 0) === 120 || (!y && Math.abs(e.deltaX) >= 50)) { sum = 0; return y; }
-		if (e.timeStamp - last > 300 || sum * y < 0) sum = 0;
+		const y = e.deltaY || 0, a = Math.abs(y), gap = e.timeStamp - last;      // deltaY를 deltaMode보다 먼저 읽어야 파이어폭스도 픽셀 값을 줌
 		last = e.timeStamp;
+		if (e.deltaMode !== 0 || a >= 100 || Math.abs(e.wheelDeltaY || 0) === 120 || (!y && Math.abs(e.deltaX) >= 50)) { sum = 0; return y; }
+		// 마우스 휠 한 칸이 크롬은 100~120인데 파이어폭스는 48, 사파리는 12(빨리 굴리면 커짐)라 천천히 굴리면 무시됐음 → 앞 신호와 떨어져서 온 큰 신호는 한 칸으로 (자동 작업 145, 모질라 버그 1708829)
+		if (!e.ctrlKey && a >= 10 && gap > (a >= 40 ? 40 : 250)) { sum = 0; return Math.sign(y) * 100; }
+		if (gap > 300 || sum * y < 0) sum = 0;
 		sum += e.ctrlKey ? y * 5 : y;        // 두 손가락 벌리기(ctrl이 붙어 옴)는 값이 작음
 		if (Math.abs(sum) < 50) return null;
 		const s = Math.sign(sum);
