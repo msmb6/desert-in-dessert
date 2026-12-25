@@ -556,7 +556,7 @@ func _process_body(delta: float) -> void:
 	if _merchant_face_t > 0.0:
 		_merchant_face_t -= delta
 		if _merchant_face_t <= 0.0 and window.visible and window_kind == "merchant":
-			_merchant_face(["smile", "think"].pick_random(), MERCHANT_HELLO.pick_random(), 0.0)
+			_merchant_face(["smile", "think"].pick_random(), GameState.fresh_pick(MERCHANT_HELLO, "leila_hi", 3), 0.0)
 	_update_rhythm()
 	_refresh_hotbar()
 	_pulse_guide_target(delta)
@@ -653,7 +653,7 @@ func _set_pill(id: String, show: bool, text: String) -> void:
 func _on_sold(amount: float, _kind: String) -> void:
 	_sale_acc += amount
 	if window.visible and window_kind == "merchant" and _kind != "order" and _merchant_face_t <= 0.5:
-		_merchant_face("laugh", ["감사합니다~ 또 오세요!", "음~ 고운 모래네요. 주판이 신나요!", "이걸로 카라반 낙타 간식 사야지~"].pick_random())
+		_merchant_face("laugh", GameState.fresh_pick(["감사합니다~ 또 오세요!", "음~ 고운 모래네요. 주판이 신나요!", "이걸로 카라반 낙타 간식 사야지~"], "leila_sold", 3))
 
 
 ## 판 돈 표시: 돈 칸 안의 '+n/초' 자리에 잠깐 '+판 돈'을 보여 줌
@@ -1190,7 +1190,7 @@ var _leila_replay := -1
 
 func _on_deal() -> void:
 	if GameState.buy_deal():
-		_merchant_face("laugh", ["거래 성립! 진주는 귀한 거니까 소중히요~", "후훗, 단골손님한테만 주는 특가예요!", "오늘 장사 잘되네요~ 고마워요!"].pick_random())
+		_merchant_face("laugh", GameState.fresh_pick(["거래 성립! 진주는 귀한 거니까 소중히요~", "후훗, 단골손님한테만 주는 특가예요!", "오늘 장사 잘되네요~ 고마워요!"], "leila_deal", 3))
 		Sfx.play("cash")
 		_refresh_window()
 
@@ -1469,7 +1469,7 @@ func _merchant_context_line() -> Array:
 		return ["wow", "포대가 %d개나! 오늘 장사 대박이네요~" % G.sacks]
 	if G.sacks == 0 and G.total_sales > 0.0:
 		return ["think", "오늘은 빈손이에요? 그럼 수다라도 떨다 가요~"]
-	return ["smile", MERCHANT_HELLO.pick_random()]
+	return ["smile", GameState.fresh_pick(MERCHANT_HELLO, "leila_hi", 3)]
 
 
 func _merchant_tex(expr: String) -> Texture2D:
@@ -1481,7 +1481,7 @@ func _merchant_tex(expr: String) -> Texture2D:
 
 func _on_merchant_poke(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-		var pk: Array = MERCHANT_POKE.pick_random()
+		var pk: Array = GameState.fresh_pick(MERCHANT_POKE, "leila_poke", 3)
 		_merchant_face(pk[0], pk[1], 2.5)
 		Sfx.play("pop", randf_range(1.1, 1.3), -6.0)
 		_merchant_hop()

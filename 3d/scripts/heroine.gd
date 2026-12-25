@@ -71,6 +71,6 @@ const LEVEL_UP_LINES := [
 ]
 
 
-static func pick(arr: Array, level: int) -> String:
+static func pick(arr: Array, level: int, key := "") -> String:
 	var pool: Array = arr[clampi(level, 0, arr.size() - 1)] if arr.size() > 0 and arr[0] is Array else arr
-	return pool[randi() % pool.size()]
+	return String(GameState.fresh_pick(pool, "nefer" + key, 3))      # 최근 세 마디는 빼고 (자동 작업 136)

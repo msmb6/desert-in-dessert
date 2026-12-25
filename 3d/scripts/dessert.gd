@@ -336,7 +336,7 @@ func _set_who(id: String) -> void:
 	_refresh_talk_btn()
 	dress_panel.visible = false
 	if visible:
-		var gl: String = Comics.now(H().pick(H().GREETINGS, GameState.aff_level(who)))
+		var gl: String = Comics.now(H().pick(H().GREETINGS, GameState.aff_level(who), "hi"))
 		_say(gl)
 		var gf := _guess_face(gl, "shy")
 		if gf != "shy":
@@ -412,7 +412,7 @@ func _on_costume_changed(target: String) -> void:
 		if visible and lines.has(outfit):
 			_say(lines[outfit])
 		elif visible:      # 기본 옷엔 전용 대사가 없어 앞서 입은 옷 얘기가 남아 있던 것 → 평소 인사 (자동 작업 76)
-			_say(Comics.now(H().pick(H().GREETINGS, GameState.aff_level(who))))
+			_say(Comics.now(H().pick(H().GREETINGS, GameState.aff_level(who), "hi")))
 
 
 func open(want := "") -> void:
@@ -581,7 +581,7 @@ func _on_portrait_input(e: InputEvent) -> void:
 	# 여러 번 연달아 누르면 점점 부끄러워함
 	_poke_n += 1
 	var idx := mini(_poke_n / 3, lines.size() - 1)
-	var line: String = lines[idx][randi() % lines[idx].size()]
+	var line: String = GameState.fresh_pick(lines[idx], "%s_poke%d" % [who, idx], 3)
 	_say(line)
 	_sek_face(["wink", "grin", "shy"][mini(idx, 2)])
 	_hop()
@@ -631,17 +631,10 @@ func _hop() -> void:
 	_shake_tw.tween_property(portrait, "position:x", _shake_x, 0.035)
 
 
-var _last_talk := ""
-
 func _on_talk() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	var lv := GameState.aff_level(who)
-	var line: String = Comics.now(H().pick(H().TALKS, lv))
-	for k in 6:      # 바로 앞에 한 말은 또 안 함
-		if line != _last_talk:
-			break
-		line = Comics.now(H().pick(H().TALKS, lv))
-	_last_talk = line
+	var line: String = Comics.now(H().pick(H().TALKS, lv, "talk"))
 	_sek_face(_guess_face(line, "wink"))
 	var ups := 0
 	GameState.add_stat("talks", 1)
