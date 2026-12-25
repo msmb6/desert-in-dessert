@@ -2087,7 +2087,7 @@ func _complete_quest(q: Dictionary) -> void:
 	hud.show_quest_card(UISkin.icon(String(q["icon"])), reward, line)
 	hud.coin_fly(Vector2(160, 190), 8)
 	Sfx.play("jingle_build", 1.1, -3.0)
-	miu_say("", ["고맙다냥! 역시 믿음직하다냥!", "잘했다냥! 다음 것도 부탁한다냥~", "최고다냥! 상으로 돈 좀 챙겨 줬다냥!"].pick_random(), true)
+	miu_say("", GameState.fresh_pick(["고맙다냥! 역시 믿음직하다냥!", "잘했다냥! 다음 것도 부탁한다냥~", "최고다냥! 상으로 돈 좀 챙겨 줬다냥!"], "quest"), true)
 	G.save_game()
 
 
@@ -2274,7 +2274,7 @@ func _miu_idle_line() -> String:
 			"after_end": good = G.game_cleared or G.loop > 1
 		if good:
 			ok.append(String(e[0]))
-	return String(ok.pick_random())
+	return String(GameState.fresh_pick(ok, "miu"))      # 최근 다섯 마디는 빼고 (자동 작업 135)
 
 
 ## key가 있으면 그 대사는 한 번만. force가 아니면 간격(cd) 중엔 무시
@@ -2518,7 +2518,7 @@ func _pet(c: Node3D) -> void:
 	var i: int = c.index
 	var pr := GameState.pet_cat(i)
 	var lines: Array = PET_LINES if int(pr["level"]) < 1 else CAT_LINES[i]
-	var line := "간식이다냥!! 냠냠" if pr["ate"] else String(lines.pick_random())
+	var line := "간식이다냥!! 냠냠" if pr["ate"] else String(GameState.fresh_pick(lines, "pet%d" % i))
 	c.say("%s\n%s %s%s" % [line, GameState.CAT_NAMES[i], GameState.cat_hearts(i), GameState.cat_progress(i)], 2.6, "hearts")
 	if pr["up"]:
 		_on_cat_level(i, int(pr["level"]))
