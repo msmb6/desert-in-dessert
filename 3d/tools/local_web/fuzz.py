@@ -8,7 +8,7 @@ async def main():
         pg.on('console',lambda m:(err.append(m.text[:300]) if 'ERROR' in m.text or 'rror:' in m.text else None)); pg.on('pageerror',lambda e:err.append('PE '+str(e)[:300])); U=f'http://127.0.0.1:{PORT}/index.html?debug'
         do=lambda c:pg.evaluate("c=>ddDo(c)",c)
         async def up():
-            await pg.goto(U)
+            await pg.goto(U,wait_until='commit',timeout=90000)
             for _ in range(120):
                 if await pg.evaluate("typeof window.ddDo==='function'&&!document.getElementById('status')"): break
                 await Z(.5)
@@ -18,7 +18,7 @@ async def main():
         if ST=='late': await do('late:9'); await Z(1)
         if ST=='rest': await do('stage:4'); await Z(2); await do('skip'); await do('rest'); await Z(1)
         for c in('skip','skip','ok'): await do(c); await Z(.6)
-        await do('hearts') if ST!='1' else None
+        await do('hearts:3') if ST!='1' else None
         await pg.evaluate("ddSpeed(3)"); t0=time.time(); n=0; last=[]; stuck=0; resets=0; seen=set(); prev=None
         KEYS='1 2 3 4 5 q k j u r v z x c e f t w a s d Space Escape Tab F1 Enter ArrowLeft ArrowRight'.split()
         while time.time()-t0<MIN*60:

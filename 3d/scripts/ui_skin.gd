@@ -298,3 +298,11 @@ static func josa(word: String, with_final: String, without_final: String) -> Str
 	var c := word.unicode_at(word.length() - 1)
 	var has_final := c >= 0xAC00 and c <= 0xD7A3 and (c - 0xAC00) % 28 != 0
 	return word + (with_final if has_final else without_final)
+
+
+## 글을 다 읽는 데 걸리는 시간(초). 넷플릭스 한국어 자막 지침처럼 1초에 12글자(영문·숫자·빈칸·기호는 반 글자) + 눈이 옮겨 가는 0.6초 (자동 작업 120)
+static func read_sec(text: String) -> float:
+	var n := 0.0
+	for i in text.length():
+		n += 1.0 if text.unicode_at(i) > 0x2e80 else 0.5
+	return 0.6 + n / 12.0

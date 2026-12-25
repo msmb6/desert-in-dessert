@@ -54,7 +54,7 @@ async def main():
         for n,cs in E1:
             for c in cs: await do(c); await Z(.9)
             await audit('초반_'+n); await clean()
-        await up('debug'); await do('start'); await Z(2); await do('skip'); await Z(1); await do('ok'); await do('stage:3'); await Z(3); await do('skip'); await Z(1); await do('skip'); await do('allgoods'); await do('lv:vacuum:4'); await do('hearts')
+        await up('debug'); await do('start'); await Z(2); await do('skip'); await Z(1); await do('ok'); await do('stage:3'); await Z(3); await do('skip'); await Z(1); await do('skip'); await do('allgoods'); await do('lv:vacuum:4'); await do('hearts:3')
         for _ in range(60):
             if (await info(pg))['intro']<0: break
             await Z(.5)

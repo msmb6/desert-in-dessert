@@ -544,6 +544,8 @@ func _process(delta: float) -> void:
 
 func _process_body(delta: float) -> void:
 	_tick_banners(delta)
+	if GameState.debug:
+		_tick_notes(delta)
 	_hotbar_guard = maxf(0.0, _hotbar_guard - delta)
 	if controls_help:
 		controls_help.visible = GameState.stat("playtime") < 180.0 and GameState.stage < 2 and GameState.loop <= 1
@@ -773,6 +775,17 @@ var _banners: Array = []
 
 var _banner_queue: Array = []
 
+var note_log: Array = []      # 시험용(디버그만): 알림마다 [뜬 때, 종류, 글, 실제로 보인 시간, 읽는 데 필요한 시간, 노드]
+func _note(kind: String, text: String, n: Node) -> void:
+	if GameState.debug:
+		note_log.append([Time.get_ticks_msec() / 1000.0, kind, text, 0.0, UISkin.read_sec(text), n])
+
+
+func _tick_notes(delta: float) -> void:
+	for r in note_log.slice(-16):
+		if is_instance_valid(r[5]) and (r[5] as Control).is_visible_in_tree() and (r[5] as Control).modulate.a > 0.5:
+			r[3] += delta
+
 ## 화면 위 리본 알림. 한 번에 하나씩만 보여 줌 (여러 개가 한꺼번에 오면 줄 세워서 차례로 — 겹쳐 쌓이면 지저분하고 못 읽음)
 ## 같은 글자가 이미 떠 있으면 "×2"로 합침
 func show_banner(text: String) -> void:
@@ -821,6 +834,7 @@ func _spawn_banner(text: String) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(l)
 	add_child(p)
+	_note("띠", text, p)
 	p.add_to_group("hide_on_pause")      # 일시정지 메뉴 위로 리본이 멈춘 채 비치지 않게 (다시 시작하면 _tick_banners가 되살림)
 	_banners.append(p)
 	p.reset_size()
@@ -2622,6 +2636,7 @@ func show_item_card(tex: Texture2D, title: String, line: String, col: Color, hol
 	ll.text = line
 	v.add_child(ll)
 	p.reset_size()
+	_note("카드", title + line, p)
 	var sz := p.get_combined_minimum_size()
 	_cards.append(p)
 	p.position = Vector2(640.0 - sz.x * 0.5, 150.0)
@@ -2990,6 +3005,7 @@ func show_toast(icon_name: String, title: String, sub: String) -> void:
 	sl.text = sub
 	v.add_child(sl)
 	add_child(p)
+	_note("알림", title + sub, p)
 	_toasts = _toasts.filter(func(x): return is_instance_valid(x))
 	var slot := _toasts.size()
 	_toasts.append(p)

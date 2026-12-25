@@ -359,6 +359,9 @@ func _on_test_do(args: Array) -> void:
 						GameState.goods.append(g["id"])
 				GameState.upgrades_changed.emit()
 		"tree": hud.toggle_tree()
+		"bless":      # 디버그만: 축복 받기 ddDo("bless:nefer:3")
+			if GameState.debug:
+				GameState.bless(p[1], int(p[2]) if p.size() > 2 else 1)
 		"petcat":     # 디버그만: ddDo("petcat:0:15") 고양이 ♥ 정하고 한 번 쓰다듬기
 			if GameState.debug:
 				GameState.cat_bond[int(p[1])] = int(p[2])
@@ -370,6 +373,14 @@ func _on_test_do(args: Array) -> void:
 			menu._import()
 			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(menu._w["code_msg"].text), true)
 		"exp": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(GameState.export_save()), true)
+		"notes":       # 시험용: 알림 기록 [뜬 때, 종류, 글, 실제로 보인 시간, 읽는 데 필요한 시간]
+			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(hud.note_log.map(func(r): return r.slice(0, 5))), true)
+		"note":        # 디버그만: 알림 띄우기 ddDo("note:띠:글") ddDo("note:알림:제목:글") ddDo("note:카드:제목:글")
+			if GameState.debug:
+				match p[1]:
+					"띠": hud.show_banner(p[2])
+					"알림": hud.show_toast("ach", p[2], p[3])
+					"카드": hud.show_item_card(null, p[2], p[3], Color.WHITE)
 		"scrolls":     # 보이는 스크롤 목록들 [가운데 x, y (화면 픽셀), 내려간 만큼] (휠·터치패드 시험)
 			var out := []
 			for q in find_children("*", "ScrollContainer", true, false):
@@ -381,6 +392,7 @@ func _on_test_do(args: Array) -> void:
 			JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(_ui_audit()), true)
 		"achlist": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify([GameState.achieved, GameState.claimed, GameState.stats]), true)     # 딴 업적·기록 (업적을 다 딸 수 있는지 확인용)
 		"codetext": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(menu._w["code"].text), true)     # 저장 코드 칸의 글 (붙여 넣기 시험)
+		"codemsg": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(menu._w["code_msg"].text), true)      # 저장 코드 칸 밑의 안내
 		"ptlog": JavaScriptBridge.eval("window.ddOut=%s" % JSON.stringify(get_node("Playtest").report() if has_node("Playtest") else "없음"), true)
 		"pause": menu.open_pause()
 		"help": hud.show_help()
@@ -469,7 +481,7 @@ func _on_test_info(_args: Array) -> void:
 		"prof": _prof_read(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks"), "sand": GameState.stat("sand"), "orders": GameState.stat("orders"), "ults": GameState.stat("ults"), "chests": GameState.stat("chests"), "sparkles": GameState.stat("sparkles"), "topics": GameState.topics},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
-		"prog": field.progress(), "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "wins": _open_wins(), "intro": _intro_t, "hov": str(get_viewport().gui_get_hovered_control().get_path()) if get_viewport().gui_get_hovered_control() else "", "talkn": GameState.stat("talks"), "stuck": _stuck_cd, "snd": Sfx.counts, "photos": GameState.photo_count(), "cam": [cam_dist, cam_yaw, cam_target.x, cam_target.z, _follow], "mini": field.mini_pile, "lock": _suck_lock, "set": GameState.settings, "gal": GameState.gallery, "pearls": GameState.pearls, "cats": GameState.cat_bond, "catchat": GameState.cat_chat, "owned": GameState.owned_costumes, "achn": GameState.achieved.size(), "applied": [sun.shadow_enabled, DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN, Engine.max_fps, GameState.notation], "boot": GameState.boot_marks, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
+		"prog": field.progress(), "bless": [GameState.blessing, GameState.blessing_left(), GameState.blessing_power], "mpref": [GameState.mach_pref, hud.machine.mode], "price": GameState.sand_price(), "unpaid": hud.machine.unpaid() if hud.machine.has_method("unpaid") else 0.0, "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "wins": _open_wins(), "intro": _intro_t, "hov": str(get_viewport().gui_get_hovered_control().get_path()) if get_viewport().gui_get_hovered_control() else "", "talkn": GameState.stat("talks"), "stuck": _stuck_cd, "snd": Sfx.counts, "photos": GameState.photo_count(), "cam": [cam_dist, cam_yaw, cam_target.x, cam_target.z, _follow], "mini": field.mini_pile, "lock": _suck_lock, "set": GameState.settings, "gal": GameState.gallery, "pearls": GameState.pearls, "cats": GameState.cat_bond, "catchat": GameState.cat_chat, "owned": GameState.owned_costumes, "achn": GameState.achieved.size(), "applied": [sun.shadow_enabled, DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN, Engine.max_fps, GameState.notation], "boot": GameState.boot_marks, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
 
 
