@@ -803,7 +803,7 @@ func show_banner(text: String) -> void:
 			bp.pivot_offset = bsz * 0.5
 			bp.scale = Vector2(1.15, 1.15)
 			bp.create_tween().tween_property(bp, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			bp.set_meta("hold", 1.6)
+			bp.set_meta("hold", maxf(float(bp.get_meta("hold", 0.0)), 1.6))
 			return
 	if _banners.size() > 0 or machine.covering():     # 판매 기계 깔때기와 겹치지 않게 닫힌 뒤에
 		if not _banner_queue.has(text):
@@ -844,8 +844,8 @@ func _spawn_banner(text: String) -> void:
 	p.position.x = _fit_banner(p) - p.size.x * 0.5
 	p.scale = Vector2(0.6, 0.6)
 	p.modulate.a = 0.0
-	# 뒤에 기다리는 알림이 있으면 짧게, 없으면 넉넉히 보여 줌
-	p.set_meta("hold", 1.2 if _banner_queue.size() > 0 else 2.0)
+	# 뒤에 기다리는 알림이 있으면 짧게, 없으면 넉넉히. 단, 글을 다 읽을 시간은 늘 (긴 글도 2초, 밀리면 1.2초였음 — 자동 작업 120)
+	p.set_meta("hold", maxf(1.2 if _banner_queue.size() > 0 else 2.0, UISkin.read_sec(text)))
 	var tw := p.create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(p, "modulate:a", 1.0, 0.15)
@@ -902,6 +902,9 @@ func _tick_banners(delta: float) -> void:
 		var cx := _fit_banner(p)
 		p.position.x = lerpf(p.position.x, cx - p.size.x * 0.5, minf(1.0, delta * 12.0))
 		if p.get_meta("leaving", false):
+			continue
+		if not p.visible and float(p.get_meta("hid", 0.0)) < 8.0:      # 창에 가려 못 보는 동안은 세지 않음. 오래 가려져 있으면 때가 지난 소식이니 그냥 보냄 (자동 작업 120)
+			p.set_meta("hid", float(p.get_meta("hid", 0.0)) + delta)
 			continue
 		var hold: float = float(p.get_meta("hold", 2.0)) - delta
 		p.set_meta("hold", hold)
