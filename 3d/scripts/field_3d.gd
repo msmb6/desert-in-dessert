@@ -99,7 +99,7 @@ var _qhead := 0                    # 큐 앞쪽 위치 (앞에서 빼는 비용�
 var _queued := PackedByteArray()
 var _slide_fx_cd := 0.0
 
-var mat := StandardMaterial3D.new()
+var mat := ShaderMaterial.new()
 var chunks: Array = []
 var chunk_dirty := PackedByteArray()
 var _mesh_todo: Array[int] = []      # 이번 묶음에서 아직 안 만든 조각
@@ -111,13 +111,19 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.albedo_texture = make_grain_texture()
-	mat.uv1_triplanar = true
-	mat.uv1_scale = Vector3(2.0, 2.0, 2.0)
-	mat.roughness = 1.0
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var sh := Shader.new()      # 땅(backdrop.gd)과 같은 알갱이 무늬 + 칸마다의 색
+	sh.code = "shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+" + Backdrop.GRAIN + "
+varying vec3 at;
+void vertex(){ at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment(){
+	vec3 tint = mix(vec3(1.0), vec3(0.97, 0.90, 0.81), smoothstep(0.1, 3.0, at.y));      // 산은 땅보다 붉게 (같은 색이면 묻혀 보임)
+	ALBEDO = COLOR.rgb * tint * sand_grain(at.xz + at.y * vec2(0.6, 0.35));
+	ROUGHNESS = 1.0;
+}"
+	mat.shader = sh
+	mat.set_shader_parameter("grain", make_grain_texture())
 	var nc := N / CHUNK
 	for k in nc * nc:
 		var mi := MeshInstance3D.new()
@@ -315,6 +321,7 @@ func generate(s: int) -> void:
 		solid_type[i] = st
 		sand_total += h - sh
 		shade[i] = noise.get_noise_2d(x * 2.0, z * 2.0)
+	_edges = PackedFloat32Array()
 	pyr_total = pyr_left
 	pyr_top = PYR_LAYERS - 1 if is_final else -1
 	for i in n:
@@ -834,12 +841,25 @@ func _col_color_fast(i: int, prog: float, hs: float) -> Color:
 			var hard := ceilf(hs + float(maxi(0, extra - int(prog * 3.0)))) - hs
 			if hard > 0.0:
 				c = c.lerp(Color(0.62, 0.38, 0.22), 0.12 * hard)
-			return c
+			return c.lerp(SAND_LIGHT, _edge(i))
 		BRICK:
 			return BRICK_COLOR.lerp(Color(0.85, 0.7, 0.5), 0.15)
 		STONE:
 			return STONE_A if (top[i] % 2) == 0 else STONE_B     # 층마다 줄무늬 = 계단 피라미드
-	return ROCK_COLOR
+	return ROCK_COLOR.lerp(SAND_LIGHT, _edge(i))
+
+
+## 산자락이 얇은 곳과 밭 가장자리는 바깥 땅과 같은 색 (1 → 0). 산 밑에 색이 다른 네모 자국이 보이던 것 (12/26)
+var _edges := PackedFloat32Array()
+func _edge(i: int) -> float:
+	if _edges.is_empty():
+		_edges.resize(N * N)
+		for k in N * N:
+			var x := k % N
+			var z := k / N
+			var rim := float(mini(mini(x, N - 1 - x), mini(z, N - 1 - z)))
+			_edges[k] = 1.0 - smoothstep(0.0, 4.0, rim) * smoothstep(1.0, 7.0, float(orig_top[k]))
+	return _edges[i]
 
 
 func _col_color(i: int) -> Color:
