@@ -1831,23 +1831,42 @@ func take_offline() -> Dictionary:
 
 
 # ── 저장 내보내기 / 불러오기 (웹에서 기기를 옮길 때) ─────────────────
+## 저장 코드 = "DD2." + 확인용 6글자 + "." + 압축한 {저장, 파던 산, 보물상자}. 예전 코드(저장만 담긴 base64)도 그대로 받음 (자동 작업 114)
+const CODE_MARK := "DD2."
+const FIELD_FILE := "user://field.save"
+const CHEST_FILE := "user://treasure.save"
+var field_hold := false      # 옮겨 온 산을 다시 시작하기 전에 지금 산으로 덮어쓰지 않게 (다음 산이 만들어질 때 풀림)
+
 func export_save() -> String:
+	get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_PAUSED)      # 파던 산·보물상자도 지금 모습으로 저장
 	save_now()
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if f == null:
+	var text := FileAccess.get_file_as_string(SAVE_PATH)
+	if text == "":
 		return ""
-	return Marshalls.utf8_to_base64(f.get_as_text())
+	var chest := file_path(CHEST_FILE)
+	var d := {"save": text, "field": _pack_field(), "chest": FileAccess.get_file_as_string(chest) if FileAccess.file_exists(chest) else ""}
+	var b := Marshalls.raw_to_base64(JSON.stringify(d).to_utf8_buffer().compress(FileAccess.COMPRESSION_DEFLATE))
+	return CODE_MARK + b.md5_text().left(6) + "." + b
 
 
 func import_save(code: String) -> bool:
 	# 메신저로 옮기면 줄바꿈·빈칸이 섞이기도 함
-	var clean := ""
-	for ch in code:
-		if ch not in [" ", "\n", "\r", "\t"]:
-			clean += ch
-	if clean.length() % 4 != 0 or RegEx.create_from_string("^[A-Za-z0-9+/]+={0,2}$").search(clean) == null:
-		return false
-	var text := Marshalls.base64_to_utf8(clean)
+	var clean := code.replace(" ", "").replace("\n", "").replace("\r", "").replace("\t", "")
+	var part := {}
+	var text := ""
+	if clean.begins_with(CODE_MARK):
+		var bits := clean.trim_prefix(CODE_MARK).split(".")
+		if bits.size() != 2 or bits[1].md5_text().left(6) != bits[0]:      # 끝이 잘렸거나 글자가 바뀜
+			return false
+		var j = JSON.parse_string(Marshalls.base64_to_raw(bits[1]).decompress_dynamic(4000000, FileAccess.COMPRESSION_DEFLATE).get_string_from_utf8())
+		if typeof(j) != TYPE_DICTIONARY:
+			return false
+		part = j
+		text = String(part.get("save", ""))
+	else:
+		if clean.length() % 4 != 0 or RegEx.create_from_string("^[A-Za-z0-9+/]+={0,2}$").search(clean) == null:
+			return false
+		text = Marshalls.base64_to_utf8(clean)
 	if not _good_save(text):
 		return false
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1855,8 +1874,54 @@ func import_save(code: String) -> bool:
 		return false
 	f.store_string(text)
 	f = null
+	if not part.is_empty():
+		field_hold = true
+		_put_file(FIELD_FILE, _unpack_field(part.get("field", {})))
+		_put_file(CHEST_FILE, String(part.get("chest", "")))
 	_skip_save = true   # 다시 불러오기 전에 지금 상태로 덮어쓰지 않게
 	return true
+
+
+func _put_file(path: String, text: String) -> void:
+	path = file_path(path)
+	if text != "":
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f:
+			f.store_string(text)
+	elif FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+
+
+## 산 저장(약 8만 글자)을 코드에 담을 만큼 줄임: 높이·돌은 한 칸에 한 글자씩, 맨 위 층이 얼마나 파였는지는 뺌
+func _pack_field() -> Dictionary:
+	var path := file_path(FIELD_FILE)
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if typeof(d) != TYPE_DICTIONARY or int(d.get("stage", -1)) != stage or bool(d.get("needle_done", false)):
+		return {}
+	for k in ["top", "solid"]:
+		var a := Marshalls.base64_to_raw(String(d[k])).to_int32_array()
+		var b := PackedByteArray()
+		b.resize(a.size())
+		for i in a.size():
+			if a[i] < 0 or a[i] > 255:
+				return {}
+			b[i] = a[i]
+		d[k] = Marshalls.raw_to_base64(b)
+	d.erase("cur")
+	return d
+
+
+func _unpack_field(d: Variant) -> String:
+	if typeof(d) != TYPE_DICTIONARY or not d.has("top") or not d.has("solid"):
+		return ""
+	for k in ["top", "solid"]:
+		var b := Marshalls.base64_to_raw(String(d[k]))
+		var a := PackedInt32Array()
+		a.resize(b.size())
+		for i in b.size():
+			a[i] = b[i]
+		d[k] = Marshalls.raw_to_base64(a.to_byte_array())
+	return JSON.stringify(d)
 
 
 var _skip_save := false

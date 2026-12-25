@@ -241,6 +241,7 @@ func diggable(i: int) -> bool:
 
 # ── 스테이지 생성 ───────────────────────────────────────────
 func generate(s: int) -> void:
+	GameState.field_hold = false
 	stage = s
 	is_final = s >= GameState.MAX_STAGE
 	depth_max = 40 + 6 * s            # 산 꼭대기 높이 (1스테이지 46층 ≈ 13.8m)
@@ -336,7 +337,7 @@ func generate(s: int) -> void:
 const SAVE_PATH := "user://field.save"
 
 func save_state() -> void:
-	if needle_done or (is_final and pyr_left <= 0 and not GameState.resting):
+	if GameState.field_hold or needle_done or (is_final and pyr_left <= 0 and not GameState.resting):
 		return   # 제단이 깨어나는 중(다음 스테이지로 넘어가기 직전)엔 저장하지 않음 — 다시 열면 그 직전부터
 	var d := {
 		"stage": stage, "top": Marshalls.raw_to_base64(top.to_byte_array()),
@@ -372,12 +373,16 @@ func load_state() -> bool:
 		return false
 	var t := Marshalls.base64_to_raw(String(d["top"])).to_int32_array()
 	var so := Marshalls.base64_to_raw(String(d["solid"])).to_int32_array()
-	var cu := Marshalls.base64_to_raw(String(d["cur"])).to_float32_array()
-	if t.size() != top.size() or so.size() != solid.size() or cu.size() != cur.size():
+	var cu := Marshalls.base64_to_raw(String(d.get("cur", ""))).to_float32_array()
+	if t.size() != top.size() or so.size() != solid.size():
 		return false
 	top = t
 	solid = so
-	cur = cu
+	if cu.size() == cur.size():
+		cur = cu
+	else:      # 저장 코드로 옮겨 온 산: 맨 위 층은 성한 것으로 (자동 작업 114)
+		for i in top.size():
+			cur[i] = layer_max(i)
 	sand_total = int(d["sand_total"])
 	sand_removed = int(d["sand_removed"])
 	needle_col = int(d["needle_col"])

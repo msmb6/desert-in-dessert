@@ -57,6 +57,8 @@ const SAVE_PATH := "user://treasure.save"
 var _stage := 1
 
 func save_state() -> void:
+	if GameState.field_hold:
+		return
 	var arr := []
 	for c in chests:
 		arr.append({"col": c["col"], "layer": c["layer"], "rarity": c["rarity"], "opened": int(c["state"]) == 2})
