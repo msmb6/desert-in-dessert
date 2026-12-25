@@ -734,7 +734,7 @@ func _apply_settings() -> void:
 func _build_world() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.86, 0.66, 0.46)
+	env.background_color = Backdrop.HAZE
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(1.0, 0.9, 0.78)
 	env.ambient_light_energy = 0.22
@@ -756,52 +756,7 @@ func _build_world() -> void:
 	camera.fov = CAM_FOV
 	add_child(camera)
 
-	# 바깥 사막 바닥: 가운데(모래밭 자리)는 뚫어서 파 내려간 구덩이가 보이게 4조각으로
-	var sand_mat := StandardMaterial3D.new()
-	sand_mat.albedo_color = SandField3D.SAND_LIGHT
-	sand_mat.albedo_texture = SandField3D.make_grain_texture()
-	sand_mat.uv1_triplanar = true
-	sand_mat.uv1_scale = Vector3(2.0, 2.0, 2.0)
-	sand_mat.roughness = 1.0
-	var h := SandField3D.N * SandField3D.CELL * 0.5
-	var far := 60.0
-	var pieces := [
-		Rect2(-far, -far, far * 2.0, far - h),
-		Rect2(-far, h, far * 2.0, far - h),
-		Rect2(-far, -h, far - h, h * 2.0),
-		Rect2(h, -h, far - h, h * 2.0),
-	]
-	for r in pieces:
-		var piece := MeshInstance3D.new()
-		var pm := PlaneMesh.new()
-		pm.size = r.size
-		pm.material = sand_mat
-		piece.mesh = pm
-		piece.position = Vector3(r.position.x + r.size.x * 0.5, 0.0, r.position.y + r.size.y * 0.5)
-		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # 평평한 바닥은 그림자를 받기만 (12/18)
-		add_child(piece)
-
-	# 멀리 보이는 모래언덕
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	var dunes := Node3D.new()     # 언덕 14개 → 한 덩어리 (그리기 호출 줄이기 12/18)
-	add_child(dunes)
-	for k in 14:
-		var dune := MeshInstance3D.new()
-		var sp := SphereMesh.new()
-		sp.radius = 1.0
-		sp.height = 2.0
-		sp.material = sand_mat
-		dune.mesh = sp
-		var ang := rng.randf_range(-PI * 0.95, -0.4)   # 뒤쪽 위주 (오른쪽 작업장과 안 겹치게)
-		var dist := rng.randf_range(27.0, 44.0)
-		dune.position = Vector3(cos(ang) * dist, -0.4, sin(ang) * dist)
-		dune.scale = Vector3(rng.randf_range(4, 9), rng.randf_range(0.8, 2.2), rng.randf_range(3, 6))
-		dunes.add_child(dune)
-	MeshBaker.bake(dunes)
-	for c in dunes.get_children():
-		if c is GeometryInstance3D:
-			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(Backdrop.new())      # 사막 바닥·모래언덕·지평선·하늘
 	# 야자수·선인장·바위·옛 석상·야영지 (Kenney CC0 모델)
 	decor_node = preload("res://scripts/decor.gd").new()
 	add_child(decor_node)

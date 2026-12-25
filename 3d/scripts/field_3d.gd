@@ -158,6 +158,7 @@ static func make_grain_texture() -> ImageTexture:
 				v += rng.randf_range(0.05, 0.1)
 			v = clampf(v, 0.0, 1.0)
 			img.set_pixel(x, y, Color(v, v * 0.97, v * 0.92))
+	img.generate_mipmaps()      # 먼 땅이 자글거리고 줄무늬가 지던 것 (12/26)
 	return ImageTexture.create_from_image(img)
 
 
