@@ -348,16 +348,29 @@ func _cycle_notation() -> void:
 func _export() -> void:
 	var c := GameState.export_save()
 	(_w["code"] as LineEdit).text = c
-	DisplayServer.clipboard_set(c)
-	(_w["code_msg"] as Label).text = "저장 코드를 복사했어요. 다른 곳에서 붙여 넣고 '불러오기'를 누르세요."
+	(_w["code"] as LineEdit).release_focus()      # 칸이 글쇠를 계속 붙잡고 있으면 '복사하기' 창에서 Ctrl+C가 안 됨
+	_copy(c, func(ok: bool) -> void:
+		(_w["code_msg"] as Label).text = "저장 코드를 복사했어요. 다른 곳에서 붙여 넣고 '불러오기'를 누르세요." if ok else "브라우저가 막아서 아직 복사되지 않았어요. 화면에 뜬 '복사하기'를 눌러 주세요.")
+
+
+var _copy_cb: JavaScriptObject
+
+## 글을 복사하고 정말 됐는지 done(true/false)로 알려 줌. 예전엔 브라우저가 막아도 '복사했어요'가 떴음 (자동 작업 118)
+func _copy(text: String, done: Callable) -> void:
+	if OS.has_feature("web"):
+		_copy_cb = JavaScriptBridge.create_callback(func(a: Array) -> void: done.call(bool(a[0])))
+		JavaScriptBridge.get_interface("window").ddCopy(text, _copy_cb)      # web/shell.html
+	else:
+		DisplayServer.clipboard_set(text)
+		done.call(true)
 
 
 ## ?playtest 기록을 글로 복사
 func _copy_playtest() -> void:
 	var pt = get_parent().get_node_or_null("Playtest")
 	if pt:
-		DisplayServer.clipboard_set(pt.report())
-		(_w["pt_btn"] as Button).text = "복사했어요! 채팅에 붙여 넣기"
+		_copy(pt.report(), func(ok: bool) -> void:
+			(_w["pt_btn"] as Button).text = "복사했어요! 채팅에 붙여 넣기" if ok else "복사가 막혔어요")
 
 
 func _import() -> void:

@@ -103,10 +103,13 @@ body {
 #dd-nosave { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 15; max-width: 88vw; box-sizing: border-box; display: flex; gap: 14px; opacity: .97; align-items: center; padding: 10px 14px; background: rgba(90, 31, 22, .97); border: 3px solid #f0b440; color: #ffe9bf; font: 14px/1.6 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
 #dd-nosave b { color: #ffd27a; }
 #dd-nosave button { flex: none; padding: 5px 12px; font: inherit; font-weight: 700; color: #2a1a0c; background: #f0b440; border: 2px solid #1a100a; cursor: pointer; }
-.dd-stop { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(26, 16, 10, .82); font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
-.dd-stop div { background: #3a2618; border: 3px solid #d9a03c; color: #ffe9bf; font-size: clamp(14px, 2.4vmin, 18px); line-height: 1.7; max-width: 520px; margin: 0 2rem; padding: 1.4rem 1.8rem; text-align: center; }
-.dd-stop b { display: block; color: #ffc65a; font-size: 1.25em; margin-bottom: 6px; }
-.dd-stop button { margin-top: 14px; padding: 8px 22px; font: inherit; font-weight: 700; color: #2a1a0c; background: #f0b440; border: 3px solid #1a100a; cursor: pointer; }
+:is(.dd-stop, .dd-ask) { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(26, 16, 10, .82); font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+:is(.dd-stop, .dd-ask) div { background: #3a2618; border: 3px solid #d9a03c; color: #ffe9bf; font-size: clamp(14px, 2.4vmin, 18px); line-height: 1.7; max-width: 520px; margin: 0 2rem; padding: 1.4rem 1.8rem; text-align: center; }
+:is(.dd-stop, .dd-ask) b { display: block; color: #ffc65a; font-size: 1.25em; margin-bottom: 6px; }
+:is(.dd-stop, .dd-ask) textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 12px; font: 13px/1.4 monospace; color: #ffe9bf; background: #1a100a; border: 2px solid #d9a03c; resize: none; }
+.dd-ask span { display: block; }
+:is(.dd-stop, .dd-ask) [hidden] { display: none; }
+:is(.dd-stop, .dd-ask) button { margin-top: 14px; padding: 8px 22px; font: inherit; font-weight: 700; color: #2a1a0c; background: #f0b440; border: 3px solid #1a100a; cursor: pointer; }
 		</style>
 		$GODOT_HEAD_INCLUDE
 	</head>
@@ -293,6 +296,38 @@ window.ddKeyTo = function (e) {
 	window.addEventListener('mousemove', function (e) { if (e.clientY !== -9999) x = e.clientX; if (held.size && e.buttons === 0) release(); }, true);
 	window.addEventListener('blur', release);
 })();
+// 글 복사. 사파리·파이어폭스는 단추를 누른 바로 그 순간에만 복사를 허락하는데, 게임 안의 단추는 한 박자 늦게 처리돼서 막히기도 함
+// → 막히면 진짜 단추를 띄워서 한 번 더 누르게 하고, 정말 복사됐을 때만 done(true) (자동 작업 118)
+window.ddCopy = function (text, done) {
+	const put = function () { return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject(); };
+	put().then(function () { done(true); }, function () {
+		done(false);
+		const old = document.getElementById('dd-copy');
+		if (old) old.remove();
+		const box = document.createElement('div');
+		box.id = 'dd-copy';
+		box.className = 'dd-ask';      // dd-stop(게임을 멈추는 창)과 달리 게임은 그대로
+		box.innerHTML = '<div><b>한 번 더 눌러 주세요</b><span>브라우저가 복사를 막았어요.<br>아래 단추를 누르면 복사돼요.</span><textarea readonly rows="3" hidden></textarea><button>복사하기</button> <button>닫기</button></div>';
+		const area = box.querySelector('textarea'), btn = box.querySelectorAll('button');
+		const close = function () { box.remove(); document.getElementById('canvas').focus(); };
+		area.value = text;
+		btn[0].onclick = function () {
+			put().then(function () { close(); done(true); }, function () {      // 아예 막아 둔 브라우저 → 글을 골라 둘 테니 직접
+				area.hidden = false;
+				btn[0].hidden = true;
+				box.querySelector('b').textContent = 'Ctrl + C로 복사하세요';
+				box.querySelector('span').textContent = '아래 글을 모두 골라 뒀어요. (맥은 ⌘ + C)';
+				area.focus();
+				area.select();
+				area.oncopy = function () { setTimeout(function () { close(); done(true); }, 0); };
+			});
+		};
+		btn[1].onclick = close;
+		box.onkeydown = function (e) { e.stopPropagation(); if (e.code === 'Escape') close(); };
+		document.body.append(box);
+		btn[0].focus();
+	});
+};
 window.ddGlLost = function () {
 	window.ddStop('dd-gl', '그래픽 연결이 끊겼어요', '컴퓨터가 절전에서 깨어났을 때 가끔 생겨요.<br>여기까지 한 것은 저장해 뒀어요.', '게임 다시 켜기');
 };
