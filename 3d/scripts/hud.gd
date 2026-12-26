@@ -4031,6 +4031,7 @@ func show_popup(title: String, body: String, buttons: Array) -> void:
 	popup_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	popup_body.add_theme_font_size_override("font_size", 18)
 	for c in popup_buttons.get_children():
+		popup_buttons.remove_child(c)      # 바로 빼야 함 — 타이머에서 부르면 옛 단추가 한 장면 동안 같이 보이고 눌리기도 했음 ('계속'이 두 개 — 자동 작업 182)
 		c.queue_free()
 	for b in buttons:
 		var btn := Button.new()

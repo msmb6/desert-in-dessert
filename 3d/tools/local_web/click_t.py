@@ -47,5 +47,9 @@ async def main():
                 if n=='업적': await pg.keyboard.press('Escape'); await Z(.4)
         ok('두 번 눌러도 상점·건설·업적·모래 통이 열려 있음',len(pos)==4 and not bad,bad); await calm()
         await pg.mouse.click(*pos['상점']); await Z(.8); await pg.mouse.click(*pos['상점']); await Z(.5); w=(await info(pg))['wins']; ok('천천히 다시 누르면 닫힘',w==[],w)
+        # 창이 뜨는 첫 장면에 옛 창의 단추가 같이 보이면 안 됨 (182). 게임이 한 장면을 그릴 때마다 가운데 단추들을 적음
+        await pg.evaluate("window.rec=[];window.__r=()=>{ddDo('uiaudit');const k=ddOut.filter(x=>x.t=='Button'&&x.r[3]>44&&x.r[1]>300&&x.r[1]<560&&x.r[0]>380&&x.r[0]<800).map(x=>x.s).join('|');if(!rec.length||rec[rec.length-1]!=k)rec.push(k);requestAnimationFrame(__r)};requestAnimationFrame(__r);0")
+        await do('reset'); await Z(1); await calm(); await do('stage:1'); await Z(1.5); await calm(); await do('needle'); await until(pg,lambda i:'팝업' in i['wins'],20); await Z(1); r=[x for x in await pg.evaluate('rec') if x]
+        ok('창이 뜨는 첫 장면에 옛 단추가 안 보임',r and r[-1]=='계속 ▶' and not any('계속 ▶' in x and '|' in x for x in r),r)
         print('결과',sum(T),'/',len(T),errs()[:3]); await b.close()
 asyncio.run(main())

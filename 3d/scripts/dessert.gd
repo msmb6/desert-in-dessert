@@ -219,6 +219,7 @@ func _refresh_events() -> void:
 	if not event_scroll.visible:
 		return
 	for c in event_panel.get_children():
+		event_panel.remove_child(c)
 		c.queue_free()
 	var who_name: String = H().NAME
 	# 이야기가 많아져서, 아직 안 본 새 이야기를 맨 앞에 (12/23)
@@ -512,6 +513,7 @@ func _toggle_dress_menu() -> void:
 		_say("아직 다른 옷이 없어요. 업적을 달성하고 옷장에서 사 주세요!" if who == "nefer" else "갈아입을 옷이 없잖아~ 업적 깨고 옷장에서 사 줘!")
 		return
 	for c in dress_grid.get_children():
+		dress_grid.remove_child(c)
 		c.queue_free()
 	var cur: String = GameState.equipped.get(t, "")
 	var fmt_path: String = "res://assets/character/outfits/%s.png" if t == "heroine" else "res://assets/character/sekhmet/outfits/%s.png"

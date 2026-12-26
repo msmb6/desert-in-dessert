@@ -152,6 +152,7 @@ func _refresh() -> void:
 	for k in tab_btns:
 		UISkin.button(tab_btns[k], "blue" if k == tab else "gold", 16)
 	for c in grid.get_children():
+		grid.remove_child(c)
 		c.queue_free()
 	var list := _entries(tab)
 	var seen := 0
