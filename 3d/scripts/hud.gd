@@ -2853,7 +2853,8 @@ func _refresh_achievements() -> void:
 			var st: int = e[1]
 			var prog := ""
 			if st == 0:
-				prog = "  (%s / %s)" % [GameState.fmt(minf(GameState.stat(a["stat"]), float(a["goal"]))), GameState.fmt(float(a["goal"]))]
+				var num: Callable = GameState.fmt if a["stat"] == "sales" else GameState.comma      # 설명이 '모래 20,000 모으기'면 진행도 12,400 / 20,000으로 ('12.40K / 20.00K'이던 것)
+				prog = "  (%s / %s)" % [num.call(minf(GameState.stat(a["stat"]), float(a["goal"]))), num.call(float(a["goal"]))]
 			var btns: Array[String] = ["", "받기", ""]   # 받은 건 버튼 없이 (흐리게) — 12/14 UI 줄이기
 			var btn: String = btns[st]
 			if a.get("hidden", false) and st == 0:

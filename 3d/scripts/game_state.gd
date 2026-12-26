@@ -2260,10 +2260,23 @@ func reset_all() -> void:
 
 
 # ── 유틸 ───────────────────────────────────────────────────
+## 개수용: 세 자리마다 쉼표 (12,400)
+static func comma(v: float) -> String:
+	var s := str(int(floor(absf(v))))
+	var i := s.length() - 3
+	while i > 0:
+		s = s.insert(i, ",")
+		i -= 3
+	return ("-" if v < 0.0 else "") + s
+
+
 static func fmt(v: float) -> String:
 	var units := ["", "K", "M", "B", "T", "aa", "ab", "ac", "ad"]
 	var i := 0
 	while absf(v) >= 1000.0 and i < units.size() - 1:
+		v /= 1000.0
+		i += 1
+	if i > 0 and absf(v) >= 999.995 and i < units.size() - 1:      # 반올림하면 '1000.00K'가 되는 값은 다음 단위로 (1.00M)
 		v /= 1000.0
 		i += 1
 	if i == 0:
@@ -2273,6 +2286,9 @@ static func fmt(v: float) -> String:
 	if notation == "sci":
 		var e := i * 3
 		while absf(v) >= 10.0:
+			v /= 10.0
+			e += 1
+		if absf(v) >= 9.995:
 			v /= 10.0
 			e += 1
 		return "%.2fe%d" % [v, e]
