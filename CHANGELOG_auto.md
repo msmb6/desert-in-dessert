@@ -932,3 +932,18 @@
 - 바꾼 파일: 3d/scripts/hud.gd
 - 확인: click_t.py
 - 되돌리기: `git revert b971c1a`
+
+## 185. 대화하기 단추와 T 글쇠는 0.5초 안의 두 번째 누름을 안 받음
+- 바꾼 파일: 3d/scripts/dessert.gd
+- 확인: dbl_t.py: 새 화제 2 → 1
+- 되돌리기: `git revert b76a48d`
+
+## 186. 상점에서 상품을 사거나 주문을 낸 뒤 0.5초 동안은 상품·간식·주문의 누름을 안 받음. 더블 클릭으로 보는 간격도 윈도우와 같은 0.5초로
+- 바꾼 파일: 3d/scripts/hud.gd, game_state.gd
+- 확인: dbl_t.py: 쓴 돈 780 → 80, 포대 14개 → 7개
+- 되돌리기: `git revert 7a30266`
+
+## 187. 산이 화면 밖일 때 뜨는 글을 "◀ 제단 보기"로 바꾸고 누르면 0.5초에 걸쳐 처음 시점으로. Home도 같음 (도움말에 적음). 돌아가는 중에 직접 움직이면 그쪽이 먼저
+- 바꾼 파일: 3d/scripts/main.gd, hud.gd
+- 확인: home_t.py 4/4
+- 되돌리기: `git revert eceea5f`
