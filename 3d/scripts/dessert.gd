@@ -121,7 +121,7 @@ func _ready() -> void:
 	UISkin.bar(aff_bar, Color(0.95, 0.45, 0.6))
 	v.add_child(aff_bar)
 	v.add_child(_lab(aff_label, 14, Color(0.45, 0.33, 0.33)))
-	talk_btn = _btn("대화하기", _on_talk)
+	talk_btn = _btn("대화하기", _on_talk_btn)
 	v.add_child(talk_btn)
 	gift_btn = _btn("선물하기", _toggle_gifts)
 	v.add_child(gift_btn)
@@ -635,6 +635,16 @@ func _hop() -> void:
 	_shake_tw.tween_property(portrait, "position:x", _shake_x, 0.035)
 
 
+var _talk_ms := -9999
+
+## 단추·글쇠로 한 대화: 두 번 누르는 버릇이면 첫마디가 한 글자도 안 보인 채 다음 화제로 넘어가 버림 → 0.5초 안의 두 번째는 안 받음 (자동 작업 185)
+func _on_talk_btn() -> void:
+	if Time.get_ticks_msec() - _talk_ms < GameState.CLICK_CALM:
+		return
+	_talk_ms = Time.get_ticks_msec()
+	_on_talk()
+
+
 func _on_talk() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	var lv := GameState.aff_level(who)
@@ -796,7 +806,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			elif gift_panel.visible: _toggle_gifts()
 			elif event_scroll.visible: _toggle_events()
 			else: close()
-		KEY_T: _on_talk()
+		KEY_T: _on_talk_btn()
 		KEY_G: _toggle_gifts()
 		KEY_E: _toggle_events()
 		KEY_C: _toggle_dress_menu()
