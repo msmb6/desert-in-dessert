@@ -1977,7 +1977,7 @@ func save_game() -> void:
 
 
 ## 왼쪽 단추를 누른 때 (마지막, 그 앞) — 산을 연타하던 손이 갑자기 뜬 창·만화를 읽기도 전에 넘기는 것을 막는 데 씀 (자동 작업 177)
-const CLICK_CALM := 450      # 이보다 짧은 간격으로 누르면 연타 중
+const CLICK_CALM := 500      # 이보다 짧은 간격으로 누르면 연타·더블 클릭 (윈도우의 더블 클릭 기준과 같음)
 var _clicks := [-99999, -99999]
 
 func _input(e: InputEvent) -> void:

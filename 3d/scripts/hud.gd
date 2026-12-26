@@ -1238,7 +1238,10 @@ func _on_merchant_story() -> void:
 
 
 func _on_fill_order(i: int) -> void:
+	if _list_moved():
+		return
 	if GameState.fill_order(i):
+		_list_ms = Time.get_ticks_msec()
 		_merchant_face("wow", "와아, 딱 맞춰 오셨네요! 거래 성립~ 이건 덤이에요!", 3.0)
 		Sfx.play("coins", 1.0, -2.0)
 		Sfx.play("confirm", 1.0, -4.0)
@@ -1743,15 +1746,23 @@ func _snack_row() -> void:
 
 
 func _on_buy_snack() -> void:
-	if GameState.buy_snack():
+	if not _list_moved() and GameState.buy_snack():
 		Sfx.play("cash")
 		_merchant_face("smile", "생선 모양 과자예요. 저도 하나… 아, 아니에요!")
 		_refresh_window()
 
 
+## 상품을 사면 그 줄이 빠지고 아랫줄이, 주문을 내면 새 주문이 같은 자리로 옴 → 두 번 누르는 버릇이면 그것까지 사거나 내 버림 (진주로 간식을 사기도) → 0.5초는 안 받음 (자동 작업 186)
+var _list_ms := -9999
+
+func _list_moved() -> bool:
+	return Time.get_ticks_msec() - _list_ms < GameState.CLICK_CALM
+
+
 func _on_buy_goods(id: String) -> void:
-	if not GameState.buy_goods(id):
+	if _list_moved() or not GameState.buy_goods(id):
 		return
+	_list_ms = Time.get_ticks_msec()
 	Sfx.play("cash")
 	if id.begins_with("bp_"):
 		var type := id.trim_prefix("bp_")
