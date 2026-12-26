@@ -211,6 +211,9 @@ func _sfx_vol() -> float:
 
 
 var counts := {}      # 시험용: 소리별 난 횟수
+const LOUD := ["altar", "chest", "chime", "rumble", "build", "glass"]      # jingle_* 말고도 큰 소리
+var _loud_at := -9999      # 마지막 큰 소리가 난 때(ms)와 그때 겹친 수
+var _loud_n := 0
 
 func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 	var sv := _sfx_vol()
@@ -224,6 +227,14 @@ func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
 		st = streams[name]
 	if st == null:
 		return
+	# 축하 소리 여럿이 한꺼번에 나면 최고점이 -0.1dB까지 올라 찢어질 뻔했음 → 0.5초 안에 뒤따르는 큰 소리는 작게, 그동안 동전·딩 소리도 조금 작게 (자동 작업 138)
+	var now := Time.get_ticks_msec()
+	if name.begins_with("jingle") or name in LOUD:
+		vol_db -= minf(14.0, 7.0 * _loud_n) if now - _loud_at < 500 else 0.0
+		_loud_n = _loud_n + 1 if now - _loud_at < 500 else 1
+		_loud_at = now
+	elif now - _loud_at < 500:
+		vol_db -= 4.0
 	if name.begins_with("jingle") or name == "altar":      # 큰 순간엔 음악이 잠깐 비켜 줌
 		_jingle_t = 1.4
 	var p: AudioStreamPlayer
