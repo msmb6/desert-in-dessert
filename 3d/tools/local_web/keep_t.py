@@ -13,13 +13,13 @@ async def main():
             await Z(1.5); a=await info(q); await q.evaluate("ddDo('start')"); await Z(2.5); await q.evaluate("ddDo('skip')"); await Z(1); await q.evaluate("ddDo('ok')"); await Z(.5); return a
         do=lambda c,q=None:(q or pg).evaluate("c=>ddDo(c)",c)
         async def calm(q=None):
-            q=q or pg
-            for _ in range(60):
+            q=q or pg; await q.evaluate("ddSpeed(8)")      # 붓기가 끝나야 기계 창이 닫힘 → 그동안만 빨리
+            for _ in range(80):
                 i=await info(q)
-                if i['intro']<0 and i['wins']==[]: return i
+                if i['intro']<0 and i['wins']==[]: break
                 for c in('skip','ok','closewin','close'): await do(c,q)
-                await Z(.5)
-            return i
+                await Z(.3)
+            await q.evaluate("ddSpeed(1)"); return i
         for c in('ok','stage:3'): await do(c); await Z(1.5)
         await calm(); await do('lv:vacuum:3'); await do('lv:bin:12'); await do('lv:pour:3'); await do('tool:vacuum'); await Z(.5)
         # 1. 붓는 중에 닫기: 같은 순간의 화면 돈 + 떨어지는 중인 동전 = 저장된 돈

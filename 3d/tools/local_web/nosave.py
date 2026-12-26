@@ -3,6 +3,7 @@
 # 전체 시험: 저장 실패 | write 50
 # 전체 시험: 저장 정상 | ok 30
 import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+KNOWN.append('PE full')      # 일부러 망가뜨린 것
 SHIM={'ok':'','open':"Object.defineProperty(window,'indexedDB',{get(){return {open(){const r={};setTimeout(()=>{r.error=new DOMException('denied','InvalidStateError');r.onerror&&r.onerror({target:r,preventDefault(){}})},5);return r}}}});",
 'write':"const o=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...a){if(a[1]==='readwrite')throw new DOMException('full','QuotaExceededError');return o.apply(this,a)};"}
 async def main():

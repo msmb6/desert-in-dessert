@@ -13,7 +13,8 @@ async def main():
         for z in (1,.5,.8,1.1,1.25,1.5,1.75,2,1):
             w,h=round(W/z),round(H/z); await cdp.send('Emulation.setDeviceMetricsOverride',dict(width=w,height=h,deviceScaleFactor=z,mobile=False)); await Z(2)
             r=await pg.evaluate("(()=>{const c=document.querySelector('#canvas'),r=c.getBoundingClientRect();return [r.left,r.top,r.width,r.height,c.width,c.height,innerWidth,innerHeight,devicePixelRatio,document.documentElement.scrollWidth,document.documentElement.scrollHeight]})()")
-            chk(f'{int(z*100)}% 꽉 참',abs(r[2]-r[6])<=1 and abs(r[3]-r[7])<=1 and r[0]==0 and r[1]==0 and r[9]<=r[6] and r[10]<=r[7] and abs(r[4]-W)<=2 and abs(r[5]-H)<=2,r)
+            fw=min(r[6],r[7]*16/9); fh=fw*9/16      # 16:9로 들어가는 가장 큰 크기, 창 가운데 (자동 작업 164)
+            chk(f'{int(z*100)}% 꽉 참',abs(r[2]-fw)<=1 and abs(r[3]-fh)<=1 and abs(r[0]-(r[6]-r[2])/2)<=1 and abs(r[1]-(r[7]-r[3])/2)<=1 and r[9]<=r[6] and r[10]<=r[7] and abs(r[4]-fw*r[8])<=2 and abs(r[5]-fh*r[8])<=2,r)
             # 상점 단추(아래 가운데)를 같은 물리 자리에서 찾음: hov 이름이 100%와 같은지
             hv=[]
             for px,py in ((455,618),(560,618),(700,618),(1200,30),(60,30)):

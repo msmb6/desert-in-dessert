@@ -14,15 +14,19 @@ async def main():
                 await asyncio.sleep(.5)
             await asyncio.sleep(2); await pg.evaluate("ddDo('start')"); await asyncio.sleep(4)
             for _ in range(2): await pg.evaluate("ddDo('skip')"); await asyncio.sleep(1); await pg.evaluate("ddDo('ok')"); await asyncio.sleep(1)
+        async def saved(v,sec=22):      # 저장소에 그 값이 적힐 때까지 (자동 저장은 길어야 20초쯤)
+            for _ in range(sec*2):
+                if await disk()==v: break
+                await asyncio.sleep(.5)
         async def disk(): return json.loads(await A.evaluate(IDB,'debug_save.json'))['levels'].get('bin',0)
-        A=await cx.new_page(); A.on('console',lambda m:logs.append('A '+m.text[:200])); await go(A); await A.evaluate("ddDo('buy:bin')"); await asyncio.sleep(20); a=(await info(A))['lv']['bin']; print('A창 모래 통 Lv',a,'· 저장',await disk())
+        A=await cx.new_page(); A.on('console',lambda m:logs.append('A '+m.text[:200])); await go(A); await A.evaluate("ddDo('buy:bin')"); await asyncio.sleep(1); a=(await info(A))['lv']['bin']; await saved(a); print('A창 모래 통 Lv',a,'· 저장',await disk())
         B=await cx.new_page(); B.on('console',lambda m:logs.append('B '+m.text[:200])); await go(B); bl=(await info(B))['lv']['bin']; ok('B창이 A의 진행을 이어받음',bl==a,bl)
         for _ in range(3): await B.evaluate("ddDo('buy:bin')"); await asyncio.sleep(1)
-        await asyncio.sleep(20); bl=(await info(B))['lv']['bin']; d=await disk(); ok('B창의 진행이 저장됨',d==bl,(d,bl))
+        bl=(await info(B))['lv']['bin']; await saved(bl); d=await disk(); ok('B창의 진행이 저장됨',d==bl,(d,bl))
         await A.evaluate("ddDo('buy:pour')"); await asyncio.sleep(22); d=await disk(); ok('옛 A창이 B의 진행을 덮지 않음',d==bl,('저장',d,'B',bl))
         await A.screenshot(path='/tmp/two_a.png'); await B.screenshot(path='/tmp/two_b.png')
         if len(sys.argv)>3:
-            await A.reload(); await go(A); i=await info(A); ok('A창을 새로고침하면 B의 진행으로 이어짐',i['lv']['bin']==bl,(i['lv']['bin'],bl)); await asyncio.sleep(3); await A.evaluate("ddDo('buy:bin')"); await asyncio.sleep(20); ok('그 뒤엔 A가 저장함',await disk()==bl+1,(await disk(),bl+1))
+            await A.reload(); await go(A); i=await info(A); ok('A창을 새로고침하면 B의 진행으로 이어짐',i['lv']['bin']==bl,(i['lv']['bin'],bl)); await asyncio.sleep(3); await A.evaluate("ddDo('buy:bin')"); await saved(bl+1); ok('그 뒤엔 A가 저장함',await disk()==bl+1,(await disk(),bl+1))
             await A.evaluate("ddDo('buy:pour')"); w=(await info(A))['lv']['pour']; C=await cx.new_page(); await go(C); c=(await info(C))['lv']['pour']; ok('방금 산 것도 새 창이 이어받음',c==w and w>0,(c,w))
             ok('A창에 안내가 뜸',await A.evaluate("!!document.getElementById('dd-other')")); await A.click('#dd-other button'); await asyncio.sleep(14); ok('단추를 누르면 A가 다시 켜지고 C가 멈춤',await C.evaluate("!!document.getElementById('dd-other')&&ddLock===true") and not await A.evaluate("!!document.getElementById('dd-other')"))
         print('결과',sum(T),'/',len(T),[l for l in logs if 'ERROR' in l][:3]); await b.close()

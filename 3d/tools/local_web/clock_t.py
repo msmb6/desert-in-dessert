@@ -15,7 +15,10 @@ async def main():
         await pg.evaluate("ddDo('ok');ddDo('buy:bin')"); await Z(1)
         # 시계가 하루 앞선 채로 적어 둔 것처럼
         await pg.evaluate("ddOnHide();ddKeep();0"); await pg.evaluate(f"(()=>{{const d=JSON.parse(localStorage.getItem('{K}'));d.t+=86400000;localStorage.setItem('{K}',JSON.stringify(d))}})()"); old=(await I())['lv']['bin']
-        await pg.evaluate("ddDo('buy:bin');ddDo('buy:bin')"); await Z(1); new=(await I())['lv']['bin']; await pg.evaluate("ddSync()"); await Z(30)
+        await pg.evaluate("ddDo('buy:bin');ddDo('buy:bin')"); await Z(1); new=(await I())['lv']['bin']; await pg.evaluate("ddSync()")
+        for _ in range(60):
+            if not await pg.evaluate(f"!!localStorage.getItem('{K}')"): break
+            await Z(.5)
         left=await pg.evaluate(f"!!localStorage.getItem('{K}')"); chk('저장소에 옮겨지면 앞선 시각의 것도 지워짐',not left)
         # 컴퓨터가 꺼지듯 나감 (pagehide 저장 없이)
         await pg.evaluate("window.ddOnHide=()=>{};window.ddKeep=()=>{};window.ddSync=()=>{};0"); z=await again(); chk('꺼진 뒤 다시 켜도 새 진행',z['lv']['bin']==new,(old,new,z['lv']['bin'],[l for l in pg.logs if '[save]' in l]))

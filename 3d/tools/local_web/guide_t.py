@@ -13,17 +13,17 @@ async def main():
                 if i['intro']<0 and i['wins']==[]: return i
                 for c in('skip','ok','closewin','close'): await do(c)
                 if '스킬' in str(i['wins']) or '업적' in str(i['wins']): await pg.keyboard.press('Escape')
-                await Z(.35)
+                await Z(.25)
         async def texts(): return ' | '.join(a['s'] for a in await out('uiaudit'))
         await do('ok'); await calm(); ids=[q for st in (await out('guideinfo'))['ids'] for q in st]; stage=2
         async def one(tag,q,after=None):
             st,qid,text,kind,key,target=q; await do('questto:'+qid)
             if after: await after()
-            await Z(1.2); await calm(); await Z(.8); g=await out('guideinfo'); t=g['target']; msg=f"{g['text'][:44]!r} → {t or '-'} {[x[0] for x in g['go']]}"
+            await Z(.7); await calm(); await Z(.6); g=await out('guideinfo'); t=g['target']; msg=f"{g['text'][:44]!r} → {t or '-'} {[x[0] for x in g['go']]}"
             if t=='': ok(tag+qid,g['text']!='',msg); return
             if t.startswith('dock:'): ok(tag+qid,t[5:] in g['dock'],msg+f" 오른쪽 칸 {g['dock']}"); return
             if not g['go'] or not g['go'][0][0].startswith('▶'): ok(tag+qid,False,msg+' 단추 없음'); return
-            await pg.mouse.click(g['go'][0][1],g['go'][0][2]); await Z(1.4); w=(await info(pg))['wins']; s=await texts()
+            await pg.mouse.click(g['go'][0][1],g['go'][0][2]); w=(await until(pg,lambda i:i['wins']!=[],1.6))['wins']; await Z(.4); s=await texts()
             want={'merchant':'창:merchant','build':'창:build','kiln':'창:kiln','skill':'스킬','dessert':'디저트'}[t]; name=GOODS.get(key,'') if kind in('goods','build') else ('선물' if t=='kiln' else '')
             if qid=='s1_gift' and t!='kiln': name='용광로'
             ok(tag+qid,any(want in x for x in w) and name in s,msg+f' → {w} '+('' if name in s else f"'{name}' 없음")); await calm()

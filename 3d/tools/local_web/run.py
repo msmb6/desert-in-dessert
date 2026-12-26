@@ -1,4 +1,4 @@
-import asyncio,sys,os,json,http.server,threading,functools
+import asyncio,sys,os,json,time,http.server,threading,functools
 from playwright.async_api import async_playwright
 import atexit
 from playwright import async_api as _A
@@ -26,8 +26,15 @@ async def boot(p,d,port,q='?debug',w=640,h=360,fast=None):
     serve(d,port,fast); b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required','--mute-audio']); pg=await b.new_page(viewport={'width':w,'height':h})
     pg.logs=[]; pg.on('console',lambda m:pg.logs.append(m.text[:300])); pg.on('pageerror',lambda e:pg.logs.append('PE '+str(e)[:300]))
     await pg.goto(f'http://127.0.0.1:{port}/index.html{q}'); 
-    for _ in range(120):
-        if await pg.evaluate("typeof window.ddDo==='function'"): break
-        await asyncio.sleep(0.5)
-    await asyncio.sleep(2); await pg.evaluate("ddDo('start')"); await asyncio.sleep(2); await pg.evaluate("ddDo('skip')"); await asyncio.sleep(1); return b,pg
-async def info(pg): await pg.evaluate("ddInfo()"); await asyncio.sleep(0.2); return json.loads(await pg.evaluate("ddOut"))
+    await ready(pg); await asyncio.sleep(.6); await pg.evaluate("ddDo('start')"); await until(pg,lambda i:i['wins']!=[] or i['intro']>=0,2); await pg.evaluate("ddDo('skip')"); await asyncio.sleep(.6); return b,pg
+async def ready(pg,sec=60):      # 게임이 다 켜질 때까지 (불러오기 화면이 사라질 때까지)
+    for _ in range(int(sec*5)):
+        if await pg.evaluate("typeof window.ddDo==='function'&&!document.getElementById('status')"): return True
+        await asyncio.sleep(.2)
+async def info(pg): return json.loads(await pg.evaluate("(()=>{ddInfo();return ddOut})()"))
+async def until(pg,f,sec,gap=.15):      # f(info)가 참이 될 때까지, 길어야 sec초. 마지막 info를 돌려줌
+    t=time.time()
+    while True:
+        i=await info(pg)
+        if f(i) or time.time()-t>sec: return i
+        await asyncio.sleep(gap)
