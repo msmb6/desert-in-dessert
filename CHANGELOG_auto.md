@@ -882,3 +882,8 @@
 - 바꾼 파일: 3d/scripts/main.gd (시험 때만), 3d/tools/local_web/run.py, first_t.py
 - 확인: first_t.py 새 빌드 19/19, 예전 빌드에서는 다섯 가지 실패
 - 되돌리기: `git revert 8328a39`
+
+## 140. 항목 153개를 복사본에서 하나씩 되돌려 보고, 되돌린 뒤 문법이 맞는지까지 확인한 표를 새로 만듦
+- 바꾼 파일: REVERT.md, 3d/tools/check/revert_check.py
+- 확인: 한 줄로 되돌릴 수 있음 76개, 뒤에 고친 것과 겹쳐 손으로 75개, 다른 곳이 그 코드를 쓰고 있어 함께 고쳐야 함 2개(4, 148)
+- 되돌리기: `git revert `

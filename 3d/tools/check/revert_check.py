@@ -19,9 +19,10 @@ for l in git('log','--reverse','--format=%h%x09%s').stdout.split('\n'):
     for n in ns:
         if n: items.setdefault(n,[]).append(h); name.setdefault(n,m[2])
 def num(h): m=re.match(r'\[auto ([\d·~,]+)\]',subj.get(h,'')); return m[1] if m else None
+made=[]
 def syntax():      # 되돌린 글이 문법에 맞는지 (Godot가 있을 때만)
     if not os.path.exists(GODOT) or not os.path.isdir('/tmp/gd/w/.godot'): return None
-    if not os.path.isdir(CK): subprocess.run(['cp','-r','/tmp/gd/w',CK],check=True)
+    if not made: subprocess.run(['rm','-rf',CK],check=True); subprocess.run(['cp','-r','/tmp/gd/w',CK],check=True); made.append(1)      # 새로 생긴 클래스·그림을 알도록 돌릴 때마다 새로 (예전 것을 그대로 쓰면 모두 '문법 오류'로 나옴)
     subprocess.run(f'rm -rf {CK}/scripts && cp -r {W}/3d/scripts {CK}/scripts && cp {W}/3d/project.godot {CK}/ && mkdir -p {CK}/_c',shell=True,check=True)
     open(CK+'/_c/c.gd','w').write('extends Node\nfunc _ready():\n\tvar b := []\n\tfor f in DirAccess.get_files_at("res://scripts"):\n\t\tif f.ends_with(".gd"):\n\t\t\tvar s = load("res://scripts/" + f)\n\t\t\tif s == null or not s.can_instantiate(): b.append(f)\n\tprint("나쁨 ", b)\n\tget_tree().quit()\n')
     open(CK+'/_c/c.tscn','w').write('[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://_c/c.gd" id="1"]\n\n[node name="C" type="Node"]\nscript = ExtResource("1")\n')
