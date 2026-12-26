@@ -13,7 +13,7 @@ def one(k,n,cmd,again=False):
     t=time.time()
     try: r=subprocess.run(c,capture_output=True,text=True,timeout=900); out=r.stdout+r.stderr; code=r.returncode
     except subprocess.TimeoutExpired: out='시간 넘김 (900초)'; code=1
-    last=[l for l in out.split('\n') if l.startswith('결과')]; good=code==0 and '실패 ' not in out and 'Traceback' not in out and 'SCRIPT ERROR' not in out
+    last=[l for l in out.split('\n') if l.startswith('결과')]; good=code==0 and '실패 ' not in out and 'Traceback' not in out and 'SCRIPT ERROR' not in out and '[오류 줄]' not in out
     print('통과' if good else '실패',n,'%d초'%(time.time()-t),last[-1] if last else '','(혼자 다시)' if again else '',flush=True)
     if not good and (again or JOBS==1): print(out[-1500:],flush=True)
     return good

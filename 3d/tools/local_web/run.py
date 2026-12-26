@@ -1,5 +1,17 @@
 import asyncio,sys,os,json,http.server,threading,functools
 from playwright.async_api import async_playwright
+import atexit
+from playwright import async_api as _A
+# 시험이 연 모든 화면의 콘솔 오류(SCRIPT ERROR·USER ERROR·페이지 오류)를 모아 끝날 때 적음 → suite.py가 보고 실패로 침. 일부러 망가뜨리는 시험은 KNOWN.append('그 오류의 일부') (자동 작업 161)
+ERRS=[]; KNOWN=[]
+def _listen(cls):
+    f=cls.new_page
+    async def new_page(self,*a,**k):
+        pg=await f(self,*a,**k); pg.on('console',lambda m:ERRS.append(m.text[:300]) if m.type=='error' or 'ERROR' in m.text else None); pg.on('pageerror',lambda e:ERRS.append('PE '+str(e)[:300])); return pg
+    cls.new_page=new_page
+for _c in(_A.Browser,_A.BrowserContext): _listen(_c)
+def errs(): return [e for e in dict.fromkeys(ERRS) if not any(k in e for k in KNOWN)]
+atexit.register(lambda:errs() and print('[오류 줄]',len(errs()),errs()[:5],flush=True))
 FAST=True      # 3D만 거칠게 그려 두 배 넘게 빨리 (글자·창은 그대로). 화면을 눈으로 볼 시험은 import한 뒤 run.FAST=False 대신 serve(…,fast=False)
 def serve(d,port,fast=None):
     class H(http.server.SimpleHTTPRequestHandler):
