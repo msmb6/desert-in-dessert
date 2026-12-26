@@ -1,6 +1,6 @@
-"""산을 연타하던 손이 갑자기 뜬 클리어 창·만화를 읽기도 전에 넘기지 않는지, 보통 손은 바로 되는지. python3 click_t.py <빌드> <포트>"""
+"""산을 연타하던 손이 갑자기 뜬 클리어 창·만화를 읽기도 전에 넘기지 않는지, 연타가 누르고 있기보다 빨리 파이지 않는지. python3 click_t.py <빌드> <포트>"""
 # 전체 시험: 연타하던 손
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,math; sys.path.insert(0,'/tmp/gd'); from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 async def main():
@@ -24,5 +24,18 @@ async def main():
         await do('start'); await Z(1.5); await calm()
         r=await clear(.1,40); d=dict(r); pop=sum(v for k,v in r if '팝업' in k); com=sum(v for k,v in r if '만화' in k); ok('연타: 클리어 창이 3초 넘게 남음',pop>3,r); ok('연타: 클리어 만화가 3초 넘게 남음',com>3,round(com,1)); await calm()
         r=await clear(.75,40); pop=sum(v for k,v in r if '팝업' in k); ok('보통 손: 클리어 창이 누르면 바로 넘어감',0<pop<2.2,r); await calm()
+        # 연타가 누르고 있기보다 이득이면 안 됨 (삽은 초당 2.4번인데 누른 횟수만큼 파였음 — 178). 대신 짧게 한 번 눌러도 한 번은 꼭 파임
+        async def dig(rapid):
+            await do('stage:1'); await Z(1.2); await calm(); await do('lv:bin:20'); await do('tool:shovel'); await Z(.6); a=await info(pg); t0=time.time(); k=0; await pg.mouse.move(640,330)
+            if not rapid: await pg.mouse.down()
+            while time.time()-t0<8:
+                k+=.35; await pg.mouse.move(640+math.cos(k)*80,330+math.sin(k)*40)
+                if rapid: await pg.mouse.down(); await Z(.02); await pg.mouse.up(); await Z(.04)
+                else: await Z(.08)
+            await pg.mouse.up(); c=await info(pg); return (c['bin']-a['bin'])/(c['play']-a['play'])
+        h=await dig(False); r=await dig(True); ok('삽: 연타해도 누르고 있는 것과 비슷하게 파임',.7<r/h<1.15,(round(h,1),round(r,1)))
+        await Z(1); a=(await info(pg))['bin']; n=0
+        for _ in range(5): await pg.mouse.click(640,330); await Z(.9); c=(await info(pg))['bin']; n+=c>a; a=c
+        ok('짧게 한 번씩 눌러도 그때마다 파임',n==5,f'{n}/5')
         print('결과',sum(T),'/',len(T),errs()[:3]); await b.close()
 asyncio.run(main())

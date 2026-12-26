@@ -2713,12 +2713,14 @@ func _process_body(delta: float) -> void:
 	_idle_t = 0.0 if sucking else _idle_t + delta
 	vacuum.active = sucking
 	_chest_hit = hit if sucking and not full else null
+	var dug := false
 	if sucking:
 		_suck_timer -= delta
 		# 남은 시간을 다음 번으로 넘기고, 한 프레임이 길면 그만큼 여러 번 — 화면이 느린 컴퓨터일수록 덜 파이던 것 (초당 20장이면 11~40% 손해, 자동 작업 58)
 		var digs := 0
-		while (_suck_timer <= 0.0 or (_pending_click and digs == 0)) and digs < 4 and not input_blocked:
+		while _suck_timer <= 0.0 and digs < 4 and not input_blocked:
 			digs += 1
+			dug = true
 			full = economy.is_full()
 			var iv: float = GameState.shovel_cooldown() if tool == "shovel" else (0.12 if tool == "drill" else GameState.suction_interval())
 			_suck_timer = minf(_suck_timer + iv, iv)
@@ -2739,11 +2741,12 @@ func _process_body(delta: float) -> void:
 		if not full:
 			GameState.charge_ult(delta)   # 직접 흡입하는 동안 필살기 게이지가 참
 	else:
-		_suck_timer = 0.0
+		_suck_timer = maxf(0.0, _suck_timer - delta)      # 뗐다고 0으로 되돌리면 연타가 누르고 있기보다 몇 배 빨리 파짐 (삽은 초당 2.4번인데 누른 횟수만큼 파였음 — 자동 작업 178)
 	GameState.tick_rhythm(delta, sucking and not full)
 	Sfx.suction_on = sucking and not full and tool == "vacuum"
 	Sfx.suction_pitch = 0.9 + 0.04 * GameState.level("speed") + 0.15 * GameState.rhythm_tier()
-	_pending_click = false
+	if dug or not in_field or input_blocked:      # 짧게 눌러도 한 번은 꼭 파임 — 아직 도구가 쉬는 중이면 끝나자마자
+		_pending_click = false
 
 	fx.targets.resize(partners.size() + 1)
 	fx.targets[0] = vacuum.tip()
