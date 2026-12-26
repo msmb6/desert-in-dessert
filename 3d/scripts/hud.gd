@@ -3350,6 +3350,10 @@ func _build_dock() -> void:
 		b.pressed.connect(func():
 			_dock_keep = Time.get_ticks_msec() + 600
 			_dock_buy(entry))
+		row.gui_input.connect(func(e: InputEvent):      # 값 단추(86픽셀)만이 아니라 줄(290픽셀) 아무 데나 눌러도 사짐 (자동 작업 184)
+			if e is InputEventMouseButton and e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and not b.disabled:
+				_dock_keep = Time.get_ticks_msec() + 600
+				_dock_buy(entry))
 		b.button_down.connect(_dock_hold_start.bind(entry))     # 누르고 있으면 연속 구매
 		dock_rows.append(entry)
 
@@ -3470,6 +3474,7 @@ func _refresh_dock() -> void:
 		var b: Button = e["btn"]
 		b.text = GameState.fmt(GameState.upgrade_cost(k))
 		b.disabled = not (can or sell_buy)
+		row.mouse_default_cursor_shape = Control.CURSOR_ARROW if b.disabled else Control.CURSOR_POINTING_HAND
 		var msn := GameState.milestone_next(k)
 		row.tooltip_text = "%s — %s\n%s%s%s" % [u["name"], u["desc"], GameState.upgrade_preview(k),
 				("\n★ Lv%d: %s — %s" % [int(msn[0]), msn[1], msn[2]]) if not msn.is_empty() else "",

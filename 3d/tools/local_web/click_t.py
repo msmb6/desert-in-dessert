@@ -47,6 +47,11 @@ async def main():
                 if n=='업적': await pg.keyboard.press('Escape'); await Z(.4)
         ok('두 번 눌러도 상점·건설·업적·모래 통이 열려 있음',len(pos)==4 and not bad,bad); await calm()
         await pg.mouse.click(*pos['상점']); await Z(.8); await pg.mouse.click(*pos['상점']); await Z(.5); w=(await info(pg))['wins']; ok('천천히 다시 누르면 닫힘',w==[],w)
+        # 오른쪽 업그레이드 칸: 빠르게 두 번 누르면 같은 것이 두 번 (183), 값 단추 말고 줄을 눌러도 사짐 (184)
+        await do('stage:2'); await Z(1.2); await calm(); await Z(.8); L=[]
+        for x in(1212,1212,1212,1060):
+            d=await out('dockinfo'); a=(await info(pg))['lv']; await pg.mouse.click(x,137); await Z(.2); await pg.mouse.click(x,137); await Z(1.4); c=(await info(pg))['lv']; L.append((x,d[0][0],{k:c[k]-a[k] for k in c if c[k]!=a[k]}))
+        ok('빠르게 두 번 눌러도 같은 업그레이드만 사짐',all(list(z)==[k] for _,k,z in L[:3]),L[:3]); ok('업그레이드 줄 아무 데나 눌러도 사짐',list(L[3][2])==[L[3][1]],L[3])
         # 창이 뜨는 첫 장면에 옛 창의 단추가 같이 보이면 안 됨 (182). 게임이 한 장면을 그릴 때마다 가운데 단추들을 적음
         await pg.evaluate("window.rec=[];window.__r=()=>{ddDo('uiaudit');const k=ddOut.filter(x=>x.t=='Button'&&x.r[3]>44&&x.r[1]>300&&x.r[1]<560&&x.r[0]>380&&x.r[0]<800).map(x=>x.s).join('|');if(!rec.length||rec[rec.length-1]!=k)rec.push(k);requestAnimationFrame(__r)};requestAnimationFrame(__r);0")
         await do('reset'); await Z(1); await calm(); await do('stage:1'); await Z(1.5); await calm(); await do('needle'); await until(pg,lambda i:'팝업' in i['wins'],20); await Z(1); r=[x for x in await pg.evaluate('rec') if x]
