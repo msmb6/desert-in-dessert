@@ -254,6 +254,17 @@ func pickup(boost := 0.0) -> void:
 	play("pickup", pow(2.0, (semis + boost) / 12.0) * randf_range(0.99, 1.01), -9.0 - 7.0 * tired)
 
 
+var _drill_at := -9999
+var _drill_run := 0.0
+
+## 드릴: 1분에 350번쯤 나는 소리라, 빨아들이는 딩 소리처럼 오래 이어지면 점점 작게, 멈추면 처음 크기로 (자동 작업 137)
+func drill() -> void:
+	var gap := (Time.get_ticks_msec() - _drill_at) / 1000.0
+	_drill_at = Time.get_ticks_msec()
+	_drill_run = _drill_run + gap if gap < 0.8 else maxf(0.0, _drill_run - gap * 6.0)
+	play("drill", randf_range(0.95, 1.05), -8.0 - 6.0 * clampf((_drill_run - 6.0) / 24.0, 0.0, 1.0))
+
+
 func _process(delta: float) -> void:
 	var _pt0 := Time.get_ticks_usec()   # 시험용 프레임 시간 측정 (12/17)
 	_process_body(delta)

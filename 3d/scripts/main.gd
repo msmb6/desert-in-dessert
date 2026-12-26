@@ -1010,7 +1010,7 @@ func _drill(hit: Vector3) -> void:
 	field.suck(hit, 0.55 + 0.05 * minf(10.0, GameState.level("drill")), GameState.drill_damage() * 2.0, 0.15)     # 12/23: 벽돌은 드릴로만 깨지니 조금 넓게
 	if randf() < 0.4:
 		fx.spawn_debris(Vector3(hit.x, field.surface_height(hit) + 0.15, hit.z), Color(0.7, 0.45, 0.3), 2)
-	Sfx.play("drill", randf_range(0.95, 1.05), -8.0)
+	Sfx.drill()
 	if randf() < 0.25:
 		Sfx.play("brick", randf_range(1.2, 1.4), -10.0)
 	add_trauma(0.03)
