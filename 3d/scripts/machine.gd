@@ -44,6 +44,7 @@ var _sacks_seen := 0
 var _end_t := 0.0
 var _boost := false
 var _busy := true      # 아직 붓거나 떨어지는 중
+var opened_ms := -9999
 var auto := false               # 자동 배출: 작은 기계가 왼쪽 아래에 (산을 안 가리게)
 var _hit := Control.new()
 var _hop := 0.0                 # 깔때기에 찬 모래 (0~1)
@@ -238,6 +239,7 @@ func open(is_auto := false) -> void:
 	if economy:
 		economy.machine_auto = auto
 	open_ = true
+	opened_ms = Time.get_ticks_msec()
 	visible = true
 	if not _space.is_valid():
 		_make_space()

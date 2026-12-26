@@ -37,5 +37,15 @@ async def main():
         await Z(1); a=(await info(pg))['bin']; n=0
         for _ in range(5): await pg.mouse.click(640,330); await Z(.9); c=(await info(pg))['bin']; n+=c>a; a=c
         ok('짧게 한 번씩 눌러도 그때마다 파임',n==5,f'{n}/5')
+        # 두 번 누르는 버릇(더블 클릭): 열리자마자 닫히면 안 됨 (181)
+        async def out(c): await do(c); return await pg.evaluate('ddOut')
+        await do('stage:2'); await Z(1.2); await calm(); await do('allgoods'); await Z(.6); a=await out('uiaudit'); pos={x['s']:(x['r'][0]+x['r'][2]/2,x['r'][1]+x['r'][3]/2) for x in a if x['t']=='Button' and x['s'] in('상점','건설','업적')}; pos['모래 통']=(100,590); want={'상점':'창:merchant','건설':'창:build','업적':'업적','모래 통':'기계'}; bad=[]
+        for gap in(.12,.3):
+            for n,(x,y) in pos.items():
+                await calm(); await pg.keyboard.press('Escape') if '업적' in str((await info(pg))['wins']) else None; await do('fillbin'); await Z(.5); await pg.mouse.click(x,y); await Z(gap); await pg.mouse.click(x,y); await Z(.5); w=(await info(pg))['wins']
+                if want[n] not in w: bad.append((gap,n,w))
+                if n=='업적': await pg.keyboard.press('Escape'); await Z(.4)
+        ok('두 번 눌러도 상점·건설·업적·모래 통이 열려 있음',len(pos)==4 and not bad,bad); await calm()
+        await pg.mouse.click(*pos['상점']); await Z(.8); await pg.mouse.click(*pos['상점']); await Z(.5); w=(await info(pg))['wins']; ok('천천히 다시 누르면 닫힘',w==[],w)
         print('결과',sum(T),'/',len(T),errs()[:3]); await b.close()
 asyncio.run(main())

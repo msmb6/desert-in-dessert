@@ -342,7 +342,8 @@ func _build_bottom() -> void:
 	machine.payout_done.connect(coin_fly)
 	bin_view.clicked.connect(func():
 		if machine.open_ and not machine.auto:
-			machine.close()
+			if Time.get_ticks_msec() - machine.opened_ms > GameState.CLICK_CALM:      # 통을 두 번 누르면 기계가 떴다 바로 닫혀 하나도 안 팔렸음 (자동 작업 181)
+				machine.close()
 		elif not popup_open() and not tree_open() and not dessert_open:
 			close_window()
 			machine.close()      # 작은 자동 기계가 떠 있으면 큰 기계로
@@ -1061,6 +1062,8 @@ func window_open() -> bool:
 
 
 ## 물건을 눌렀을 때 호출. 같은 물건을 다시 누르면 닫힘
+var _win_ms := -9999      # 왼쪽 창을 연 때
+
 func open_window(kind: String, index: int) -> void:
 	machine.close()
 	if popup_open():
@@ -1077,8 +1080,10 @@ func open_window(kind: String, index: int) -> void:
 		heroine_requested.emit("nefer" if kind == "priest" else "sekhmet")
 		return
 	if window.visible and window_kind == kind and window_index == index:
-		close_window()
+		if Time.get_ticks_msec() - _win_ms > GameState.CLICK_CALM:      # 두 번 누르는 버릇(더블 클릭)이면 열리자마자 닫혀 아무 일도 안 난 것처럼 보였음 (자동 작업 181)
+			close_window()
 		return
+	_win_ms = Time.get_ticks_msec()
 	tree_root.visible = false
 	ach_root.visible = false
 	window_kind = kind
