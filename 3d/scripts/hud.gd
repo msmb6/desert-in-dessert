@@ -1163,7 +1163,8 @@ func _upgrade_rows(where: String) -> void:
 		if u["where"] != where:
 			continue
 		if not any:
-			_sep()
+			if where != "kiln":
+				_sep()
 			var hh := HBoxContainer.new()
 			window_body.add_child(hh)
 			var _l1 := _label(Label.new(), 16, Color(1, 0.8, 0.45))
@@ -1359,7 +1360,7 @@ func _build_merchant() -> void:
 	left_scroll.add_child(left)
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 8)
-	right.custom_minimum_size = Vector2(360, 0)
+	right.custom_minimum_size = Vector2(360, 490)      # 높이는 늘 같게: 레일라 말이 두세 줄이 되면 몇 픽셀 넘쳐 스크롤 막대가 생기고 아래 단추가 잘렸음 → 그림이 그만큼 줄어듦 (자동 작업 173)
 	wide.add_child(right)
 	_build_merchant_right(right)
 	window_body = left          # 아래 기존 내용(_text·_sep·_upgrade_rows)은 왼쪽 칸으로
@@ -1370,9 +1371,10 @@ func _build_merchant() -> void:
 func _build_merchant_right(right: VBoxContainer) -> void:
 	var fp := PanelContainer.new()
 	fp.add_theme_stylebox_override("panel", UISkin.card("gold", 3))
+	fp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(fp)
 	var face := TextureRect.new()
-	face.custom_minimum_size = Vector2(354, 300)
+	face.custom_minimum_size = Vector2(354, 230)
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1396,7 +1398,7 @@ func _build_merchant_right(right: VBoxContainer) -> void:
 	dv.add_child(mn)
 	var ml := _label(Label.new(), 15)
 	ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ml.custom_minimum_size = Vector2(330, 44)
+	ml.custom_minimum_size = Vector2(330, 48)      # 두 줄 높이 (한 줄일 때도 같게 — 그림이 들썩이지 않게)
 	var hello := _merchant_context_line()
 	ml.text = hello[1]
 	face.texture = _merchant_tex(hello[0])
@@ -1969,7 +1971,7 @@ func _build_kiln() -> void:
 		if c["kind"] != "gift":
 			continue
 		var row := PanelContainer.new()
-		row.add_theme_stylebox_override("panel", UISkin.card("", 8))
+		row.add_theme_stylebox_override("panel", UISkin.card("", 6))      # 8이면 15픽셀 넘쳐서 스크롤 막대가 생기고 화력 줄이 잘렸음 (자동 작업 173)
 		window_body.add_child(row)
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
