@@ -3347,7 +3347,9 @@ func _build_dock() -> void:
 		b.add_theme_constant_override("icon_max_width", 16)   # 값이 '15.38K'처럼 길면 동전이 점처럼 찌그러지던 것 (12/21)
 		h.add_child(b)
 		var entry := {"key": "", "row": row, "icon": ic, "name": nm, "eff": ef, "btn": b}
-		b.pressed.connect(func(): _dock_buy(entry))
+		b.pressed.connect(func():
+			_dock_keep = Time.get_ticks_msec() + 600
+			_dock_buy(entry))
 		b.button_down.connect(_dock_hold_start.bind(entry))     # 누르고 있으면 연속 구매
 		dock_rows.append(entry)
 
@@ -3361,6 +3363,8 @@ func _can_sell_buy(key: String) -> bool:
 
 var _dock_hold: Dictionary = {}
 var _dock_hold_t := 0.0
+var _dock_keep := 0          # 이때까지는 줄 순서를 그대로 둠
+var _dock_shown: Array = []
 
 func _dock_hold_start(entry: Dictionary) -> void:
 	# 누른 순간의 업그레이드로 고정 (사고 나면 줄 순서가 바뀌어 다른 걸 사게 되지 않게)
@@ -3419,6 +3423,11 @@ func _refresh_dock() -> void:
 			shown.erase(want)
 			shown.push_front(want)      # 맨 위로 (살 수 있는 게 많아도 잘리지 않게)
 	keys = shown.slice(0, DOCK_ROWS)
+	# 하나 사는 순간 싼 순서가 바뀌어, 같은 자리를 빠르게 또 누르면 다른 것이 사졌음 (네 번에 세 번) → 누른 뒤 0.6초는 순서 그대로 (자동 작업 183)
+	if Time.get_ticks_msec() < _dock_keep:
+		keys = _dock_shown.filter(func(k): return GameState.upgrade_visible(k) and not GameState.is_maxed(k))
+	else:
+		_dock_shown = keys
 	# 장비 한계에 닿은 것: 제단을 깨우면 풀린다고 알려 줌 (돈이 넘쳐도 기능이 쏟아지지 않게 하는 브레이크)
 	var capped := 0
 	for k in GameState.UPGRADES:
