@@ -626,6 +626,7 @@ func _ready() -> void:
 	dessert.closed.connect(func(): hud.dessert_open = false)
 	dessert.event_requested.connect(play_event)
 	hud.follow_toggled.connect(_toggle_follow)
+	hud.home_view_requested.connect(_go_home_view)
 	hud.suck_lock_toggled.connect(_toggle_suck_lock)
 	hud.machine.handoff.connect(func() -> void:
 		if not input_blocked and not dessert.visible and not hud.popup_open():
@@ -882,6 +883,7 @@ func _update_camera(delta: float) -> void:
 		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): move.x -= 1.0
 		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): move.x += 1.0
 	if move != Vector2.ZERO:
+		_stop_home()
 		var fwd := Vector3(-sin(cam_yaw), 0, -cos(cam_yaw))
 		var right := Vector3(cos(cam_yaw), 0, -sin(cam_yaw))
 		var v := (right * move.x - fwd * move.y).normalized() * cam_dist * 0.7 * delta
@@ -909,6 +911,28 @@ func _toggle_suck_lock() -> void:
 	_suck_lock = not _suck_lock
 	hud.suck_lock = _suck_lock
 	hud.show_banner("손 떼고 계속: 켜짐  (Space로 끄기)" if _suck_lock else "손 떼고 계속: 꺼짐")
+
+
+## 처음 시점으로 0.5초에 걸쳐 돌아감 (돌리고 끌다가 산과 작업장을 놓쳤을 때: 가장자리의 '제단 보기' 또는 Home — 자동 작업 187)
+var _home_tw: Tween
+
+func _go_home_view() -> void:
+	if _title or _intro_t >= 0.0 or input_blocked or dessert.visible:
+		return
+	if _follow:
+		_toggle_follow()
+	_stop_home()
+	cam_yaw = wrapf(cam_yaw, -PI, PI)      # 여러 바퀴 돌았어도 가까운 쪽으로
+	var v := _start_view()
+	_home_tw = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for k in ["target", "yaw", "dist", "pitch"]:
+		_home_tw.tween_property(self, "cam_" + k, v[k], 0.5)
+
+
+## 돌아가는 중에 직접 움직이면 그쪽이 먼저
+func _stop_home() -> void:
+	if _home_tw and _home_tw.is_valid():
+		_home_tw.kill()
 
 
 var _follow := false
@@ -1759,7 +1783,7 @@ func _update_altar_marker(on: bool) -> void:
 		var t := minf(absf(560.0 / maxf(absf(d.x), 0.01)), absf(290.0 / maxf(absf(d.y), 0.01)))
 		var ep := c + d * minf(t, 1.0)
 		var arrow := "▲" if absf(d.y) * 1.9 > absf(d.x) and d.y < 0 else ("▼" if absf(d.y) * 1.9 > absf(d.x) else ("◀" if d.x < 0 else "▶"))
-		hud.set_edge_hint(ep, "%s 제단" % arrow)
+		hud.set_edge_hint(ep, "%s 제단 보기" % arrow)
 
 var _idle_t := 0.0        # 마지막으로 빨아들인 뒤 지난 시간 (막힌 사람에게만 화살표)
 var _step_t := 0.0
@@ -2539,14 +2563,18 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and get_viewport().gui_get_hovered_control() != null:
 			pass      # 창 위에서 굴린 휠은 창에만 (뒤의 시점이 같이 움직이던 것 — 자동 작업 70)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			_stop_home()
 			cam_dist = clampf(cam_dist * 0.9, CAM_DIST_MIN, CAM_DIST_MAX)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			_stop_home()
 			cam_dist = clampf(cam_dist * 1.1, CAM_DIST_MIN, CAM_DIST_MAX)
 	elif e is InputEventMouseMotion:
 		var mm := e as InputEventMouseMotion
 		if mm.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+			_stop_home()
 			cam_yaw -= mm.relative.x * 0.006 * float(GameState.settings.get("cam_sens", 1.0))
 	elif e is InputEventMagnifyGesture:
+		_stop_home()
 		cam_dist = clampf(cam_dist / (e as InputEventMagnifyGesture).factor, CAM_DIST_MIN, CAM_DIST_MAX)
 
 

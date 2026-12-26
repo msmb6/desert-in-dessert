@@ -11,6 +11,7 @@ signal dessert_requested
 signal heroine_requested(who: String)   # 제사장의 집 / 사자 제단을 누르면 그 히로인으로
 signal ult_requested
 signal follow_toggled
+signal home_view_requested
 signal suck_lock_toggled
 var suck_lock := false     # main.gd가 알려 줌 (리듬 막대에 표시)
 signal built(pad: int)
@@ -2578,6 +2579,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.keycode == KEY_V:
 			follow_toggled.emit()
 			get_viewport().set_input_as_handled()
+		elif e.keycode == KEY_HOME:
+			home_view_requested.emit()
+			get_viewport().set_input_as_handled()
 		elif e.keycode == KEY_SPACE and window.visible and window_kind == "kiln" and _w.has("bel_btn"):   # 용광로 창에선 Space = 풀무질
 			_on_bellows()
 			get_viewport().set_input_as_handled()
@@ -3597,7 +3601,12 @@ func set_edge_hint(pos: Vector2, text: String) -> void:
 		_label(edge_hint, 16, Color(1.0, 0.86, 0.35))
 		UISkin.pixel(edge_hint)
 		edge_hint.add_theme_stylebox_override("normal", UISkin.strip())
-		edge_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		edge_hint.mouse_filter = Control.MOUSE_FILTER_STOP      # 누르면 처음 시점으로 (산을 놓쳤을 때만 뜨는 글이라 여기가 제일 찾기 쉬움 — 자동 작업 187)
+		edge_hint.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		edge_hint.tooltip_text = "처음 시점으로  (Home)"
+		edge_hint.gui_input.connect(func(e: InputEvent):
+			if e is InputEventMouseButton and e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+				home_view_requested.emit())
 		add_child(edge_hint)
 	edge_hint.text = text
 	edge_hint.visible = text != "" and not window.visible and not tree_open() and not popup_open() and not dessert_open
@@ -4028,7 +4037,7 @@ func show_help() -> void:
 	var t := "목표: 산 한가운데 밑바닥의 제단 찾기 (산 4개, 마지막은 피라미드).  위 그림 순서대로 돌아가요.\n\n"
 	t += "왼쪽 위 = 할 일     오른쪽 = 업그레이드     아래 = 상점 · 건설 · 스킬 · 업적 · 디저트\n왼쪽 아래 모래 통 = 누르면 판매 기계 (돈으로 / 포대로)     포대 = 건설·선물·주문 재료\n위쪽 포대 숫자 = 누르면 바로 팔기     새 도구·설계도 = 상점에서\n\n"
 	t += "용광로 = 포대로 선물 굽기 (건물을 누르면 열림)     디저트 = 히로인과 대화하고 선물 주기 → ♥가 오르면 새 이야기\n고양이 = 누르면 쓰다듬기, ♥가 오르면 잔재주와 이야기     본 이야기는 갤러리에서 다시 보기\n\n"
-	t += "마우스 누르고 있기 = 파기·흡입  (Space = 손 떼도 계속)     WASD = 카메라     휠 = 확대     오른쪽 드래그 = 회전\nZ = 청소기 · X = 삽 · C = 드릴 (얻은 뒤)     R = 필살기     U = 맨 위 업그레이드 사기\nK = 스킬트리 · J = 업적 · Q = 디저트(얻은 뒤)     V = 도구 따라가기     ESC = 메뉴"
+	t += "마우스 누르고 있기 = 파기·흡입  (Space = 손 떼도 계속)     WASD = 카메라     휠 = 확대     오른쪽 드래그 = 회전\nZ = 청소기 · X = 삽 · C = 드릴 (얻은 뒤)     R = 필살기     U = 맨 위 업그레이드 사기\nK = 스킬트리 · J = 업적 · Q = 디저트(얻은 뒤)     V = 도구 따라가기     Home = 처음 시점     ESC = 메뉴"
 	show_popup("도움말", t, [["닫기", func(): pass]])
 	_popup_box.custom_minimum_size = Vector2(860, 0)      # 도움말은 넓게, 왼쪽 정렬
 	_popup_loop.visible = true
