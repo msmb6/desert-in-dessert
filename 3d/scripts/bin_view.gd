@@ -18,6 +18,7 @@ var _t := 0.0
 var _press := 0.0          # 누르는 동안 살짝 눌리는 연출
 var _holding := false
 var _font: Font
+var _strip := UISkin.strip()
 
 
 func _ready() -> void:
@@ -145,5 +146,6 @@ func _draw() -> void:
 
 
 func _center_text(t: String, y: float, fs: int, col: Color) -> void:
-	draw_string_outline(_font, Vector2(0, y), t, HORIZONTAL_ALIGNMENT_CENTER, 150, fs, 5, Color(0, 0, 0, 0.9))
+	var w := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10.0
+	draw_style_box(_strip, Rect2(75.0 - w * 0.5, y - fs - 1.0, w, fs + 8.0))      # 모래 위의 주황 글씨가 안 읽혀서 어두운 띠 (자동 작업 162)
 	draw_string(_font, Vector2(0, y), t, HORIZONTAL_ALIGNMENT_CENTER, 150, fs, col)

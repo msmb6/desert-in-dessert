@@ -110,6 +110,18 @@ static func _paint_cards(n: Node, c: Color) -> void:
 			_paint_cards(ch, c)
 
 
+## 글씨 뒤에 까는 어두운 띠. 노란 모래 위의 노란 글씨는 테두리만 보이고 속이 묻힘 (자동 작업 162)
+static func strip(side := 12.0) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.17, 0.10, 0.06, 0.78)
+	sb.set_corner_radius_all(9)
+	sb.content_margin_left = side
+	sb.content_margin_right = side
+	sb.content_margin_top = 3.0
+	sb.content_margin_bottom = 4.0
+	return sb
+
+
 static func hud_panel(content := 8.0) -> StyleBoxTexture:
 	return box("hud", 12.0, content)
 

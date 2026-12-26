@@ -362,14 +362,13 @@ func _build_bottom() -> void:
 	var help := _label(Label.new(), 15, Color(1, 0.97, 0.9, 1.0))   # 12→14: 모래 위 12px는 1024 창에서 거의 안 읽힘 (12/21)
 	controls_help = help    # 처음 3분만 보이고 사라짐 (익숙해지면 글자만 차지함. F1 도움말에 그대로 있음)
 	help.text = "Space = 손 떼도 계속 파기  ·  WASD 이동  ·  휠 확대  ·  오른쪽 드래그 회전"
-	help.add_theme_constant_override("outline_size", 7)
-	help.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.03, 0.95))
-	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help.position = Vector2(180, 20)      # 맨 위 가운데 빈자리: 아래쪽은 하단 바·건물과 겹침 (자동 작업 38)
-	help.size = Vector2(1100, 22)
+	help.add_theme_stylebox_override("normal", UISkin.strip())
+	help.position.y = 16.0      # 맨 위 가운데 빈자리: 아래쪽은 하단 바·건물과 겹침 (자동 작업 38)
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	help.name = "Help"
 	add_child(help)
+	help.reset_size()
+	help.position.x = 730.0 - help.size.x * 0.5
 	_build_hotbar()
 
 
@@ -3439,7 +3438,8 @@ func _build_pointer() -> void:
 	pointer.add_theme_constant_override("separation", 0)
 	_label(pointer_label, 17, Color(1, 0.95, 0.6))
 	UISkin.pixel(pointer_label)
-	UISkin.outline(pointer_label, 6)
+	pointer_label.add_theme_stylebox_override("normal", UISkin.strip())
+	pointer_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	pointer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pointer.add_child(pointer_label)
 	var ar := UISkin.icon_rect("arrow_up", 48)
@@ -3535,7 +3535,7 @@ func set_edge_hint(pos: Vector2, text: String) -> void:
 	if edge_hint.get_parent() == null:
 		_label(edge_hint, 16, Color(1.0, 0.86, 0.35))
 		UISkin.pixel(edge_hint)
-		UISkin.outline(edge_hint, 6)
+		edge_hint.add_theme_stylebox_override("normal", UISkin.strip())
 		edge_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(edge_hint)
 	edge_hint.text = text
