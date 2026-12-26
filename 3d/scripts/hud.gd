@@ -926,10 +926,11 @@ func _tick_banners(delta: float) -> void:
 			(t as Control).visible = not covered
 	for t in _toasts + _cards:      # 창에 가려 안 보이는 동안은 시간도 멈춤 — 업적 창을 열면 못 본 채 사라졌음 (자동 작업 121)
 		var ntw: Tween = t.get_meta("tw") if is_instance_valid(t) and t.has_meta("tw") else null
-		if ntw and ntw.is_valid():
+		if ntw and ntw.is_valid() and covered != bool(t.get_meta("held", false)):      # 멈춘 것만 다시 돌림 — 막 끝난 것까지 돌리려다 콘솔에 오류가 남았음 (자동 작업 160)
+			t.set_meta("held", covered)
 			if covered:
 				ntw.pause()
-			elif not ntw.is_running():
+			else:
 				ntw.play()
 	if _card_queue.size() > 0 and not machine.covering() and not covered and not popup_open() and _cards.is_empty():
 		var cq: Array = _card_queue.pop_front()
