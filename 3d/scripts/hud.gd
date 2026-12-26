@@ -474,6 +474,7 @@ func _refresh_hotbar() -> void:
 
 
 func _refresh_hotbar_inner() -> void:
+	(hotbar.get_parent() as Control).visible = hot_btns.values().any(func(x): return (x as Button).visible)      # 단추가 하나도 없는 첫 1분 동안 빈 틀이 까만 조각으로 보였음 (자동 작업 167)
 	for e in HOTBAR:
 		var id: String = e[0]
 		var b: Button = hot_btns[id]
@@ -3816,7 +3817,8 @@ func _update_rhythm() -> void:
 			and not (window.visible and window_kind == "merchant")    # 단축바 화살표·넓은 상인 창 아래 버튼과 겹치지 않게 (12/18)
 	rhythm_bar.value = GameState.rhythm
 	# 단축바 바로 오른쪽 (예전 자리는 건설 부지·건물 위라 글자가 겹쳤음 — 12/23)
-	rhythm_box.position = Vector2((hotbar.get_parent() as Control).get_global_rect().end.x + 16.0, 650.0)
+	var hp := hotbar.get_parent() as Control
+	rhythm_box.position = Vector2(hp.get_global_rect().end.x + 16.0 if hp.visible else 550.0, 650.0)      # 아직 단추가 없으면 가운데
 	var t := "연속 ×%s" % str(GameState.RHYTHM_MULTS[tier])   # 짧게 (12/14 UI 줄이기)
 	if tier >= GameState.RHYTHM_MULTS.size() - 1:
 		t += "!"
