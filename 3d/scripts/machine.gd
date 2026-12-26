@@ -7,6 +7,7 @@ extends Control
 ## 그림: tools/make_machine.py (도트 1칸 = U픽셀)
 
 signal payout_done(from: Vector2, coins: int)
+signal handoff      # 다 부은 기계를 누른 채로 있음 → 그 누름을 그대로 파기로 넘김
 
 const U := 4.0
 const P := "res://assets/ui/machine/%s.png"
@@ -42,6 +43,7 @@ var _got_sacks := 0
 var _sacks_seen := 0
 var _end_t := 0.0
 var _boost := false
+var _busy := true      # 아직 붓거나 떨어지는 중
 var auto := false               # 자동 배출: 작은 기계가 왼쪽 아래에 (산을 안 가리게)
 var _hit := Control.new()
 var _hop := 0.0                 # 깔때기에 찬 모래 (0~1)
@@ -82,7 +84,11 @@ func _ready() -> void:
 	hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	hit.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-			_boost = e.pressed)
+			if e.pressed and not _busy:      # 다 부은 뒤 1.3초 동안은 산을 눌러도 기계가 받아서, 누른 채로 있어도 안 파였음 → 바로 닫고 파기로 (자동 작업 169)
+				close()
+				handoff.emit()
+			else:
+				_boost = e.pressed)
 	add_child(hit)
 	_btns.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_btns)
@@ -245,6 +251,7 @@ func open(is_auto := false) -> void:
 	_sacks_seen = GameState.sacks
 	_sack_acc = 0
 	_end_t = 0.0
+	_busy = true
 	_combo = 0
 	_done = false
 	_hop = 0.0
@@ -395,10 +402,13 @@ func _run(delta: float) -> void:
 	_move_coins(delta)
 	# 지금 고른 쪽 숫자를 보여 줌 (중간에 바꿔도)
 	_sum.text = ("포대 +%d" % _got_sacks) if mode == "sack" else (("+%s" % GameState.fmt(_got)) if _got > 0.0 else "")
-	var busy := pouring or _pend > 0.0 or _queue.size() > 0 or _sack_acc > 0 or _coins.any(func(c): return not c["set"] and not c.has("out"))
-	_end_t = 0.0 if busy else _end_t + delta
+	_busy = pouring or _pend > 0.0 or _queue.size() > 0 or _sack_acc > 0 or _coins.any(func(c): return not c["set"] and not c.has("out"))
+	_end_t = 0.0 if _busy else _end_t + delta
 	if _end_t > 1.3:
+		var held := _boost
 		close()
+		if held:      # 빨리 부으려고 누르고 있던 손 그대로 이어서 파기
+			handoff.emit()
 
 
 func _move_coins(delta: float) -> void:

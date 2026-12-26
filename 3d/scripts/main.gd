@@ -621,6 +621,10 @@ func _ready() -> void:
 	dessert.event_requested.connect(play_event)
 	hud.follow_toggled.connect(_toggle_follow)
 	hud.suck_lock_toggled.connect(_toggle_suck_lock)
+	hud.machine.handoff.connect(func() -> void:
+		if not input_blocked and not dessert.visible and not hud.popup_open():
+			_holding = true
+			_pending_click = true)
 	hud.event_requested.connect(play_event)
 	add_child(cutscene)
 	GameState.mark("디저트")
