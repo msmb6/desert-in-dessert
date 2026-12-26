@@ -31,7 +31,7 @@ async def main():
         await pg.mouse.click(100,590); i=await until(pg,lambda i:'기계' in i['wins'],3); await pg.mouse.move(640,330); await pg.mouse.down(); await Z(.5); a=await I(); i=await until(pg,lambda i:'기계' not in i['wins'],15); await Z(1.2); j=await I(); await pg.mouse.up()
         ok('다 부은 뒤 누르고 있던 손 그대로 파기로 이어짐',a['bin']<300 and j['bin']>0,(round(a['bin']),round(j['bin'])))
         i=await I(); g=i['guide']; d=await out('dockinfo'); ok('돈이 모자라면 모으라고 말함 (못 사는데 사라고 하지 않음)',i['money']<150 and g.startswith('모래 팔아 돈 모으기') and '/ 150' in g,g); ok("오른쪽 칸: '약 n초 후' 대신 통 몇 번",d and re.match(r'통 \d번 팔면 살 수 있어요|통을 팔면 살 수 있어요|곧 살 수 있어요',d[0][1]),d and d[0][:2])
-        await rub(30,until_=lambda i:i['bin']>=i['cap']); await Z(.6); i=await I(); ok('통이 가득하면 부으라고 말함',i['guide'].startswith('통이 가득'),i['guide'])
+        await rub(30,until_=lambda i:i['bin']>=i['cap']); await Z(.6); i=await I(); ok('통이 가득하면 부으라고 말함',i['guide'].startswith('통이 가득') or i['money']>=150,(i['guide'],round(i['money'])))      # 파다가 반짝이·보물을 주워 이미 150이 넘었으면 '사기'가 맞음
         # 다 부은 기계를 새로 눌러도 바로 닫히고 파짐
         await pg.mouse.click(100,590); await until(pg,lambda i:'기계' in i['wins'],3); await pg.mouse.move(640,330); i=await until(pg,lambda i:not i['mbusy'] or '기계' not in i['wins'],15,.05); still='기계' in i['wins']; await pg.mouse.down(); await Z(.15); a=await I(); await Z(1.0); j=await I(); await pg.mouse.up()
         ok('다 부은 기계를 누르면 바로 닫히고 파짐',still and '기계' not in a['wins'] and j['bin']>0,(still,a['wins'],round(j['bin'])))

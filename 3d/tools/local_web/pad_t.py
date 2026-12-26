@@ -22,7 +22,7 @@ async def main():
             k=await steps(L); chk(name,lo<=k<=hi,k)
         # 창 목록도: 상점 창 위에서
         async def lst(n,dy):
-            await pg.evaluate("ddDo('closewin')"); await Z(.4); await pg.evaluate("ddDo('win:merchant')"); await Z(1); r=await pg.evaluate("ddDo('scrolls'),ddOut"); x,y,h=r[0]; await pg.mouse.move(x,y); await Z(.3); await pg.evaluate(W,[x,y,n,dy,0,0,False]); await Z(.8); return (await pg.evaluate("ddDo('scrolls'),ddOut"))[0][2],h,r
+            await pg.evaluate("ddDo('closewin')"); await Z(.4); await pg.evaluate("ddDo('win:merchant')"); await Z(1); r=await pg.evaluate("ddDo('scrolls'),ddOut"); x,y,h=r[0][:3]; await pg.mouse.move(x,y); await Z(.3); await pg.evaluate(W,[x,y,n,dy,0,0,False]); await Z(.8); return (await pg.evaluate("ddDo('scrolls'),ddOut"))[0][2],h,r
         a=await lst(1,100); c=await lst(40,4); print('목록 휠 한 칸',a,'터치패드 160픽셀',c); chk('목록: 한 칸에 움직임',a[0]>0); chk('목록: 터치패드가 세 칸쯤',0<c[0]<=a[0]*3.3,(a[0],c[0]))
         print('결과',sum(ok),'/',len(ok)); await b.close()
 asyncio.run(main())
