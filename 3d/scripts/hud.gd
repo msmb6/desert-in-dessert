@@ -740,6 +740,9 @@ func _wait_hint(cost: float) -> String:
 	# 통에 든 모래로 모자란 돈이 채워지면 초를 세지 않고 할 일을 알려 줌 ('약 37초 후'인데 부으면 8초 만에 사지던 것). 셈에서 통을 빼 보니 오히려 짧게 틀려서 초는 그대로 (자동 작업 132)
 	if G.bin * G.sand_price() >= lack and G.mach_pref != "sack":
 		return "곧 살 수 있어요" if machine.open_ or G.has_skill("auto_pour") else "통을 팔면 살 수 있어요"
+	if G.stage == 1 and G.loop <= 1 and G.mach_pref != "sack" and not G.has_skill("auto_pour"):      # 1장은 손으로 파야만 벎 → '약 2분 24초 후'는 기다리라는 말로 읽힘 → 할 일로 (자동 작업 168)
+		var jars := ceili((lack - stock) / maxf(0.01, G.bin_capacity() * G.sand_price()))
+		return "통 %d번 팔면 살 수 있어요" % jars if jars <= 9 else "돈 %s 부족" % G.fmt(lack)
 	if income_rate > 0.01:
 		var eta := ceilf((lack - stock) / income_rate)
 		if eta <= 600.0:      # 10분이 넘는 예상은 겁만 줌 (수동 판매라 들쭉날쭉하기도 함) → 모자란 돈으로

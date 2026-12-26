@@ -1862,9 +1862,20 @@ func _update_guide() -> void:
 		target = "merchant"
 	elif G.level("shovel") < 1:
 		step = 4
-		text = "오른쪽에서 '삽 날 갈기' 사기"
-		prog = G.money / maxf(1.0, G.upgrade_cost("shovel"))
-		target = "dock:shovel"
+		var cost4 := G.upgrade_cost("shovel")
+		prog = G.money / maxf(1.0, cost4)
+		# 돈이 모자란데 '사기'라고만 하고 못 누르는 단추를 화살표로 가리켰음 (통이 가득해도) → 지금 할 일 하나씩 (자동 작업 168)
+		if G.can_buy("shovel"):
+			text = "오른쪽에서 '삽 날 갈기' 사기"
+			target = "dock:shovel"
+		elif economy.is_full():
+			text = "통이 가득! 눌러서 기계에 붓기"
+			target = "bin"
+		elif G.sacks > 0 and G.sacks * G.sack_value() >= cost4 - G.money:
+			text = "상점에서 포대 팔기"
+			target = "merchant"
+		else:
+			text = "모래 팔아 돈 모으기  (%s / %s)" % [G.fmt(G.money), G.fmt(cost4)]
 	elif false:      # (예전 5단계 '연구 책상' — 2장 미우의 부탁으로)
 		step = 5
 		var cost := G.build_cost("research")
@@ -1886,7 +1897,7 @@ func _update_guide() -> void:
 		_update_altar_marker(false)
 		hud.set_guide("할 일 %d / %d" % [step, GUIDE_STEPS], text, prog, target, true, ["mouse", "sack", "merchant", "arrow_up", "build"][step - 1])
 		# 막힌 사람에게만 화살표 (글보다 그림: 몇 초 동안 못 하고 있으면 누를 곳을 가리킴)
-		if step == 1 and _idle_t > 3.0:
+		if (step == 1 and _idle_t > 3.0) or (step == 4 and target == "" and _idle_t > 6.0 and not hud.machine.covering()):
 			var p := field.to_global(field.col_pos((36 + 14) * 72 + 36))   # 카메라 쪽 산비탈 (N = 72)
 			if not camera.is_position_behind(p):
 				# 3D 화면 좌표 → HUD(1280×720) 좌표, 화면 안으로
