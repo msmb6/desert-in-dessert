@@ -875,6 +875,20 @@ func build(pad: int, type: String) -> bool:
 func dessert_unlocked() -> bool:
 	return heroine_unlocked("nefer") or heroine_unlocked("sekhmet")
 
+## 구워 두고 아직 안 준 선물 개수
+func gift_count() -> int:
+	var n := 0
+	for id in CRAFTS:
+		if CRAFTS[id]["kind"] == "gift":
+			n += int(crafts.get(id, 0))
+	return n
+
+
+## 하트를 더 올릴 수 있는 히로인이 있는지 (만난 사람 중)
+func hearts_left() -> bool:
+	return ["nefer", "sekhmet"].any(func(w): return heroine_unlocked(w) and aff_level(w) + 1 < AFFECTION_LEVELS.size())
+
+
 func heroine_unlocked(who: String) -> bool:
 	if game_cleared or loop > 1 or debug:     # 디버그는 언제든 (히로인 보기 버튼)
 		return true

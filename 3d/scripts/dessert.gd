@@ -20,6 +20,7 @@ var gift_rows := {}
 var event_btn: Button
 var dress_btn: Button
 var talk_btn: Button
+var gift_btn: Button
 var dress_panel := PanelContainer.new()   # 옷 고르기 메뉴 (누르면 뜨고, 옷 그림을 누르면 바뀜)
 var dress_grid := GridContainer.new()
 var event_panel := GridContainer.new()
@@ -122,7 +123,8 @@ func _ready() -> void:
 	v.add_child(_lab(aff_label, 14, Color(0.45, 0.33, 0.33)))
 	talk_btn = _btn("대화하기", _on_talk)
 	v.add_child(talk_btn)
-	v.add_child(_btn("선물하기", _toggle_gifts))
+	gift_btn = _btn("선물하기", _toggle_gifts)
+	v.add_child(gift_btn)
 	gift_panel.visible = false
 	gift_panel.add_theme_constant_override("separation", 6)
 	v.add_child(gift_panel)
@@ -771,6 +773,7 @@ func _process_body(delta: float) -> void:
 		(r["btn"] as Button).disabled = int(GameState.crafts[id]) <= 0
 	# 굽는 법은 구워 둔 선물이 없을 때만 (글씨를 키우니 맨 아래 축복 줄이 '사막으로' 단추에 닿았음 — 자동 작업 123)
 	gift_hint.visible = not gift_rows.keys().any(func(k): return int(GameState.crafts[k]) > 0)
+	gift_btn.text = "선물하기" + ("  (%d개 있음)" % GameState.gift_count() if GameState.gift_count() > 0 else "")
 	status_label.visible = not event_scroll.visible and not (gift_panel.visible and gift_hint.visible)     # 이벤트 목록을 펼치면 축복 줄이 '사막으로' 단추에 반쯤 가렸음 (자동 작업 93)
 	status_label.text = ""     # 고양이·통 상태 줄은 뺌 (축복이 있을 때만 한 줄)
 	status_label.tooltip_text = "단축키  T 대화 · G 선물 · E 이벤트 · C 옷 · Tab 캐릭터\n호감도 Lv.1부터 대화하면 축복(잠깐 버프)을 받아요"

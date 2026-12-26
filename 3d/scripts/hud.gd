@@ -601,10 +601,7 @@ func _process_body(delta: float) -> void:
 		_sale_cd = 0.5
 		_float_money("+" + GameState.fmt(_sale_acc))
 		_sale_acc = 0.0
-	var gifts := 0
-	for id in GameState.CRAFTS:
-		if GameState.CRAFTS[id]["kind"] == "gift":
-			gifts += int(GameState.crafts[id])
+	var gifts := GameState.gift_count()
 	_set_pill("sack", GameState.sacks > 0 or GameState.stat("sacks") > 0.0, str(GameState.sacks))
 	# 포대가 많이 쌓이면 숫자를 금색으로 (깜빡이지 않고, "눌러서 팔 수 있음"을 은근히)
 	var sl: Label = stock_pills["sack"][1]
@@ -3755,6 +3752,11 @@ func _suggestions() -> Array:
 		return out.slice(0, 1)
 	if guide_target.begins_with("dock:"):
 		return []    # 상점 줄이 반짝이니 따로 추천하지 않음
+	# 선물을 굽고 나면 어디에 쓰는지 아무 말이 없었음 → 처음엔 맨 먼저, 줘 본 뒤엔 다른 할 일이 없을 때 (자동 작업 174)
+	var gift := ["구운 선물 주러 가기 (%d)" % G.gift_count(), "dessert"]
+	var can_give: bool = G.dessert_unlocked() and G.gift_count() > 0 and G.hearts_left()
+	if can_give and G.stat("gifts") < 1.0:
+		out.append(gift)
 	for i in G.orders.size():
 		if G.can_fill_order(i):
 			out.append(["주문 납품하기", "merchant"])
@@ -3768,6 +3770,8 @@ func _suggestions() -> Array:
 		out.append(["레일라 새 이야기", "merchant"])
 	if G.dessert_unlocked() and G.new_event_count("네페르") + G.new_event_count("세크메트") > 0:
 		out.append(["히로인 새 이벤트", "dessert"])
+	if can_give:
+		out.append(gift)
 	if G.unclaimed_count() > 0:
 		out.append(["업적 보상 받기 (%d)" % G.unclaimed_count(), "claim_ach"])
 	if G.has_building("research") and G.any_skill_buyable():
