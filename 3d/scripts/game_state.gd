@@ -1379,12 +1379,12 @@ func skill_unlocked(id: String) -> bool:   # 선행 스킬을 다 찍었는지
 	return true
 
 
-## 가공(용광로) 갈래는 용광로가 열리는 스테이지부터 (그 전에 찍으면 아무 효과 없는 포인트 낭비)
+## 가공(용광로) 갈래는 용광로를 지은 뒤부터 (그 전에 찍으면 아무 효과 없는 포인트 낭비 — 용광로가 1장으로 당겨지면서 첫 스킬로 고를 수 있게 돼 있었음, 자동 작업 172)
 func skill_stage_ok(id: String) -> bool:
 	if loop > 1:
 		return true
 	match int(SKILLS[id]["branch"]):
-		1: return stage >= int(BUILDINGS["kiln"]["unlock"])
+		1: return has_building("kiln")
 		2: return stage >= ULT_STAGE      # 필살기는 3장부터 (장마다 새 기능 — 12/15 한 장씩 앞당김)
 	return true
 
