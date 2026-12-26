@@ -68,6 +68,7 @@ var _run_t := 0.0
 
 
 var _btns := Control.new()      # '돈으로/포대로' 묶음
+var avoid := Rect2()            # 이 자리는 비켜 감 (hud가 넣어 줌: 왼쪽 안내 카드)
 
 func _ready() -> void:
 	size = Vector2(1280, 720)
@@ -346,6 +347,11 @@ func _process(delta: float) -> void:
 	modulate.a = clampf(_show * 1.6, 0.0, 1.0)
 	if open_:
 		_run(delta)
+	if auto:      # 작은 기계의 '돈으로/포대로'가 왼쪽 안내 카드의 단추를 덮으면 카드 오른쪽으로 비킴 (자동 작업 180)
+		var x := 400.0
+		if avoid.size.x > 0.0 and Rect2(position + Vector2(x, -58) * scale, Vector2(242, 44) * _btns.scale * scale).intersects(avoid):
+			x = (avoid.end.x + 8.0 - position.x) / scale.x
+		_btns.position.x = x
 	_fx(delta)
 	queue_redraw()
 

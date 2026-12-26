@@ -551,6 +551,7 @@ func _process_body(delta: float) -> void:
 	if controls_help:
 		controls_help.visible = GameState.stat("playtime") < 180.0 and GameState.stage < 2 and GameState.loop <= 1
 	_tick_tip_card(delta)
+	machine.avoid = tip_card.get_global_rect() if tip_card != null and is_instance_valid(tip_card) and tip_card.visible else Rect2()
 	_update_money_counter(delta)
 	_tick_haggle(delta)
 	_tick_bellows(delta)
