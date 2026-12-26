@@ -45,7 +45,11 @@ async def main():
         # 디버그: 부탁·스킬·용광로·알림 자리
         pg=await page('debug&stage=1'); await do('start'); await Z(1); await calm()
         r=await out('fmt:999994:999996:999999999:1234:12400:1234567'); ok('숫자 표기',[x[0] for x in r]==['999.99K','1.00M','1.00B','1.23K','12.40K','1.23M'] and [x[1] for x in r][3:]==['1,234','12,400','1,234,567'],r)
-        await do('stage:1'); await Z(1.5); await calm(); await do('questto:s1_gift'); await Z(.8); i=await I(); has=any(x[0]=='kiln' for x in i['pads'])
+        await do('stage:1'); await Z(1.5); await calm()
+        # 부탁을 끝냈을 때 카드의 '다음 부탁'이 할 일 카드와 같은 말인지 (179)
+        await do('questto:s1_shovel_lv'); await do('lv:shovel:2'); await until(pg,lambda i:'삽 날 갈기를' not in i['guide'],4); await Z(.6); g=(await out('guideinfo'))['text']; n=[x[2] for x in await out('notes') if '다음 부탁' in x[2]]
+        ok("'다음 부탁'이 할 일 카드와 같은 말",n and g.split('\n')[0].split('  (')[0] in n[-1],(g[:30],n[-1:] and n[-1][-40:]))
+        await do('questto:s1_gift'); await Z(.8); i=await I(); has=any(x[0]=='kiln' for x in i['pads'])
         if not has:
             await do('tree'); await Z(.7); s=[a['s'] for a in await out('uiaudit')]; ok("용광로 전에는 가공 스킬이 '용광로를 지으면'",s.count('용광로를 지으면')==3,s.count('용광로를 지으면')); await do('tree'); await Z(.4)
             await do('goods:bp_kiln'); await Z(.6); i=await I(); ok('용광로도 포대 몇 개가 필요한지 보임',"'용광로' 짓기" in i['guide'],i['guide'])
@@ -62,6 +66,13 @@ async def main():
         for k in('workbench','sacks','kiln'):
             await do('win:'+k); await Z(.6); await do("note:알림:업적 달성!  작은 사구:모래 200,000 모으기   ·   진주 3, 복장 '고양이 모래색 스카프' 해금"); await Z(1.2); s=await out('uiaudit'); t=[a for a in s if a['s'].startswith('업적 달성!')]; _=0
             ok(f'업적 알림이 {k} 창을 덮지 않음',t and t[0]['r'][0]>=436,t and round(t[0]['r'][0])); await calm(); await Z(4.5)
+        # 저절로 뜬 작은 기계의 단추가 왼쪽 안내 카드를 덮지 않는지 (180)
+        await do('sp:9'); await do('build:research'); await do('skill:compress'); await do('skill:auto_pour'); await Z(.5); await calm(); await do('questto:s1_skill'); hit=[]
+        for _ in range(4):
+            await do('tip'); await do('fillbin'); await Z(1.3); a=await out('uiaudit'); f=lambda t:[x['r'] for x in a if x['s']==t]; m=f('돈으로')+f('포대로'); c=[x['r'] for x in a if x['t']=='Button' and x['r'][0]<60 and x['r'][2]>250]
+            if m and c: hit.append(any(q[0]<k[0]+k[2] and k[0]<q[0]+q[2] and q[1]<k[1]+k[3] and k[1]<q[1]+q[3] for q in m for k in c)); 
+            await Z(1)
+        ok('작은 기계의 단추가 안내 카드의 단추를 덮지 않음',hit and not any(hit),hit)
         print('결과',sum(T),'/',len(T),errs()[:3]); await b.close()
 import re
 asyncio.run(main())
