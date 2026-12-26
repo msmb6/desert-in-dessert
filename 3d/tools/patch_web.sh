@@ -4,9 +4,10 @@
 # '크기가 바뀌었다'고 매번 착각해서 화면 버퍼를 초당 60번 새로 만듦 → 정수로 맞춤 (12/23 검수에서 찾음)
 set -e
 F="$1/index.js"
-sed -i 's/width=window\.innerWidth\*scale;height=window\.innerHeight\*scale}/width=Math.floor(window.innerWidth*scale);height=Math.floor(window.innerHeight*scale)}/' "$F"
-sed -i 's/const csw=`${width\/scale}px`;const csh=`${height\/scale}px`;/const full=isFullscreen||wantsFullWindow;const csw=full?`${window.innerWidth}px`:`${width\/scale}px`;const csh=full?`${window.innerHeight}px`:`${height\/scale}px`;/' "$F"
-grep -q 'width=Math.floor(window.innerWidth\*scale)' "$F" && grep -q 'const csw=full?' "$F" || { echo "patch_web: 고칠 곳을 못 찾음 (Godot 버전이 바뀌었나요?)"; exit 1; }
+# 창이 16:9가 아니면 엔진이 남는 자리를 새까맣게 칠함 → 그림판을 16:9로만 만들고 남는 자리는 페이지 바탕이 보이게 (web/shell.html의 ddFit — 자동 작업 164)
+sed -i 's/width=window\.innerWidth\*scale;height=window\.innerHeight\*scale}/const fit=window.ddFit();width=Math.floor(fit[0]*scale);height=Math.floor(fit[1]*scale)}/' "$F"
+sed -i 's/const csw=`${width\/scale}px`;const csh=`${height\/scale}px`;/const full=isFullscreen||wantsFullWindow;const csw=full?`${window.ddFit()[0]}px`:`${width\/scale}px`;const csh=full?`${window.ddFit()[1]}px`:`${height\/scale}px`;/' "$F"
+grep -q 'const fit=window.ddFit();width=Math.floor(fit\[0\]\*scale)' "$F" && grep -q 'const csw=full?`${window.ddFit()\[0\]}px`' "$F" || { echo "patch_web: 고칠 곳을 못 찾음 (Godot 버전이 바뀌었나요?)"; exit 1; }
 # Emscripten은 지운 그래픽 자원의 번호를 다시 안 써서 장부(GL.buffers 등)가 끝없이 커짐 → 분당 5~7MB 메모리 증가.
 # 8192칸을 넘으면 빈 번호를 앞에서부터 다시 씀 (데스크톱 OpenGL도 번호를 다시 씀)
 sed -i 's/getNewId:table=>{var ret=GL\.counter++;for(var i=table\.length;i<ret;i++){table\[i\]=null}return ret}/getNewId:table=>{var n=table.length,i=table.ddNext||1;while(i<n\&\&table[i])i++;if(i>=n\&\&n>=(table.ddLimit||8192)){i=1;while(i<n\&\&table[i])i++;if(i>=n)table.ddLimit=n*2}for(var k=table.length;k<=i;k++)table[k]=null;table.ddNext=i+1;if(GL.counter<=i)GL.counter=i+1;return i}/' "$F"

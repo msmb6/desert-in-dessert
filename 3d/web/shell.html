@@ -21,13 +21,17 @@ html, body, #canvas {
 
 body {
 	color: white;
-	background-color: black;
+	background: #241810 radial-gradient(ellipse at 50% 45%, #4a2f1c 0%, #241810 75%) fixed;      /* 창이 16:9가 아닐 때 남는 자리. 새까만 띠이던 것 (자동 작업 164) */
 	overflow: hidden;
 	touch-action: none;
 }
 
 #canvas {
 	display: block;
+	position: absolute;      /* 창 가운데. 크기는 ddFit이 정함 */
+	inset: 0;
+	margin: auto;
+	box-shadow: 0 0 0 3px #1a100a, 0 0 0 5px #8a6230, 0 12px 44px rgba(0, 0, 0, .6);
 }
 
 #canvas:focus {
@@ -210,6 +214,18 @@ window.ddKey = function (e) {
 	if (/^Digit[0-9]$/.test(c)) return c[5];
 	return c === 'Space' ? ' ' : (c || k);
 };
+// 게임 화면(16:9)이 창에 들어가는 가장 큰 크기. 남는 자리는 새까만 띠 대신 사막색 바탕 (index.js가 부름 — 자동 작업 164)
+window.ddFit = function () {
+	const W = window.innerWidth, H = window.innerHeight;
+	return W * 9 > H * 16 ? [Math.round(H * 16 / 9), H] : [W, Math.round(W * 9 / 16)];
+};
+// 남는 자리를 눌러도 게임이 계속 글쇠를 받게
+window.addEventListener('mousedown', function (e) {
+	if (e.target === document.body || e.target === document.documentElement) {
+		e.preventDefault();
+		document.getElementById('canvas').focus();
+	}
+});
 // 나가는 순간의 저장: 게임 저장 파일을 모두 localStorage에 바로 적고(ddKeep), 다음에 켤 때 저장소보다 새것이면 되살림(ddRestore).
 // 저장소에 제대로 옮겨지면 지움(ddKept). 저장 파일 한 벌을 통째로 다루므로 그때 없던 파일은 되살릴 때도 지움 (자동 작업 109)
 (function () {
