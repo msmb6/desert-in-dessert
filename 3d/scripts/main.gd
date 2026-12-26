@@ -1965,10 +1965,12 @@ func _update_guide() -> void:
 			qtext = "상점에서 '%s' 사기" % String(gi["name"])
 			qtarget = "merchant"
 			qp = 0.95 * minf(1.0, G.money / float(gi["cost"]))
-		elif String(q["kind"]) == "build":      # 포대가 몇 개 필요한지 (창을 열어 봐야만 알 수 있었음 — 자동 작업 40)
-			var nb := int(G.build_cost(String(q["key"])).get("bundle", 0))
+		elif String(q["kind"]) == "build" or (String(q["id"]) == "s1_gift" and not G.has_building("kiln")):      # 포대가 몇 개 필요한지 (창을 열어 봐야만 알 수 있었음 — 자동 작업 40)
+			if String(q["id"]) == "s1_gift":      # 용광로만 '짓고 선물 1개 굽기'라 몇 개 필요한지 안 나왔음 (자동 작업 171)
+				qtext = "건설에서 '용광로' 짓기"
+			var nb := int(G.build_cost("kiln" if String(q["id"]) == "s1_gift" else String(q["key"])).get("bundle", 0))
 			if nb > 0 and G.sacks < nb:
-				qtext += "\n포대 %d개 필요  (지금 %d개)" % [nb, G.sacks]
+				qtext += "\n포대 %d개 필요  (%s)" % [nb, "통을 부으면 담겨요" if G.sacks == 0 and G.stat("builds") < 1.0 else "지금 %d개" % G.sacks]      # 포대를 처음 쓸 때는 어디서 나는지부터 (자동 작업 171)
 				qp = 0.95 * float(G.sacks) / float(nb)
 		elif String(q["id"]) == "s1_gift" and G.has_building("kiln"):      # 용광로를 지은 뒤에도 '건설 열기'를 가리켰음 (자동 작업 130)
 			qtarget = "kiln"
