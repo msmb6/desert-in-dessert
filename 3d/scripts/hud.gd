@@ -3771,14 +3771,14 @@ func _suggestions() -> Array:
 		out.append(["레일라 새 이야기", "merchant"])
 	if G.dessert_unlocked() and G.new_event_count("네페르") + G.new_event_count("세크메트") > 0:
 		out.append(["히로인 새 이벤트", "dessert"])
-	if can_give:
-		out.append(gift)
 	if G.unclaimed_count() > 0:
 		out.append(["업적 보상 받기 (%d)" % G.unclaimed_count(), "claim_ach"])
 	if G.has_building("research") and G.any_skill_buyable():
 		out.append(["스킬 배우기 (%d)" % G.skill_points, "skill"])
 	if G.sacks >= 20 and not G.auto_sell:
 		out.append(["포대 %d개 팔기" % G.sacks, "sell_sacks"])
+	if can_give:
+		out.append(gift)
 	return out.slice(0, 1)     # 추천은 하나만 (버튼이 여러 개면 뭘 해야 할지 오히려 헷갈림)
 
 
