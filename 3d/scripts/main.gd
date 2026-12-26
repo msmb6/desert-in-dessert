@@ -1959,14 +1959,8 @@ func _update_guide() -> void:
 		var qtext := String(q["text"])
 		# 설계도가 없으면 먼저 상점으로 (12/23). 돈이 모자라면 막대가 모은 만큼 참
 		var qtarget := String(q.get("target", ""))
-		var gid := ""
-		if String(q["kind"]) == "goods":
-			gid = String(q["key"])
-		elif String(q["kind"]) == "build" and not G.build_unlocked(String(q["key"])):
-			gid = "bp_" + String(q["key"])
-		elif String(q["id"]) == "s1_gift" and not G.build_unlocked("kiln"):
-			gid = "bp_kiln"
-		if gid != "" and not G.goods_item(gid).is_empty():
+		var gid := _quest_goods(q)
+		if gid != "":
 			var gi := G.goods_item(gid)
 			qtext = "상점에서 '%s' 사기" % String(gi["name"])
 			qtarget = "merchant"
@@ -2155,6 +2149,19 @@ func _quest_to(id: String) -> void:
 	hud.refresh()
 
 
+## 이 부탁을 하려면 상점에서 먼저 사야 하는 것 (없으면 "")
+func _quest_goods(q: Dictionary) -> String:
+	var G := GameState
+	var gid := ""
+	if String(q["kind"]) == "goods":
+		gid = String(q["key"])
+	elif String(q["kind"]) == "build" and not G.build_unlocked(String(q["key"])):
+		gid = "bp_" + String(q["key"])
+	elif String(q["id"]) == "s1_gift" and not G.build_unlocked("kiln"):
+		gid = "bp_kiln"
+	return gid if gid != "" and not G.goods_item(gid).is_empty() else ""
+
+
 func _complete_quest(q: Dictionary) -> void:
 	var G := GameState
 	G.add_stat("q_" + String(q["id"]), 1)
@@ -2164,7 +2171,10 @@ func _complete_quest(q: Dictionary) -> void:
 	var done_line := "이제 피라미드를 끝까지 무너뜨려요!" if field.is_final else "이제 산 가운데를 파서 제단까지! (제단을 깨우면 장비 한계가 풀려요)"
 	if field.needle_col >= 0 and field.top[field.needle_col] <= 0:      # 제단을 먼저 찾아 둔 채 마지막 부탁을 끝냄 → 더 팔 것이 없음 (자동 작업 147)
 		done_line = "찾아 둔 제단이 깨어나요!"
-	var line := "다음 부탁: " + String(nxt["text"]) if not nxt.is_empty() else done_line
+	var line := done_line
+	if not nxt.is_empty():      # 설계도부터 사야 하면 그렇게 — 할 일 카드는 '상점에서 설계도 사기'인데 이 카드만 '건설에서 짓기'라고 했음 (자동 작업 179)
+		var first := _quest_goods(nxt)
+		line = "다음 부탁: " + ("상점에서 '%s' 사기" % String(G.goods_item(first)["name"]) if first != "" else String(nxt["text"]))
 	hud.show_quest_card(UISkin.icon(String(q["icon"])), reward, line)
 	hud.coin_fly(Vector2(160, 190), 8)
 	Sfx.play("jingle_build", 1.1, -3.0)
