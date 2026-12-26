@@ -1169,6 +1169,8 @@ func _upgrade_rows(where: String) -> void:
 			var _l1 := _label(Label.new(), 16, Color(1, 0.8, 0.45))
 			_l1.text = "업그레이드"
 			hh.visible = where != "kiln"      # 용광로는 하나뿐이라 제목 없이
+			if hh.visible:
+				_w["upg_head"] = [window_body.get_child(hh.get_index() - 1), hh]
 			_l1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hh.add_child(_l1)
 			var mb := _button("", _cycle_buy_mode, 13)
@@ -2320,6 +2322,8 @@ func _refresh_window() -> void:
 				else:
 					bb.text = "풀무질!  초록 칸에 맞춰 Space"
 					bb.disabled = false
+	for c in _w.get("upg_head", []):      # 아직 살 업그레이드가 하나도 없으면 제목도 뺌 (1장 상점에 '업그레이드' 글자만 덩그러니 있었음 — 자동 작업 170)
+		(c as Control).visible = _w_rows.keys().any(func(k): return GameState.upgrade_visible(k))
 	for key in _w_rows:
 		var r: Dictionary = _w_rows[key]
 		(r["row"] as Control).visible = GameState.upgrade_visible(key)
