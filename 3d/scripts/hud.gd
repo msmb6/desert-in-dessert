@@ -947,6 +947,8 @@ func _tick_banners(delta: float) -> void:
 	# 위에서부터 업적 카드 → 리본 → 그림 카드 순서로 쌓아 서로 겹치지 않게 (12/23)
 	_toasts = _toasts.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion())
 	_cards = _cards.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion())
+	for t in _toasts + _cards:
+		(t as Control).position.x = lerpf((t as Control).position.x, _free_x(t), minf(1.0, delta * 12.0))
 	var top := _banner_y()      # 업적 카드가 실제로 끝나는 곳 아래 (칸 높이를 68로 어림해서 겹쳤음 — 자동 작업 47)
 	for b in _banners:
 		var bp := b as PanelContainer
@@ -976,15 +978,29 @@ func _tick_banners(delta: float) -> void:
 			tw.tween_callback(_banner_done.bind(p))
 
 
-## 리본이 왼쪽(창 또는 할 일 카드)과 오른쪽 상점을 덮지 않게: 가운데가 안 되면 둘 사이로 옮기고, 그래도 넓으면 글씨를 줄임. 돌려주는 값 = 리본 가운데 x
-## (창이 열렸을 때만 하던 것을 할 일 카드에도 — 자동 작업 89)
-func _fit_banner(p: PanelContainer) -> float:
+## 위쪽 알림이 쓸 수 있는 가로 자리: 왼쪽(열린 창 또는 할 일 카드)의 끝 ~ 오른쪽 상점의 시작
+func _free_span(p: Control) -> Vector2:
 	var lx := 0.0
 	if window.visible:
 		lx = window.position.x + window.size.x
 	elif guide_panel.is_visible_in_tree() and p.position.y < guide_panel.global_position.y + guide_panel.size.y:
 		lx = guide_panel.global_position.x + guide_panel.size.x
-	var rx := dock.position.x if dock.visible and p.position.y < dock.position.y + dock.size.y else 1280.0
+	return Vector2(lx, dock.position.x if dock.visible and p.position.y < dock.position.y + dock.size.y else 1280.0)
+
+
+## 업적 알림·그림 카드의 왼쪽 x: 가운데가 안 되면 빈자리 안으로 비킴 (왼쪽 창의 닫기 단추를 덮던 것 — 자동 작업 166)
+func _free_x(p: Control) -> float:
+	var sp := _free_span(p)
+	var w := p.get_combined_minimum_size().x
+	return maxf(sp.x + 8.0, minf(640.0 - w * 0.5, sp.y - w - 8.0))
+
+
+## 리본이 왼쪽(창 또는 할 일 카드)과 오른쪽 상점을 덮지 않게: 가운데가 안 되면 둘 사이로 옮기고, 그래도 넓으면 글씨를 줄임. 돌려주는 값 = 리본 가운데 x
+## (창이 열렸을 때만 하던 것을 할 일 카드에도 — 자동 작업 89)
+func _fit_banner(p: PanelContainer) -> float:
+	var sp := _free_span(p)
+	var lx := sp.x
+	var rx := sp.y
 	if p.size.x > rx - lx - 12.0 and not p.get_meta("small", false):
 		p.set_meta("small", true)
 		(p.get_child(0) as Label).add_theme_font_size_override("font_size", 17)
@@ -2731,6 +2747,7 @@ func show_item_card(tex: Texture2D, title: String, line: String, col: Color, hol
 	var sz := p.get_combined_minimum_size()
 	_cards.append(p)
 	p.position = Vector2(640.0 - sz.x * 0.5, 150.0)
+	p.position.x = _free_x(p)
 	p.pivot_offset = sz * 0.5
 	p.set_meta("group", group)
 	p.set_meta("tl", tl)
@@ -3137,6 +3154,7 @@ func _spawn_toast(icon_name: String, title: String, sub: String) -> void:
 	# 화면 위 가운데로 내려와서 몇 초 뒤 올라감 (12/15 "업적은 위쪽에 메시지가 몇 초 뜨는 형식으로")
 	var y := 64.0 + 68.0 * slot
 	p.position = Vector2(640.0 - w * 0.5, -90.0)
+	p.position.x = _free_x(p)
 	var tw := p.create_tween()
 	tw.tween_property(p, "position:y", y, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(maxf(3.0, UISkin.read_sec(title + sub)))      # (자동 작업 121)
