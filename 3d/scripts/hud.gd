@@ -4034,9 +4034,15 @@ func show_popup(title: String, body: String, buttons: Array) -> void:
 		btn.pressed.connect(_on_popup_button.bind(b[1]))
 		popup_buttons.add_child(btn)
 	popup_root.visible = true
+	_popup_guard = GameState.click_guard()
 
+
+var _popup_guard := -1
 
 func _on_popup_button(cb: Callable) -> void:
+	if GameState.click_ignored(_popup_guard):      # 산을 연타하던 손이 가운데 뜬 클리어 창을 보이자마자 넘겼음 (자동 작업 177)
+		return
+	_popup_guard = -1
 	hide_popup()
 	cb.call()
 

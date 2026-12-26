@@ -128,6 +128,8 @@ func _ignore_mouse(n: Node) -> void:
 		_ignore_mouse(c)
 
 
+var _guard := -1
+
 func play(id: String) -> void:
 	_id = id
 	_panels = Comics.panels(id)
@@ -136,6 +138,7 @@ func play(id: String) -> void:
 		finished.emit(id)
 		return
 	visible = true
+	_guard = GameState.click_guard()
 	_show_panel(true)
 
 
@@ -171,6 +174,9 @@ func _show_panel(first: bool) -> void:
 
 func _on_gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		if GameState.click_ignored(_guard):      # 산을 연타하던 손이면 멎을 때까지 안 넘김 (클리어 만화 세 컷이 2초 만에 지나갔음 — 자동 작업 177)
+			return
+		_guard = -1
 		_advance()
 
 

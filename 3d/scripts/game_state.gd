@@ -1976,6 +1976,26 @@ func save_game() -> void:
 	_save_dirty = true
 
 
+## 왼쪽 단추를 누른 때 (마지막, 그 앞) — 산을 연타하던 손이 갑자기 뜬 창·만화를 읽기도 전에 넘기는 것을 막는 데 씀 (자동 작업 177)
+const CLICK_CALM := 450      # 이보다 짧은 간격으로 누르면 연타 중
+var _clicks := [-99999, -99999]
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		_clicks = [Time.get_ticks_msec(), _clicks[0]]
+
+
+## 화면을 덮는 것이 뜰 때 부름: 방금까지 누르고 있던 손이면 뜬 때를, 아니면 -1을 돌려줌
+func click_guard() -> int:
+	return Time.get_ticks_msec() if Time.get_ticks_msec() - int(_clicks[0]) < CLICK_CALM else -1
+
+
+## 이 누름을 아직 연타로 보고 넘길지 (since = click_guard()의 값). 한 번 멎었다 누르면 받고, 4초가 지나면 그냥 받음
+func click_ignored(since: int) -> bool:
+	var now := Time.get_ticks_msec()
+	return since >= 0 and now - since < 4000 and int(_clicks[0]) - int(_clicks[1]) < CLICK_CALM and now - int(_clicks[0]) < CLICK_CALM      # 마지막 조건: 엔터로 누른 것은 받음
+
+
 func _process(delta: float) -> void:
 	_save_wait -= delta / maxf(0.01, Engine.time_scale)
 	if _save_dirty and _save_wait <= 0.0:
