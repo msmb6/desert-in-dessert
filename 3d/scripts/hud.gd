@@ -3542,6 +3542,14 @@ func set_edge_hint(pos: Vector2, text: String) -> void:
 	edge_hint.visible = text != "" and not window.visible and not tree_open() and not popup_open() and not dessert_open
 	if edge_hint.visible:
 		edge_hint.reset_size()
+		# 할 일 카드·업그레이드 칸·모래 통·아래 바와 겹치면 화면 가운데 쪽으로 당김 (자동 작업 163)
+		var step := (Vector2(640, 380) - pos).normalized() * 12.0
+		var boxes := [guide_panel, tip_card, dock, bin_view, hotbar.get_parent()].filter(func(c): return c != null and is_instance_valid(c) and (c as Control).is_visible_in_tree())
+		for k in 40:
+			var r := Rect2(pos - edge_hint.size * 0.5, edge_hint.size).grow(6.0)
+			if not boxes.any(func(c): return (c as Control).get_global_rect().intersects(r)):
+				break
+			pos += step
 		edge_hint.position = pos - edge_hint.size * 0.5
 
 
