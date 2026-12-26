@@ -26,6 +26,32 @@ static func icon(name: String) -> Texture2D:
 	return tex("icons/" + name)
 
 
+## 할 일 배지. n이 0이면 '!' 그림, 아니면 같은 도트로 개수를 찍음 ('스킬 1'이 '1번 스킬'로 읽히던 것 → 이름 뒤 숫자 대신 배지에)
+const _BADGE := ["...oooooo...", "..oorrrroo..", ".orrrrrrrro.", "oorrrrrrrroo", "orrrrrrrrrro", "orrrrrrrrrro", "orrrrrrrrrro", "orrrrrrrrrro", "oossssssssoo", ".osssssssso.", "..oossssoo..", "...oooooo..."]
+const _DIGIT := [[0, 2, 7, 2, 0], [2, 6, 2, 2, 7], [7, 1, 7, 4, 7], [7, 1, 7, 1, 7], [5, 5, 7, 1, 1], [7, 4, 7, 1, 7], [7, 4, 7, 5, 7], [7, 1, 1, 2, 2], [7, 5, 7, 5, 7], [7, 5, 7, 1, 7]]      # 3×5 도트, 0번은 '+'
+
+static func badge(n: int) -> Texture2D:
+	if n <= 0:
+		return tex("badge")
+	var key := "badge#%d" % mini(n, 10)
+	if not _tex.has(key):
+		var col := {"o": Color("3c100c"), "r": Color("e23a30"), "s": Color("ba2624")}
+		var im := Image.create(24, 24, false, Image.FORMAT_RGBA8)
+		for y in 12:
+			for x in 12:
+				var c: String = _BADGE[y][x]
+				if c != ".":
+					im.fill_rect(Rect2i(x * 2, y * 2, 2, 2), col[c])
+		var ds: Array = [n] if n < 10 else [9, 0]
+		for k in ds.size():
+			for y in 5:
+				for x in 3:
+					if int(_DIGIT[ds[k]][y]) >> (2 - x) & 1:
+						im.fill_rect(Rect2i(13 - ds.size() * 4 + k * 8 + x * 2, 7 + y * 2, 2, 2), Color("fff8e8"))
+		_tex[key] = ImageTexture.create_from_image(im)
+	return _tex[key]
+
+
 static func box(name: String, margin: float, content: float, expand := 0.0) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
 	s.texture = tex(name)

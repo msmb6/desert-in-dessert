@@ -480,6 +480,7 @@ func _refresh_hotbar_inner() -> void:
 		var b: Button = hot_btns[id]
 		var on := _hotbar_attention(id)
 		var label: String = e[1]
+		var cnt := 0
 		var G := GameState
 		var veteran := G.stage >= 2 or G.loop > 1 or not bool(G.settings.get("tutorial", true))
 		match id:
@@ -493,14 +494,13 @@ func _refresh_hotbar_inner() -> void:
 		match id:
 			"skill":
 				b.visible = GameState.has_building("research")
-				if GameState.skill_points > 0 and not GameState.all_skills_learned():
-					label = "스킬 %d" % GameState.skill_points
+				if not GameState.all_skills_learned():
+					cnt = GameState.skill_points
 			"ach":
-				if GameState.unclaimed_count() > 0:
-					label = "업적 %d" % GameState.unclaimed_count()
+				cnt = GameState.unclaimed_count()
 			"dessert":
 				b.visible = GameState.dessert_unlocked()
-		# 아이콘 + 이름 (12/23: 줄을 넓히면서 이름을 늘 보여 줌). 스킬 포인트·업적 보상 개수는 뒤에 숫자로
+		# 아이콘 + 이름 (12/23: 줄을 넓히면서 이름을 늘 보여 줌). 스킬 포인트·업적 보상 개수는 빨간 배지 안에
 		b.text = label
 		# 새로 나타난 버튼은 톡 튀어나오며 등장 + 리본 알림
 		var was: bool = _hot_seen.get(id, b.visible)
@@ -517,6 +517,7 @@ func _refresh_hotbar_inner() -> void:
 			on = id == guide_target     # 튜토리얼 중엔 할 일 버튼 하나만 표시
 		badge.visible = on
 		if on:
+			badge.texture = UISkin.badge(cnt)
 			badge.position.x = b.size.x - 16.0
 			badge.pivot_offset = Vector2(12, 12)
 			# 깜빡이는 표시가 여러 개면 정신없음 → 튜토리얼 대상 하나만 통통, 나머지는 가만히
