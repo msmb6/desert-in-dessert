@@ -600,6 +600,8 @@ func _process_body(delta: float) -> void:
 	machine.economy.away = dessert_open
 	if machine.economy.wants_auto_machine() and not machine.open_ and not dessert_open and not popup_open() and not input_blocked and visible:
 		machine.open(true)
+	# 창을 보는 동안 저절로 뜬 작은 기계는 창 뒤에서 부음. 앞에 떠서 상점의 사기·납품 단추와 스킬의 배우기 단추를 덮고 있었음 (자동 작업 197)
+	machine.z_index = 0 if machine.auto and (window.visible or tree_open()) else 60
 	_gain_t -= delta
 	if _sale_acc > 0.0 and _sale_cd <= 0.0:
 		_sale_cd = 0.5
