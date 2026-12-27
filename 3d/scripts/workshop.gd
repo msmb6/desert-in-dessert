@@ -204,8 +204,8 @@ func _label(parent: Node3D, text: String, y: float) -> Label3D:
 	l.outline_size = 8
 	l.pixel_size = 0.0011
 	l.fixed_size = true        # 카메라가 가까워도 글자가 화면을 덮지 않게 (항상 같은 크기)
-	l.modulate = Color(1, 0.96, 0.85)
-	l.outline_modulate = Color(0.15, 0.08, 0.04, 0.9)
+	l.modulate = Color(1.0, 0.98, 0.92)      # 늘 흰빛. 올렸을 때 노랗게 바꾸면 노란 모래 위에서 흙빛으로 가라앉아 안 읽혔음 (자동 작업 188)
+	l.outline_modulate = Color(0.25, 0.1, 0.02, 0.95)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.position = Vector3(0, y, 0)
@@ -291,8 +291,6 @@ func set_hover(from: Vector3, dir: Vector3, enabled: bool) -> void:
 
 
 func _hover(key: String, on: bool) -> void:
-	var l: Label3D = labels[key]
-	l.modulate = Color(1, 0.85, 0.35) if on else Color(1, 0.96, 0.85)
 	var r: Node3D = roots[key]
 	r.scale = Vector3.ONE * (1.06 if on else 1.0)
 	if rims.has(key):
@@ -712,7 +710,6 @@ func _icon(key: String, icon_name: String, on: bool) -> void:
 	# 커졌다 작아지는 깜빡임은 거슬려서 뺌 — 할 일이 있으면 조금 크고 진하게만 (12/14)
 	ic.scale = Vector3.ONE * (1.15 if on else 1.0)
 	ic.modulate = Color(1, 1, 1) if on else Color(1, 1, 1, 0.75)
-	(labels[key] as Label3D).modulate = Color(1, 0.85, 0.35) if (on or key == hovered) else Color(1, 0.96, 0.85)
 	_on[key] = on
 	# 할 게 있으면 멀리서도 이름 옆에 "!" (어디로 가야 할지 월드에서 바로 보이게)
 	var l: Label3D = labels[key]
