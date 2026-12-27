@@ -1130,6 +1130,7 @@ func start_stage() -> void:
 	fx.clear_needle()
 	field.generate(GameState.stage)
 	var resumed: bool = field.load_state()   # 새로고침 전에 파던 산이 있으면 이어서
+	field.gate_open = _gate_now()      # 첫 프레임부터 맞게. 늘 '열림'으로 시작해서, 제단에 먼저 닿은 채 껐다 켜면 부탁이 남았는데도 다음 산으로 넘어갔음 (자동 작업 214)
 	if GameState.resting and not resumed:      # 쉬던 사막 저장이 없으면 새 피라미드가 서므로 쉬는 상태를 풂
 		GameState.resting = false
 	GameState.stage_sand_total = float(field.sand_total)   # 보상 기준 (산 값의 %)
@@ -1700,6 +1701,11 @@ func _on_built(pad: int) -> void:
 	add_trauma(0.25)
 
 
+## 제단이 깨어나도 되는지: 이 산의 부탁을 다 들어줬을 때. 모래가 다 떨어지면 남은 부탁을 못 끝낼 수 있어 그냥 깨움 (12/22)
+func _gate_now() -> bool:
+	return field.mini_pile or GameState.debug or _current_quest().is_empty() or field.progress() >= 0.97
+
+
 # ── 다음 목표 / 마일스톤 / 제단 예고 ──────────────────────────
 func _update_goal_and_hint(delta: float) -> void:
 	_goal_cd -= delta
@@ -1707,7 +1713,7 @@ func _update_goal_and_hint(delta: float) -> void:
 	if _goal_cd <= 0.0:
 		_goal_cd = 0.25
 		vacuum.hose_clear = field.max_surface()     # 호스가 산을 넘어가게 (0.25초마다)
-		field.gate_open = field.mini_pile or GameState.debug or _current_quest().is_empty() or field.progress() >= 0.97   # 모래가 다 떨어지면 남은 부탁을 못 끝낼 수 있어 제단을 그냥 깨움 (12/22)
+		field.gate_open = _gate_now()
 		field.check_needle()
 		_check_shovel_unlock()
 		hud.set_goal(_goal_text())
