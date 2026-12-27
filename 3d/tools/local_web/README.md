@@ -3,7 +3,8 @@
 명령은 모두 저장소 맨 위 폴더에서. 결과 그림·기록은 임시 폴더의 `dd`(리눅스는 `/tmp/dd`)에 모임.
 1. 준비 (리눅스, 처음 한 번): `bash 3d/tools/local_web/setup.sh` — Godot 4.3, 웹 내보내기 틀, 파이썬 playwright와 크로미움을 받음
 2. 빌드: `bash 3d/tools/local_web/build.sh /tmp/dd/web debug` (`debug`를 빼면 배포와 같은 빌드. 디버그 빌드라야 스크립트 오류가 콘솔에 보임)
-3. **전체 시험 한 벌**: `python3 3d/tools/local_web/suite.py /tmp/dd/web 21800` (46가지, 약 28분, 통과/실패만 나옴). 몇 가지만: 뒤에 이름 일부 `… 21800 저장 한글`
+3. **전체 시험 한 벌**: `python3 3d/tools/local_web/suite.py /tmp/dd/web 21800` (51가지, 약 30분, 통과/실패만 나옴). 몇 가지만: 뒤에 이름 일부 `… 21800 저장 한글`
+   - **사파리와 같은 엔진(WebKit)으로도**: 우분투 24.04에서 `apt-get install webkit2gtk-driver xvfb` 한 번 → `DD_BROWSER=webkit JOBS=1 python3 3d/tools/local_web/suite.py /tmp/dd/web 23800 저장 F5 "두 창" 떠났다 진짜로` (크롬용 시험 파일을 그대로 씀, webkit_pg.py). 전체는 50분쯤, 못 하는 7가지는 스스로 건너뜀. 저장·글쇠·화면 크기를 고쳤으면 꼭 돌릴 것
 4. 데이터만 빨리: `bash 3d/tools/check/run.sh` (빠진 그림·끊긴 연결·글꼴에 없는 글자)
 5. 화면 찍기: `python3 3d/tools/local_web/shots.py /tmp/dd/web 8150 "stage:3;;5;;skip;;3;;ok;;win:merchant;;1;;@이름"`
    - `;;`로 나눔: ddDo 명령 / 숫자=초 기다리기 / `@이름`=스크린샷 / `#x,y`=클릭 / `?`=상태. 다 모아 `dd/o.png`
@@ -18,7 +19,7 @@
 - 웹판은 스크립트 오류를 콘솔에 안 보여 줌 → `Godot --headless --import` 로그의 SCRIPT ERROR와, xvfb 데스크톱 실행으로 확인
 
 ## 브라우저마다 다른 점 (12/25 코드로 훑음, 자동 작업 145)
-크롬에서만 시험할 수 있어서, 쓰는 기능마다 다른 브라우저에 있는지와 없을 때 어떻게 되는지를 적음. 게임 자체는 WebGL 2가 필요 (크롬 56, 파이어폭스 51, 사파리 15부터).
+쓰는 기능마다 다른 브라우저에 있는지와 없을 때 어떻게 되는지를 적음. 게임 자체는 WebGL 2가 필요 (크롬 56, 파이어폭스 51, 사파리 15부터).
 
 | 쓰는 것 | 어디에 | 파이어폭스·사파리 | 없으면 |
 |---|---|---|---|
@@ -31,4 +32,7 @@
 | `:is()`, `inset`, `aspect-ratio` | shell.html CSS | WebGL 2가 되는 버전이면 모두 있음 | |
 | `overflow-wrap: anywhere`, `image-rendering: pixelated` | shell.html CSS | 옛 버전엔 없음 | 긴 오류 글이 안 꺾임 / 불러오기 그림이 조금 흐림 |
 
-진짜 파이어폭스·사파리에서는 아직 확인하지 못함.
+| 떠난 쪽을 얼려 보관하기 (뒤로 가기 캐시) | shell.html `ddGone` | 사파리는 저장소에 쓰던 쪽도 그대로 얼려서, 그 잠금이 남아 돌아온 게임이 안 켜졌음 (12/28에 찾음) | 떠날 때 저장소 일을 취소하고 localStorage에 적은 것으로 이어감 |
+| 7일 동안 안 연 사이트의 저장 지우기 | menu.gd 첫 화면 한 줄 | 사파리와 아이폰의 모든 브라우저만 그럼 (WebKit 추적 방지) | 저장 코드를 보관하라고 알림 |
+
+12/28에 사파리와 같은 엔진(WebKitGTK 2.52)으로 전체 시험을 돌려 봄. 진짜 사파리(맥)와 파이어폭스에서는 아직 확인하지 못함.

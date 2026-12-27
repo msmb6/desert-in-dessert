@@ -7,6 +7,10 @@ T.append(('데이터 검사',['bash',os.path.join(H,'../check/run.sh')]))
 for f in sorted(glob.glob(os.path.join(H,'*.py'))):
     if f.endswith('suite.py'): continue
     for m in re.finditer(r'^# 전체 시험: ([^|\n]+)(?:\|(.*))?$',open(f).read(),re.M): T.append((m[1].strip(),[os.path.basename(f),*(m[2] or '').split()]))
+# 사파리 엔진(DD_BROWSER=webkit)으로는 시험 도구가 못 하는 것 → 크롬으로만 (복사와 전체 화면은 real_t.py가 진짜 누름으로 봄 — 자동 작업 217)
+NO={'복사하기':'클립보드를 바로 읽음','붙여 넣기':'클립보드를 바로 읽음','전체 화면 안내':'누르지 않고 전체 화면을 켬','동작 줄이기':'브라우저 설정을 바꿈','불러오기 화면':'네트워크를 막음','확대·축소':'개발자 도구로 배율을 바꿈','더블 클릭':'드라이버가 느려 두 번 누름이 0.6초 벌어짐'} if os.environ.get('DD_BROWSER')=='webkit' else {}
+for n in [t[0] for t in T if NO.get(t[0])]: print('건너뜀',n,'—',NO[n])
+T=[t for t in T if not NO.get(t[0])]
 if pick: T=[t for t in T if any(q in t[0] for q in pick)]
 def one(k,n,cmd,again=False):
     c=cmd if cmd[0]=='bash' else [sys.executable,os.path.join(H,cmd[0]),B,str(port+k+(500 if again else 0)),*cmd[1:]]

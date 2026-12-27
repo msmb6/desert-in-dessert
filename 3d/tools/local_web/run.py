@@ -5,7 +5,9 @@ import atexit,tempfile
 DD_ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..')); DD_TMP=os.environ.get('DD_TMP') or os.path.join(tempfile.gettempdir(),'dd'); os.makedirs(DD_TMP,exist_ok=True)
 def dd_text(n): return open(os.path.join(DD_ROOT,n),encoding='utf-8').read()
 def dd_out(n): return os.path.join(DD_TMP,n)
-from playwright import async_api as _A
+WEBKIT=os.environ.get('DD_BROWSER')=='webkit'      # 사파리와 같은 엔진으로 (자동 작업 217 — webkit_pg.py)
+if WEBKIT: sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import webkit_pg as _A; async_playwright=_A.async_playwright
+else: from playwright import async_api as _A
 # 시험이 연 모든 화면의 콘솔 오류(SCRIPT ERROR·USER ERROR·페이지 오류)를 모아 끝날 때 적음 → suite.py가 보고 실패로 침. 일부러 망가뜨리는 시험은 KNOWN.append('그 오류의 일부') (자동 작업 161)
 ERRS=[]; KNOWN=['The database connection is closing']      # 뒤의 것: 시험이 탭을 닫는 순간 저장 중이면 남는 줄 (저장 자체는 save_test.py가 따로 봄)
 def _listen(cls):
@@ -13,7 +15,7 @@ def _listen(cls):
     async def new_page(self,*a,**k):
         pg=await f(self,*a,**k); pg.on('console',lambda m:ERRS.append(m.text[:300]) if m.type=='error' or 'ERROR' in m.text else None); pg.on('pageerror',lambda e:ERRS.append('PE '+str(e)[:300])); return pg
     cls.new_page=new_page
-for _c in(_A.Browser,_A.BrowserContext): _listen(_c)
+for _c in((_A.Context,) if WEBKIT else (_A.Browser,_A.BrowserContext)): _listen(_c)
 def errs(): return [e for e in dict.fromkeys(ERRS) if not any(k in e for k in KNOWN)]
 atexit.register(lambda:errs() and print('[오류 줄]',len(errs()),errs()[:5],flush=True))
 FAST=True      # 3D만 거칠게 그려 두 배 넘게 빨리 (글자·창은 그대로). 화면을 눈으로 볼 시험은 import한 뒤 run.FAST=False 대신 serve(…,fast=False)
@@ -23,6 +25,7 @@ def serve(d,port,fast=None):
         def log_message(self,*a): pass
         def do_GET(self):
             js=('window.ddFast=1;' if (FAST if fast is None else fast) else '')+(f'window.ddTicks={TICKS};' if TICKS else '')
+            if WEBKIT: js=_A.head()+js
             if js and self.path.split('?')[0].endswith('/index.html'):
                 t=open(os.path.join(d,'index.html'),'rb').read().replace(b'<head>',b'<head><script>'+js.encode()+b'</script>',1)
                 self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Content-Length',str(len(t))); self.end_headers(); self.wfile.write(t)

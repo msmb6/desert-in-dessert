@@ -1,6 +1,6 @@
 # 전체 시험: 저장
 import sys; from run import *
-KNOWN.append('PE 시험 실패')      # 일부러 망가뜨린 것
+KNOWN.append('시험 실패')      # 일부러 망가뜨린 것
 ok=[]
 def chk(n,c,x=''): ok.append(bool(c)); print('통과' if c else '실패',n,x)
 async def main():
