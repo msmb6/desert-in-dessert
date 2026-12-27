@@ -2690,6 +2690,7 @@ func _process(delta: float) -> void:
 				dessert._refresh_talk_btn()
 	_process_body(delta)
 	_fit_bubbles()
+	_fit_name()
 	GameState.prof_add("main", _pt0)
 
 
@@ -2709,6 +2710,23 @@ func _fit_bubbles() -> void:
 			x = clampf(x, sp.x + half, sp.y - half)
 		b.offset.x = (x - at.x) / k
 		b.set_meta("ui", [x - half, x + half, at.y - (b.offset.y + box.y) * k, at.y - b.offset.y * k, sp.x, sp.y])      # 시험용
+
+
+## 앞줄 건물에 마우스를 올리면 뜨는 이름이 하단 바 뒤로 반쯤 들어가던 것 → 바 위로 올림 (자동 작업 202)
+func _fit_name() -> void:
+	if workshop.hovered == "":
+		return
+	var l: Label3D = workshop.labels[workshop.hovered]
+	if not l.visible or camera.is_position_behind(l.global_position):
+		return
+	var at := camera.unproject_position(l.global_position) * (Vector2(1280, 720) / get_viewport().get_visible_rect().size)
+	var k := l.pixel_size * 360.0 / tan(deg_to_rad(camera.fov * 0.5))
+	var box: Vector2 = l.font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, -1, l.font_size) + Vector2(16, 10)
+	var bar := (hud.hotbar.get_parent() as Control).get_global_rect()
+	var bottom := 714.0
+	if (hud.hotbar.get_parent() as Control).is_visible_in_tree() and at.x + box.x * 0.5 * k > bar.position.x and at.x - box.x * 0.5 * k < bar.end.x:
+		bottom = bar.position.y - 2.0
+	l.offset.y = -28.0 + maxf(0.0, at.y + (28.0 + box.y * 0.5) * k - bottom) / k
 
 
 func _process_body(delta: float) -> void:
