@@ -7,6 +7,7 @@
 
 ## 1. 확인 없이 해도 되는 일
 
+- [ ] 196. **claude.ai 프로젝트 문서 원문 17개를 PC로.** 지금은 내용을 추려 `DECISIONS.md`, `handoff\docs\learned.md`, `tech_notes.md`, `handoff\comfyui\README.md`에 옮겨 둠. 완료 기준: 원문이 `handoff\docs\original`에 모두 있음
 - [ ] 190. **시험 도구와 빌드 스크립트를 아무 컴퓨터에서나 돌게.** 지금은 `/tmp/gd`, `/home/claude/repo` 경로가 박혀 있어 다른 컴퓨터에서는 그대로 안 돎. 완료 기준: 저장소를 새 폴더에 받아 `HANDOFF.md`에 적힌 명령만으로 빌드와 전체 시험이 끝까지 돎
 - [ ] 191. **되돌리기 표(`REVERT.md`)를 188번까지 다시.** 지금 표는 174번까지 잰 것. 완료 기준: `python3 3d/tools/check/revert_check.py`가 끝까지 돌고 표의 기준 커밋이 최신
 - [ ] 192. **갤러리 봇 8차.** 165~188번이 든 빌드로 처음부터 64장면까지. 완료 기준: 64/64, 오류 0, 막힌 곳 0. 178번(연타 = 누르고 있기) 뒤의 1장 시간도 적음
