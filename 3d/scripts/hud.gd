@@ -930,7 +930,7 @@ func _banner_y() -> float:
 
 func _tick_banners(delta: float) -> void:
 	_banners = _banners.filter(func(b): return is_instance_valid(b))
-	var covered := ach_root.visible or tree_open() or (window.visible and window_kind == "merchant")     # 화면을 덮는 창의 탭·제목을 가리지 않게
+	var covered := ach_root.visible or tree_open() or (window.visible and window_kind == "merchant") or popup_open()     # 화면을 덮는 창의 탭·제목을 가리지 않게 (도움말·클리어 창·만화도 — 자동 작업 213)
 	for t in _toasts:
 		if is_instance_valid(t):
 			(t as Control).visible = not covered

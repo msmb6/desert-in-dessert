@@ -32,5 +32,7 @@ async def main():
         N=await show(['note:알림:부지런한 모래 상인:포대를 모두 합쳐 1,000개 팔았어요. 업적 창에서 보상을 받으세요'],n0); ok('업적 알림',N and all(r[3]>=r[4]-.25 for r in N),S(N)); n0=await quiet()
         # 창에 가린 동안은 세지 않음
         await do('note:알림:부지런한 모래 상인:포대를 모두 합쳐 500개 팔았어요'); await do('note:띠:'+B[2]); await Z(.7); await do('ach'); await Z(4); await do('ach'); await calm(); await Z(6); N=(await notes())[n0:]; ok('업적 창에 4초 가렸다가 나와도 읽을 시간이 남음',len(N)>=2 and all(r[3]>=r[4]-.25 for r in N),S(N))
+        # 도움말(가운데 창)을 보는 동안은 창 위에 뜨지 않고, 닫으면 남은 시간만큼 마저 보임 (자동 작업 213)
+        n0=await quiet(); await do('note:카드:부탁 완료!:다음 부탁은 가운데 벽돌을 드릴(C)로 40개 부수기'); await Z(.6); await do('help'); await Z(1); W=await pg.evaluate("ddDo('uiaudit'),typeof ddOut==='string'?ddOut:JSON.stringify(ddOut)"); await Z(3); await do('ok'); await Z(5); N=(await notes())[n0:]; ok('도움말 위에 카드가 안 뜸','목표: 산 한가운데' in W and '다음 부탁은 가운데 벽돌을' not in W and N and all(r[3]>=r[4]-.25 for r in N),S(N))
         print('결과',sum(T),'/',len(T),[l for l in pg.logs if 'SCRIPT ERROR' in l][:3]); await b.close()
 asyncio.run(main())
