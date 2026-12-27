@@ -154,6 +154,9 @@ func _build_title() -> void:
 	# 사파리(아이폰·아이패드는 모든 브라우저)는 사이트를 7일 동안 안 쓰면 저장을 통째로 지움 → 그런 브라우저에서만 미리 알려 줌 (자동 작업 218)
 	if OS.has_feature("web") and bool(JavaScriptBridge.eval("navigator.vendor==='Apple Computer, Inc.'", true)):
 		hint.text += "\n사파리는 7일 동안 안 열면 저장을 지워요 → 환경설정의 '내보내기'로 저장 코드를 보관하세요"
+	# 휴대폰·태블릿으로 게임 주소를 바로 열면 소개 페이지의 '컴퓨터와 마우스로 하는 게임' 안내를 못 봄 → 첫 화면에서도 말함. ESC도 없으니 그 말은 뺌 (자동 작업 222)
+	if OS.has_feature("web") and bool(JavaScriptBridge.eval("matchMedia('(hover: none) and (pointer: coarse)').matches", true)):
+		hint.text = hint.text.replace(" · 게임 중 ESC: 메뉴", " · 컴퓨터와 마우스로 하는 게임이에요")
 	var strip := PanelContainer.new()      # 뒤에 건물 부지가 지나가면 글씨가 묻히던 것 → 어두운 띠 위에 (12/26)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.17, 0.10, 0.06, 0.72)
