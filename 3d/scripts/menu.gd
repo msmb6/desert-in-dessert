@@ -427,7 +427,9 @@ func open_pause() -> void:
 	_w["p_gallery"].text = "갤러리" + ("  ★%d" % fresh if fresh > 0 else "")
 	get_tree().paused = true
 	for n in get_tree().get_nodes_in_group("hide_on_pause"):     # 튜토리얼 화살표가 메뉴 위로 비치지 않게
-		(n as CanvasItem).visible = false
+		if (n as CanvasItem).visible:
+			(n as CanvasItem).visible = false
+			_hid.append(n)
 
 
 func _on_help() -> void:
@@ -435,10 +437,16 @@ func _on_help() -> void:
 	help_requested.emit()
 
 
+var _hid: Array = []      # 일시정지하면서 숨긴 것
+
 func close_menu() -> void:
 	mode = ""
 	visible = false
 	get_tree().paused = false
+	for n in _hid:      # 도구 단추(Z·X·C)는 스스로 다시 나오지 않아서, 메뉴를 한 번 열면 도구를 바꿀 때까지 사라져 있었음 (자동 작업 198)
+		if is_instance_valid(n):
+			(n as CanvasItem).visible = true
+	_hid.clear()
 
 
 func is_open() -> bool:
