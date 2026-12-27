@@ -251,8 +251,21 @@ window.addEventListener('mousedown', function (e) {
 			for (const n of files()) f[n] = window.ddFS.readFile(n, { encoding: 'utf8' });
 			localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), files: f }));
 			kept = performance.now();
+			return true;
 		} catch (e) { try { localStorage.removeItem(KEY); } catch (_) { } }
+		return false;
 	};
+	// 소개 페이지로 가거나 뒤로 가면 브라우저가 이 쪽을 얼려서 보관함. 그때 저장소에 쓰던 것은 끝나지도 풀리지도 않아서, 사파리에서는
+	// 돌아온 게임이 저장을 못 하거나 아예 켜지지 않았음 → localStorage에 다 적었으면 저장소 일은 취소하고, 얼린 쪽으로 돌아오면 다시 옮김 (자동 작업 219)
+	let tx = null, gone = false;
+	const begin = window.IDBDatabase && IDBDatabase.prototype.transaction;
+	if (begin) IDBDatabase.prototype.transaction = function () {
+		if (gone) throw new Error('leaving');
+		return tx = begin.apply(this, arguments);
+	};
+	const back = function () { if (gone) { gone = false; if (window.ddSync) window.ddSync(); } };
+	window.ddGone = function () { gone = true; try { tx.abort(); } catch (e) { /* 이미 끝난 것 */ } setTimeout(back, 3000); };      // 얼린 쪽에서는 시간도 멈춤 → 3초 뒤에도 돌고 있으면 안 떠난 것
+	window.addEventListener('pageshow', back);
 	// 지울 때는 컴퓨터 시계를 믿지 않음: 시계가 앞서 있던 때 적은 것이 남아 있다가 옛 진행을 되살리던 것 (자동 작업 111)
 	let kept = -1;       // 이번에 켠 뒤 마지막으로 적은 때 (페이지가 켜진 뒤 ms). 지난번에 적은 것은 켤 때 이미 썼으니 지워도 됨
 	window.ddKept = function (began) {
