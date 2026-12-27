@@ -2598,7 +2598,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			tree_root.visible = false
 			ach_root.visible = false
 			get_viewport().set_input_as_handled()
-		elif e.keycode == KEY_ESCAPE and machine.open_:
+		elif e.keycode == KEY_ESCAPE and machine.open_ and not machine.auto:      # 저절로 뜬 작은 기계는 ESC가 닫지 않음: 닫혀도 바로 또 떠서, 메뉴가 안 열리는 것처럼 보였음 (자동 작업 199)
 			machine.close()
 			get_viewport().set_input_as_handled()
 
