@@ -377,7 +377,7 @@ func event_need_text(e: Dictionary) -> String:
 		var cid := String(need["costume"])      # 어디서 얻는지까지 ('수영복 장만하기'만으론 알 수 없었음 — 83)
 		if not costume_unlocked(cid):
 			return "%s: 업적 '%s'" % [COSTUMES[cid]["name"], costume_source(cid)]
-		return "옷장에서 %s 사기" % COSTUMES[cid]["name"]
+		return "상점의 '옷 가게'에서 %s 사기" % COSTUMES[cid]["name"]
 	# 옷을 먼저 얻으면 만나기도 전에 그 사람의 이야기가 열렸음 (갤러리 봇 — 81). 다른 조건을 다 채웠을 때만 보임
 	if e["who"] == "네페르" and not heroine_unlocked("nefer"):
 		return "제사장의 집을 지으면"

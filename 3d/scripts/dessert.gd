@@ -264,8 +264,8 @@ func _event_card(e: Dictionary, ok: bool, seen: bool) -> Button:
 		nt = nt.replace("네페르 ", "").replace("세크메트 ", "")
 	if ": 업적" in nt:      # 카드가 좁아 짧게 (전체 글은 마우스를 올리면)
 		nt = nt.get_slice(": ", 1)
-	elif nt.begins_with("옷장에서"):
-		nt = "옷장에서 옷 사기"
+	elif nt.begins_with("상점의 '옷 가게'에서"):
+		nt = "상점에서 옷 사기"
 	l.text = ("★ " if ok and not seen else "") + (String(e["title"]) if ok else nt)
 	UISkin.outline(l, 5)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -478,7 +478,7 @@ func _cycle_costume() -> void:
 	var t := _costume_target()
 	var owned := _owned_for(t)
 	if owned.size() <= 1:
-		_say("아직 다른 옷이 없어요. 업적을 달성하고 옷장에서 사 주세요!" if who == "nefer" else "갈아입을 옷이 없잖아~ 업적 깨고 옷장에서 사 줘!")
+		_say("아직 다른 옷이 없어요. 업적을 달성하고 상점의 '옷 가게'에서 사 주세요!" if who == "nefer" else "갈아입을 옷이 없잖아~ 업적 깨고 상점 '옷 가게'에서 사 줘!")
 		return
 	var cur: String = GameState.equipped.get(t, "")
 	var nxt: String = owned[(owned.find(cur) + 1) % owned.size()]
@@ -510,7 +510,7 @@ func _toggle_dress_menu() -> void:
 	var t := _costume_target()
 	var owned := _owned_for(t)
 	if owned.size() <= 1:
-		_say("아직 다른 옷이 없어요. 업적을 달성하고 옷장에서 사 주세요!" if who == "nefer" else "갈아입을 옷이 없잖아~ 업적 깨고 옷장에서 사 줘!")
+		_say("아직 다른 옷이 없어요. 업적을 달성하고 상점의 '옷 가게'에서 사 주세요!" if who == "nefer" else "갈아입을 옷이 없잖아~ 업적 깨고 상점 '옷 가게'에서 사 줘!")
 		return
 	for c in dress_grid.get_children():
 		dress_grid.remove_child(c)
