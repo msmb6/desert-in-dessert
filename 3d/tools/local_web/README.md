@@ -14,7 +14,7 @@
 - leak.py = 객체 수 증가, loop.py = 회차 반복 때 노드 증가, early.py = 처음 하는 흐름
 
 **다른 컴퓨터에서**: 자리는 `env.sh`가 스스로 찾고, 환경 변수로 바꿀 수 있음 — `GODOT`(4.3 실행 파일), `DD_TMP`(임시 폴더), `WORK`(빌드용 복사본), `EXPORT_TEMPLATES`(내보내기 틀 폴더).
-윈도우는 Git Bash에서 같은 명령을 쓰고, setup.sh 대신 Godot 4.3 표준판과 내보내기 틀을 직접 받아 `GODOT=/d/godot/Godot_v4.3-stable_win64_console.exe bash 3d/tools/local_web/build.sh …`처럼 부름 (`python3`이 없으면 `python`). **윈도우·맥에서는 아직 확인하지 못함.**
+윈도우는 Git Bash에서 같은 명령을 쓰되 setup.sh 대신: Godot 4.3 표준판을 받고, `export PYTHONUTF8=1`(안 하면 한글 때문에 파이썬 시험이 바로 멈춤)과 `export GODOT=/d/godot/Godot_v4.3-stable_win64_console.exe`를 먼저 침. 내보내기 틀은 `$APPDATA/Godot/export_templates/4.3.stable/`에 넣음 (인계 폴더라면 `handoff/godot_web_templates`에 있음). `python3`이 없으면 `python`. **윈도우·맥에서는 아직 확인하지 못함.**
 - 그림 카드가 없어 4~5fps. 시간 재기는 집 컴퓨터 브라우저 봇으로
 - 웹판은 스크립트 오류를 콘솔에 안 보여 줌 → `Godot --headless --import` 로그의 SCRIPT ERROR와, xvfb 데스크톱 실행으로 확인
 
