@@ -380,6 +380,10 @@ func _on_test_do(args: Array) -> void:
 				GameState.cat_bond[int(p[1])] = int(p[2])
 				var cp2: Vector3 = (partners[int(p[1])] as Node3D).global_position + Vector3(0, PartnerScript.PARTNER_HEIGHT * 0.5, 0)
 				_try_pet(camera.unproject_position(cp2))
+		"gauge":     # 디버그만: 필살기 게이지 가득
+			if GameState.debug:
+				GameState.ult_gauge = 1.0
+				GameState.ult_changed.emit()
 		"say":     # 디버그만: ddDo("say:0:할 말") 고양이가 말하기
 			if GameState.debug:
 				partners[int(p[1])].say(p[2])
