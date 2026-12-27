@@ -115,15 +115,22 @@ func _ready() -> void:
 	sh.code = "shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 " + Backdrop.GRAIN + "
+uniform sampler2D wet : repeat_disable, filter_linear, hint_default_black;      // 방금 판 자리 (칸마다 0~1)
+uniform float wide = 28.8;
 varying vec3 at;
 void vertex(){ at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment(){
 	vec3 tint = mix(vec3(1.0), vec3(0.97, 0.90, 0.81), smoothstep(0.1, 3.0, at.y));      // 산은 땅보다 붉게 (같은 색이면 묻혀 보임)
 	ALBEDO = COLOR.rgb * tint * sand_grain(at.xz + at.y * vec2(0.6, 0.35));
+	ALBEDO *= mix(vec3(1.0), vec3(0.72, 0.60, 0.50), texture(wet, at.xz / wide + 0.5).r);
 	ROUGHNESS = 1.0;
 }"
 	mat.shader = sh
 	mat.set_shader_parameter("grain", make_grain_texture())
+	mat.set_shader_parameter("wide", N * CELL)
+	_wet.resize(N * N)
+	_wet_tex = ImageTexture.create_from_image(Image.create_from_data(N, N, false, Image.FORMAT_R8, _wet))
+	mat.set_shader_parameter("wet", _wet_tex)
 	var nc := N / CHUNK
 	for k in nc * nc:
 		var mi := MeshInstance3D.new()
@@ -135,7 +142,9 @@ void fragment(){
 
 	var box := BoxMesh.new()
 	box.size = Vector3(CELL * 0.94, LAYER_H, CELL * 0.94)
-	box.material = mat
+	var bm: ShaderMaterial = mat.duplicate()      # 벽돌·돌은 안 젖음
+	bm.set_shader_parameter("wet", null)
+	box.material = bm
 	mm_block.transform_format = MultiMesh.TRANSFORM_3D
 	mm_block.use_colors = true
 	mm_block.instance_count = N * N
@@ -249,6 +258,10 @@ func diggable(i: int) -> bool:
 # ── 스테이지 생성 ───────────────────────────────────────────
 func generate(s: int) -> void:
 	GameState.field_hold = false
+	_wet.fill(0)
+	_wet_on.clear()
+	if _wet_tex:
+		_wet_tex.update(Image.create_from_data(N, N, false, Image.FORMAT_R8, _wet))
 	stage = s
 	is_final = s >= GameState.MAX_STAGE
 	depth_max = 40 + 6 * s            # 산 꼭대기 높이 (1스테이지 46층 ≈ 13.8m)
@@ -492,6 +505,48 @@ func progress() -> float:
 	return clampf(float(sand_removed) / maxf(1.0, sand_total), 0.0, 1.0)
 
 
+# ── 방금 판 자리 ──────────────────────────────────────────
+## 파면 그 자리가 속모래처럼 짙어졌다가 몇 초에 걸쳐 마름. 옆 모래가 바로 흘러내려 메우니 8초를 파도 산이 그대로처럼 보였음 (자동 작업 189)
+const WET_SEC := 6.0
+var _wet := PackedByteArray()
+var _wet_on := {}                 # 아직 덜 마른 칸
+var _wet_tex: ImageTexture
+var _wet_t := 0.0
+
+func _mark_wet(center: Vector3, radius: float) -> void:
+	var r := maxf(radius, 0.55) + CELL * 0.5
+	var full := 408.0 if radius < 0.6 else 115.0      # 삽은 뚜렷하게, 청소기·고양이는 옅게 (넓은 자리가 겹치면 얼룩처럼 보임)
+	var k := int(ceilf(r / CELL))
+	var c := index_at(center)
+	if c < 0:
+		return
+	for dz in range(-k, k + 1):
+		for dx in range(-k, k + 1):
+			var x := c % N + dx
+			var z := c / N + dz
+			if x < 0 or z < 0 or x >= N or z >= N:
+				continue
+			var i := z * N + x
+			var p := col_pos(i)
+			var v := int(clampf(full * (1.0 - Vector2(p.x - center.x, p.z - center.z).length() / r), 0.0, 255.0))
+			if v > _wet[i]:
+				_wet[i] = v
+				_wet_on[i] = true
+
+
+func _dry(delta: float) -> void:
+	_wet_t += delta
+	if _wet_t < 0.1 or _wet_on.is_empty():
+		return
+	var d := int(ceilf(255.0 * _wet_t / WET_SEC))
+	_wet_t = 0.0
+	for i in _wet_on.keys():
+		_wet[i] = maxi(0, _wet[i] - d)
+		if _wet[i] == 0:
+			_wet_on.erase(i)
+	_wet_tex.update(Image.create_from_data(N, N, false, Image.FORMAT_R8, _wet))
+
+
 # ── 흡입 ──────────────────────────────────────────────────
 func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 	var x0 := clampi(int(floor((center.x - radius + half()) / CELL)), 0, N - 1)
@@ -567,6 +622,7 @@ func suck(center: Vector3, radius: float, damage: float, value: float) -> void:
 		_pyr_dirty = true    # 최적화(12/21): 흡입할 때마다 밭 전체를 훑던 것 → 꼭대기 높이처럼 0.3초에 한 번 (값은 표시용)
 	progress_changed.emit(progress())
 	if gained > 0.0:
+		_mark_wet(center, radius)
 		absorbed.emit(gained, center)
 		sucked_from.emit(points)
 	if found:
@@ -742,6 +798,7 @@ func _process(delta: float) -> void:
 
 
 func _process_body(delta: float) -> void:
+	_dry(delta)
 	# 흘러내림 처리 (프레임마다 조금씩 → 우르르 무너지는 모습)
 	var _t_sl := Time.get_ticks_usec()
 	# 느린 기기(프레임이 드문드문)·배속에선 프레임당 시간이 길어 흘러내림이 파는 속도를 못 따라가
