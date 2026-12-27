@@ -425,6 +425,11 @@ func pyr_cover_left() -> int:
 	var i := c * N + c
 	return maxi(0, top[i] - solid[i])
 
+## 처음에 덮고 있던 층 수. 안내 막대가 0에서 차오르게 (자동 작업 200: 산 높이로 나눠서, 하나도 안 팠는데 막대가 82% 차 있었음)
+func pyr_cover_full() -> int:
+	var c := (N - 1) / 2
+	return maxi(1, orig_top[c * N + c] - PYR_LAYERS)
+
 
 ## 피라미드 마지막 몇 %: 남은 돌 몇 칸 찾아 헤매는 꼬리(봇: 마지막 10%에 3분 반) 대신 한꺼번에 무너짐 (12/16)
 const CRUMBLE_AT := 0.12   # 12/21: 0.04였을 땐 80%대부터 모래 밑 돌 찾기만 10분 (봇) → 88%에서 나머지가 무너짐
