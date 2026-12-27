@@ -57,6 +57,10 @@ grep -q 'const canvas=document.documentElement;try{const promise=' "$F" && grep 
 # 노트북 터치패드는 살짝 밀어도 휠 신호를 수십 번 보내서 화면이 끝까지 확대·축소됐음 → 모아서 넘김 (web/shell.html의 ddWheel — 자동 작업 112)
 sed -i 's/function wheel_cb(evt){if(func(/function wheel_cb(evt){if(window.ddWheel){const y=window.ddWheel(evt);if(y===null){evt.preventDefault();return}if(func(y===0?evt["deltaX"]||0:0,y))evt.preventDefault();return}if(func(/' "$F"
 grep -q 'window.ddWheel(evt)' "$F" || { echo "patch_web: 휠을 못 찾음"; exit 1; }
+# 소리를 낼 때마다 소리 데이터를 통째로 새로 복사하던 것(음악은 한 번에 28MB) → 원본을 그대로 씀 (한 AudioBuffer를 여럿이 함께 틀 수 있음).
+# 크롬은 복사본을 치우지만 WebKit(사파리 엔진)은 안 치워서 분당 11MB, Q로 음악이 바뀔 때마다 28MB씩 쌓였음 (자동 작업 227)
+sed -i 's/getAudioBuffer(){return this\._duplicateAudioBuffer()}/getAudioBuffer(){if(this._audioBuffer==null)throw new Error("null audioBuffer");return this._audioBuffer}/' "$F"
+grep -q 'throw new Error("null audioBuffer");return this._audioBuffer}' "$F" || { echo "patch_web: 소리 복사하는 곳을 못 찾음"; exit 1; }
 # 불러오는 화면의 히로인 그림 (web/shell.html)
 cp -r "$(dirname "$0")/../web/loading" "$1/"
 # 고친 js의 문법 확인 (node가 있을 때만)
