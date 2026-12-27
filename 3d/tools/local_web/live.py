@@ -3,6 +3,7 @@
 명령: python3 lv.py "click 640 300" "rub 640 300 120 5" "wait 2" "shot 이름" "info coins depth"
   click x y / move x y / down / up / rub x y 반지름 초(누른 채 문지르기) / key 글쇠 / wheel 양 / wait 초
   shot 이름(<임시 폴더>/dd/lv_이름.png) / info [칸 이름…](게임 상태) / js 코드 / load 파일 / logs(콘솔) / quit
+  mark 이름: marks.py가 남긴 자리에서 이어 하기
 화면 그림카드가 없는 곳에서는 4~5fps라 느림. 좌표는 창 크기(가로×세로) 기준"""
 import sys,asyncio,os,json; from run import *
 async def main():
@@ -33,6 +34,7 @@ async def main():
                         i=await info(pg); out+=json.dumps({k:i.get(k,'(없는 칸)') for k in (a[1:] or i)},ensure_ascii=False)[:3000]+'\n'
                     elif c=='js': out+=str(await pg.evaluate(l[3:]))[:2000]+'\n'
                     elif c=='load': await pg.evaluate("s=>{(0,eval)(s)}",open(a[1]).read())
+                    elif c=='mark': await pg.evaluate("c=>ddDo('imp:'+c)",open(dd_out('marks/'+a[1]+'.txt')).read()); out+=str(await pg.evaluate('window.ddOut'))[:200]+'\n'
                     elif c=='logs': out+='\n'.join(x for x in logs if 'GPU' not in x)[-1500:]+'\n'
                     elif c=='quit': out+='bye'; w.write(out.encode()); await w.drain(); w.close(); await b.close(); os._exit(0)
             except Exception as e: out+='!! '+repr(e)[:500]

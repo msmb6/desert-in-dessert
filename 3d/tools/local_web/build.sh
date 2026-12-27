@@ -9,5 +9,5 @@ if ! [ -s "$EXPORT_TEMPLATES/web_nothreads_release.zip" ]; then echo "웹 내보
 : > "$DD_TMP/imp.log"; [ -d .godot ] || timeout 900 "$GODOT" --headless --import > "$DD_TMP/imp.log" 2>&1
 timeout 600 "$GODOT" --headless $how Web "$OUT/index.html" > "$DD_TMP/exp.log" 2>&1
 bash "$DD_REPO/3d/tools/patch_web.sh" "$OUT"; ok=$?
-grep -h -A2 "SCRIPT ERROR\|Parse Error" "$DD_TMP/imp.log" "$DD_TMP/exp.log" | head -20
+if grep -h -A2 "SCRIPT ERROR\|Parse Error" "$DD_TMP/imp.log" "$DD_TMP/exp.log" | head -20 | grep . ; then echo "스크립트 오류가 있어요 (위). 파일은 만들어졌지만 제대로 안 돎" >&2; exit 1; fi
 if [ $ok = 0 ] && [ -s "$OUT/index.pck" ] && [ -s "$OUT/index.wasm" ]; then echo "빌드 됨: $OUT"; else echo "빌드 실패. 기록: $DD_TMP/exp.log" >&2; exit 1; fi
