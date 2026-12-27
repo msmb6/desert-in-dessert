@@ -2536,7 +2536,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		# 끝 무렵엔 화면이 이미 멈춘 것처럼 보임 → 건너뛰기만 하고 사라지던 클릭을 그대로 쓰게 (용광로를 눌러도 안 열리던 것 — 자동 작업 67)
 		var settled := _intro_t > 0.8
 		_end_intro()
-		if not settled:
+		var tool_key: bool = e is InputEventKey and (e as InputEventKey).keycode in [KEY_Z, KEY_X, KEY_C]      # 도구를 고른 글쇠까지 '연출 건너뛰기'로만 쓰이고 사라지지 않게 (자동 작업 208)
+		if not settled and not tool_key:
 			if e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 				_holding = true      # 누른 채로 있으면 바로 파기 시작 (떼면 멈춤)
 			get_viewport().set_input_as_handled()
