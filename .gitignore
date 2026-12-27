@@ -2,3 +2,11 @@
 build/
 *.tmp
 export_credentials.cfg
+*.import
+
+# 인계 자료 (사용자 PC에만 둠 — 저장소가 공개라서)
+/START_PROMPT.md
+/HANDOFF.md
+/DECISIONS.md
+/게임실행.bat
+/handoff/
