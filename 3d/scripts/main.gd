@@ -1965,6 +1965,7 @@ func _update_guide() -> void:
 		G.quest_sacks = G.cheapest_order()
 	elif not q.is_empty() and String(q["id"]) == "s1_gift" and G.has_building("kiln"):
 		G.quest_sacks = 3
+	hud.guide_skill = "ult_storm" if String(q.get("kind", "")) == "ult" else ""
 	if not q.is_empty():
 		var qs: Array = _quests_for(G.stage)
 		var qp := _quest_progress(q)

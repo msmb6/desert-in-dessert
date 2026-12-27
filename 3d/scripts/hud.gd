@@ -111,6 +111,7 @@ var _sugg_t := 0.0
 var guide_icon: TextureRect = null
 var guide_face: TextureRect = null
 var guide_target := ""       # 반짝이게 할 단축바 버튼 id ("bin" = 모래 통)
+var guide_skill := ""        # 부탁이 배우라고 하는 스킬: 스킬트리를 열면 그 단추가 반짝임
 var guide_tutorial := false  # 튜토리얼 중이면 다른 빨간 배지는 숨김 (하나만 보이게)
 var _guide_t := 0.0
 var rhythm_box := VBoxContainer.new()
@@ -3882,6 +3883,18 @@ func _pulse_guide_target(delta: float) -> void:
 		var b: Button = hot_btns[id]
 		b.modulate = Color(glow, glow, glow * 0.8) if id == guide_target else Color.WHITE
 	bin_view.modulate = Color(glow, glow, glow * 0.8) if guide_target == "bin" else Color.WHITE
+	if tree_root.visible:      # '필살기 배우기'인데 배울 수 있는 단추 네 개가 똑같아서, 다른 것에 포인트를 쓰기 쉬웠음 (자동 작업 205)
+		for id in tree_nodes:
+			var tb: Button = tree_nodes[id]["btn"]
+			var want: bool = id == guide_skill and not tb.disabled
+			tb.modulate = Color(glow, glow, glow * 0.8) if want else Color.WHITE
+			if want and not tb.is_hovered():      # 밝기만으로는 금색 단추라 티가 안 나서 크기도 살짝
+				tb.pivot_offset = tb.size * 0.5
+				tb.scale = Vector2.ONE * (1.0 + 0.2 * (glow - 1.0))
+				tb.set_meta("glow", true)
+			elif not want and tb.has_meta("glow"):
+				tb.remove_meta("glow")
+				tb.scale = Vector2.ONE
 
 
 const RHYTHM_COLORS := [Color(0.85, 0.8, 0.7), Color(0.6, 0.9, 1.0), Color(0.75, 1.0, 0.5), Color(1.0, 0.6, 0.3)]
