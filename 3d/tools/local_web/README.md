@@ -3,12 +3,13 @@
 명령은 모두 저장소 맨 위 폴더에서. 결과 그림·기록은 임시 폴더의 `dd`(리눅스는 `/tmp/dd`)에 모임.
 1. 준비 (리눅스, 처음 한 번): `bash 3d/tools/local_web/setup.sh` — Godot 4.3, 웹 내보내기 틀, 파이썬 playwright와 크로미움을 받음
 2. 빌드: `bash 3d/tools/local_web/build.sh /tmp/dd/web debug` (`debug`를 빼면 배포와 같은 빌드. 디버그 빌드라야 스크립트 오류가 콘솔에 보임)
-3. **전체 시험 한 벌**: `python3 3d/tools/local_web/suite.py /tmp/dd/web 21800` (44가지, 약 25분, 통과/실패만 나옴). 몇 가지만: 뒤에 이름 일부 `… 21800 저장 한글`
+3. **전체 시험 한 벌**: `python3 3d/tools/local_web/suite.py /tmp/dd/web 21800` (46가지, 약 28분, 통과/실패만 나옴). 몇 가지만: 뒤에 이름 일부 `… 21800 저장 한글`
 4. 데이터만 빨리: `bash 3d/tools/check/run.sh` (빠진 그림·끊긴 연결·글꼴에 없는 글자)
 5. 화면 찍기: `python3 3d/tools/local_web/shots.py /tmp/dd/web 8150 "stage:3;;5;;skip;;3;;ok;;win:merchant;;1;;@이름"`
    - `;;`로 나눔: ddDo 명령 / 숫자=초 기다리기 / `@이름`=스크린샷 / `#x,y`=클릭 / `?`=상태. 다 모아 `dd/o.png`
 6. 손으로 하듯 놀아 보기: `python3 3d/tools/local_web/live.py /tmp/dd/web 8200 'trial&reset' 1280 720`을 켜 두고, 다른 창에서 `python3 3d/tools/local_web/lv.py "rub 640 300 120 5" "shot a"` (명령 목록은 live.py 위쪽)
 7. 처음부터 갤러리 64장면까지 봇으로: `python3 3d/tools/local_web/galrun.py /tmp/dd/web 8300 9000 8` (약 25분, 8배속)
+8. 사람이 하던 자리에서 이어 보기: `python3 3d/tools/local_web/marks.py /tmp/dd/web 8400 1500 8 2-2`가 할 일이 바뀔 때마다 저장을 남김(`dd/marks`) → live.py를 `trial`로 켜고 `lv.py "mark 020.6_1-3"`
 - leak.py = 객체 수 증가, loop.py = 회차 반복 때 노드 증가, early.py = 처음 하는 흐름
 
 **다른 컴퓨터에서**: 자리는 `env.sh`가 스스로 찾고, 환경 변수로 바꿀 수 있음 — `GODOT`(4.3 실행 파일), `DD_TMP`(임시 폴더), `WORK`(빌드용 복사본), `EXPORT_TEMPLATES`(내보내기 틀 폴더).
