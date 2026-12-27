@@ -205,6 +205,10 @@ window.ddStop = function (id, title, body, label, after) {
 	btn.focus();
 };
 // 절전에서 깨거나 그래픽 드라이버가 다시 켜지면 화면이 끊김. 예전엔 영어 경고창 하나만 뜨고 검은 화면으로 남았음 (자동 작업 101)
+// 디스크가 모자라면 브라우저는 오래 안 쓴 사이트의 저장부터 지움 → 지우지 말아 달라고 부탁 (크롬·엣지·사파리는 묻지 않고 정함. 파이어폭스는 허락 창이 떠서 안 부름 — 자동 작업 218)
+if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) {
+	navigator.storage.persist().catch(function () {});
+}
 // 한글 입력 상태의 글쇠('ㅏ', 'Process')를 자판 위치의 영문·숫자로 바꿔 게임에 넘김 (자동 작업 103, tools/patch_web.sh에서 부름)
 window.ddKey = function (e) {
 	const k = e.key;

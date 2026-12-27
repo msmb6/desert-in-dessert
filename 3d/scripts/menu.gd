@@ -151,6 +151,9 @@ func _build_title() -> void:
 		if c is Button:
 			(c as Control).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var hint := _lab("저장은 자동으로 돼요 · 게임 중 ESC: 메뉴", 14, Color(1, 0.95, 0.85))
+	# 사파리(아이폰·아이패드는 모든 브라우저)는 사이트를 7일 동안 안 쓰면 저장을 통째로 지움 → 그런 브라우저에서만 미리 알려 줌 (자동 작업 218)
+	if OS.has_feature("web") and bool(JavaScriptBridge.eval("navigator.vendor==='Apple Computer, Inc.'", true)):
+		hint.text += "\n사파리는 7일 동안 안 열면 저장을 지워요 → 환경설정의 '내보내기'로 저장 코드를 보관하세요"
 	var strip := PanelContainer.new()      # 뒤에 건물 부지가 지나가면 글씨가 묻히던 것 → 어두운 띠 위에 (12/26)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.17, 0.10, 0.06, 0.72)
