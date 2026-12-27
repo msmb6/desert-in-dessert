@@ -3,7 +3,7 @@
 명령은 모두 저장소 맨 위 폴더에서. 결과 그림·기록은 임시 폴더의 `dd`(리눅스는 `/tmp/dd`)에 모임.
 1. 준비 (리눅스, 처음 한 번): `bash 3d/tools/local_web/setup.sh` — Godot 4.3, 웹 내보내기 틀, 파이썬 playwright와 크로미움을 받음
 2. 빌드: `bash 3d/tools/local_web/build.sh /tmp/dd/web debug` (`debug`를 빼면 배포와 같은 빌드. 디버그 빌드라야 스크립트 오류가 콘솔에 보임)
-3. **전체 시험 한 벌**: `python3 3d/tools/local_web/suite.py /tmp/dd/web 21800` (43가지, 약 25분, 통과/실패만 나옴). 몇 가지만: 뒤에 이름 일부 `… 21800 저장 한글`
+3. **전체 시험 한 벌**: `python3 3d/tools/local_web/suite.py /tmp/dd/web 21800` (44가지, 약 25분, 통과/실패만 나옴). 몇 가지만: 뒤에 이름 일부 `… 21800 저장 한글`
 4. 데이터만 빨리: `bash 3d/tools/check/run.sh` (빠진 그림·끊긴 연결·글꼴에 없는 글자)
 5. 화면 찍기: `python3 3d/tools/local_web/shots.py /tmp/dd/web 8150 "stage:3;;5;;skip;;3;;ok;;win:merchant;;1;;@이름"`
    - `;;`로 나눔: ddDo 명령 / 숫자=초 기다리기 / `@이름`=스크린샷 / `#x,y`=클릭 / `?`=상태. 다 모아 `dd/o.png`
