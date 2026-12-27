@@ -425,6 +425,17 @@ func pyr_cover_left() -> int:
 	var i := c * N + c
 	return maxi(0, top[i] - solid[i])
 
+## 바늘 자리 둘레(r칸 안)에서 맨 위가 벽돌인 비율 (제단까지 파는데 벽돌이 막고 있는지 — 자동 작업 207)
+func brick_near(col: int, r: int) -> float:
+	var n := 0
+	var b := 0
+	for z in range(maxi(0, col / N - r), mini(N - 1, col / N + r) + 1):
+		for x in range(maxi(0, col % N - r), mini(N - 1, col % N + r) + 1):
+			n += 1
+			if top_type(z * N + x) == BRICK:
+				b += 1
+	return float(b) / maxf(1.0, float(n))
+
 ## 처음에 덮고 있던 층 수. 안내 막대가 0에서 차오르게 (자동 작업 200: 산 높이로 나눠서, 하나도 안 팠는데 막대가 82% 차 있었음)
 func pyr_cover_full() -> int:
 	var c := (N - 1) / 2

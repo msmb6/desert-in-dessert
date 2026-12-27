@@ -2044,7 +2044,9 @@ func _update_guide() -> void:
 			hint = "\n남은 돌은 모래 밑에 — 모래를 걷어 내요"
 		hud.set_guide(_stage_title(), "피라미드 무너뜨리기  %d%%" % int(field.progress() * 100.0) + hint, field.progress(), "", false, "build")
 	elif field.needle_col >= 0 and not field.needle_done:
-		hud.set_guide(_stage_title(), "가운데를 파서 제단까지!" + _next_teaser(), 1.0 - float(field.top[field.needle_col]) / maxf(1.0, float(field.depth_max)), "", false, "needle")   # 오른쪽 위 '제단까지 n층' 막대와 같은 값
+		# 가운데를 벽돌이 막고 있는데 카드에는 '파서'뿐이라, 청소기로 문지르며 17분 걸린 판이 있었음 (봇) → 드릴이 아닌 도구를 들고 있으면 한 줄 (자동 작업 207)
+		_brick_hint = GameState.drill_unlocked and tool != "drill" and field.brick_near(field.needle_col, 3) > (0.15 if _brick_hint else 0.35)
+		hud.set_guide(_stage_title(), "가운데를 파서 제단까지!" + ("\n벽돌은 드릴(C)로 깨요" if _brick_hint else _next_teaser()), 1.0 - float(field.top[field.needle_col]) / maxf(1.0, float(field.depth_max)), "", false, "needle")   # 오른쪽 위 '제단까지 n층' 막대와 같은 값
 	else:
 		hud.set_guide(_stage_title(), "제단에 바늘을 올렸어요!", 1.0, "", false)
 
@@ -2115,6 +2117,8 @@ func _current_quest() -> Dictionary:
 				GameState.stats["q_b_" + String(q["id"])] = GameState.stat(String(q["key"]))
 			return q
 	return {}
+
+var _brick_hint := false
 
 func _quest_progress(q: Dictionary) -> float:
 	var G := GameState
