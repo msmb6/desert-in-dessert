@@ -380,6 +380,9 @@ func _on_test_do(args: Array) -> void:
 				GameState.cat_bond[int(p[1])] = int(p[2])
 				var cp2: Vector3 = (partners[int(p[1])] as Node3D).global_position + Vector3(0, PartnerScript.PARTNER_HEIGHT * 0.5, 0)
 				_try_pet(camera.unproject_position(cp2))
+		"say":     # 디버그만: ddDo("say:0:할 말") 고양이가 말하기
+			if GameState.debug:
+				partners[int(p[1])].say(p[2])
 		"ach": hud.toggle_achievements()
 		"imp":      # 저장 코드 불러오기 시험: 창의 칸에 넣고 버튼을 누른 것과 같음
 			menu._w["code"].text = ":".join(p.slice(1))
@@ -548,7 +551,7 @@ func _on_test_info(_args: Array) -> void:
 		"prof": _prof_read(),
 		"st": {"bricks": GameState.stat("bricks"), "q_s3_drill": GameState.stat("q_s3_drill"), "needles": GameState.stat("needles"), "talks": GameState.stat("talks"), "sand": GameState.stat("sand"), "orders": GameState.stat("orders"), "ults": GameState.stat("ults"), "chests": GameState.stat("chests"), "sparkles": GameState.stat("sparkles"), "topics": GameState.topics},
 		"perf": [Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
-		"mbusy": hud.machine._busy, "mwin": [hud.machine.open_, hud.machine.auto, hud.machine.z_index], "tbar": hud.tool_bar.visible, "prog": field.progress(), "bless": [GameState.blessing, GameState.blessing_left(), GameState.blessing_power], "rate": hud.income_rate, "sackv": GameState.sack_value(), "mpref": [GameState.mach_pref, hud.machine.mode], "price": GameState.sand_price(), "catoff": partners.filter(func(c): return c.visible).map(func(c): return snappedf(c.global_position.y - field.surface_height(c.global_position), 0.01)), "trauma": trauma, "spk": GameState.sparkle_cd if sparkle == null else -1.0, "chests": treasure.remaining(), "unpaid": hud.machine.unpaid() if hud.machine.has_method("unpaid") else 0.0, "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "wins": _open_wins(), "intro": _intro_t, "hov": str(get_viewport().gui_get_hovered_control().get_path()) if get_viewport().gui_get_hovered_control() else "", "talkn": GameState.stat("talks"), "stuck": get("_stuck_cd"), "snd": Sfx.counts, "photos": GameState.photo_count(), "cam": [cam_dist, cam_yaw, cam_target.x, cam_target.z, _follow], "mini": field.mini_pile, "lock": _suck_lock, "set": GameState.settings, "gal": GameState.gallery, "pearls": GameState.pearls, "cats": GameState.cat_bond, "catchat": GameState.cat_chat, "owned": GameState.owned_costumes, "achn": GameState.achieved.size(), "applied": [sun.shadow_enabled, DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN, Engine.max_fps, GameState.notation], "boot": GameState.boot_marks, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
+		"mbusy": hud.machine._busy, "mwin": [hud.machine.open_, hud.machine.auto, hud.machine.z_index], "tbar": hud.tool_bar.visible, "say": partners.filter(func(c): return c.bubble != null and c.bubble.visible).map(func(c): return [c.bubble.text, c.bubble.get_meta("ui", [])]), "prog": field.progress(), "bless": [GameState.blessing, GameState.blessing_left(), GameState.blessing_power], "rate": hud.income_rate, "sackv": GameState.sack_value(), "mpref": [GameState.mach_pref, hud.machine.mode], "price": GameState.sand_price(), "catoff": partners.filter(func(c): return c.visible).map(func(c): return snappedf(c.global_position.y - field.surface_height(c.global_position), 0.01)), "trauma": trauma, "spk": GameState.sparkle_cd if sparkle == null else -1.0, "chests": treasure.remaining(), "unpaid": hud.machine.unpaid() if hud.machine.has_method("unpaid") else 0.0, "tool": tool, "mach": hud.machine.open_, "bgm": Sfx.music_info(), "crafts": GameState.crafts, "writes": GameState.save_writes, "wins": _open_wins(), "intro": _intro_t, "hov": str(get_viewport().gui_get_hovered_control().get_path()) if get_viewport().gui_get_hovered_control() else "", "talkn": GameState.stat("talks"), "stuck": get("_stuck_cd"), "snd": Sfx.counts, "photos": GameState.photo_count(), "cam": [cam_dist, cam_yaw, cam_target.x, cam_target.z, _follow], "mini": field.mini_pile, "lock": _suck_lock, "set": GameState.settings, "gal": GameState.gallery, "pearls": GameState.pearls, "cats": GameState.cat_bond, "catchat": GameState.cat_chat, "owned": GameState.owned_costumes, "achn": GameState.achieved.size(), "applied": [sun.shadow_enabled, DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN, Engine.max_fps, GameState.notation], "boot": GameState.boot_marks, "idle": _idle_t, "blocked": input_blocked, "poptitle": hud.popup_title.text, "aff": [GameState.affection, GameState.affection_level, GameState.sek_affection, GameState.sek_affection_level], "gifts": GameState.stat("gifts"), "evs": GameState.events_seen, "pads": GameState.pads.map(func(k): return [k["type"], (k.get("craft", []) as Array).size()]), "newev": GameState.new_event_count("네페르") + GameState.new_event_count("세크메트"), "objs": Performance.get_monitor(Performance.OBJECT_COUNT), "orph": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), "vmem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED), "loop": GameState.loop, "ult": [GameState.equipped_ult, GameState.ult_active, GameState.ult_gauge, _tool_before_storm], "pyr": [field.pyr_left, field.pyr_total, field.pyr_top, field.pyr_cover_left(), field.diggable_stone_count()] if field.is_final else []}
 	JavaScriptBridge.get_interface("window").ddOut = JSON.stringify(d)
 
 
@@ -2686,7 +2689,26 @@ func _process(delta: float) -> void:
 			if dessert.visible:      # 화면에 떠 있는 '새 이야기 n'도 바로 맞춤
 				dessert._refresh_talk_btn()
 	_process_body(delta)
+	_fit_bubbles()
 	GameState.prof_add("main", _pt0)
+
+
+## 고양이 말이 할 일 카드나 오른쪽 상점 뒤로 들어가 '벽돌은 청소기로 안…'까지만 보이던 것 → 가리지 않는 자리로 옆걸음 (자동 작업 201)
+func _fit_bubbles() -> void:
+	for c in partners:
+		var b: Label3D = c.bubble
+		if b == null or not b.visible or not b.has_meta("box") or camera.is_position_behind(b.global_position):
+			continue
+		var at := camera.unproject_position(b.global_position) * (Vector2(1280, 720) / get_viewport().get_visible_rect().size)
+		var k := b.pixel_size * 360.0 / tan(deg_to_rad(camera.fov * 0.5))      # 글자 그림 1칸 = 화면 k칸 (멀어도 크기가 같은 글자)
+		var box: Vector2 = b.get_meta("box")
+		var sp := hud.clear_span(at.y - (b.offset.y + box.y) * k, at.y - b.offset.y * k)
+		var half := (box.x * 0.5 + 9.0) * k
+		var x := at.x
+		if sp.y - sp.x >= half * 2.0:      # 자리가 글보다 좁으면(큰 창이 열렸을 때) 그대로 둠
+			x = clampf(x, sp.x + half, sp.y - half)
+		b.offset.x = (x - at.x) / k
+		b.set_meta("ui", [x - half, x + half, at.y - (b.offset.y + box.y) * k, at.y - b.offset.y * k, sp.x, sp.y])      # 시험용
 
 
 func _process_body(delta: float) -> void:

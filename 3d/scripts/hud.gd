@@ -995,6 +995,22 @@ func _free_span(p: Control) -> Vector2:
 	return Vector2(lx, dock.position.x if dock.visible and p.position.y < dock.position.y + dock.size.y else 1280.0)
 
 
+## 화면의 y0~y1 높이에서 왼쪽·오른쪽 창에 가리지 않는 가로 자리 (고양이 말이 쓸 자리 — 자동 작업 201)
+func clear_span(y0: float, y1: float) -> Vector2:
+	var lx := 8.0
+	var rx := 1272.0
+	for c in [window, guide_panel, tip_card, bin_view, tool_bar]:
+		if c != null and (c as Control).is_visible_in_tree():
+			var r := (c as Control).get_global_rect()
+			if r.position.y < y1 and r.end.y > y0:
+				lx = maxf(lx, r.end.x + 8.0)
+	if machine.open_ and machine.auto and machine.visible and y1 > 322.0 and y0 < 632.0:      # 저절로 뜬 작은 기계
+		lx = maxf(lx, 460.0)
+	if dock.is_visible_in_tree() and dock.global_position.y < y1 and dock.global_position.y + dock.size.y > y0:
+		rx = dock.global_position.x - 8.0
+	return Vector2(lx, rx)
+
+
 ## 업적 알림·그림 카드의 왼쪽 x: 가운데가 안 되면 빈자리 안으로 비킴 (왼쪽 창의 닫기 단추를 덮던 것 — 자동 작업 166)
 func _free_x(p: Control) -> float:
 	var sp := _free_span(p)

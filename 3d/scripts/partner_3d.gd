@@ -219,6 +219,7 @@ func say(text: String, secs := 3.5, emote_name := "") -> void:
 		bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		add_child(bubble)
 	bubble.text = text
+	bubble.set_meta("box", FONT.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, bubble.width, bubble.font_size))      # 화면 창에 안 가리게 비킬 때 씀 (main._fit_bubbles)
 	bubble.visible = true
 	_bubble_left = maxf(secs, UISkin.read_sec(text))      # 긴 말은 읽을 시간만큼 (자동 작업 121)
 	_squish = 1.0
