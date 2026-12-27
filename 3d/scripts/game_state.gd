@@ -1799,6 +1799,9 @@ func save_settings() -> void:
 
 
 func load_settings() -> void:
+	# 컴퓨터나 휴대폰에서 '동작 줄이기'를 켜 둔 사람은 처음 값이 흔들림·깜빡임 끔. 저장된 값이 있으면 아래에서 그걸로 바뀜 (자동 작업 195)
+	if OS.has_feature("web") and bool(JavaScriptBridge.eval("!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)", true)):
+		settings["shake"] = false
 	if FileAccess.file_exists(SETTINGS_PATH):
 		var f := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
 		if f:
