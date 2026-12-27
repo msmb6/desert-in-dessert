@@ -1,5 +1,5 @@
 """오래 켜 뒀을 때 메모리·자원이 느는지. python3 long_t.py <빌드> <포트> <cats|dig|rest|dessert> <실제 초> [배속]"""
-import sys,time; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,time; from run import *
 SHIM="""(()=>{for(const f of ['instantiate','instantiateStreaming']){const o=WebAssembly[f];WebAssembly[f]=async(...a)=>{const r=await o.apply(WebAssembly,a);const e=(r.instance||r).exports;for(const k in e)if(e[k] instanceof WebAssembly.Memory)window.__mem=e[k];return r}}
 window.__gl={};const P=WebGL2RenderingContext.prototype;for(const k of ['Buffer','Texture','VertexArray','Framebuffer','Renderbuffer','Query','Program','Shader']){__gl[k]=0;const c=P['create'+k],d=P['delete'+k];P['create'+k]=function(...a){__gl[k]++;return c.apply(this,a)};P['delete'+k]=function(x){if(x)__gl[k]--;return d.call(this,x)}}
 const R=requestAnimationFrame.bind(window);window.__n=0;window.requestAnimationFrame=f=>R(t=>{__n++;f(t)})})()"""

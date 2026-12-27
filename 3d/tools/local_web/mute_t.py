@@ -1,6 +1,6 @@
 """다른 탭을 보는 동안 소리가 계속 나는지. python3 mute_t.py <빌드> <포트>"""
 # 전체 시험: 다른 탭의 소리
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 from audio import INIT
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

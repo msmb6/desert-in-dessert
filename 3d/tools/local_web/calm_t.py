@@ -1,6 +1,6 @@
 """'화면 흔들림·깜빡임'을 끄면 디저트가 번쩍이거나 흔들리지 않는지. 연달아 찍어 앞뒤 그림의 차이를 잼. python3 calm_t.py <빌드> <포트>"""
 # 전체 시험: 흔들림 끄기
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 async def main():
     async with async_playwright() as p:
         b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),w=1280,h=720); do=lambda c:pg.evaluate("c=>ddDo(c)",c)
@@ -17,7 +17,7 @@ window.requestAnimationFrame=f=>R(t=>{f(t);if(window.__on){x.drawImage(g,0,0,32,
             if i['set']['shake']!=on:
                 await do('close'); await asyncio.sleep(1); await pg.keyboard.press('Escape'); await asyncio.sleep(1.2); await pg.mouse.click(640,398); await asyncio.sleep(1.2); await pg.mouse.click(596,327); await asyncio.sleep(1); print((await info(pg))['wins'],(await info(pg))['set']['shake'])
                 for _ in range(2): await pg.keyboard.press('Escape'); await asyncio.sleep(1)
-            await do('close'); await asyncio.sleep(2); r[on]=await peak('talk:nefer'); await asyncio.sleep(1); await pg.screenshot(path=f'/tmp/calm_{on}.png')
+            await do('close'); await asyncio.sleep(2); r[on]=await peak('talk:nefer'); await asyncio.sleep(1); await pg.screenshot(path=dd_out(f'calm_{on}.png'))
         i=await info(pg); print('켬: 순간 밝기 +',r[True],' 끔: +',r[False],i['set']['shake'],i['wins'],[l for l in pg.logs if 'ERROR' in l][:3])
         print('결과',int(r[True]>20)+int(r[False]<2 and i['set']['shake']==False),'/ 2'); await b.close()
 asyncio.run(main())

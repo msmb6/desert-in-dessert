@@ -1,6 +1,6 @@
 """갤러리의 모든 장면을 열고 끝까지 눌러 닫음. python3 scenes_t.py <빌드> <포트>"""
-import sys,re; sys.path.insert(0,'/tmp/gd'); from run import *
-src=open('/home/claude/repo/3d/scripts/comics.gd').read(); ids=re.findall(r'(?m)^\t"([a-z_0-9]+)": \[',src); print(len(ids))
+import sys,re; from run import *
+src=dd_text('3d/scripts/comics.gd'); ids=re.findall(r'(?m)^\t"([a-z_0-9]+)": \[',src); print(len(ids))
 async def main():
     async with async_playwright() as p:
         b,pg=await boot(p,sys.argv[1],int(sys.argv[2])); do=lambda c:pg.evaluate("c=>ddDo(c)",c); bad=[]

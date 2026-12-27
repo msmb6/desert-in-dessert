@@ -1,6 +1,6 @@
 """탭을 숨겼다가 돌아왔을 때와 껐다 켰을 때 비교. 시계를 앞당겨 자리 비운 시간을 흉내. python3 hide_t.py <빌드> <포트>"""
 # 전체 시험: 탭 숨김
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 SHIM="""(()=>{const D=Date.now.bind(Date);window.__sk=0;Date.now=()=>D()+window.__sk;const O=Date;let hid=false;Object.defineProperty(document,'hidden',{get:()=>hid});Object.defineProperty(document,'visibilityState',{get:()=>hid?'hidden':'visible'});
@@ -29,7 +29,7 @@ async def main():
             print('  연출',(await info(pg))['intro'])
             a=await info(pg); await pg.evaluate('HIDE()'); await asyncio.sleep(2); await pg.evaluate(f'SHOW({sec})'); await asyncio.sleep(2.5); z=await info(pg); return a,z
         a,z=await away(20); ok('20초 숨김: 창 없음',z['wins']==[],(z['wins'],round(z['money']-a['money'])))
-        a,z=await away(600); print('10분 숨김',z['wins'],z['poptitle'],'돈 +',round(z['money']-a['money']),'놀이 시간 +',round(z['play']-a['play'],1)); await pg.screenshot(path='/tmp/c.png')
+        a,z=await away(600); print('10분 숨김',z['wins'],z['poptitle'],'돈 +',round(z['money']-a['money']),'놀이 시간 +',round(z['play']-a['play'],1)); await pg.screenshot(path=dd_out('c.png'))
         ok('10분 숨김: 다녀오셨어요',z['poptitle']=='다녀오셨어요!' and '팝업' in z['wins'],(z['poptitle'],z['wins'])); hid=z['money']-a['money']
         await do('ok'); await asyncio.sleep(1.5); z=await info(pg); ok('받으면 조작이 풀림',z['wins']==[] and not z['blocked'],(z['wins'],z['blocked']))
         await do('talk:nefer'); await asyncio.sleep(1.5); a,z=await away(600); ok('디저트를 보는 중엔 창 없이 돈만',z['wins']==['디저트'] and z['money']>a['money'],(z['wins'],round(z['money']-a['money']))); await do('close'); await asyncio.sleep(1)

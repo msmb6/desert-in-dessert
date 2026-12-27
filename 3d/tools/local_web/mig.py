@@ -1,5 +1,5 @@
 """옛 버전 저장을 새 버전이 이어받는지, 캐시 때문에 파일이 섞여도 켜지는지. python3 mig.py <옛 빌드> <새 빌드> <포트>"""
-import sys,os; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,os; from run import *
 ok=[]
 def chk(n,c,x=''): ok.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 O,N,port=sys.argv[1],sys.argv[2],int(sys.argv[3]); src={}
@@ -22,7 +22,7 @@ async def main():
             return False
         bad=lambda:[l for l in logs if 'SCRIPT ERROR' in l or l.startswith('PE') or 'ERROR' in l][:3]
         src['*']=O; await go(); await pg.evaluate("window.__rafW=1;setInterval(()=>{if(window.botTick)botTick()},16);0")
-        for f in('bot.js','bot_gallery.js'): await pg.evaluate("s=>{(0,eval)(s)}",open('/home/claude/repo/tools/'+f).read())
+        for f in('bot.js','bot_gallery.js'): await pg.evaluate("s=>{(0,eval)(s)}",dd_text('tools/'+f))
         await pg.evaluate("ddDo('start');ddSpeed(8);ddHold(true);0")
         for _ in range(60):
             await Z(5); i=await info(pg)

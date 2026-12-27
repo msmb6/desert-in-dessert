@@ -1,6 +1,6 @@
 """알림이 읽을 시간만큼 보이는지 (1초에 12글자 + 0.6초). 줄 서 있을 때, 창에 가렸을 때도. python3 read_t.py <빌드> <포트>"""
 # 전체 시험: 알림 읽을 시간
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 B=['자리 비운 동안 고양이들이 일했어요  돈 +1.25M',"건설에서 '연구 책상'을 지으면 열려요",'보물상자 등장!  근처를 넓게 빨아들여요 파 보세요','모래산 25% 치움!']

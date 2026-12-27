@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 async def main():
     async with async_playwright() as p:
         serve(sys.argv[1],int(sys.argv[2])); b=await p.chromium.launch(args=['--mute-audio']); pg=await b.new_page(viewport={'width':640,'height':360})

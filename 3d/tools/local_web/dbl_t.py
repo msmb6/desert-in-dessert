@@ -1,6 +1,6 @@
 """두 번 누르는 버릇(더블 클릭)인 사람: 창이 열리자마자 닫히거나, 줄이 바뀌어 다른 것이 사지거나, 첫마디를 못 읽지 않는지. python3 dbl_t.py <빌드> <포트>"""
 # 전체 시험: 더블 클릭
-import sys,math; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,math; from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 async def main():

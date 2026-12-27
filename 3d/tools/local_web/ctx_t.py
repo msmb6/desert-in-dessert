@@ -1,6 +1,6 @@
 """그래픽 장치가 끊겼을 때(절전·드라이버 재시작). python3 ctx_t.py <빌드> <포트> [restore]"""
 # 전체 시험: 그래픽 끊김
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 async def main():
     async with async_playwright() as p:
         serve(sys.argv[1],int(sys.argv[2])); b=await p.chromium.launch(args=['--mute-audio']); pg=await b.new_page(viewport={'width':1280,'height':720}); logs=[]; pg.on('console',lambda m:logs.append(m.text[:160])); pg.on('dialog',lambda d:(logs.append('DIALOG '+d.message),asyncio.ensure_future(d.accept())))
@@ -13,7 +13,7 @@ async def main():
         for _ in range(2): await pg.evaluate("ddDo('skip')"); await asyncio.sleep(1); await pg.evaluate("ddDo('ok')"); await asyncio.sleep(1)
         await pg.evaluate("ddDo('buy:bin')"); lv=(await info(pg))['lv']['bin']; await asyncio.sleep(2); n0=len(logs)
         await pg.evaluate("window.__x=__gl.getExtension('WEBGL_lose_context');__x.loseContext();0"); await asyncio.sleep(6); print('끊긴 뒤',logs[n0:n0+6])
-        await pg.screenshot(path='/tmp/c.png'); t=await pg.evaluate("(document.getElementById('dd-gl')||{}).innerText||null"); print('안내',repr(t))
+        await pg.screenshot(path=dd_out('c.png')); t=await pg.evaluate("(document.getElementById('dd-gl')||{}).innerText||null"); print('안내',repr(t))
         ok=['WebGL context lost' not in ' '.join(logs) and bool(t)]
         if t:
             await pg.click('#dd-gl button')

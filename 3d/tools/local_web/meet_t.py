@@ -1,6 +1,6 @@
 """제사장의 집·사자 제단을 진짜 클릭으로 지으면 첫 만남 만화가 나오고 갤러리에 남는지. python3 meet.py <빌드> <포트>"""
 # 전체 시험: 첫 만남
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 async def main():
@@ -12,7 +12,7 @@ async def main():
             for k in range(6):       # 건설 창의 맨 위부터: 첫 단추를 누름
                 i=await info(pg)
                 if '만화' in i['wins']: break
-                await pg.mouse.click(515,673); await asyncio.sleep(1.3); await pg.screenshot(path='/tmp/gd/meet.png')
+                await pg.mouse.click(515,673); await asyncio.sleep(1.3); await pg.screenshot(path=dd_out('meet.png'))
                 await pg.mouse.click(403,180); await asyncio.sleep(1.8); await do('closewin') if '만화' not in (await info(pg))['wins'] else None
             i=await info(pg); ok(want+' 만화가 나옴','만화' in i['wins'],(i['wins'],i['pads']))
             await asyncio.sleep(24); await pg.reload()

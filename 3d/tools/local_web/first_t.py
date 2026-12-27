@@ -1,6 +1,6 @@
 """처음 하는 사람의 첫 몇 분을 진짜 마우스로: 할 일 카드가 지금 할 수 있는 일을 말하는지, 빈 틀·빈 제목·몇 픽셀짜리 스크롤이 없는지. python3 first_t.py <빌드> <포트>"""
 # 전체 시험: 처음 몇 분 (할 일·빈 틀·이어서 파기)
-import sys,math,io; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,math,io; from run import *
 from PIL import Image
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)

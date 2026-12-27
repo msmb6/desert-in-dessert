@@ -1,6 +1,6 @@
 """자주 하는 행동에서 화면이 눈에 띄게(2픽셀 넘게) 흔들리는 가장 긴 시간. python3 shake_t.py <빌드> <포트>"""
 # 전체 시험: 화면 흔들림
-import sys,time; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,time; from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 async def main():
@@ -30,6 +30,6 @@ async def main():
         await do('tool:drill'); await calm(); await do('cam:0:0:14:0'); await Z(2); b0=(await info(pg))['st']['bricks']; n=[0]
         async def drill():      # 마우스를 누른 채 가운데를 문지름
             n[0]+=1; await pg.mouse.move(160+(n[0]*7%60)-30,95+(n[0]*5%40)-20)
-        await pg.mouse.move(160,95); await pg.mouse.down(); await rec('드릴로 벽돌 깨기 (누른 채)',drill,25); await pg.mouse.up(); await pg.screenshot(path='/tmp/shake.png'); print('  깬 벽돌',(await info(pg))['st']['bricks']-b0)
+        await pg.mouse.move(160,95); await pg.mouse.down(); await rec('드릴로 벽돌 깨기 (누른 채)',drill,25); await pg.mouse.up(); await pg.screenshot(path=dd_out('shake.png')); print('  깬 벽돌',(await info(pg))['st']['bricks']-b0)
         print('결과',sum(T),'/',len(T),[l for l in pg.logs if 'SCRIPT ERROR' in l][:3]); await b.close()
 asyncio.run(main())

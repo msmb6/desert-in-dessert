@@ -1,12 +1,12 @@
 """스테이지 1에서 통이 가득 차 못 파는 시간. python3 full_t.py <빌드> <포트> <정책 sell|mix> <붓기를 먼저 사는가 0/1>"""
-import sys,time; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,time; from run import *
 async def main():
     async with async_playwright() as p:
         serve(sys.argv[1],int(sys.argv[2])); b=await p.chromium.launch(args=['--mute-audio']); pg=await b.new_page(viewport={'width':160,'height':90}); await pg.goto(f'http://127.0.0.1:{sys.argv[2]}/index.html?trial&reset')
         for _ in range(120):
             if await pg.evaluate("typeof window.ddDo==='function'&&!document.getElementById('status')"): break
             await asyncio.sleep(.5)
-        await pg.evaluate("window.__rafW=1;setInterval(()=>{if(window.botTick)botTick()},16);0"); src=open('/home/claude/repo/tools/bot.js').read()
+        await pg.evaluate("window.__rafW=1;setInterval(()=>{if(window.botTick)botTick()},16);0"); src=dd_text('tools/bot.js')
         if sys.argv[4]!='0': src=src.replace("for (const k of ['shovel', 'radius'","for (const k of ["+''.join("'%s', "%k for k in sys.argv[4].split(',') if k!='1')+"'shovel', 'radius'")
         await pg.evaluate("s=>{(0,eval)(s)}",src); await pg.evaluate("ddDo('start');ddSpeed(4);ddHold(true);0")
         st={}; mach={}; lp=0; r0=time.time(); full0=None; spells=[]

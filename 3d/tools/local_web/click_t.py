@@ -1,6 +1,6 @@
 """산을 연타하던 손이 갑자기 뜬 클리어 창·만화를 읽기도 전에 넘기지 않는지, 연타가 누르고 있기보다 빨리 파이지 않는지. python3 click_t.py <빌드> <포트>"""
 # 전체 시험: 연타하던 손
-import sys,math; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,math; from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 async def main():

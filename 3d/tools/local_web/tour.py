@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 from PIL import Image
 async def main():
     async with async_playwright() as p:
@@ -9,7 +9,7 @@ async def main():
             await asyncio.sleep(.5)
         fs=[]
         for s in sys.argv[4].split(';;'):
-            if s.startswith('@'): f=f'/tmp/gd/t_{s[1:]}.png'; await pg.screenshot(path=f); fs.append(f)
+            if s.startswith('@'): f=dd_out(f't_{s[1:]}.png'); await pg.screenshot(path=f); fs.append(f)
             elif s.startswith('#'): x,y=map(int,s[1:].split(',')); await pg.mouse.click(x,y)
             elif s.startswith('k:'): await pg.keyboard.press(s[2:])
             elif s.replace('.','').isdigit(): await asyncio.sleep(float(s))
@@ -18,5 +18,5 @@ async def main():
         await b.close()
     n=len(fs); o=Image.new('RGB',(2*960,((n+1)//2)*542))
     for i,f in enumerate(fs): o.paste(Image.open(f).resize((958,539),Image.LANCZOS),(i%2*960,i//2*542))
-    o.save('/tmp/c.png')
+    o.save(dd_out('c.png'))
 asyncio.run(main())

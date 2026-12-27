@@ -1,5 +1,5 @@
 """엔딩 → 무한 모드 산 14개를 넘기며 사진 12장, 그 뒤에도 안 멈추는지 (산은 디버그로 바로 끝냄). python3 endless12.py <빌드> <포트>"""
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 async def main():
     async with async_playwright() as p:
         b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),w=320,h=180); do=lambda c:pg.evaluate("c=>ddDo(c)",c); Z=asyncio.sleep; key=lambda i:(i['loop'],i['stage'])

@@ -1,5 +1,5 @@
 """피라미드 하나에 걸리는 게임 시간. python3 pyr_t.py <빌드> <포트> <드릴 Lv> <human|old> [회차]"""
-import sys,time; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,time; from run import *
 async def main():
     async with async_playwright() as p:
         dl,pol=int(sys.argv[3]),sys.argv[4]; loop=int(sys.argv[5]) if len(sys.argv)>5 else 3; pt=int(sys.argv[6]) if len(sys.argv)>6 else 8

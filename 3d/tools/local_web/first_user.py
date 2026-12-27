@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 from PIL import Image
 fs=[]
 async def main():
@@ -10,7 +10,7 @@ async def main():
             await asyncio.sleep(.5)
         do=lambda c:pg.evaluate("c=>ddDo(c)",c); n=0
         async def sn(t):
-            nonlocal n; n+=1; f=f'/tmp/gd/r{n:02d}.png'; await pg.screenshot(path=f); fs.append(f); print(n,t,flush=True)
+            nonlocal n; n+=1; f=dd_out(f'r{n:02d}.png'); await pg.screenshot(path=f); fs.append(f); print(n,t,flush=True)
         await do('start'); await asyncio.sleep(2)
         for _ in range(12):
             i=await info(pg)
@@ -37,4 +37,4 @@ async def main():
 asyncio.run(main())
 o=Image.new('RGB',(3*640,((len(fs)+2)//3)*362))
 for k,f in enumerate(fs): o.paste(Image.open(f).resize((638,359),Image.LANCZOS),(k%3*640,k//3*362))
-o.save('/tmp/c.png')
+o.save(dd_out('c.png'))

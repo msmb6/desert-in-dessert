@@ -1,5 +1,5 @@
 """산 조각이 어긋나 틈이 보이는지. 게임 시간을 늦춰 초당 fps장인 컴퓨터를 흉내. python3 seam.py <빌드> <포트> <fps> <나감.png>"""
-import sys,io; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,io; from run import *
 from PIL import Image
 async def main():
     async with async_playwright() as p:

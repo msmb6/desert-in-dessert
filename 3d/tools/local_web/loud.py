@@ -1,5 +1,5 @@
 """실제 플레이처럼 파고·팔며 음량 재기 (K-가중, 0.4초 창). python3 loud.py <빌드> <포트> <초> [drill]   (drill = 3장에서 드릴로 벽돌 부수기)"""
-import asyncio,sys,math; sys.path.insert(0,'/tmp/gd'); from run import *
+import asyncio,sys,math; from run import *
 INIT='''(()=>{const o=AudioNode.prototype.connect;window.__an=[];AudioNode.prototype.connect=function(d,...r){if(d instanceof AudioDestinationNode){const c=this.context,h=c.createBiquadFilter(),s=c.createBiquadFilter(),a=c.createAnalyser(),q=c.createAnalyser();h.type='highpass';h.frequency.value=38;h.Q.value=.5;s.type='highshelf';s.frequency.value=1500;s.gain.value=4;a.fftSize=q.fftSize=16384;o.call(this,h);o.call(h,s);o.call(s,a);o.call(this,q);window.__an.push([a,q])}return o.call(this,d,...r)};
 window.__l=()=>{let s=0,p=0;for(const [a,q] of window.__an){const b=new Float32Array(16384);a.getFloatTimeDomainData(b);let e=0;for(const x of b)e+=x*x;s+=e/16384*2;q.getFloatTimeDomainData(b);for(const x of b)p=Math.max(p,Math.abs(x))}return [s,p]}})()'''
 async def main():

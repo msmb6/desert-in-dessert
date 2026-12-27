@@ -1,5 +1,5 @@
 """모래 폭풍 중 산 조각을 다시 그리는 데 드는 시간. python3 storm.py <빌드> <포트> <배속> [필살기 0/1]"""
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 async def main():
     async with async_playwright() as p:
         b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),w=320,h=180); do=lambda c:pg.evaluate("c=>ddDo(c)",c)

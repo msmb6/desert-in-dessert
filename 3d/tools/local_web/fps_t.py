@@ -1,5 +1,5 @@
 """느린 화면에서도 같은 속도로 파이는지: 배속으로 한 프레임을 길게 만들어 게임 1초당 흡입 횟수를 잼"""
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 async def main():
     async with async_playwright() as p:
         b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),w=160,h=90,fast=False); do=lambda c:pg.evaluate("c=>ddDo(c)",c)

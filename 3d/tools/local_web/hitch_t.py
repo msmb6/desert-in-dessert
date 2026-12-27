@@ -1,5 +1,5 @@
 """배경음악이 바뀔 때 화면이 멈칫하는 시간. python3 hitch_t.py <빌드> <포트>"""
-import sys,time; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,time; from run import *
 async def main():
     async with async_playwright() as p:
         serve(sys.argv[1],int(sys.argv[2]),fast=False); b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']); pg=await b.new_page(viewport={'width':160,'height':90}); do=lambda c:pg.evaluate("c=>ddDo(c)",c)

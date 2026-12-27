@@ -1,7 +1,7 @@
 """건설 창에 쓰는 건물 그림을 게임 속 실제 건물로 다시 찍기 (건물 모양을 바꾸면 다시 돌릴 것)
   python3 building_photos.py <빌드 폴더> <포트> [lion,lodge]      # 3d/assets/ui/buildings/*.png 를 바꿈 (하나에 40초쯤)
 건물마다 새 게임에서 하나만 지어 찍어서 옆 건물이 안 들어감. 그림은 128px, 둥근 모서리에 갈색 테두리"""
-import sys, io, os; sys.path.insert(0, '/tmp/gd'); from run import *
+import sys, io, os; from run import *
 from PIL import Image, ImageDraw
 OUT = os.path.join(os.path.dirname(os.path.realpath(__file__)), '../../assets/ui/buildings')
 SHOT = {'research': (6.4, 20), 'priest': (7.4, 22), 'kiln': (7.0, 22), 'lion': (6.8, 22), 'lodge': (8.6, 24)}      # 거리, 돌림(도)
@@ -33,7 +33,7 @@ async def main():
             x = [-7.6, -3.8, 0.0, 3.8, 7.6][[q[0] for q in i['pads']].index(k)]
             await do('photo'); await pg.mouse.move(5, 895); await do(f'cam:{x}:17.8:{dist}:{yaw}'); await asyncio.sleep(3)
             im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); await b.close()
-            x0, y0, s = BOX[k]; im = im.crop((x0, y0, x0 + s, y0 + s)); im.save(f'/tmp/ph_{k}.png')
+            x0, y0, s = BOX[k]; im = im.crop((x0, y0, x0 + s, y0 + s)); im.save(dd_out(f'ph_{k}.png'))
             im = im.resize((122, 122), Image.LANCZOS); card = Image.new('RGBA', (128, 128), (0, 0, 0, 0)); d = ImageDraw.Draw(card)
             m = Image.new('L', (512, 512), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, 511, 511), 40, fill=255); m = m.resize((128, 128), Image.LANCZOS)
             face = Image.new('RGB', (128, 128), (74, 44, 22)); mi = Image.new('L', (488, 488), 0); ImageDraw.Draw(mi).rounded_rectangle((0, 0, 487, 487), 30, fill=255); face.paste(im, (3, 3), mi.resize((122, 122), Image.LANCZOS))

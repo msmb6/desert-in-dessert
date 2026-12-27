@@ -1,7 +1,7 @@
 """브라우저 확대·축소 (Ctrl +/-)에서 화면이 꽉 차고 누른 자리가 맞는지. python3 zoom_t.py <빌드> <포트>
 확대 z = CSS 창 크기는 1/z, devicePixelRatio는 z배. 켜 둔 채로 바꿈"""
 # 전체 시험: 확대·축소
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 from PIL import Image
 ok=[]
 def chk(n,c,x=''): ok.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
@@ -21,9 +21,9 @@ async def main():
                 await pg.mouse.move(px/z,py/z); await Z(.35); hv.append((await I())['hov'].split('/')[-1])
             if not shots: base=hv; print('100%',hv)
             chk(f'{int(z*100)}% 누른 자리',hv==base,hv if hv!=base else '')
-            f=f'/tmp/z{len(shots)}.png'; await pg.screenshot(path=f); shots.append(Image.open(f).convert('RGB'))
+            f=dd_out(f'z{len(shots)}.png'); await pg.screenshot(path=f); shots.append(Image.open(f).convert('RGB'))
         o=Image.new('RGB',(1280,1300))
         for k,i in enumerate((1,4,6,7)): o.paste(shots[i].resize((640,650*640//1280)),(k%2*640,k//2*330)); 
-        o.crop((0,0,1280,660)).save('/tmp/c.png')
+        o.crop((0,0,1280,660)).save(dd_out('c.png'))
         print('결과',sum(ok),'/',len(ok),[l for l in pg.logs if 'ERR' in l or 'PE' in l][:3]); await b.close()
 asyncio.run(main())

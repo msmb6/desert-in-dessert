@@ -1,5 +1,5 @@
 # 전체 시험: 저장 코드
-import sys,base64; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,base64; from run import *
 async def main():
     async with async_playwright() as p:
         serve(sys.argv[1],int(sys.argv[2])); b=await p.chromium.launch(args=['--mute-audio']); pg=await b.new_page(viewport={'width':640,'height':360}); logs=[]; pg.on('console',lambda m:logs.append(m.text)); ok=0;n=0

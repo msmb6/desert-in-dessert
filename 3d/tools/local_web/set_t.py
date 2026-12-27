@@ -1,6 +1,6 @@
 """환경설정을 진짜 클릭으로 하나씩: 듣는지, 새로고침 뒤에 남는지, 전체 화면을 ESC로 나온 뒤. python3 set_t.py <빌드> <포트>"""
 # 전체 시험: 환경설정
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 SET="""async()=>{const db=await new Promise(r=>{const q=indexedDB.open('/userfs');q.onsuccess=()=>r(q.result)});const o=await new Promise(r=>{const c=db.transaction('FILE_DATA').objectStore('FILE_DATA').openCursor();c.onsuccess=()=>{const k=c.result;if(!k)return r(null);if(k.key.endsWith('settings.json')){r(JSON.parse(new TextDecoder().decode(k.value.contents)))}else k.continue()}});db.close();return o}"""
@@ -17,7 +17,7 @@ async def main():
         st=lambda:pg.evaluate("JSON.stringify([ddOut])")
         async def S(): return (await info(pg))['set']
         await cl(640,480)
-        await asyncio.sleep(1.5); await pg.screenshot(path='/tmp/c.png')
+        await asyncio.sleep(1.5); await pg.screenshot(path=dd_out('c.png'))
         i=await info(pg); print(i['wins'],i['set'])
         if len(sys.argv)>3: await b.close(); return
         W=lambda:info(pg)
@@ -29,7 +29,7 @@ async def main():
         await cl(596,281); await asyncio.sleep(2); ok('전체 화면 켜짐',await fs(),(await W())['applied'][1])
         await pg.evaluate("document.exitFullscreen()"); await asyncio.sleep(2.5); i=await W(); ok('빠져나오면 스위치도 꺼짐',not await fs() and i['set']['fullscreen']==False,(await fs(),i['set']['fullscreen']))
         await cl(596,235); await asyncio.sleep(2); ok('그 뒤 다른 설정을 만져도 안 커짐',not await fs()); 
-        await pg.screenshot(path='/tmp/c.png'); await asyncio.sleep(12)
+        await pg.screenshot(path=dd_out('c.png')); await asyncio.sleep(12)
         d=await pg.evaluate(SET); await pg.reload(); await up(); i=await W(); ok('새로고침해도 남음',all(i['set'][k]==d[k] for k in d) and i['set']['notation']=='sci' and i['set']['fullscreen']==False,(d,))
         ok('새로고침해도 적용됨',i['applied']==[True,False,0,'sci'],i['applied'])
         print('결과',sum(T),'/',len(T),[l for l in pg.logs if 'ERROR' in l or 'ullscreen' in l][:4]); await b.close()

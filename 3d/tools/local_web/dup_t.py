@@ -1,6 +1,6 @@
 """새로고침을 되풀이하면 이득을 보는 것이 없는지: 반짝이, 보물상자, 주문, 다녀오셨어요. python3 dup_t.py <빌드> <포트>"""
 # 전체 시험: 새로고침 이득
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 async def main():

@@ -1,13 +1,13 @@
 """용광로 → 선물 → 하트 → 이벤트를 진짜 클릭으로 (hook은 준비에만). python3 gift.py <빌드 폴더> <포트>"""
 # 전체 시험: 선물·이벤트 클릭
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 from PIL import Image
 sh=[]
 async def main():
     async with async_playwright() as p:
         b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),w=1280,h=720)
         do=lambda c:pg.evaluate(f"ddDo('{c}')")
-        async def sn(n): sh.append(n); await pg.screenshot(path=f'/tmp/gd/g_{n}.png')
+        async def sn(n): sh.append(n); await pg.screenshot(path=dd_out(f'g_{n}.png'))
         async def cl(x,y,t=.6): await pg.mouse.click(x,y); await asyncio.sleep(t)
         async def st(tag):
             i=await info(pg); print(tag,'포대',i['sacks'],'선물',{k:i['crafts'].get(k) for k in('flower','perfume','amulet')},'굽는중',[x for x in i['pads'] if x[0]=='kiln'],'호감',[round(x) for x in i['aff']],'준 선물',i['gifts'],'본 이야기',len(i['evs']),'새',i['newev'],'진주?',''); return i
@@ -43,5 +43,5 @@ async def main():
         print([l for l in pg.logs if 'GPU' not in l and 'theme' not in l and 'card.png' not in l][-3:]); await b.close()
 asyncio.run(main())
 o=Image.new('RGB',(3*640,((len(sh)+2)//3)*360))
-for k,n in enumerate(sh): o.paste(Image.open(f'/tmp/gd/g_{n}.png').resize((638,358)),(k%3*640,k//3*360))
-o.save('/tmp/gd/o.png')
+for k,n in enumerate(sh): o.paste(Image.open(dd_out(f'g_{n}.png')).resize((638,358)),(k%3*640,k//3*360))
+o.save(dd_out('o.png'))

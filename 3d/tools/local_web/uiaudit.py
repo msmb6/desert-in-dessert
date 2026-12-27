@@ -1,6 +1,6 @@
 """모든 창의 글씨 크기·대비·잘림·누르는 자리 크기를 잼 (1280x720 기준). python3 uiaudit.py <빌드> <포트> [상세] [창 이름 …]
 글씨 14px 미만, 대비 4.5(18px 이상은 3) 미만, 잘린 글, 24px보다 작은 단추를 창마다 적음"""
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 from PIL import Image
 import io
 def lum(c):
@@ -20,7 +20,7 @@ async def main():
     async with async_playwright() as p:
         serve(sys.argv[1],int(sys.argv[2]),fast=False); PICK=sys.argv[4:]; b=await p.chromium.launch(args=['--mute-audio']); pg=await b.new_page(viewport={'width':1280,'height':720}); do=lambda c:pg.evaluate("c=>ddDo(c)",c); Z=asyncio.sleep; tot={}
         async def audit(name):
-            await pg.evaluate("ddDo('uiaudit')"); A=json.loads(json.dumps(await pg.evaluate("ddOut"))); im=Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); im.save(f'/tmp/ui_{name}.png'); seen=set(); out=[]
+            await pg.evaluate("ddDo('uiaudit')"); A=json.loads(json.dumps(await pg.evaluate("ddOut"))); im=Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); im.save(dd_out(f'ui_{name}.png')); seen=set(); out=[]
             for a in A:
                 x,y,w,h=a['r']
                 if a['clip'] or x+w<0 or y+h<0 or x>1280 or y>720 or a['c'][3]<.35: continue

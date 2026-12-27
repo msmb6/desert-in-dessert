@@ -1,4 +1,4 @@
-import asyncio,sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import asyncio,sys; from run import *
 INIT='''(()=>{const o=AudioNode.prototype.connect;window.__an=[];AudioNode.prototype.connect=function(d,...r){if(d instanceof AudioDestinationNode){const a=this.context.createAnalyser();a.fftSize=4096;o.call(this,a);window.__an.push(a);}return o.call(this,d,...r)};
 window.__rms=()=>{let s=0,hi=0,lo=0;for(const a of window.__an){const b=new Float32Array(4096);a.getFloatTimeDomainData(b);let q=0;for(const x of b)q+=x*x;s+=q/4096;const f=new Float32Array(2048);a.getFloatFrequencyData(f);const hz=a.context.sampleRate/4096;for(let i=0;i<2048;i++){const p=Math.pow(10,f[i]/10);if(!isFinite(p))continue;if(i*hz>2400)hi+=p;else lo+=p}}return [Math.sqrt(s),lo,hi]}})()'''
 async def main():

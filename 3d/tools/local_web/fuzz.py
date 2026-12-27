@@ -1,5 +1,5 @@
 """마구 누르기: 아무 데나 누르고 아무 글쇠나 눌러서 오류·멈춤·이상한 값을 찾음. python3 fuzz.py <빌드> <포트> <분> <씨앗> [산 1~4 | rest | late | late200]"""
-import sys,random,time,math; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,random,time,math; from run import *
 B,PORT,MIN,SEED=sys.argv[1],int(sys.argv[2]),float(sys.argv[3]),int(sys.argv[4]); ST=sys.argv[5] if len(sys.argv)>5 else '1'
 R=random.Random(SEED); LOG=[]
 async def main():
@@ -44,7 +44,7 @@ async def main():
                 if bad: print('이상한 값',{q:i[q] for q in bad},last); 
                 if i['blocked'] and i['wins']==[] and i['intro']<0: stuck+=1
                 else: stuck=0
-                if stuck>=6: print('조작이 막힘 (창 없음)',i['poptitle'],last); await pg.screenshot(path=f'/tmp/fz_{SEED}_{n}.png'); stuck=0; await up()
+                if stuck>=6: print('조작이 막힘 (창 없음)',i['poptitle'],last); await pg.screenshot(path=dd_out(f'fz_{SEED}_{n}.png')); stuck=0; await up()
             if err: 
                 for e in err: 
                     if e not in LOG: LOG.append(e); print(f'[{n}] 오류',e,'| 직전',last,flush=True)
@@ -56,7 +56,7 @@ async def main():
                     if '만화' in i['wins'] or i['wins']==['팝업']: await pg.mouse.click(480,300); await Z(.3)
                     await pg.keyboard.press('Escape'); await Z(.5)
                 else:
-                    if i['wins']!=[]: print('ESC로 못 돌아옴',i['wins'],i['poptitle'],last); await pg.screenshot(path=f'/tmp/fz_{SEED}_esc{n}.png')
+                    if i['wins']!=[]: print('ESC로 못 돌아옴',i['wins'],i['poptitle'],last); await pg.screenshot(path=dd_out(f'fz_{SEED}_esc{n}.png'))
                 print(f'  {n}번, {int(time.time()-t0)}초, 산 {i["stage"]} 회차 {i["loop"]} 돈 {i["money"]:.0f} 창 {sorted(seen)}',flush=True)
         print('끝',n,'번, 서로 다른 오류',len(LOG)); await b.close()
 asyncio.run(main())

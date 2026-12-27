@@ -1,6 +1,6 @@
 """카메라가 모래 속에 들어가는 각도, 고양이가 뜨거나 묻히는 순간. python3 cam_t.py <빌드> <포트>"""
 # 전체 시험: 카메라·고양이 높이
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 async def main():
@@ -18,7 +18,7 @@ async def main():
         for _ in range(26): await pg.evaluate("for(let k=0;k<12;k++)ddDo('digc');0"); await Z(.1)
         await Z(3); await calm(); i=await info(pg); a=await scan(); ok('가운데를 깊게 판 산도 0',a[2]==0,f"판 만큼 {i['prog']:.2f}, 본 각도 {a[0]}, 고치기 전 {a[1]}, 지금 {a[2]}")
         # 가까이서 구덩이 비탈 쪽을 볼 때의 실제 화면
-        await do('cam:0:4:5:180'); await Z(2.5); await pg.screenshot(path='/tmp/cam1.png'); await do('cam:4:0:6.5:90'); await Z(2.5); await pg.screenshot(path='/tmp/cam2.png')
+        await do('cam:0:4:5:180'); await Z(2.5); await pg.screenshot(path=dd_out('cam1.png')); await do('cam:4:0:6.5:90'); await Z(2.5); await pg.screenshot(path=dd_out('cam2.png'))
         # 고양이: 파고 무너지는 동안
         import time; t0=time.time(); worst=0; long=0; prev={}; n=0
         while time.time()-t0<60:

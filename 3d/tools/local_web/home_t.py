@@ -1,6 +1,6 @@
 """돌리고 끌다가 산을 놓쳤을 때 처음 시점으로 돌아오는 길: 가장자리의 '제단 보기'를 누르거나 Home. python3 home_t.py <빌드> <포트>"""
 # 전체 시험: 처음 시점으로
-import sys,math; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys,math; from run import *
 T=[]
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 async def main():

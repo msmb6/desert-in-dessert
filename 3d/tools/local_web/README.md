@@ -1,11 +1,18 @@
 # 로컬 웹 시험 (12/23)
 배포하지 않고 이 컴퓨터(리눅스)에서 웹판을 만들어 바로 화면을 봄. 42초면 한 판.
-1. Godot 4.3 리눅스판을 /tmp/gd 에, 내보내기 틀(web_nothreads_*.zip)을 ~/.local/share/godot/export_templates/4.3.stable 에 둠
-2. `bash build.sh /tmp/gd/webC` → `python3 shots.py /tmp/gd/webC 8150 "stage:3;;5;;skip;;3;;ok;;win:merchant;;1;;@이름"`
-   - `;;`로 나눔: ddDo 명령 / 숫자=초 기다리기 / `@이름`=스크린샷 / `#x,y`=클릭 / `?`=상태. 다 모아 /tmp/gd/o.png
-3. leak.py = 객체 수 증가, loop.py = 회차 반복 때 노드 증가, early.py = 처음 하는 흐름
-4. **전체 시험 한 벌**: `bash buildD.sh /tmp/gd/webD` (디버그 빌드라 스크립트 오류가 콘솔에 보임) → `python3 suite.py /tmp/gd/webD 8600` (약 10분, 통과/실패만 나옴)
-5. 데이터만 빨리: `bash 3d/tools/check/run.sh` (빠진 그림·끊긴 연결·글꼴에 없는 글자)
+명령은 모두 저장소 맨 위 폴더에서. 결과 그림·기록은 임시 폴더의 `dd`(리눅스는 `/tmp/dd`)에 모임.
+1. 준비 (리눅스, 처음 한 번): `bash 3d/tools/local_web/setup.sh` — Godot 4.3, 웹 내보내기 틀, 파이썬 playwright와 크로미움을 받음
+2. 빌드: `bash 3d/tools/local_web/build.sh /tmp/dd/web debug` (`debug`를 빼면 배포와 같은 빌드. 디버그 빌드라야 스크립트 오류가 콘솔에 보임)
+3. **전체 시험 한 벌**: `python3 3d/tools/local_web/suite.py /tmp/dd/web 21800` (43가지, 약 25분, 통과/실패만 나옴). 몇 가지만: 뒤에 이름 일부 `… 21800 저장 한글`
+4. 데이터만 빨리: `bash 3d/tools/check/run.sh` (빠진 그림·끊긴 연결·글꼴에 없는 글자)
+5. 화면 찍기: `python3 3d/tools/local_web/shots.py /tmp/dd/web 8150 "stage:3;;5;;skip;;3;;ok;;win:merchant;;1;;@이름"`
+   - `;;`로 나눔: ddDo 명령 / 숫자=초 기다리기 / `@이름`=스크린샷 / `#x,y`=클릭 / `?`=상태. 다 모아 `dd/o.png`
+6. 손으로 하듯 놀아 보기: `python3 3d/tools/local_web/live.py /tmp/dd/web 8200 'trial&reset' 1280 720`을 켜 두고, 다른 창에서 `python3 3d/tools/local_web/lv.py "rub 640 300 120 5" "shot a"` (명령 목록은 live.py 위쪽)
+7. 처음부터 갤러리 64장면까지 봇으로: `python3 3d/tools/local_web/galrun.py /tmp/dd/web 8300 9000 8` (약 25분, 8배속)
+- leak.py = 객체 수 증가, loop.py = 회차 반복 때 노드 증가, early.py = 처음 하는 흐름
+
+**다른 컴퓨터에서**: 자리는 `env.sh`가 스스로 찾고, 환경 변수로 바꿀 수 있음 — `GODOT`(4.3 실행 파일), `DD_TMP`(임시 폴더), `WORK`(빌드용 복사본), `EXPORT_TEMPLATES`(내보내기 틀 폴더).
+윈도우는 Git Bash에서 같은 명령을 쓰고, setup.sh 대신 Godot 4.3 표준판과 내보내기 틀을 직접 받아 `GODOT=/d/godot/Godot_v4.3-stable_win64_console.exe bash 3d/tools/local_web/build.sh …`처럼 부름 (`python3`이 없으면 `python`). **윈도우·맥에서는 아직 확인하지 못함.**
 - 그림 카드가 없어 4~5fps. 시간 재기는 집 컴퓨터 브라우저 봇으로
 - 웹판은 스크립트 오류를 콘솔에 안 보여 줌 → `Godot --headless --import` 로그의 SCRIPT ERROR와, xvfb 데스크톱 실행으로 확인
 

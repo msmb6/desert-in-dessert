@@ -1,6 +1,6 @@
 """노트북 터치패드(작은 휠 신호 여러 번)와 마우스 휠의 확대·축소, 목록 스크롤. (신호는 한꺼번에 보냄 — 느린 컴퓨터에서 타이머가 밀리면 결과가 흔들려서) python3 pad_t.py <빌드> <포트>"""
 # 전체 시험: 터치패드
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 ok=[]
 def chk(n,c,x=''): ok.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 W="([x,y,n,dy,dx,mode,ctrl])=>new Promise(r=>{let i=0;const c=document.querySelector('#canvas');const t=setInterval(()=>{for(let k=0;i<n;k++){i++;c.dispatchEvent(new WheelEvent('wheel',{clientX:x,clientY:y,deltaY:dy,deltaX:dx,deltaMode:mode,ctrlKey:ctrl,bubbles:true,cancelable:true}))}if(i>=n){clearInterval(t);r()}},16)})"

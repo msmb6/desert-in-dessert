@@ -1,9 +1,9 @@
-import asyncio,sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import asyncio,sys; from run import *
 shots=[]
 async def main():
     async with async_playwright() as p:
         b,pg=await boot(p,sys.argv[1],int(sys.argv[2]),w=1280,h=720)
-        async def sh(n): shots.append(n); await pg.screenshot(path=f'/tmp/gd/{n}.png')
+        async def sh(n): shots.append(n); await pg.screenshot(path=dd_out(f'{n}.png'))
         async def do(c,t=1): await pg.evaluate(f"ddDo('{c}')"); await asyncio.sleep(t)
         await pg.evaluate("ddSpeed(3)")
         await do('gal:story',0.1); 
@@ -25,5 +25,5 @@ async def main():
 asyncio.run(main())
 from PIL import Image
 o=Image.new('RGB',(1600,450*((len(shots)+1)//2)))
-for k,n in enumerate(shots): o.paste(Image.open(f'/tmp/gd/{n}.png').resize((800,450)),(800*(k%2),450*(k//2)))
-o.save('/tmp/gd/o.png')
+for k,n in enumerate(shots): o.paste(Image.open(dd_out(f'{n}.png')).resize((800,450)),(800*(k%2),450*(k//2)))
+o.save(dd_out('o.png'))

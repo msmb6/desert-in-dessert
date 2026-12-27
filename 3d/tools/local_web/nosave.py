@@ -2,7 +2,7 @@
 # 전체 시험: 저장 막힘 | open 6
 # 전체 시험: 저장 실패 | write 50
 # 전체 시험: 저장 정상 | ok 30
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 KNOWN.append('PE full')      # 일부러 망가뜨린 것
 SHIM={'ok':'','open':"Object.defineProperty(window,'indexedDB',{get(){return {open(){const r={};setTimeout(()=>{r.error=new DOMException('denied','InvalidStateError');r.onerror&&r.onerror({target:r,preventDefault(){}})},5);return r}}}});",
 'write':"const o=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...a){if(a[1]==='readwrite')throw new DOMException('full','QuotaExceededError');return o.apply(this,a)};"}
@@ -16,5 +16,5 @@ async def main():
         print('켜짐',await pg.evaluate("typeof window.ddDo"))
         await asyncio.sleep(2); await pg.evaluate("window.ddDo&&ddDo('start')"); await asyncio.sleep(4)
         for _ in range(2): await pg.evaluate("ddDo('skip')"); await asyncio.sleep(1); await pg.evaluate("ddDo('ok')"); await asyncio.sleep(1)
-        await pg.evaluate("ddDo('buy:bin')"); await asyncio.sleep(float(sys.argv[4]) if len(sys.argv)>4 else 25); await pg.screenshot(path='/tmp/c.png'); m=await pg.evaluate("(document.getElementById('dd-nosave')||{}).innerText||null"); good=bool(m)!=(sys.argv[3]=='ok'); print('통과' if good else '실패',sys.argv[3],'안내',repr(m)); print('결과',int(good),'/ 1'); print([l for l in logs if 'GPU' not in l][-8:]); await b.close()
+        await pg.evaluate("ddDo('buy:bin')"); await asyncio.sleep(float(sys.argv[4]) if len(sys.argv)>4 else 25); await pg.screenshot(path=dd_out('c.png')); m=await pg.evaluate("(document.getElementById('dd-nosave')||{}).innerText||null"); good=bool(m)!=(sys.argv[3]=='ok'); print('통과' if good else '실패',sys.argv[3],'안내',repr(m)); print('결과',int(good),'/ 1'); print([l for l in logs if 'GPU' not in l][-8:]); await b.close()
 asyncio.run(main())

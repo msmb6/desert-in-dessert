@@ -1,6 +1,6 @@
 """할 일 카드가 가리키는 것이 그 순간 정말 있고, '▶' 단추를 누르면 그 일을 할 수 있는 창이 열리는지, 부탁 전부. python3 guide_t.py <빌드> <포트>"""
 # 전체 시험: 부탁이 가리키는 곳
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 T=[]; GOODS={'research':'연구 책상','priest':'제사장의 집','kiln':'용광로','lion':'사자 제단','lodge':'탐험대 숙소','vacuum':'청소기','drill':'드릴'}
 def ok(n,c,x=''): T.append(bool(c)); print('통과' if c else '실패',n,x,flush=True)
 async def main():

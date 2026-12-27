@@ -1,7 +1,8 @@
 """자동 작업 항목을 하나만 되돌릴 수 있는지 복사본에서 하나씩 해 봄 → REVERT.md. python3 3d/tools/check/revert_check.py [복사본 폴더]
 커밋 제목이 "[auto n]"(여러 개면 "[auto n·m]")인 것을 항목으로 봄. 지금 작업 폴더는 건드리지 않음"""
-import subprocess,sys,os,re,collections
-R=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..')); W=sys.argv[1] if len(sys.argv)>1 else '/tmp/rv/clone'; GODOT=os.environ.get('GODOT','/tmp/gd/Godot_v4.3-stable_linux.x86_64'); CK='/tmp/rv/check'
+import subprocess,sys,os,re,collections,tempfile,glob
+R=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..')); T=os.environ.get('DD_TMP') or os.path.join(tempfile.gettempdir(),'dd'); W=sys.argv[1] if len(sys.argv)>1 else T+'/rv/clone'; CK=T+'/rv/check'; WK=os.environ.get('WORK') or T+'/w'
+GODOT=os.environ.get('GODOT') or next(iter(glob.glob(T+'/Godot_v4.3-stable_*64')),'')      # 없으면 문법은 안 봄 (setup.sh로 받을 수 있음)
 def git(*a,ok=False):
     r=subprocess.run(['git','-C',W,'-c','user.name=t','-c','user.email=t@t',*a],capture_output=True,text=True)
     if ok and r.returncode: raise SystemExit(r.stderr)
@@ -21,8 +22,8 @@ for l in git('log','--reverse','--format=%h%x09%s').stdout.split('\n'):
 def num(h): m=re.match(r'\[auto ([\d·~,]+)\]',subj.get(h,'')); return m[1] if m else None
 made=[]
 def syntax():      # 되돌린 글이 문법에 맞는지 (Godot가 있을 때만)
-    if not os.path.exists(GODOT) or not os.path.isdir('/tmp/gd/w/.godot'): return None
-    if not made: subprocess.run(['rm','-rf',CK],check=True); subprocess.run(['cp','-r','/tmp/gd/w',CK],check=True); made.append(1)      # 새로 생긴 클래스·그림을 알도록 돌릴 때마다 새로 (예전 것을 그대로 쓰면 모두 '문법 오류'로 나옴)
+    if not GODOT or not os.path.exists(GODOT) or not os.path.isdir(WK+'/.godot'): return None      # build.sh를 한 번 돌리면 WK가 생김
+    if not made: subprocess.run(['rm','-rf',CK],check=True); subprocess.run(['cp','-r',WK,CK],check=True); made.append(1)      # 새로 생긴 클래스·그림을 알도록 돌릴 때마다 새로 (예전 것을 그대로 쓰면 모두 '문법 오류'로 나옴)
     subprocess.run(f'rm -rf {CK}/scripts && cp -r {W}/3d/scripts {CK}/scripts && cp {W}/3d/project.godot {CK}/ && mkdir -p {CK}/_c',shell=True,check=True)
     open(CK+'/_c/c.gd','w').write('extends Node\nfunc _ready():\n\tvar b := []\n\tfor f in DirAccess.get_files_at("res://scripts"):\n\t\tif f.ends_with(".gd"):\n\t\t\tvar s = load("res://scripts/" + f)\n\t\t\tif s == null or not s.can_instantiate(): b.append(f)\n\tprint("나쁨 ", b)\n\tget_tree().quit()\n')
     open(CK+'/_c/c.tscn','w').write('[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://_c/c.gd" id="1"]\n\n[node name="C" type="Node"]\nscript = ExtResource("1")\n')

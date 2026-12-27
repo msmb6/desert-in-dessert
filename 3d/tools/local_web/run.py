@@ -1,6 +1,10 @@
 import asyncio,sys,os,json,time,http.server,threading,functools
 from playwright.async_api import async_playwright
-import atexit
+import atexit,tempfile
+# 어느 컴퓨터에서나 돌게: 저장소 안의 글은 dd_text, 그림·기록은 dd_out(임시 폴더의 dd 폴더, DD_TMP로 바꿀 수 있음) (자동 작업 190)
+DD_ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..')); DD_TMP=os.environ.get('DD_TMP') or os.path.join(tempfile.gettempdir(),'dd'); os.makedirs(DD_TMP,exist_ok=True)
+def dd_text(n): return open(os.path.join(DD_ROOT,n),encoding='utf-8').read()
+def dd_out(n): return os.path.join(DD_TMP,n)
 from playwright import async_api as _A
 # 시험이 연 모든 화면의 콘솔 오류(SCRIPT ERROR·USER ERROR·페이지 오류)를 모아 끝날 때 적음 → suite.py가 보고 실패로 침. 일부러 망가뜨리는 시험은 KNOWN.append('그 오류의 일부') (자동 작업 161)
 ERRS=[]; KNOWN=['The database connection is closing']      # 뒤의 것: 시험이 탭을 닫는 순간 저장 중이면 남는 줄 (저장 자체는 save_test.py가 따로 봄)

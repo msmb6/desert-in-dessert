@@ -1,5 +1,5 @@
 """행동마다 게임 스크립트가 한 번에 막은 시간(ms)을 잼: 그 행동을 부르는 데 걸린 시간 + 뒤 2초 안에서 가장 긴 프레임. python3 spike.py <빌드> <포트>"""
-import sys; sys.path.insert(0,'/tmp/gd'); from run import *
+import sys; from run import *
 if len(sys.argv)>3: ACT=sys.argv[3].split(',')
 else: ACT=['win:merchant','closewin','win:build:4','closewin','win:kiln:2','closewin','win:workbench','closewin','tree','tree','ach','achtab:dex','achtab:clothes','achtab:stats','ach','gal:네페르','close','gal:고양이들','close','talk:nefer','close','talk:sekhmet','close','machine','comic:ev_all_1','skip','help','ok','pause','k','event','skip','close','stage:3','skip','stage:4','skip','ok']
 async def main():
