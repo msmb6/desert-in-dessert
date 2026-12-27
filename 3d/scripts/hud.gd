@@ -1693,6 +1693,9 @@ func _build_merchant_left() -> void:
 	var _l3 := _text(13, Color(0.8, 0.75, 0.65))
 	_l3.visible = false    # 긴 설명 문장은 뺌 (글자가 너무 많다는 피드백)
 	_upgrade_rows("merchant")
+	for gid in _w["goods"]:      # 아직 못 사는 '다음 산에서' 상품은 맨 아래로. 위에 있으면 못 누르는 줄 네 개를 지나야 주문이 나왔음 (자동 작업 206)
+		if not GameState.goods_visible(gid) and GameState.goods_soon(gid):
+			window_body.move_child(_w["goods"][gid]["row"], -1)
 
 
 func _on_shop_clothes() -> void:
