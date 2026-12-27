@@ -2092,8 +2092,13 @@ func _bel_new_zone() -> void:
 		(_w["bel_best"] as ColorRect).size = Vector2(0.07 * BEL_W, 26)
 
 
+## 용광로가 비어 있음: 풀무질해도 빨라질 것이 없음
+func _kiln_idle() -> bool:
+	return (GameState.pads[window_index]["craft"] as Array).is_empty()
+
+
 func _on_bellows() -> void:
-	if not _w.has("bel_needle") or economy.bellows_left > 0.0 or economy.bellows_wait > 0.0:
+	if not _w.has("bel_needle") or economy.bellows_left > 0.0 or economy.bellows_wait > 0.0 or _kiln_idle():
 		return
 	var d := absf(_bel_x - _bel_zone)
 	var grade := 2 if d <= 0.035 else (1 if d <= 0.11 else 0)
@@ -2112,7 +2117,7 @@ func _tick_bellows(delta: float) -> void:
 	if not window.visible or window_kind != "kiln" or not _w.has("bel_needle"):
 		return
 	var nd := _w["bel_needle"] as ColorRect
-	var busy: bool = economy.bellows_left > 0.0 or economy.bellows_wait > 0.0
+	var busy: bool = economy.bellows_left > 0.0 or economy.bellows_wait > 0.0 or _kiln_idle()
 	(nd.get_parent() as Control).modulate.a = 0.35 if busy else 1.0
 	if busy:
 		return
@@ -2337,6 +2342,7 @@ func _refresh_window() -> void:
 			var q: Array = k["craft"]
 			(_w["info"] as Label).text = ("굽는 중: %s  (대기 %d)" % [GameState.CRAFTS[q[0]]["name"], q.size() - 1]) if not q.is_empty() else "포대로 선물을 구워요"
 			(_w["bar"] as ProgressBar).value = float(k["ct"]) if not q.is_empty() else 0.0
+			(_w["bar"] as ProgressBar).modulate.a = 0.0 if q.is_empty() else 1.0      # 굽는 것이 없으면 이름 없는 빈 막대만 남아서 감춤 (자리는 그대로 두어 단추가 안 밀림)
 			var recipes: Dictionary = _w["recipes"]
 			for id in recipes:
 				var c: Dictionary = GameState.CRAFTS[id]
@@ -2354,6 +2360,9 @@ func _refresh_window() -> void:
 					bb.disabled = true
 				elif economy.bellows_wait > 0.0:
 					bb.text = "숨 고르는 중…"
+					bb.disabled = true
+				elif q.is_empty():      # 빈 용광로에서도 바늘이 움직여서, 누르면 30초짜리 보너스가 그냥 흘러가 버렸음 (자동 작업 203)
+					bb.text = "선물을 굽는 동안 할 수 있어요"
 					bb.disabled = true
 				else:
 					bb.text = "풀무질!  초록 칸에 맞춰 Space"
