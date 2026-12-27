@@ -947,3 +947,8 @@
 - 바꾼 파일: 3d/scripts/main.gd, hud.gd
 - 확인: home_t.py 4/4
 - 되돌리기: `git revert eceea5f`
+
+## 188. 건물에 마우스를 올렸을 때도 이름 글씨를 흰빛으로 (노랗게 바뀌지 않음), 테두리는 짙은 갈색
+- 바꾼 파일: 3d/scripts/workshop.gd
+- 확인: 작업대·레일라 상점·포대자루에 올려 전후 그림을 나란히 봄
+- 되돌리기: `git revert 51d04eb`
