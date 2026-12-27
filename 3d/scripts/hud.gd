@@ -964,6 +964,7 @@ func _tick_banners(delta: float) -> void:
 	var cy := maxf(150.0, top + (52.0 if _banners.size() > 0 else 0.0))
 	for c in _cards:
 		var cp := c as PanelContainer
+		_fit_card(cp)
 		cp.visible = not covered      # 넓은 상점·업적·스킬트리 위를 덮지 않게 (자동 작업 48)
 		cp.position.y = lerpf(cp.position.y, cy, minf(1.0, delta * 12.0))
 		cy += cp.size.y + 6.0
@@ -1017,6 +1018,20 @@ func _free_x(p: Control) -> float:
 	var sp := _free_span(p)
 	var w := p.get_combined_minimum_size().x
 	return maxf(sp.x + 8.0, minf(640.0 - w * 0.5, sp.y - w - 8.0))
+
+
+## 그림 카드가 할 일 카드와 업그레이드 창 사이보다 넓으면 아랫줄을 두 줄로. '제단을 찾았어요!' 카드가 업그레이드 창을 덮고 있었음 (자동 작업 215)
+func _fit_card(p: PanelContainer) -> void:
+	var room := _free_span(p)
+	var over := p.size.x - (room.y - room.x - 16.0)
+	if over <= 0.0 or not p.has_meta("ll") or p.get_meta("wrapped", false):
+		return
+	p.set_meta("wrapped", true)
+	var ll: Label = p.get_meta("ll")
+	ll.custom_minimum_size.x = maxf(220.0, ll.size.x - over)
+	ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	p.reset_size()
+	p.pivot_offset = p.size * 0.5
 
 
 ## 리본이 왼쪽(창 또는 할 일 카드)과 오른쪽 상점을 덮지 않게: 가운데가 안 되면 둘 사이로 옮기고, 그래도 넓으면 글씨를 줄임. 돌려주는 값 = 리본 가운데 x
