@@ -57,6 +57,12 @@ async def main():
                     await pg.keyboard.press('Escape'); await Z(.5)
                 else:
                     if i['wins']!=[]: print('ESC로 못 돌아옴',i['wins'],i['poptitle'],last); await pg.screenshot(path=dd_out(f'fz_{SEED}_esc{n}.png'))
+                # 평소 화면으로 돌아왔으면 늘 있어야 할 것이 다 있는지 (메뉴를 여닫으면 도구 단추가 사라지던 것 — 자동 작업 198)
+                if i['wins'] in ([],['기계']) and not i['blocked']:
+                    for q in range(14):
+                        await Z(.4); i=await info(pg); gone=[k for k,v in i['hudv'].items() if not v]
+                        if not gone or i['wins'] not in ([],['기계']): break
+                    if gone and i['wins'] in ([],['기계']): print('없어진 것',gone,i['stage'],last); await pg.screenshot(path=dd_out(f'fz_{SEED}_gone{n}.png'))
                 print(f'  {n}번, {int(time.time()-t0)}초, 산 {i["stage"]} 회차 {i["loop"]} 돈 {i["money"]:.0f} 창 {sorted(seen)}',flush=True)
         print('끝',n,'번, 서로 다른 오류',len(LOG)); await b.close()
 asyncio.run(main())
