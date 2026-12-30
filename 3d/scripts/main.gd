@@ -916,6 +916,8 @@ var _suck_lock := false
 
 func _toggle_suck_lock() -> void:
 	_suck_lock = not _suck_lock
+	if _suck_lock and not GameState.tips_seen.has("spacelock"):      # 한 번이라도 써 봤으면 나중에 안내 카드가 다시 뜨지 않게 (자동 작업 235)
+		GameState.tips_seen.append("spacelock")
 	hud.suck_lock = _suck_lock
 	hud.show_banner("손 떼고 계속: 켜짐  (Space로 끄기)" if _suck_lock else "손 떼고 계속: 꺼짐")
 
