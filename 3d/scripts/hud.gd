@@ -970,7 +970,7 @@ func _tick_banners(delta: float) -> void:
 		cy += cp.size.y + 6.0
 	for b in _banners:
 		var p := b as PanelContainer
-		p.visible = not popup_open() and not tree_open() and not (window.visible and window_kind == "merchant")      # 팝업·스킬트리·업적·넓은 상인 화면 위로 리본이 겹치지 않게
+		p.visible = not popup_open() and not tree_open() and not (window.visible and window_kind == "merchant") and not machine.covering()      # 팝업·스킬트리·업적·넓은 상인 화면·판매 기계 위로 리본이 겹치지 않게 (자동 작업 231)
 		var cx := _fit_banner(p)
 		p.position.x = lerpf(p.position.x, cx - p.size.x * 0.5, minf(1.0, delta * 12.0))
 		if p.get_meta("leaving", false):
@@ -3598,8 +3598,8 @@ func set_pointer_target(target: String) -> void:
 			pointer_label.text = "여기!"
 			pointer.visible = true
 			return
-	if (window.visible and target == "bin") or tree_open() or popup_open() or dessert_open:
-		set_pointer(Vector2.ZERO, "")     # 창이 모래 통을 덮고 있으면 화살표가 창 위에 떠 버림
+	if ((window.visible or machine.open_) and target == "bin") or tree_open() or popup_open() or dessert_open:
+		set_pointer(Vector2.ZERO, "")     # 창이나 판매 기계가 열려 있으면 화살표 숨김 (자동 작업 231)
 		return
 	if target == "bin":
 		c = bin_view

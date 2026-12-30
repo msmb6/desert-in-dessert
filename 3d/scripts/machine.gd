@@ -111,9 +111,9 @@ func _ready() -> void:
 	UISkin.outline(_sum, 10)
 	add_child(_sum)
 	UISkin.pixel(_sum)
-	_sum.size = Vector2(400, 48)
-	_sum.position = Vector2(CX - 200, 588)
-	_sum.pivot_offset = Vector2(200, 24)
+	_sum.size = Vector2(400, 44)
+	_sum.position = Vector2(CX - 200, 578)
+	_sum.pivot_offset = Vector2(200, 22)
 	_sum.add_theme_font_size_override("font_size", 34)
 	_sum.add_theme_color_override("font_color", Color(1.0, 0.9, 0.42))
 
