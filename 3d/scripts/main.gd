@@ -1786,8 +1786,8 @@ func _update_altar_marker(on: bool) -> void:
 	if behind:
 		sp = Vector2(1280.0 - sp.x, -100.0)
 	var inside := not behind and Rect2(Vector2(0, 20), Vector2(1280, 680)).has_point(sp)
-	# 위쪽 알림이 덮은 자리면 숨김 (41번에서 숨기게 했지만 아래 줄이 다시 켜서 비쳐 보였음 — 자동 작업 90, 업적·그림 카드도 — 92)
-	_altar_marker.visible = inside and not hud.machine.covering() and not hud.notice_over(sp)      # 화면 안이면 월드 글자, 밖이면 가장자리 화살표 — 둘이 동시에 뜨지 않게
+	# 위쪽 알림·창이 덮은 자리면 숨김 (41번에서 숨기게 했지만 아래 줄이 다시 켜서 비쳐 보였음 — 자동 작업 90, 92, 233)
+	_altar_marker.visible = inside and not hud.machine.covering() and not hud.notice_over(sp) and not hud.window.visible and not hud.tree_open() and not hud.popup_open()      # 화면 안이면 월드 글자, 밖이면 가장자리 화살표 — 둘이 동시에 뜨지 않게
 	if inside:
 		hud.set_edge_hint(Vector2.ZERO, "")
 	else:

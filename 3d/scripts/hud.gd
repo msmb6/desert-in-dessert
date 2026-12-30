@@ -1164,7 +1164,13 @@ func _fit_window() -> void:
 	window_scroll.custom_minimum_size = Vector2(need.x + 16.0, minf(need.y, {"merchant": 520.0, "kiln": 470.0}.get(window_kind, 440.0)))   # 창 아래가 단축바(y≈640)를 덮지 않게
 	window.reset_size()
 	# 상인은 넓은 화면 (왼쪽 거래 + 오른쪽 레일라) — 오른쪽 상점과 겹치지 않게 조금 위·왼쪽에
-	window.position = Vector2(14, 58) if window_kind == "merchant" else Vector2(16, 80)
+	if window_kind == "merchant":
+		window.position = Vector2(14, 58)
+	elif window_kind == "kiln" or 80.0 + window.size.y > bin_view.position.y - 6.0:
+		# 용광로 등 세로로 긴 창이 왼쪽 아래 모래 통·도구 단추를 덮지 않게 오른쪽으로 비킴 (자동 작업 233)
+		window.position = Vector2(244.0 if tool_bar.visible else 184.0, 66.0 if window_kind == "kiln" else 80.0)
+	else:
+		window.position = Vector2(16, 80)
 
 
 func close_window() -> void:
