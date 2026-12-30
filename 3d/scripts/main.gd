@@ -1946,7 +1946,7 @@ func _update_guide() -> void:
 		_update_altar_marker(false)
 		hud.set_guide("할 일 %d / %d" % [step, GUIDE_STEPS], text, prog, target, true, ["mouse", "sack", "merchant", "arrow_up", "build"][step - 1])
 		# 막힌 사람에게만 화살표 (글보다 그림: 몇 초 동안 못 하고 있으면 누를 곳을 가리킴)
-		if (step == 1 and _idle_t > 3.0) or (step == 4 and target == "" and _idle_t > 6.0 and not hud.machine.covering()):
+		if ((step == 1 and _idle_t > 3.0) or (step == 4 and target == "" and _idle_t > 6.0 and not hud.machine.covering())) and _miu_cd <= 2.2:      # 미우 말풍선(3.5초)이 떠 있는 동안은 산 가운데에서 겹치지 않게 (자동 작업 236)
 			var p := field.to_global(field.col_pos((36 + 14) * 72 + 36))   # 카메라 쪽 산비탈 (N = 72)
 			if not camera.is_position_behind(p):
 				# 3D 화면 좌표 → HUD(1280×720) 좌표, 화면 안으로
@@ -2454,9 +2454,9 @@ func _update_miu(delta: float) -> void:
 		if _full_n <= 3 or _full_n % 10 == 0:     # 처음 몇 번만 (뒤로 갈수록 자주 차서 잔소리가 됨 — 12/17)
 			miu_say("", "통이 꽉 찼다냥!", true)    # 자세한 건 할 일 카드·화살표가 알려 줌 (말풍선은 짧게)
 	_was_full = full
-	# 90초 동안 안 파고 멈춰 있으면 할 일을 한 번 짚어 줌 (창을 보고 있을 땐 빼고, 다음엔 5분 뒤에나)
+	# 90초 동안 안 파고 멈춰 있으면 할 일을 한 번 짚어 줌 (창을 보고 있거나 화살표 안내가 떠 있을 땐 겹치지 않게 — 자동 작업 236)
 	_stuck_cd -= delta
-	if _idle_t > 90.0 and _stuck_cd <= 0.0 and not input_blocked and not hud.window.visible and not dessert.visible and hud.guide_text.text != "":
+	if _idle_t > 90.0 and _stuck_cd <= 0.0 and not input_blocked and not hud.window.visible and not dessert.visible and hud.guide_text.text != "" and not hud.pointer.visible:
 		_stuck_cd = 300.0
 		miu_say("", "막혔냥? 지금 할 일은 이거다냥!\n" + hud.guide_text.text, true, "question")
 	elif _miu_idle <= 0.0:
