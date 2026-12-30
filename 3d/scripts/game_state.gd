@@ -1146,8 +1146,15 @@ func is_maxed(key: String) -> bool:
 	return level(key) >= level_cap(key)
 
 
-## 장비 한계: 산(스테이지)마다 올릴 수 있는 최대 레벨 — 제단을 깨우면 풀림 (12/14 "돈이 넘쳐 기능이 두두두" → 브레이크)
-const STAGE_CAP := [3, 6, 10, 99]
+## 장비 한계: 산(스테이지)마다 올릴 수 있는 최대 레벨 — 제단을 깨우면 풀림 (12/14 브레이크, 12/30 초반 답답함 완화 — 자동 작업 240)
+const STAGE_CAP := [5, 10, 15, 99]
+
+func total_upgrade_levels() -> int:
+	var s := 0
+	for k in UPGRADES:
+		if k != "vacuum":
+			s += level(k)
+	return s
 
 func level_cap(key: String) -> int:
 	var m := int(UPGRADES[key]["max"])
@@ -1175,9 +1182,9 @@ func upgrade_visible(key: String) -> bool:
 		"shovel": return shovel_unlocked
 		"vacuum": return has_vacuum()
 	if sh == "always" and first_run():
-		# 1장 = 튜토리얼: 처음엔 삽만, 배울 때마다 하나씩 열림 (12/16 "1스테이지에 튜토리얼을 넣고 해금하는 식")
-		if key == "bin":
-			return level("shovel") >= 1
+		# 1장 초반: 첫 판매 뒤 삽·통·붓기를 바로 열어 원하는 것부터 고르게 함 (단골 거래는 연구 책상 이후 — 자동 작업 240)
+		if key in ["bin", "pour"]:
+			return true
 		return stat("q_s1_research") > 0.0
 	return true
 

@@ -1811,7 +1811,7 @@ const GUIDE_STEPS := 4     # 연구 책상은 2장 부탁으로 옮김 (12/14)
 func _feature_tips() -> Array:
 	var G := GameState
 	return [
-		["orders", G.orders.size() > 0 and ((G.total_sales > 0.0 and G.level("shovel") >= 1) or G.total_sales >= 500.0),
+		["orders", G.orders.size() > 0 and ((G.total_sales > 0.0 and G.total_upgrade_levels() >= 1) or G.total_sales >= 500.0),
 			"주문 게시판", "모아서 납품하면 더 비싸게 사 줘요.", "merchant", "주문 보러 가기"],
 		["research", false,     # 12/23: 바로 위 할 일 카드(스킬 하나 배우기)와 같은 말이 동시에 떠서 뺌
 			"스킬트리가 열렸어요", "포인트로 능력을 하나 배워 보세요.", "skill", "스킬트리 열기"],
@@ -1880,15 +1880,15 @@ func _update_guide() -> void:
 	var tut_on := bool(G.settings.get("tutorial", true)) and G.stage < 2 and G.loop <= 1
 	# 통이 가득 차면 무엇보다 먼저 알려 줌
 	# (단, 통 비우기를 이미 배운 튜토리얼 3~5단계에선 단계 안내를 덮지 않음 — 모래 통 안에 "가득 참!"이 따로 보임)
-	var learning := tut_on and G.run_stat("sacks") >= 1.0 and G.level("shovel") < 1
+	var learning := tut_on and G.run_stat("sacks") >= 1.0 and G.total_upgrade_levels() < 1
 	# 익숙해진 뒤(포대 5개 이상)엔 할 일 카드를 덮지 않음 — 통 안의 '가득! 누르기'로 충분 (부탁이 자꾸 가려졌음, 12/15)
 	if economy.is_full() and not economy.pouring and not learning and G.run_stat("sacks") < 5.0 and not G.resting:
-		_update_altar_marker(not tut_on or G.level("shovel") >= 1)
+		_update_altar_marker(not tut_on or G.total_upgrade_levels() >= 1)
 		if G.run_stat("sacks") < 10.0:     # 화살표는 처음 몇 번만 (익숙해지면 잔소리)
 			hud.set_pointer_target("bin")
 		else:
 			hud.set_pointer(Vector2.ZERO, "")
-		hud.set_guide("미우: 할 일", "모래 통이 가득! 눌러서 기계에 부으세요.", -1.0, "bin", G.run_stat("sacks") < 3.0 or (tut_on and G.level("shovel") < 1), "sack")
+		hud.set_guide("미우: 할 일", "모래 통이 가득! 눌러서 기계에 부으세요.", -1.0, "bin", G.run_stat("sacks") < 3.0 or (tut_on and G.total_upgrade_levels() < 1), "sack")
 		return
 	var step := 0
 	var text := ""
@@ -1909,14 +1909,14 @@ func _update_guide() -> void:
 		step = 3
 		text = "상점에서 포대 팔기"
 		target = "merchant"
-	elif G.level("shovel") < 1:
+	elif G.total_upgrade_levels() < 1:
 		step = 4
 		var cost4 := G.upgrade_cost("shovel")
 		prog = G.money / maxf(1.0, cost4)
 		# 돈이 모자란데 '사기'라고만 하고 못 누르는 단추를 화살표로 가리켰음 (통이 가득해도) → 지금 할 일 하나씩 (자동 작업 168)
-		if G.can_buy("shovel"):
-			text = "오른쪽에서 '삽 날 갈기' 사기"
-			target = "dock:shovel"
+		if G.can_buy("shovel") or G.can_buy("bin") or G.can_buy("pour"):
+			text = "오른쪽에서 업그레이드 하나 사기"
+			target = "dock:shovel" if G.can_buy("shovel") else ("dock:bin" if G.can_buy("bin") else "dock:pour")
 		elif economy.is_full():
 			text = "통이 가득! 눌러서 기계에 붓기"
 			target = "bin"
@@ -2068,7 +2068,7 @@ func _update_guide() -> void:
 ## kind: level(업그레이드 레벨) / progress(산 치운 비율) / cap(아무 업그레이드나 한계까지) / stat(통계) / build / skill / ult
 const QUESTS := {
 	1: [
-		{"id": "s1_shovel_lv", "text": "삽 날 갈기를 Lv2까지", "icon": "tool_shovel", "kind": "level", "key": "shovel", "n": 2, "target": "dock:shovel"},
+		{"id": "s1_shovel_lv", "text": "업그레이드 2번 하기", "icon": "arrow_up", "kind": "upg_sum", "n": 2},
 		{"id": "s1_research", "text": "건설에서 '연구 책상' 짓기", "icon": "build", "kind": "build", "key": "research", "target": "build"},
 		{"id": "s1_skill", "text": "스킬 하나 배우기 (K)", "icon": "skill", "kind": "skill", "target": "skill"},
 		# 12/23 사용자: 청소기는 2장이 아니라 1장 중간에
@@ -2078,7 +2078,7 @@ const QUESTS := {
 		{"id": "s1_gift", "text": "용광로를 짓고 선물 1개 굽기", "icon": "dessert", "kind": "stat", "key": "crafts", "n": 1, "target": "build"},
 		# 12/15 자동 시험: 삽이 깊이 잘 파서 1장이 4분이면 끝남 → 산을 치우는 것(핵심 재미) 자체를 목표로
 		{"id": "s1_clear", "text": "모래산을 45% 치우기", "icon": "sand", "kind": "progress", "n": 0.45},
-		{"id": "s1_cap", "text": "업그레이드 하나를 한계(Lv3)까지", "icon": "arrow_up", "kind": "cap"},
+		{"id": "s1_cap", "text": "업그레이드 하나를 Lv3까지", "icon": "arrow_up", "kind": "any_lv", "n": 3},
 	],
 	2: [
 		{"id": "s2_partner", "text": "'파트너 훈련' 하나 사기", "icon": "cat", "kind": "level", "key": "partner", "n": 1, "target": "dock:partner"},
@@ -2136,6 +2136,13 @@ func _quest_progress(q: Dictionary) -> float:
 	var G := GameState
 	match String(q["kind"]):
 		"level": return float(G.level(String(q["key"]))) / float(q["n"])
+		"upg_sum": return float(G.total_upgrade_levels()) / float(q["n"])
+		"any_lv":
+			var best_lv := 0.0
+			for k in G.UPGRADES:
+				if k != "vacuum" and G.upgrade_visible(k):
+					best_lv = maxf(best_lv, float(G.level(k)) / float(q["n"]))
+			return best_lv
 		"progress": return field.progress() / float(q["n"])
 		"cap":
 			for k in G.UPGRADES:
@@ -2173,6 +2180,8 @@ func _quest_to(id: String) -> void:
 			G.stats["q_" + String(q["id"])] = 1.0
 			match String(q["kind"]):
 				"level": G.levels[k] = maxi(G.level(k), int(q["n"]))
+				"upg_sum": G.levels["shovel"] = maxi(G.level("shovel"), int(q["n"]))
+				"any_lv": G.levels["shovel"] = maxi(G.level("shovel"), int(q["n"]))
 				"goods":
 					if k == "vacuum":
 						G.levels["vacuum"] = maxi(1, G.level("vacuum"))
