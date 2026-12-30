@@ -2338,7 +2338,7 @@ func _refresh_window() -> void:
 					b.disabled = true
 					mats.visible = false
 				else:
-					mats.visible = not GameState.can_build(type)    # 재료가 다 모이면 막대 대신 초록 버튼만
+					mats.visible = true    # 포대가 충분해져도 몇 포대가 드는지 계속 보여 줌 (자동 작업 232)
 					_material_rows(mats, GameState.build_cost(type))
 					b.text = "건설하기" if empty > 0 else "부지 없음"
 					b.disabled = not GameState.can_build(type) or empty <= 0
