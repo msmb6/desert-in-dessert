@@ -746,12 +746,12 @@ func _wait_hint(cost: float) -> String:
 		return "곧 살 수 있어요" if machine.open_ or G.has_skill("auto_pour") else "통을 팔면 살 수 있어요"
 	if G.stage == 1 and G.loop <= 1 and G.mach_pref != "sack" and not G.has_skill("auto_pour"):      # 1장은 손으로 파야만 벎 → '약 2분 24초 후'는 기다리라는 말로 읽힘 → 할 일로 (자동 작업 168)
 		var jars := ceili((lack - stock) / maxf(0.01, G.bin_capacity() * G.sand_price()))
-		return "통 %d번 팔면 살 수 있어요" % jars if jars <= 9 else "돈 %s 부족" % G.fmt(lack)
+		return "통 %d번 팔면 살 수 있어요" % jars if jars <= 9 else "돈 %s 부족" % G.fmt(maxf(1.0, ceilf(lack)))
 	if income_rate > 0.01:
 		var eta := ceilf((lack - stock) / income_rate)
 		if eta <= 600.0:      # 10분이 넘는 예상은 겁만 줌 (수동 판매라 들쭉날쭉하기도 함) → 모자란 돈으로
 			return "약 %s 후" % G.fmt_time(eta)
-	return "돈 %s 부족" % G.fmt(lack)
+	return "돈 %s 부족" % G.fmt(maxf(1.0, ceilf(lack)))
 
 
 ## "+N/초"에 마우스를 올리면 보이는 수입 계산 근거
