@@ -640,12 +640,18 @@ func _stage_times_text() -> String:
 
 func _on_sack_pill_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		if GameState.sacks > 0 and GameState.total_sales > 0.0:     # 첫 판매는 상인 수레에서 (튜토리얼)
-			GameState.sell_sacks(GameState.sacks)
-			var pp: Control = stock_pills["sack"][0]
-			pp.pivot_offset = pp.size * 0.5
-			pp.scale = Vector2(1.15, 1.15)
-			pp.create_tween().tween_property(pp, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if GameState.sacks > 0 and GameState.total_sales > 0.0 and not popup_open():     # 첫 판매는 상인 수레에서 (튜토리얼), 실수로 다 팔지 않게 확인 (자동 작업 237)
+			var n := GameState.sacks
+			var val := n * GameState.sack_value()
+			show_popup("포대 모두 팔기", "가진 포대 %d개를 모두 팔까요?\n예상 판매가: %s" % [n, GameState.fmt(val)], [
+				["모두 팔기", func():
+					if GameState.sacks > 0:
+						GameState.sell_sacks(GameState.sacks)
+						var pp: Control = stock_pills["sack"][0]
+						pp.pivot_offset = pp.size * 0.5
+						pp.scale = Vector2(1.15, 1.15)
+						pp.create_tween().tween_property(pp, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)],
+				["취소", func(): pass]])
 
 
 func _set_pill(id: String, show: bool, text: String) -> void:
