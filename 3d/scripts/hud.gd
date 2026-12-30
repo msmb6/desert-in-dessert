@@ -2387,7 +2387,7 @@ func _refresh_window() -> void:
 				var c: Dictionary = GameState.CRAFTS[id]
 				var r: Dictionary = recipes[id]
 				(r["name"] as Label).text = "%s%s" % [c["name"], ("   가진 것 %d" % int(GameState.crafts[id])) if int(GameState.crafts[id]) > 0 else ""]
-				(r["desc"] as Label).text = "호감 +%d  ·  %.0f초" % [int(c["affection"]), GameState.craft_time(id)]
+				(r["desc"] as Label).text = "기본 호감 +%d  ·  %.0f초" % [int(c["affection"]), GameState.craft_time(id)]      # 히로인 취향에 따라 달라지므로 '기본' 표기 (자동 작업 238)
 				var need := int(c.get("sacks", 3))
 				(r["btn"] as Button).text = "%d" % need
 				(r["btn"] as Button).tooltip_text = "포대 %d개로 굽기" % need
