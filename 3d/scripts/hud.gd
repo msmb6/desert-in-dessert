@@ -1179,6 +1179,14 @@ func close_window() -> void:
 		Sfx.play("close", 1.0, -10.0)
 	window.visible = false
 	window_kind = ""
+	_restore_hud_cards()
+
+
+func _restore_hud_cards() -> void:
+	if not tree_open() and not popup_open() and not window.visible and not dessert_open:
+		if guide_text.text != "":
+			guide_panel.visible = true
+		_refresh_dock()
 
 
 func _stop_holds() -> void:
@@ -2586,6 +2594,8 @@ func toggle_tree() -> void:
 	tree_root.visible = not tree_root.visible
 	_refresh_ult()
 	_refresh_tree()
+	if not tree_root.visible:
+		_restore_hud_cards()
 
 
 func tree_open() -> bool:   # 화면을 덮는 창(스킬트리·업적)이 떠 있는지
@@ -2647,6 +2657,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			close_window()
 			tree_root.visible = false
 			ach_root.visible = false
+			_restore_hud_cards()
 			get_viewport().set_input_as_handled()
 		elif e.keycode == KEY_ESCAPE and machine.open_ and not machine.auto:      # 저절로 뜬 작은 기계는 ESC가 닫지 않음: 닫혀도 바로 또 떠서, 메뉴가 안 열리는 것처럼 보였음 (자동 작업 199)
 			machine.close()
@@ -2712,6 +2723,8 @@ func toggle_achievements() -> void:
 	ach_root.visible = not ach_root.visible
 	_refresh_ult()
 	_refresh_achievements()
+	if not ach_root.visible:
+		_restore_hud_cards()
 
 
 ## 업적 줄 왼쪽 그림 (무슨 업적인지 글 읽기 전에 보이게)
@@ -4154,6 +4167,7 @@ func _on_popup_button(cb: Callable) -> void:
 
 func hide_popup() -> void:
 	popup_root.visible = false
+	_restore_hud_cards()
 
 
 func popup_open() -> bool:
