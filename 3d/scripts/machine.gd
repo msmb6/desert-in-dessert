@@ -408,8 +408,22 @@ func _run(delta: float) -> void:
 		_sack_cd = 0.12
 		_spawn(0.0, true, k)
 	_move_coins(delta)
-	# 지금 고른 쪽 숫자를 보여 줌 (중간에 바꿔도)
-	_sum.text = ("포대 +%d" % _got_sacks) if mode == "sack" else (("+%s" % GameState.fmt(_got)) if _got > 0.0 else "")
+	# 지금 고른 쪽 숫자를 보여 줌 (중간에 바꿔도 동전·포대 진행을 놓치지 않게 — 자동 작업 230)
+	if mode == "sack":
+		if _got_sacks > 0 and _got > 0.0:
+			_sum.text = "포대 +%d · +%s" % [_got_sacks, GameState.fmt(_got)]
+		elif _got_sacks > 0:
+			_sum.text = "포대 +%d" % _got_sacks
+		elif _got > 0.0:
+			_sum.text = ("+%s · 포대 모으는 중" % GameState.fmt(_got)) if GameState.sack_fill > 0.0 else ("+%s" % GameState.fmt(_got))
+		else:
+			var pct := int(round(clampf(GameState.sack_fill / maxf(1.0, GameState.sack_size()), 0.0, 0.99) * 100.0))
+			_sum.text = ("포대 %d%%" % pct) if pct > 0 else "포대 +0"
+	else:
+		if _got > 0.0 and _got_sacks > 0:
+			_sum.text = "+%s · 포대 +%d" % [GameState.fmt(_got), _got_sacks]
+		else:
+			_sum.text = ("+%s" % GameState.fmt(_got)) if _got > 0.0 else ""
 	_busy = pouring or _pend > 0.0 or _queue.size() > 0 or _sack_acc > 0 or _coins.any(func(c): return not c["set"] and not c.has("out"))
 	_end_t = 0.0 if _busy else _end_t + delta
 	if _end_t > 1.3:
