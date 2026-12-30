@@ -49,14 +49,14 @@ const MAX_CATS := 4
 ## 조사 목표(1~2분마다 하나, 몰리지 않게)에 맞춰 상승률 +0.4 (값이 더 빨리 오름 → 덜 자주, 한 번 살 때 더 고민)
 const UPGRADES := {
 	# 12/15: 1장은 삽으로 시작 → 2장에서 청소기를 삼 (흡입구·속도는 청소기를 산 뒤)
-	"vacuum":      {"name": "청소기",     "desc": "넓게 빨아들이는 청소기 (Z) — 삽보다 훨씬 빠름", "base_cost": 700.0, "growth": 1.0, "max": 1, "where": "workbench", "show": "never"},
+	"vacuum":      {"name": "청소기",     "desc": "넓게 빨아들이는 청소기 (Z) — 삽보다 훨씬 빠름", "base_cost": 450.0, "growth": 1.0, "max": 1, "where": "workbench", "show": "never"},
 	"radius":      {"name": "흡입구 크기", "desc": "한 번에 빨아들이는 범위 ↑", "base_cost": 450.0, "growth": 2.60, "max": 15, "where": "workbench", "show": "vacuum"},
 	"speed":       {"name": "흡입 속도",   "desc": "초당 흡입 횟수 ↑",          "base_cost": 600.0, "growth": 2.80, "max": 15, "where": "workbench", "show": "vacuum"},
-	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 200.0, "growth": 2.70, "max": 20, "where": "sack", "show": "always"},
+	"bin":         {"name": "모래 통 용량", "desc": "통에 담을 수 있는 모래 ↑",  "base_cost": 100.0, "growth": 2.70, "max": 20, "where": "sack", "show": "always"},
 	"partner":     {"name": "파트너 훈련", "desc": "고양이 흡입 속도·범위 ↑",    "base_cost": 1000.0, "growth": 2.80, "max": 20, "where": "workbench", "show": "stage:2"},
-	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 150.0, "growth": 2.65, "max": 12, "where": "workbench", "show": "shovel"},
+	"shovel":      {"name": "삽 날 갈기",  "desc": "삽 한 번에 파는 깊이 ↑",      "base_cost": 80.0, "growth": 2.65, "max": 12, "where": "workbench", "show": "shovel"},
 	"drill":       {"name": "드릴",       "desc": "벽돌·피라미드 피해 ↑",       "base_cost": 3000.0, "growth": 2.75, "max": 40, "where": "workbench", "show": "stage2"},
-	"pour":        {"name": "붓기 속도",   "desc": "통 속 모래를 기계에 붓는 속도 ↑",   "base_cost": 220.0, "growth": 2.25, "max": 15, "where": "sack", "show": "always"},
+	"pour":        {"name": "붓기 속도",   "desc": "통 속 모래를 기계에 붓는 속도 ↑",   "base_cost": 120.0, "growth": 2.25, "max": 15, "where": "sack", "show": "always"},
 	"sack":        {"name": "큰 포대",     "desc": "포대 하나에 담기는 모래 ↑ (포대 값도 ↑)",   "base_cost": 400.0, "growth": 2.10, "max": 20, "where": "sack", "show": "never"},   # 12/22: 포대가 커지는 만큼 개수가 줄어 돈은 그대로(건설 재료는 오히려 비싸짐) — 효과 없는 업그레이드라 뺌
 	"price":       {"name": "단골 거래",   "desc": "모래 포대 판매 가격 ↑",       "base_cost": 900.0, "growth": 2.85, "max": 30, "where": "merchant", "show": "always"},
 	"glass_price": {"name": "유리 감정",   "desc": "유리 판매 가격 ↑",           "base_cost": 500.0, "growth": 1.90, "max": 25, "where": "merchant", "show": "never"},
@@ -1191,7 +1191,7 @@ func first_run() -> bool:
 # gate: 1장(튜토리얼)에서는 이 부탁을 끝내야 진열됨 (한꺼번에 다 보이면 뭘 살지 모름)
 const GOODS := [
 	{"id": "bp_research", "name": "연구 책상 설계도",   "desc": "스킬트리를 열 수 있는 책상",      "cost": 80.0,   "stage": 1, "gate": "q_s1_shovel_lv"},
-	{"id": "vacuum",      "name": "청소기",             "desc": "모래를 넓게 빨아들이는 새 도구 (Z)", "cost": 700.0,  "stage": 1, "gate": "q_s1_skill"},
+	{"id": "vacuum",      "name": "청소기",             "desc": "모래를 넓게 빨아들이는 새 도구 (Z)", "cost": 450.0,  "stage": 1, "gate": "q_s1_skill"},
 	{"id": "bp_priest",   "name": "제사장의 집 설계도", "desc": "네페르를 만날 수 있는 집",        "cost": 200.0,  "stage": 1, "gate": "q_s1_vacuum"},
 	{"id": "bp_kiln",     "name": "용광로 설계도",      "desc": "포대로 히로인 선물을 구움",       "cost": 300.0,  "stage": 1, "gate": "q_s1_talk"},
 	{"id": "bp_lion",     "name": "사자 제단 설계도",   "desc": "춤추는 세크메트가 찾아옴",        "cost": 1500.0, "stage": 2, "gate": ""},
