@@ -2076,8 +2076,8 @@ const QUESTS := {
 		{"id": "s1_priest", "text": "건설에서 '제사장의 집' 짓기", "icon": "build", "kind": "build", "key": "priest", "target": "build"},
 		{"id": "s1_talk", "text": "디저트(Q)에서 네페르와 대화하기", "icon": "heart", "kind": "stat", "key": "talks", "n": 1, "target": "dessert"},
 		{"id": "s1_gift", "text": "용광로를 짓고 선물 1개 굽기", "icon": "dessert", "kind": "stat", "key": "crafts", "n": 1, "target": "build"},
-		# 12/15 자동 시험: 삽이 깊이 잘 파서 1장이 4분이면 끝남 → 산을 치우는 것(핵심 재미) 자체를 목표로
-		{"id": "s1_clear", "text": "모래산을 45% 치우기", "icon": "sand", "kind": "progress", "n": 0.45},
+		# 12/15 자동 시험: 45%는 1장 후반이 25~30분 늘어져 제단(34%)보다 바깥을 억지로 밀게 됨 → 28% (자동 작업 242)
+		{"id": "s1_clear", "text": "모래산을 28% 치우기", "icon": "sand", "kind": "progress", "n": 0.28},
 		{"id": "s1_cap", "text": "업그레이드 하나를 Lv3까지", "icon": "arrow_up", "kind": "any_lv", "n": 3},
 	],
 	2: [
