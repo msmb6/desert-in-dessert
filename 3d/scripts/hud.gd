@@ -3526,7 +3526,10 @@ func _refresh_dock() -> void:
 	else:
 		dock_title.text = "업그레이드" + ("  (제단에서 풀림 %d)" % capped if capped > 0 else "")
 		dock_title.add_theme_color_override("font_color", UISkin.area_title("dock"))
-	dock_title.tooltip_text = "산마다 올릴 수 있는 레벨에 한계(Lv%d)가 있어요. 제단을 깨우면 다음 산에서 더 올라가요." % GameState.level_cap("radius")
+	if GameState.loop > 1 or GameState.stage >= GameState.MAX_STAGE:      # 4장·무한 모드는 산별 한계가 없음 (자동 작업 243)
+		dock_title.tooltip_text = "모든 장비 한계가 풀려 있어요. 최대 레벨까지 올릴 수 있어요."
+	else:
+		dock_title.tooltip_text = "산마다 올릴 수 있는 레벨에 한계(Lv%d)가 있어요. 제단을 깨우면 다음 산에서 더 올라가요." % GameState.STAGE_CAP[clampi(GameState.stage - 1, 0, GameState.STAGE_CAP.size() - 1)]
 	dock_title.mouse_filter = Control.MOUSE_FILTER_STOP
 	for i in DOCK_ROWS:
 		var e: Dictionary = dock_rows[i]
