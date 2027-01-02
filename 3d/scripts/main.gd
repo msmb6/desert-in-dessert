@@ -2786,7 +2786,8 @@ func _process_body(delta: float) -> void:
 		_check_new_events(delta)
 	_update_camera(delta)
 	var mp := get_viewport().get_mouse_position()
-	workshop.set_hover(camera.project_ray_origin(mp), camera.project_ray_normal(mp), not input_blocked)
+	var world_free := not input_blocked and not hud.window.visible and not hud.tree_open() and not hud.popup_open() and not dessert.visible and not hud.machine.covering() and not menu.is_open()      # 창·팝업 뒤로 3D 건물 호버가 비치지 않게 (자동 작업 244)
+	workshop.set_hover(camera.project_ray_origin(mp), camera.project_ray_normal(mp), world_free)
 	var hit = _mouse_ground()
 	if _test_hold:
 		_test_t += delta
