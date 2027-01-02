@@ -1048,10 +1048,19 @@ func _fit_banner(p: PanelContainer) -> float:
 	if p.size.x > avail and not p.get_meta("small", false):
 		p.set_meta("small", true)
 		lbl.add_theme_font_size_override("font_size", 17)
-	elif p.size.x > avail and p.get_meta("small", false) and not p.get_meta("wrapped", false) and avail >= 220.0:      # 글씨를 줄여도 창 사이보다 넓으면 줄바꿈해 좌우 창을 덮지 않게 (자동 작업 245)
-		p.set_meta("wrapped", true)
-		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.custom_minimum_size.x = maxf(140.0, avail - 92.0)
+	elif p.size.x > avail and p.get_meta("small", false) and avail >= 140.0:      # 글씨를 줄여도 창 사이보다 넓으면 줄바꿈 + 여백 축소해 좌우 창을 덮지 않게 (자동 작업 245)
+		var st := p.get_theme_stylebox("panel") as StyleBoxTexture
+		if st and st.content_margin_left > 24.0:
+			st.content_margin_left = 22.0
+			st.content_margin_right = 22.0
+		var target_w := maxf(100.0, avail - 52.0)
+		if not p.get_meta("wrapped", false) or lbl.custom_minimum_size.x > target_w + 1.0:
+			p.set_meta("wrapped", true)
+			lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lbl.custom_minimum_size.x = target_w
+			p.size = Vector2.ZERO
+			p.reset_size()
+			p.pivot_offset = p.size * 0.5
 	# 글씨를 줄여도 최소 크기는 다음 프레임에 바뀜 → 바뀐 뒤에 띠도 줄임 (글씨만 작아지고 띠는 그대로 넓었음)
 	if p.size.x > p.get_combined_minimum_size().x + 1.0:
 		p.reset_size()
