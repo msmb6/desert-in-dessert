@@ -1043,9 +1043,15 @@ func _fit_banner(p: PanelContainer) -> float:
 	var sp := _free_span(p)
 	var lx := sp.x
 	var rx := sp.y
-	if p.size.x > rx - lx - 12.0 and not p.get_meta("small", false):
+	var avail := rx - lx - 12.0
+	var lbl := p.get_child(0) as Label
+	if p.size.x > avail and not p.get_meta("small", false):
 		p.set_meta("small", true)
-		(p.get_child(0) as Label).add_theme_font_size_override("font_size", 17)
+		lbl.add_theme_font_size_override("font_size", 17)
+	elif p.size.x > avail and p.get_meta("small", false) and not p.get_meta("wrapped", false) and avail >= 220.0:      # 글씨를 줄여도 창 사이보다 넓으면 줄바꿈해 좌우 창을 덮지 않게 (자동 작업 245)
+		p.set_meta("wrapped", true)
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.custom_minimum_size.x = maxf(140.0, avail - 92.0)
 	# 글씨를 줄여도 최소 크기는 다음 프레임에 바뀜 → 바뀐 뒤에 띠도 줄임 (글씨만 작아지고 띠는 그대로 넓었음)
 	if p.size.x > p.get_combined_minimum_size().x + 1.0:
 		p.reset_size()
